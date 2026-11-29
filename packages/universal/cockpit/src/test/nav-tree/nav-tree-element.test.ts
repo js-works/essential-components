@@ -199,4 +199,82 @@ describe('the nav tree', () => {
     await tree.updateComplete;
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
   });
+
+  describe('the menus of the rows', () => {
+    const withMenus = (onSelect: (id: string) => void) => (tree: NavTreeElement) => {
+      tree.items = ITEMS.map((item) =>
+        item.id === 'ledger'
+          ? { ...item, menu: [[{ id: 'copy', label: 'Copy link', onSelect: () => onSelect('copy') }]] }
+          : item
+      );
+      tree.groups = [{
+        name: 'Finance',
+        subgroups: [{ name: 'Accounting', menu: [{ label: 'Folder', items: [{ id: 'rename', label: 'Rename' }] }] }],
+      }];
+    };
+    const button = (tree: NavTreeElement, index = 0) =>
+      shadow(tree).querySelectorAll<HTMLButtonElement>('.row-menu')[index]!;
+    const items = (tree: NavTreeElement) => [...shadow(tree).querySelectorAll('.menu-popup .menu-item')].map(text);
+
+    it('a ⋯ button only on the rows with a menu, no tab stop, labeled by the row', async () => {
+      const tree = await mount(withMenus(() => {}));
+
+      expect(shadow(tree).querySelectorAll('.row-menu')).toHaveLength(2);
+      expect(button(tree, 1).closest('.row')!.querySelector('a.item')).toBe(link(tree, 'ledger'));
+      expect(button(tree, 1).tabIndex).toBe(-1);
+      expect(button(tree, 1).getAttribute('aria-label')).toBe('Actions for General Ledger');
+      expect(button(tree, 0).getAttribute('aria-label')).toBe('Actions for Accounting');
+    });
+
+    it('the button opens the menu; choosing an item calls its onSelect and closes it', async () => {
+      const onSelect = vi.fn();
+      const tree = await mount(withMenus(onSelect));
+
+      button(tree, 1).click();
+      await tree.updateComplete;
+      expect(button(tree, 1).getAttribute('aria-expanded')).toBe('true');
+      expect(items(tree)).toEqual(['Copy link']);
+
+      shadow(tree).querySelector<HTMLElement>('.menu-popup .menu-item')!.click();
+      await tree.updateComplete;
+      expect(onSelect).toHaveBeenCalledWith('copy');
+      expect(shadow(tree).querySelector('.menu-popup')).toBeNull();
+    });
+
+    it('the right click and the ContextMenu key open it, from the keyboard at its first item', async () => {
+      const tree = await mount(withMenus(() => {}));
+      const toggle = shadow(tree).querySelector<HTMLButtonElement>('.subgroup-trigger')!;
+
+      toggle.dispatchEvent(new MouseEvent('contextmenu', { button: 2, bubbles: true, cancelable: true }));
+      await tree.updateComplete;
+      expect(items(tree)).toEqual(['Rename']);
+      expect(text(shadow(tree).querySelector('.menu-group-label'))).toBe('Folder');
+
+      shadow(tree).querySelector<HTMLElement>('.menu-popup')!.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+      );
+      await tree.updateComplete;
+      expect(shadow(tree).activeElement).toBe(toggle);
+
+      link(tree, 'ledger').dispatchEvent(new KeyboardEvent('keydown', { key: 'ContextMenu', bubbles: true }));
+      await tree.updateComplete;
+      await tree.updateComplete;
+      expect(items(tree)).toEqual(['Copy link']);
+      expect(shadow(tree).querySelector('.menu-popup [data-highlighted]')).not.toBeNull();
+    });
+
+    it('Right and Left still move between a folder with a menu and its items', async () => {
+      const tree = await mount(withMenus(() => {}));
+      const toggle = shadow(tree).querySelector<HTMLButtonElement>('.subgroup-trigger')!;
+
+      toggle.focus();
+      toggle.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, composed: true }));
+      expect(shadow(tree).activeElement).toBe(link(tree, 'ledger'));
+
+      link(tree, 'ledger').dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true, composed: true }),
+      );
+      expect(shadow(tree).activeElement).toBe(toggle);
+    });
+  });
 });

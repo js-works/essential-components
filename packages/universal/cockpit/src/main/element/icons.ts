@@ -11,13 +11,14 @@ export {
   chevronDownIcon,
   chevronIcon,
   closeIcon,
+  dotsIcon,
+  dotsVerticalIcon,
   gridIcon,
   groupIcon,
   homeIcon,
   initialsIcon,
   initialsOf,
   itemIcon,
-  kebabIcon,
   menuIcon,
   panelIcon,
   searchIcon,
@@ -56,10 +57,16 @@ const menuIcon = () =>
     'icon--menu',
     svg`<rect x="4" y="4" width="6" height="6" rx="1" /><rect x="14" y="4" width="6" height="6" rx="1" /><rect x="4" y="14" width="6" height="6" rx="1" /><rect x="14" y="14" width="6" height="6" rx="1" />`,
   );
-const kebabIcon = () =>
+// Tabler's `dots-vertical` (the kebab menu's, e.g. the footer's) and `dots` (a row's menu in the nav tree).
+const dotsVerticalIcon = () =>
   line(
-    'icon--kebab',
+    'icon--dots-vertical',
     svg`<circle cx="12" cy="5" r="1" /><circle cx="12" cy="12" r="1" /><circle cx="12" cy="19" r="1" />`,
+  );
+const dotsIcon = () =>
+  line(
+    'icon--dots',
+    svg`<circle cx="5" cy="12" r="1" /><circle cx="12" cy="12" r="1" /><circle cx="19" cy="12" r="1" />`,
   );
 
 // The default logo: four filled squares, two of them lighter.

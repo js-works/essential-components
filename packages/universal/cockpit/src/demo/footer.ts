@@ -3,6 +3,7 @@ import type {
   CockpitElement,
   MenuSection,
   NavDensity,
+  NavItem,
   NavLayout,
   NavScheme,
   SignedInUser,
@@ -21,6 +22,7 @@ export {
   THEME_ACCENTS,
   USER,
   userMenu,
+  withItemMenu,
 };
 
 // The footer of the demo pages: the navigation's settings, the accents for the theme menu (`createThemeMenu`, which
@@ -320,6 +322,19 @@ async function resetDemo(): Promise<void> {
   history.replaceState(null, '', location.pathname);
   location.reload();
 }
+
+// An item with a made-up menu in the navigation's trees (the expanded sidebar, the bottom bar's sheet): it opens and
+// closes the app, and "Copy link" only logs.
+const withItemMenu = (cockpit: CockpitElement) => (item: NavItem): NavItem => ({
+  ...item,
+  menu: [
+    [
+      { id: 'open', label: 'Open', onSelect: () => cockpit.open(item.id) },
+      { id: 'close', label: 'Close', onSelect: () => cockpit.close(item.id) },
+    ],
+    [{ id: 'copy-link', label: 'Copy link', onSelect: log(`Copy link of ${item.title}`) }],
+  ],
+});
 
 const MENU: readonly MenuSection[] = [
   [

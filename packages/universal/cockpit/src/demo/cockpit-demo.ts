@@ -4,7 +4,9 @@ import type {
   AppHeaderElement,
   AppHeaderLink,
   CockpitTheme,
+  MenuSection,
   NavDensity,
+  NavGroup,
   NavTreeElement,
   NavTreeItem,
   StatusViewElement,
@@ -112,6 +114,35 @@ const TREE_GROUPS = Object.freeze([
   },
 ]);
 
+// A made-up menu of a row of the nav tree (an item or a folder): its items only log.
+const treeMenu = (title: string, write: (line: string) => void): readonly MenuSection[] => [
+  [
+    { id: 'open-new-tab', label: 'Open in a new tab', onSelect: () => write(`menu: open ${title} in a new tab`) },
+    { id: 'copy-link', label: 'Copy link', onSelect: () => write(`menu: copy the link of ${title}`) },
+  ],
+  [{ id: 'favorite', label: 'Add to favorites', onSelect: () => write(`menu: add ${title} to the favorites`) }],
+];
+
+// The folders with menus: those of the items, and each folder's (its icon kept).
+function treeGroupsWithMenus(write: (line: string) => void): readonly NavGroup[] {
+  const folders = new Map<string, Set<string>>();
+
+  for (const { group, subgroup } of TREE_ITEMS) {
+    if (group !== undefined && subgroup !== undefined) {
+      folders.set(group, (folders.get(group) ?? new Set()).add(subgroup));
+    }
+  }
+
+  return [...folders].map(([name, subgroups]) => ({
+    name,
+    subgroups: [...subgroups].map((subgroup) => ({
+      ...TREE_GROUPS.find((group) => group.name === name)?.subgroups.find((each) => each.name === subgroup),
+      name: subgroup,
+      menu: treeMenu(subgroup, write),
+    })),
+  }));
+}
+
 // The appearance picker's accents: a few of Mantine's colors.
 const APPEARANCE_ACCENTS: readonly AppearanceAccent[] = Object.freeze([
   { id: 'indigo', label: 'Indigo', color: '#4c6ef5' },
@@ -209,6 +240,7 @@ class CockpitDemo extends HTMLElement {
         <label class="ui-field"><input class="ui-checkbox" type="checkbox" name="collapsible"> Collapsible groups</label>
         <label class="ui-field"><input class="ui-checkbox" type="checkbox" name="marked" checked> Marked items</label>
         <label class="ui-field"><input class="ui-checkbox" type="checkbox" name="slots" checked> Top and bottom</label>
+        <label class="ui-field"><input class="ui-checkbox" type="checkbox" name="menus" checked> Menus</label>
         <label class="ui-field">Density
           <select class="ui-select" name="density">
             <option value="compact">Compact</option>
@@ -487,16 +519,17 @@ class CockpitDemo extends HTMLElement {
     const log = this.querySelector<HTMLOutputElement>('[data-tree-log]')!;
     const switches = this.querySelector<HTMLFormElement>('[data-tree-switches]')!;
 
-    tree.items = TREE_ITEMS;
-    tree.groups = TREE_GROUPS;
     tree.active = 'projects';
+    const write = (line: string) => {
+      log.textContent = `${line}\n${log.textContent ?? ''}`.split('\n').slice(0, 8).join('\n');
+    };
+
     tree.addEventListener('navigate', (event) => {
       const { id, href } = (event as CustomEvent<{ id: string; href: string }>).detail;
 
       event.preventDefault();
       tree.active = id;
-      log.textContent = `navigate ${href} (canceled: the router's)\n${log.textContent ?? ''}`.split('\n').slice(0, 8)
-        .join('\n');
+      write(`navigate ${href} (canceled: the router's)`);
     });
 
     const apply = () => {
@@ -506,6 +539,11 @@ class CockpitDemo extends HTMLElement {
       tree.collapsibleGroups = data.get('collapsible') !== null;
       tree.marked = data.get('marked') === null ? [] : ['tasks', 'invoices'];
       tree.density = String(data.get('density')) as NavDensity;
+      tree.items = data.get('menus') === null ? TREE_ITEMS : TREE_ITEMS.map((item) => ({
+        ...item,
+        menu: treeMenu(item.title, write),
+      }));
+      tree.groups = data.get('menus') === null ? TREE_GROUPS : treeGroupsWithMenus(write);
       tree.innerHTML = data.get('slots') === null
         ? ''
         : `<strong slot="top" class="cockpit-demo__tree-top">Acme Projects</strong>

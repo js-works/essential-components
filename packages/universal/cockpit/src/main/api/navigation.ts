@@ -1,3 +1,5 @@
+import type { MenuSection } from './menus.js';
+
 export type { NavGroup, NavItem, NavLayout, NavScheme, NavSubgroup };
 
 type NavItem = {
@@ -11,6 +13,9 @@ type NavItem = {
   // the sidebar, the start page), not in its group; `hidden`: nowhere (not in the search, nor on the start page), only
   // opened by its hash, `open()` or a link. Without: in its group.
   placement?: 'pinned' | 'hidden';
+  // Its menu in the trees of the navigation (the expanded sidebar, the bottom bar's sheet): a ⋯ button at the end of
+  // its row (shown on hover and focus), the right click, the ContextMenu key and Shift+F10.
+  menu?: readonly MenuSection[];
   element: string;
   attributes?: Readonly<Record<string, string>>;
   load?: () => Promise<unknown>;
@@ -24,6 +29,8 @@ type NavGroup = {
 type NavSubgroup = {
   name: string;
   icon?: string;
+  // Its menu in the trees of the navigation, like an item's.
+  menu?: readonly MenuSection[];
   // `pinned`: in the topbar and the rail an entry of its own after the pinned items (in the topbar a
   // dropdown of its items, in the rail its flyout button), not in its group. The expanded sidebar, the search and the
   // start page ignore it, like for items.

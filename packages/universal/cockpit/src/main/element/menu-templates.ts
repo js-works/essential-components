@@ -1,0 +1,105 @@
+import type { TemplateResult } from 'lit';
+import { html, nothing } from 'lit';
+import { ifDefined } from 'lit/directives/if-defined.js';
+import { unsafeHTML } from 'lit/directives/unsafe-html.js';
+
+import type { MenuItem, MenuSection } from '../index.js';
+import { checkIcon } from './icons.js';
+import type { Menu } from './menu.js';
+
+export { hasMenu, menuPopup, menuSections, sectionsOf, selectMenuItem };
+
+// The sections of a menu with their items, the empty ones left out.
+const sectionsOf = (sections: readonly MenuSection[]) =>
+  sections
+    .map((section) =>
+      ('items' in section ? section : { label: undefined, items: section }) as {
+        label?: string | undefined;
+        items: readonly MenuItem[];
+      }
+    )
+    .filter((section) => section.items.length > 0);
+
+// Whether a menu has any item (else it gets no button).
+const hasMenu = (sections: readonly MenuSection[] | undefined): sections is readonly MenuSection[] =>
+  sections !== undefined && sectionsOf(sections).length > 0;
+
+// The popup of a menu, for every element of the package: its positioner (a popover, placed by CSS anchor positioning,
+// `placement-styles.ts`; shown by the menu's `rendered()` while open) and the panel with the items (`content`), its
+// look by `className` (e.g. `menu-popup`, with an element's own modifiers). A list to choose from (a group select):
+// `listbox`, its positioner `select-positioner`.
+function menuPopup(menu: Menu, className: string, content: unknown, listbox = false): TemplateResult {
+  return html`<div
+    class=${listbox ? 'select-positioner' : 'menu-positioner'}
+    id=${menu.positionerId}
+    popover="manual"
+    data-placement=${menu.options.placement}
+    ?data-edge=${menu.options.edge !== undefined}
+    ?data-same-width=${menu.options.sameWidth === true}
+  >
+    <div
+      class=${className}
+      id=${menu.popupId}
+      role=${listbox ? 'listbox' : 'menu'}
+      tabindex="-1"
+      aria-labelledby=${menu.triggerId}
+      aria-activedescendant=${ifDefined(menu.highlighted === undefined ? undefined : menu.itemId(menu.highlighted))}
+      @keydown=${menu.onPopupKeyDown}
+      @pointermove=${menu.onPopupPointerMove}
+      @pointerleave=${menu.onPopupPointerLeave}
+      @click=${menu.onPopupClick}
+    >${content}</div>
+  </div>`;
+}
+
+// The sections of a menu, separated by lines, each with its label. An item with `checked` is a radio option: the check
+// (on the checked one) in a column of its own, then its icon (when it has one), then its label. The cockpit's and the
+// nav tree's (each styles the classes in its own stylesheet).
+function menuSections(menu: Menu, sections: readonly MenuSection[]): TemplateResult[] {
+  return sectionsOf(sections).flatMap((section, index) => [
+    ...(index > 0 ? [html`<div class="menu-separator" role="separator"></div>`] : []),
+    ...(section.label === undefined ? [] : [html`<div class="menu-group-label">${section.label}</div>`]),
+    ...section.items.map((item) => {
+      if (item.checked !== undefined) {
+        const checked = item.checked();
+
+        return html`<div
+          class="menu-item"
+          role="menuitemradio"
+          aria-checked=${checked}
+          id=${menu.itemId(item.id)}
+          data-value=${item.id}
+          ?data-highlighted=${menu.highlighted === item.id}
+          ?data-checked=${checked}
+        >
+          <span class="menu-icon menu-check" ?data-checked=${checked}>${checkIcon()}</span>
+          ${
+          item.icon === undefined
+            ? nothing
+            : html`<span class="menu-icon" aria-hidden="true">${unsafeHTML(item.icon)}</span>`
+        }
+          <span class="menu-label">${item.label}</span>
+        </div>`;
+      }
+
+      return html`<div
+        class="menu-item"
+        role="menuitem"
+        id=${menu.itemId(item.id)}
+        data-value=${item.id}
+        ?data-highlighted=${menu.highlighted === item.id}
+      >
+        <span class="menu-icon" aria-hidden="true">${item.icon === undefined ? nothing : unsafeHTML(item.icon)}</span>
+        <span class="menu-label">${item.label}</span>
+        ${item.shortcut === undefined ? nothing : html`<kbd class="key">${item.shortcut}</kbd>`}
+      </div>`;
+    }),
+  ]);
+}
+
+// The item `value` of a menu was chosen: its `onSelect`.
+function selectMenuItem(sections: readonly MenuSection[], value: string): void {
+  for (const section of sectionsOf(sections)) {
+    section.items.find((item) => item.id === value)?.onSelect?.();
+  }
+}

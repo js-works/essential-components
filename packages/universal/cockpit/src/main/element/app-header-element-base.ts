@@ -19,6 +19,7 @@ import { addAnchorName, removeAnchorName, TIP_ANCHOR } from './anchors.js';
 import { appHeaderStyles } from './app-header-styles.js';
 import { arrowLeftIcon, arrowRightIcon, checkIcon, chevronDownIcon, homeIcon } from './icons.js';
 import { Menu } from './menu.js';
+import { menuPopup } from './menu-templates.js';
 
 export { AppHeaderElementBase };
 
@@ -122,27 +123,10 @@ class AppHeaderElementBase extends LitElement implements AppHeaderElement {
 
   protected override updated(): void {
     for (const menu of [this.#switcherMenu, this.#modulesMenu]) {
-      this.#syncPopover(menu);
       menu.rendered();
     }
 
     this.#placeTip();
-  }
-
-  // A menu's positioner is a popover, in the top layer: above everything of the page (another sticky header, a frame
-  // that cuts its content), shown while the menu is open.
-  #syncPopover(menu: Menu): void {
-    const positioner = this.renderRoot.querySelector<HTMLElement>(`#${CSS.escape(menu.positionerId)}`);
-
-    if (positioner === null || positioner.matches(':popover-open') === menu.open) {
-      return;
-    }
-
-    if (menu.open) {
-      positioner.showPopover();
-    } else {
-      positioner.hidePopover();
-    }
   }
 
   // The `icon` markup, or an icon in the slot `icon`.
@@ -446,24 +430,9 @@ class AppHeaderElementBase extends LitElement implements AppHeaderElement {
   // A menu of links (the switcher, the modules): the current one checked; with `details`, each link's icon and
   // description.
   #menuPopup(menu: Menu, links: readonly AppHeaderLink[], current: string, details: boolean): TemplateResult {
-    return html`<div
-      class="menu-positioner"
-      id=${menu.positionerId}
-      data-placement=${menu.options.placement}
-      popover="manual"
-    >
-      <div
-        class="menu-popup"
-        id=${menu.popupId}
-        role="menu"
-        tabindex="-1"
-        aria-labelledby=${menu.triggerId}
-        aria-activedescendant=${ifDefined(menu.highlighted === undefined ? undefined : menu.itemId(menu.highlighted))}
-        @keydown=${menu.onPopupKeyDown}
-        @pointermove=${menu.onPopupPointerMove}
-        @pointerleave=${menu.onPopupPointerLeave}
-        @click=${menu.onPopupClick}
-      >${
+    return menuPopup(
+      menu,
+      'menu-popup',
       links.map((link) =>
         html`<div
           class="menu-item"
@@ -472,6 +441,7 @@ class AppHeaderElementBase extends LitElement implements AppHeaderElement {
           id=${menu.itemId(link.id)}
           data-value=${link.id}
           ?data-highlighted=${menu.highlighted === link.id}
+          ?data-checked=${link.id === current}
         >
           ${
           details
@@ -485,10 +455,9 @@ class AppHeaderElementBase extends LitElement implements AppHeaderElement {
             ? html`<span class="menu-text"><span class="menu-label">${link.label}</span><span class="menu-description">${link.description}</span></span>`
             : html`<span class="menu-label">${link.label}</span>`
         }
-          <span class="menu-check">${link.id === current ? checkIcon() : nothing}</span>
+          <span class="menu-check" ?data-checked=${link.id === current}>${checkIcon()}</span>
         </div>`
-      )
-    }</div>
-    </div>`;
+      ),
+    );
   }
 }

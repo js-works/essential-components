@@ -22,6 +22,7 @@ import {
   THEME_ACCENTS,
   USER,
   userMenu,
+  withItemMenu,
 } from './footer.js';
 import { DEMO_I18N } from './i18n.js';
 import { loginDemo } from './login.js';
@@ -89,7 +90,8 @@ Object.assign(
   {
     headline: set === 'few' ? 'My Office' : 'Acme Office',
     subheadline: set === 'few' ? 'Team workspace' : 'Acme Corporation · Headquarters',
-    items: SETS[set],
+    // Each app with a made-up menu in the sidebar's tree.
+    items: SETS[set].map(withItemMenu(cockpitElement)),
     // The 100 apps: icons for their groups, one group at a time (a select on top of the list).
     groups: set === 'many' ? GROUPS : [],
     groupDisplay: set === 'many' ? 'select' : 'sections',

@@ -180,4 +180,43 @@ describe('the cockpit element', () => {
       true,
     ]);
   });
+
+  it('the start page: a card with a menu has a ⋯ button; it and the right click open the menu', async () => {
+    const chosen: string[] = [];
+    const cockpit = await mount((element) => {
+      element.startPage = true;
+      element.items = ITEMS.map((item) =>
+        item.id === 'two'
+          ? { ...item, menu: [[{ id: 'pin', label: 'Pin', onSelect: () => chosen.push('pin') }]] }
+          : item
+      );
+    });
+
+    cockpit.close(cockpit.active);
+    await cockpit.updateComplete;
+
+    const root = cockpit.shadowRoot!;
+    const buttons = root.querySelectorAll<HTMLButtonElement>('.start-page-card-menu');
+    const items = () =>
+      [...root.querySelectorAll('.menu-popup--page .menu-item')].map((each) => each.textContent?.trim());
+
+    expect(root.querySelectorAll('.start-page-card')).toHaveLength(2);
+    expect(buttons).toHaveLength(1);
+    expect(buttons[0]!.getAttribute('aria-label')).toBe('Actions for Two');
+
+    buttons[0]!.click();
+    await cockpit.updateComplete;
+    expect(buttons[0]!.getAttribute('aria-expanded')).toBe('true');
+    root.querySelector<HTMLElement>('.menu-popup--page .menu-item')!.click();
+    await cockpit.updateComplete;
+    expect(chosen).toEqual(['pin']);
+    expect(buttons[0]!.getAttribute('aria-expanded')).toBe('false');
+
+    const card = buttons[0]!.parentElement!.querySelector<HTMLElement>('.start-page-card')!;
+
+    card.dispatchEvent(new MouseEvent('contextmenu', { button: 2, bubbles: true, cancelable: true }));
+    await cockpit.updateComplete;
+    expect(buttons[0]!.getAttribute('aria-expanded')).toBe('true');
+    expect(items()).toEqual(['Pin']);
+  });
 });

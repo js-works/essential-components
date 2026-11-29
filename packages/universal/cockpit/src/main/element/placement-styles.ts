@@ -3,8 +3,8 @@ import { MENU_ANCHOR, MENU_EDGE } from './anchors.js';
 export { MENU_PLACEMENT_STYLES };
 
 // Where a menu's positioner (`data-placement`, `data-edge`, `data-same-width`; `menu.ts`) lies: CSS anchor positioning,
-// no script. It follows its anchor by itself (a scroll, a resize). Part of the cockpit's and the app header's
-// stylesheets.
+// no script. It follows its anchor by itself (a scroll, a resize). Part of the stylesheets of the cockpit, the nav
+// tree and the app header.
 const MENU_PLACEMENT_STYLES = `
 [data-placement] {
   position: fixed;
@@ -20,6 +20,20 @@ const MENU_PLACEMENT_STYLES = `
   & > * {
     min-height: 0;
   }
+}
+
+/* A popover (the top layer, \`menuPopup()\`): without the browser's popover look (\`:where\`, so an element's own padding
+   wins); closed, not shown (the 'display' above would show it). */
+:where([data-placement][popover]) {
+  padding: 0;
+  border: 0;
+  overflow: visible;
+  background: none;
+  color: inherit;
+}
+
+[data-placement][popover]:not(:popover-open) {
+  display: none;
 }
 
 /* As wide as its anchor. */

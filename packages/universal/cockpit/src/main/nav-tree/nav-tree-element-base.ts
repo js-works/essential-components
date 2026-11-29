@@ -7,10 +7,12 @@ import type { Group } from '../core/groups.js';
 import { groupsOf, subgroupsOf } from '../core/groups.js';
 import { I18nController } from '../core/i18n-controller.js';
 import { textsOf } from '../core/texts.js';
-import { checkIcon, selectorIcon } from '../element/icons.js';
+import { checkIcon, dotsIcon, selectorIcon } from '../element/icons.js';
 import { Menu } from '../element/menu.js';
+import { hasMenu, menuPopup, menuSections, selectMenuItem } from '../element/menu-templates.js';
 import type {
   CockpitTheme,
+  MenuSection,
   NavDensity,
   NavGroup,
   NavTreeClassConfig,
@@ -71,6 +73,12 @@ class NavTreeElementBase extends LitElement implements NavTreeElement {
   // The group select's list (a `Menu` of the cockpit: a listbox, its keys, placed by CSS anchor positioning; its
   // positioner a popover, in the top layer).
   readonly #select: Menu;
+  readonly #id: string;
+  // The rows' menus (`menu` of an item or a folder), by `item:<id>` and `folder:<group>/<folder>`: made on first use
+  // and kept while their row is rendered, with the sections of the latest render.
+  readonly #rowMenus = new Map<string, { menu: Menu; sections: readonly MenuSection[] }>();
+  #renderedRows = new Set<string>();
+  #rowMenuCount = 0;
 
   constructor(config: NavTreeClassConfig) {
     super();
@@ -83,7 +91,8 @@ class NavTreeElementBase extends LitElement implements NavTreeElement {
     this.density = 'normal';
     this.theme = config.theme ?? {};
     this.#i18n = new I18nController(this, config.i18n);
-    this.#select = new Menu(this, `nav-tree${++instances}-group`, {
+    this.#id = `nav-tree${++instances}`;
+    this.#select = new Menu(this, `${this.#id}-group`, {
       placement: 'bottom-start',
       sameWidth: true,
       onSelect: () => {},
@@ -102,6 +111,10 @@ class NavTreeElementBase extends LitElement implements NavTreeElement {
   override disconnectedCallback(): void {
     super.disconnectedCallback();
     this.#select.close();
+
+    for (const { menu } of this.#rowMenus.values()) {
+      menu.close();
+    }
   }
 
   protected override createRenderRoot(): HTMLElement | DocumentFragment {
@@ -129,19 +142,17 @@ class NavTreeElementBase extends LitElement implements NavTreeElement {
     }
   }
 
-  // The select's popup is a popover: shown while the menu is open.
+  // The menus show their popups (`rendered()`); the menus of rows no longer rendered are dropped.
   protected override updated(): void {
-    const positioner = this.renderRoot.querySelector<HTMLElement>(`#${CSS.escape(this.#select.positionerId)}`);
-
-    if (positioner !== null && positioner.matches(':popover-open') !== this.#select.open) {
-      if (this.#select.open) {
-        positioner.showPopover();
-      } else {
-        positioner.hidePopover();
+    for (const [key, { menu }] of this.#rowMenus) {
+      if (!this.#renderedRows.has(key) && !menu.open) {
+        this.#rowMenus.delete(key);
       }
     }
 
-    this.#select.rendered();
+    for (const menu of [this.#select, ...[...this.#rowMenus.values()].map((entry) => entry.menu)]) {
+      menu.rendered();
+    }
   }
 
   #choose(group: string, render = true): void {
@@ -158,8 +169,83 @@ class NavTreeElementBase extends LitElement implements NavTreeElement {
     this.requestUpdate();
   }
 
-  #folderIcon(group: string, folder: string): string | undefined {
-    return this.groups.find((each) => each.name === group)?.subgroups?.find((each) => each.name === folder)?.icon;
+  #folder(group: string, folder: string) {
+    return this.groups.find((each) => each.name === group)?.subgroups?.find((each) => each.name === folder);
+  }
+
+  // The menu of a row, with this render's sections. Below the row, at its end; closed from the keyboard, the focus goes
+  // back to the row (its ⋯ button is no tab stop).
+  #rowMenu(key: string, sections: readonly MenuSection[]): Menu {
+    let entry = this.#rowMenus.get(key);
+
+    if (entry === undefined) {
+      const menu: Menu = new Menu(this, `${this.#id}-menu${++this.#rowMenuCount}`, {
+        placement: 'bottom-end',
+        anchor: '.row',
+        returnFocus: (trigger) => trigger.parentElement?.querySelector<HTMLElement>('.item, .subgroup-trigger') ?? null,
+        onSelect: (value) => {
+          selectMenuItem(this.#rowMenus.get(key)?.sections ?? [], value);
+          this.requestUpdate();
+        },
+      });
+
+      entry = { menu, sections };
+      this.#rowMenus.set(key, entry);
+    }
+
+    entry.sections = sections;
+    this.#renderedRows.add(key);
+
+    return entry.menu;
+  }
+
+  // A row with a menu: the link or the folder's toggle, and the ⋯ button that opens the menu. The right click, the
+  // ContextMenu key and Shift+F10 on the row open it too (from the keyboard at its first item).
+  #row(menu: Menu, title: string, content: TemplateResult): TemplateResult {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'ContextMenu' || (event.key === 'F10' && event.shiftKey)) {
+        event.preventDefault();
+        menu.show('first');
+      }
+    };
+    // From the keyboard the menu may be open already (its keydown came first).
+    const onContextMenu = (event: MouseEvent) => {
+      event.preventDefault();
+
+      if (!menu.open) {
+        menu.show(event.button === 2 ? undefined : 'first');
+      }
+    };
+
+    return html`<div class="row" @keydown=${onKeyDown} @contextmenu=${onContextMenu}>
+      ${content}
+      <button
+        type="button"
+        class="row-menu"
+        tabindex="-1"
+        aria-label=${textsOf(this.#i18n.adapter).actionsFor({ title })}
+        id=${menu.triggerId}
+        aria-haspopup="menu"
+        aria-expanded=${menu.open}
+        aria-controls=${menu.popupId}
+        data-state=${menu.open ? 'open' : 'closed'}
+        @click=${menu.toggle}
+        @keydown=${menu.onTriggerKeyDown}
+      >${dotsIcon()}</button>
+    </div>`;
+  }
+
+  // The popup of the open row menu (at most one is open).
+  #rowMenuPopup(): TemplateResult | typeof nothing {
+    const entry = [...this.#rowMenus.values()].find(({ menu }) => menu.open);
+
+    if (entry === undefined) {
+      return nothing;
+    }
+
+    const { menu, sections } = entry;
+
+    return menuPopup(menu, 'menu-popup', menuSections(menu, sections));
   }
 
   // A plain click (no modifier, the main button) fires `navigate`; canceled, the browser does not follow the link.
@@ -186,9 +272,9 @@ class NavTreeElementBase extends LitElement implements NavTreeElement {
       return;
     }
 
-    const targets = [...this.renderRoot.querySelectorAll<HTMLElement>('.item, button')].filter((target) =>
-      target.offsetParent !== null && target.closest('[inert]') === null
-    );
+    const targets = [...this.renderRoot.querySelectorAll<HTMLElement>('.item, button:not(.row-menu)')].filter((
+      target,
+    ) => target.offsetParent !== null && target.closest('[inert]') === null);
     const index = targets.indexOf(event.composedPath()[0] as HTMLElement);
     const next = ({
       ArrowDown: targets[index + 1],
@@ -215,9 +301,17 @@ class NavTreeElementBase extends LitElement implements NavTreeElement {
 
     const rtl = getComputedStyle(this).direction === 'rtl';
     const inward = (event.key === 'ArrowRight') !== rtl;
-    // The toggle of the group or folder around an element: the one before its items' box.
+    // The toggle of the group or folder around an element: the one before its items' box (in a row with a menu, that
+    // row's). A toggle's items' box: the one after it (after its row).
+    const toggleOf = (element: Element | null | undefined) =>
+      element?.classList.contains('row') ? element.querySelector<HTMLElement>('.subgroup-trigger') : element as
+        | HTMLElement
+        | null
+        | undefined;
     const parentToggle = (element: HTMLElement) =>
-      element.parentElement?.closest('.collapse')?.previousElementSibling as HTMLElement | null | undefined;
+      toggleOf(element.parentElement?.closest('.collapse')?.previousElementSibling);
+    const collapseOf = (toggle: HTMLElement) =>
+      (toggle.parentElement?.classList.contains('row') ? toggle.parentElement : toggle).nextElementSibling;
     const isToggle = target.matches('.group-trigger, .subgroup-trigger');
     let next: HTMLElement | null | undefined;
 
@@ -227,7 +321,7 @@ class NavTreeElementBase extends LitElement implements NavTreeElement {
       if (inward && !open) {
         target.click();
       } else if (inward) {
-        next = target.nextElementSibling?.querySelector<HTMLElement>('.item, button');
+        next = collapseOf(target)?.querySelector<HTMLElement>('.item, button:not(.row-menu)');
       } else if (open) {
         target.click();
       } else {
@@ -265,6 +359,8 @@ class NavTreeElementBase extends LitElement implements NavTreeElement {
   // The fixed parts (the slot `top`, the group select; the slot `bottom`) around the list, which scrolls when the host
   // gives the tree a height.
   protected override render(): TemplateResult {
+    this.#renderedRows = new Set();
+
     const { select, tree } = this.#content();
 
     return html`<div class="layout" @keydown=${this.#onKeyDown}>
@@ -272,7 +368,7 @@ class NavTreeElementBase extends LitElement implements NavTreeElement {
       ${select}
       <div class="scroll" ?data-embedded=${this.#embedded}>${tree}</div>
       <div class="bottom" ?hidden=${!this.#hasBottom}><slot name="bottom" @slotchange=${this.#slotChange}></slot></div>
-    </div>`;
+    </div>${this.#rowMenuPopup()}`;
   }
 
   #content(): { select: TemplateResult | typeof nothing; tree: TemplateResult } {
@@ -351,30 +447,15 @@ class NavTreeElementBase extends LitElement implements NavTreeElement {
         <span class="group-count">${chosen.items.length}</span>
         <span class="group-select-icon">${selectorIcon()}</span>
       </button>
-      <div
-        class="select-positioner"
-        id=${menu.positionerId}
-        popover="manual"
-        data-placement=${menu.options.placement}
-        data-same-width
-      >
-        <div
-          class="select-popup"
-          id=${menu.popupId}
-          role="listbox"
-          tabindex="-1"
-          aria-labelledby=${menu.triggerId}
-          aria-activedescendant=${ifDefined(menu.highlighted === undefined ? undefined : menu.itemId(menu.highlighted))}
-          @keydown=${menu.onPopupKeyDown}
-          @pointermove=${menu.onPopupPointerMove}
-          @pointerleave=${menu.onPopupPointerLeave}
-          @click=${menu.onPopupClick}
-        >
-          <div class="select-list">${
-      groups.map((group) => {
-        const selected = group.name === chosen.name;
+      ${
+      menuPopup(
+        menu,
+        'select-popup',
+        html`<div class="select-list">${
+          groups.map((group) => {
+            const selected = group.name === chosen.name;
 
-        return html`<div
+            return html`<div
               class="select-item"
               role="option"
               aria-selected=${selected}
@@ -386,10 +467,11 @@ class NavTreeElementBase extends LitElement implements NavTreeElement {
               <span class="select-item-text">${labelOf(group)}</span>
               <span class="select-item-count">${group.items.length}</span>
             </div>`;
-      })
-    }</div>
-        </div>
-      </div>
+          })
+        }</div>`,
+        true,
+      )
+    }
     `;
   }
 
@@ -402,10 +484,8 @@ class NavTreeElementBase extends LitElement implements NavTreeElement {
       ...subgroups.map((folder) => {
         const key = `${group.name}/${folder.name}`;
         const open = this.#choices.open[key] ?? true;
-        const icon = this.#folderIcon(group.name, folder.name);
-
-        return html`<li>
-          <button type="button" class="subgroup-trigger" aria-expanded=${open} @click=${() =>
+        const { icon, menu } = this.#folder(group.name, folder.name) ?? {};
+        const toggle = html`<button type="button" class="subgroup-trigger" aria-expanded=${open} @click=${() =>
           this.#setOpen(key, !open)}>
             ${chevron()}
             ${
@@ -413,7 +493,10 @@ class NavTreeElementBase extends LitElement implements NavTreeElement {
         }
             <span class="subgroup-name">${folder.name}</span>
             <span class="subgroup-count">${folder.items.length}</span>
-          </button>
+          </button>`;
+
+        return html`<li>
+          ${hasMenu(menu) ? this.#row(this.#rowMenu(`folder:${key}`, menu), folder.name, toggle) : toggle}
           ${
           collapse(
             open,
@@ -426,6 +509,12 @@ class NavTreeElementBase extends LitElement implements NavTreeElement {
   }
 
   #item(item: NavTreeItem): TemplateResult {
+    const link = this.#link(item);
+
+    return hasMenu(item.menu) ? this.#row(this.#rowMenu(`item:${item.id}`, item.menu), item.title, link) : link;
+  }
+
+  #link(item: NavTreeItem): TemplateResult {
     return html`<a
       class="item"
       href=${item.href}

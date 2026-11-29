@@ -1,0 +1,155 @@
+export type { MenuStyleValues };
+export { menuStyles };
+
+// The values of an element's menus, from its theme.
+type MenuStyleValues = {
+  background: string;
+  text: string;
+  muted: string;
+  divider: string;
+  hover: string;
+  shadow: string;
+  // The checked item, the checks, and the focus ring of the highlighted item (without `focusRing`).
+  accent: string;
+  focusRing?: string;
+  // The items' text, the icons (16 at 14) and the section labels (11 at 14).
+  fontSize: string;
+  iconSize: string;
+  labelSize: string;
+  // Without one, inherited.
+  fontFamily?: string;
+  ease: string;
+};
+
+// The look of the menus (`menuPopup()` and `menuSections()` of `menu-templates.ts`), the same in every element of the
+// package (the cockpit, the nav tree, the app header); an element adds its own variants after it. Placed by
+// `MENU_PLACEMENT_STYLES`.
+function menuStyles(v: MenuStyleValues): string {
+  return /* css */ `
+.menu-positioner,
+.select-positioner {
+  outline: none;
+}
+
+.menu-popup {
+  min-width: 200px;
+  padding: 4px;
+  overflow: auto;
+  overscroll-behavior: none;
+  border: 1px solid ${v.divider};
+  border-radius: 8px;
+  background: ${v.background};
+  color: ${v.text};
+  box-shadow: ${v.shadow};
+  ${v.fontFamily === undefined ? '' : `font-family: ${v.fontFamily};`}
+  outline: none;
+  transition: opacity 120ms, scale 120ms ${v.ease};
+
+  @starting-style {
+    opacity: 0;
+    scale: 0.97;
+  }
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 32px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: ${v.fontSize};
+  cursor: pointer;
+  outline: none;
+  -webkit-user-select: none;
+  user-select: none;
+
+  &[data-highlighted] {
+    background: ${v.hover};
+  }
+
+  &[data-checked] {
+    color: ${v.accent};
+    font-weight: 600;
+  }
+
+  .key {
+    margin-inline-start: auto;
+  }
+}
+
+/* The highlighted item from the keyboard: the popup has the focus (the item only aria-activedescendant); it matches
+   :focus-visible only after keyboard input, so the mouse keeps the plain highlight. */
+.menu-popup:focus-visible [data-highlighted] {
+  outline: 2px solid ${v.focusRing ?? v.accent};
+  outline-offset: -2px;
+}
+
+.menu-icon,
+.menu-check {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+
+  svg {
+    width: 1em;
+    height: 1em;
+    font-size: ${v.iconSize};
+  }
+}
+
+.menu-icon {
+  color: ${v.muted};
+}
+
+/* The check of a choice: only on the checked one (the space stays, so the labels stay aligned). */
+.menu-check {
+  color: ${v.accent};
+
+  &:not([data-checked]) svg {
+    visibility: hidden;
+  }
+
+  svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.25;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
+/* A radio item's icon after its check: a bit closer to it than to the label. */
+.menu-check + .menu-icon {
+  margin-inline-start: -4px;
+}
+
+.menu-label {
+  flex: 1;
+  white-space: nowrap;
+}
+
+.menu-group-label {
+  padding: 6px 8px 4px;
+  color: ${v.muted};
+  font-size: ${v.labelSize};
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.menu-separator {
+  height: 1px;
+  margin: 4px 6px;
+  background: ${v.divider};
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-popup {
+    transition: none;
+  }
+}
+`;
+}

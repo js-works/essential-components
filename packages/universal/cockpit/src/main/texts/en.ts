@@ -15,6 +15,7 @@ const EN = {
   searchNoResults: () => 'Nothing matches your search.',
   recent: () => 'Recent',
   navTreeOther: () => 'Other',
+  actionsFor: ({ title }: { title: string }) => `Actions for ${title}`,
   general: () => 'General',
   sidebarCollapse: () => 'Collapse sidebar',
   sidebarResize: () => 'Resize sidebar',

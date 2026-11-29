@@ -18,19 +18,22 @@ type MenuOptions = {
   sameWidth?: boolean;
   // A list to choose from (the group select): the value of the chosen item, highlighted when it opens.
   selected?: () => string | undefined;
+  // Where the focus goes back to, if not to the trigger (e.g. the row of a nav tree, whose ⋯ button is no tab stop).
+  returnFocus?: (trigger: HTMLElement) => HTMLElement | null;
   onSelect: (value: string) => void;
 };
 
-// A menu (or a list to choose from, like the group select): a trigger button and a popup with items. Our own code
-// (2026-10-08; Zag.js before). The element renders them with the ids and attributes below; the menu keeps the state
+// A menu (or a list to choose from, like the group select): a trigger button and a popup with items. Our own code.
+// The element renders them with the ids and attributes below; the menu keeps the state
 // (open, the highlighted item), handles the keys, the pointer and a click outside, and names the anchors of the popup
 // (CSS anchor positioning places it: `placement-styles.ts`).
 //
 // - The trigger (`id=${menu.triggerId}`): a click toggles it (from the keyboard, Enter or Space: at the first item);
 //   Down opens it at the first item, Up at the last.
-// - The positioner (`id=${menu.positionerId}`, hidden while closed): `data-placement=${menu.options.placement}`,
-//   `?data-edge=${menu.options.edge !== undefined}`, `?data-same-width=${menu.options.sameWidth === true}`; placed by
-//   CSS at the trigger (or `anchor`), its panel at most as high as the room on its side (a panel that scrolls shrinks).
+// - The positioner (`id=${menu.positionerId}`, `popover="manual"`, shown by `rendered()` while open):
+//   `data-placement=${menu.options.placement}`, `?data-edge=${menu.options.edge !== undefined}`,
+//   `?data-same-width=${menu.options.sameWidth === true}`; placed by CSS at the trigger (or `anchor`), its panel at most
+//   as high as the room on its side (a panel that scrolls shrinks). `menuPopup()` (`menu-templates.ts`) writes it.
 // - The popup (`id=${menu.popupId}`, its first child): has the focus while open, the highlighted item by
 //   `aria-activedescendant`. Up and Down (Home, End) move, typing jumps to an item by its first letters, Enter or Space
 //   choose, Escape and Tab close it (the focus back on the trigger), so does a pointer down outside.
@@ -73,10 +76,10 @@ class Menu {
       return;
     }
 
-    const values = this.#values();
+    const pick = (values: string[]) =>
+      this.options.selected?.() ?? (at === 'first' ? values[0] : at === 'last' ? values.at(-1) : undefined);
 
-    this.highlighted = this.options.selected?.()
-      ?? (at === 'first' ? values[0] : at === 'last' ? values.at(-1) : undefined);
+    this.highlighted = pick(this.#values());
     this.open = true;
     this.#nameAnchors(trigger);
     document.addEventListener('pointerdown', this.#onPointerDownOutside, true);
@@ -84,6 +87,11 @@ class Menu {
 
     void this.#host.updateComplete.then(() => {
       if (this.open) {
+        // A popup rendered only while open (a nav tree's row menu) has its items only now.
+        if (this.highlighted === undefined && at !== undefined) {
+          this.#highlight(pick(this.#values()), false);
+        }
+
         this.#popup()?.focus({ preventScroll: true });
       }
     });
@@ -108,7 +116,9 @@ class Menu {
     this.#host.requestUpdate();
 
     if (focusTrigger) {
-      this.#trigger()?.focus();
+      const trigger = this.#trigger();
+
+      (trigger === null ? null : this.options.returnFocus?.(trigger) ?? trigger)?.focus();
     }
   }
 
@@ -118,9 +128,21 @@ class Menu {
   }
 
   // After each render of the element: open, but its trigger is gone or another one (e.g. another layout): it closes.
+  // Its positioner is a popover (the top layer: above everything of the page, also a frame that cuts its content),
+  // shown while it is open.
   rendered(): void {
     if (this.open && this.#placedAt !== undefined && this.#trigger() !== this.#placedAt) {
       this.close();
+    }
+
+    const positioner = this.#find(this.positionerId);
+
+    if (positioner !== null && positioner.matches(':popover-open') !== this.open) {
+      if (this.open) {
+        positioner.showPopover();
+      } else {
+        positioner.hidePopover();
+      }
     }
   }
 

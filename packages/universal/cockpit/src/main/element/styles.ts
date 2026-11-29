@@ -1,6 +1,7 @@
 import type { CockpitTheme } from '../index.js';
 import { accentOf, DEFAULT_COCKPIT_THEME, withoutUndefined } from '../themes/default-cockpit-theme.js';
 import { TIP_ANCHOR } from './anchors.js';
+import { menuStyles } from './menu-styles.js';
 import { MENU_PLACEMENT_STYLES } from './placement-styles.js';
 import { overlayScrollbarStyles } from './scrollbar-styles.js';
 
@@ -560,9 +561,7 @@ ${overlayScrollbarStyles('.nav', v.divider)}
 
 /* Placed by MENU_PLACEMENT_STYLES; 4px between it and its trigger. */
 .select-positioner {
-  z-index: 1000;
   padding: 4px 0;
-  outline: none;
 }
 
 .select-popup {
@@ -826,66 +825,30 @@ ${overlayScrollbarStyles('.nav', v.divider)}
 /* The menus' placing (CSS anchor positioning; the anchor names by menu.ts). */
 ${MENU_PLACEMENT_STYLES}
 
-.menu-positioner {
-  z-index: 1000;
-  outline: none;
-}
+${
+    menuStyles({
+      background: v.field,
+      text: v.text,
+      muted: v.muted,
+      divider: v.divider,
+      hover: v.hover,
+      shadow: v.shadow,
+      accent: v.accent,
+      fontSize: v.small,
+      iconSize: `calc(${v.fontSize} * 16 / 14)`,
+      labelSize: `calc(${v.fontSize} * 11 / 14)`,
+      fontFamily: v.fontFamily,
+      ease: v.ease,
+    })
+  }
 
+/* The cockpit's menus: in the navigation's colors (dark by default). */
 .menu-popup {
   color-scheme: dark;
+  min-width: 208px;
 
   :host([nav-scheme='page']) & {
     color-scheme: inherit;
-  }
-  min-width: 208px;
-  padding: 4px;
-  border: 1px solid ${v.divider};
-  border-radius: 8px;
-  background: ${v.field};
-  color: ${v.text};
-  box-shadow: ${v.shadow};
-  font-family: ${v.fontFamily};
-  outline: none;
-  transition: opacity 120ms, scale 120ms ${v.ease};
-
-  @starting-style {
-    opacity: 0;
-    scale: 0.97;
-  }
-}
-
-.menu-item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 32px;
-  padding: 4px 8px;
-  border-radius: 6px;
-  font-size: ${v.small};
-  cursor: pointer;
-  outline: none;
-  -webkit-user-select: none;
-  user-select: none;
-
-  &[data-highlighted] {
-    background: ${v.hover};
-  }
-
-  .key {
-    margin-left: auto;
-  }
-}
-
-.menu-icon {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 16px;
-  height: 16px;
-  color: ${v.muted};
-
-  svg {
-    font-size: calc(${v.fontSize} * 16 / 14);
   }
 }
 
@@ -894,14 +857,9 @@ ${MENU_PLACEMENT_STYLES}
   color: ${v.accent};
 }
 
-.menu-label {
-  flex: 1;
-  white-space: nowrap;
-}
-
 /* A menu of the footer in the rail: a plain panel that touches the sidebar, like the groups' flyouts (square corners,
    a line between them, the sidebar's colors), but only as high as its entries. */
-.menu-popup[data-flush] {
+.menu-popup.menu-popup--flush {
   padding: 6px;
   border: 0;
   border-left: 1px solid ${v.divider};
@@ -926,7 +884,7 @@ ${MENU_PLACEMENT_STYLES}
 }
 
 /* With the sidebar expanded: a sheet on top of the footer, as wide as the sidebar (the line on top, the shadow upwards). */
-.menu-popup[data-sheet] {
+.menu-popup.menu-popup--sheet {
   border-top: 1px solid ${v.divider};
   border-left: 0;
   box-shadow: 0 -8px 24px rgb(0 0 0 / 18%);
@@ -942,7 +900,7 @@ ${MENU_PLACEMENT_STYLES}
 
 /* A menu of the topbar: a plain panel like the sidebar's (square corners, the sidebar's colors and text size), its top
    touching its line (a line between them), the shadow downwards. */
-.menu-popup[data-drop] {
+.menu-popup.menu-popup--drop {
   padding: 6px;
   border: 0;
   border-top: 1px solid ${v.divider};
@@ -1032,38 +990,6 @@ ${MENU_PLACEMENT_STYLES}
   min-width: 176px;
 }
 
-.menu-group-label {
-  padding: 6px 8px 4px;
-  color: ${v.muted};
-  font-size: calc(${v.fontSize} * 11 / 14);
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-/* The check of a choice: only on the chosen one (the space stays, so the labels stay aligned). */
-/* A radio item's icon after its check: a bit closer to it than to the label. */
-.menu-check + .menu-icon {
-  margin-inline-start: -4px;
-}
-
-.menu-check {
-  color: ${v.accent};
-
-  &:not([data-checked]) svg {
-    visibility: hidden;
-  }
-
-  .icon {
-    stroke-width: 2.25;
-  }
-}
-
-.menu-item[data-checked] {
-  color: ${v.accent};
-  font-weight: 600;
-}
-
 /* The flyout of a group in the rail: a panel at its button, touching the sidebar (square corners, a line between them),
    in its colors, only as high as its content; its apps by subgroup; long ones scroll. */
 .flyout {
@@ -1145,16 +1071,8 @@ ${MENU_PLACEMENT_STYLES}
   }
 }
 
-.menu-separator {
-  height: 1px;
-  margin: 4px 6px;
-  background: ${v.divider};
-}
-
-/* The highlighted item of a menu, from the keyboard (2026-10-08, the user's wish): the focus ring of the other buttons
-   (e.g. the two-pane menus' items). The popup has the focus (the item only aria-activedescendant); it matches
-   :focus-visible only after keyboard input, so the mouse keeps the plain highlight. */
-:is(.menu-popup, .flyout, .select-popup):focus-visible [data-highlighted] {
+/* The highlighted item of the flyouts and the group select, from the keyboard: like the menus' (\`menuStyles()\`). */
+:is(.flyout, .select-popup):focus-visible [data-highlighted] {
   outline: 2px solid ${v.accent};
   outline-offset: -2px;
 }
@@ -1501,7 +1419,9 @@ ${MENU_PLACEMENT_STYLES}
   cursor: pointer;
   transition: border-color 120ms, box-shadow 120ms;
 
-  &:hover {
+  /* Also while the pointer is on its menu's button, which lies over it. */
+  &:hover,
+  .start-page-cell:hover > & {
     border-color: color-mix(in srgb, ${v.accent} 45%, ${v.divider});
     box-shadow: ${v.shadow};
   }
@@ -1549,8 +1469,64 @@ ${MENU_PLACEMENT_STYLES}
   -webkit-line-clamp: 2;
 }
 
+/* A card with a menu: its ⋯ button in the top right corner, over room the card keeps for it; shown on hover, with the
+   focus in the card and while open, always without hover (a touch screen). */
+.start-page-cell {
+  position: relative;
+
+  &[data-menu] .start-page-card {
+    padding-inline-end: 40px;
+  }
+}
+
+.start-page-card-menu {
+  position: absolute;
+  top: 10px;
+  inset-inline-end: 10px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: ${v.buttonRadius};
+  background: transparent;
+  color: ${v.muted};
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 120ms;
+
+  &:hover,
+  &[data-state='open'] {
+    background: color-mix(in srgb, ${v.text} 9%, transparent);
+    color: ${v.text};
+  }
+
+  .start-page-cell:hover > &,
+  .start-page-cell:focus-within > &,
+  &[data-state='open'] {
+    opacity: 1;
+  }
+
+  @media (hover: none) {
+    opacity: 1;
+  }
+
+  .icon {
+    font-size: calc(${v.fontSize} * 16 / 14);
+    stroke: currentColor;
+    stroke-width: 2;
+  }
+}
+
+/* A menu of the start page: in the page's scheme (the others are the navigation's, dark by default). */
+.menu-popup.menu-popup--page {
+  color-scheme: inherit;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .start-page-search,
+  .start-page-card-menu,
   .start-page-card {
     transition: none;
   }

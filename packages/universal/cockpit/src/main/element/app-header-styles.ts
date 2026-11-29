@@ -1,6 +1,7 @@
 import type { CockpitTheme } from '../index.js';
 import { accentOf, DEFAULT_COCKPIT_THEME, withoutUndefined } from '../themes/default-cockpit-theme.js';
 import { TIP_ANCHOR } from './anchors.js';
+import { menuStyles } from './menu-styles.js';
 import { MENU_PLACEMENT_STYLES } from './placement-styles.js';
 
 export { appHeaderStyles };
@@ -265,77 +266,35 @@ a {
   }
 }
 
-/* The menus: the switcher's and the narrow modules menu. Placed by MENU_PLACEMENT_STYLES (below); a popover, so the
-   browser's popover look is taken off. 4px between it and its trigger. */
+/* The menus: the switcher's and the narrow modules menu. Popovers (the top layer), placed by MENU_PLACEMENT_STYLES;
+   4px between them and their trigger. */
 ${MENU_PLACEMENT_STYLES}
+
+${
+    menuStyles({
+      background: v.menuBackgroundColor,
+      text: v.textColor,
+      muted: v.menuDescriptionTextColor,
+      divider: v.dividerColor,
+      hover: v.tabHoverBackgroundColor,
+      shadow: v.menuBoxShadow,
+      accent: v.tabActiveTextColor,
+      focusRing: v.focusRingColor,
+      fontSize: v.fontSize,
+      iconSize: size(16),
+      labelSize: size(11),
+      fontFamily: v.fontFamily,
+      ease: 'cubic-bezier(0.2, 0, 0, 1)',
+    })
+  }
 
 .menu-positioner {
   padding: 4px 0;
-  border: 0;
-  overflow: visible;
-  background: none;
-
-  /* MENU_PLACEMENT_STYLES sets its 'display', which would show it closed. */
-  &:not(:popover-open) {
-    display: none;
-  }
 }
 
-.menu-popup {
-  min-width: 200px;
-  padding: 4px;
-  overflow: auto;
-  overscroll-behavior: none;
-  border: 1px solid ${v.dividerColor};
-  border-radius: 6px;
-  background: ${v.menuBackgroundColor};
-  color: ${v.textColor};
-  box-shadow: ${v.menuBoxShadow};
-  font-family: ${v.fontFamily};
-  font-size: ${v.fontSize};
-  outline: none;
-}
-
-.menu-item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 32px;
-  padding: 4px 8px;
-  border-radius: 4px;
-  cursor: pointer;
-
-  &[data-highlighted] {
-    background: ${v.tabHoverBackgroundColor};
-  }
-
-  &[aria-checked='true'] {
-    color: ${v.tabActiveTextColor};
-  }
-}
-
-.menu-popup:focus-visible .menu-item[data-highlighted] {
-  outline: 2px solid ${v.focusRingColor};
-  outline-offset: -2px;
-}
-
+/* The switcher's icons: the accent. */
 .menu-icon {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 16px;
   color: ${v.tabActiveTextColor};
-  font-size: ${size(16)};
-
-  svg {
-    width: 1em;
-    height: 1em;
-  }
-}
-
-.menu-label {
-  flex: 1;
-  white-space: nowrap;
 }
 
 /* An entry with a description: the label and below it the description (two lines at most, muted); the icon and the
@@ -370,16 +329,6 @@ ${MENU_PLACEMENT_STYLES}
   white-space: normal;
 }
 
-.menu-check {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 16px;
-
-  .icon {
-    font-size: ${size(16)};
-  }
-}
 
 /* Below its target, else above it; moved into the window at its edges. */
 .tooltip {

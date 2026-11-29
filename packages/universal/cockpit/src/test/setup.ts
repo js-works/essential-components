@@ -26,3 +26,7 @@ globalThis.ResizeObserver ??= class {
   unobserve(): void {}
   disconnect(): void {}
 };
+
+// jsdom has no popovers (the nav tree's and the app header's popups): shown and hidden without effect.
+HTMLElement.prototype.showPopover ??= function showPopover(): void {};
+HTMLElement.prototype.hidePopover ??= function hidePopover(): void {};

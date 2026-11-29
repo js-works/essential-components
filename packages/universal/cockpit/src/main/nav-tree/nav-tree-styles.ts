@@ -1,3 +1,4 @@
+import { menuStyles } from '../element/menu-styles.js';
 import { MENU_PLACEMENT_STYLES } from '../element/placement-styles.js';
 import { overlayScrollbarStyles } from '../element/scrollbar-styles.js';
 import type { CockpitTheme } from '../index.js';
@@ -408,20 +409,29 @@ ${overlayScrollbarStyles('.scroll', v.divider)}
   }
 }
 
-/* Its list: a popover (the top layer), placed by CSS anchor positioning below the select, as wide as it. */
+/* Its list and the rows' menus: popovers (the top layer), placed by CSS anchor positioning (the list below the select,
+   as wide as it; a row's menu below the row, at its end); 4px between them and their anchor. */
 ${MENU_PLACEMENT_STYLES}
 
-.select-positioner {
-  padding: 4px 0;
-  border: 0;
-  overflow: visible;
-  background: none;
-  color: inherit;
-
-  /* MENU_PLACEMENT_STYLES sets its 'display', which would show it closed. */
-  &:not(:popover-open) {
-    display: none;
+${
+    menuStyles({
+      background: v.field,
+      text: v.text,
+      muted: v.muted,
+      divider: v.divider,
+      hover: v.hover,
+      shadow: v.shadow,
+      accent: v.accent,
+      fontSize: size(14),
+      iconSize: size(16),
+      labelSize: size(11),
+      ease: v.ease,
+    })
   }
+
+.select-positioner,
+.menu-positioner {
+  padding: 4px 0;
 }
 
 .select-popup {
@@ -506,6 +516,79 @@ ${MENU_PLACEMENT_STYLES}
   font-weight: 400;
 }
 
+/* A row with a menu (an item's, a folder's): its ⋯ button at the end, over the row's room kept for it; shown on hover,
+   with the focus in the row and while its menu is open, always without hover (a touch screen). */
+.row {
+  position: relative;
+
+  & > .item,
+  & > .subgroup-trigger {
+    padding-inline-end: 32px;
+  }
+
+  /* Its ⋯ button lies over it: the row keeps its hover. */
+  &:hover > :is(.item, .subgroup-trigger) {
+    background: ${v.hover};
+  }
+}
+
+.row-menu {
+  position: absolute;
+  top: 50%;
+  inset-inline-end: 4px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: ${v.muted};
+  cursor: pointer;
+  opacity: 0;
+  translate: 0 -50%;
+  transition: opacity 120ms;
+
+  &:hover,
+  &[data-state='open'] {
+    background: color-mix(in srgb, ${v.text} 9%, transparent);
+    color: ${v.text};
+  }
+
+  .row:hover > &,
+  .row:focus-within > &,
+  &[data-state='open'] {
+    opacity: 1;
+  }
+
+  @media (hover: none) {
+    opacity: 1;
+  }
+
+  svg {
+    font-size: ${size(16)};
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
+/* A shortcut in a row's menu (MenuItem.shortcut). */
+.key {
+  flex: none;
+  margin-inline-start: auto;
+  padding: 1px 5px;
+  border: 1px solid ${v.divider};
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  color: ${v.muted};
+  font-family: inherit;
+  font-size: ${size(11)};
+}
+
 /* The density: the rows and the gaps a bit closer or a bit wider. */
 :host([density='compact']) {
   .item {
@@ -560,6 +643,7 @@ ${MENU_PLACEMENT_STYLES}
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .row-menu,
   .item,
   .chevron,
   .collapse {

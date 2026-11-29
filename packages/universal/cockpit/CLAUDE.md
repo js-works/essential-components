@@ -66,14 +66,21 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   of the cockpit, shown through the default slot (`<main><slot></slot></main>`): mini-apps put their CSS globally
   (e.g. into `document.head`), which would not reach into a shadow root. The cockpit replaces that child itself on
   navigation (`load()`, then the element from `NavItem.element`). Named slots for the host's parts (`logo`,
-  `sidebar-end`, `banner`). The popups are rendered inside the shadow root, positioned `fixed`.
+  `sidebar-end`, `banner`). The popups are rendered inside the shadow root; the menus' are popovers (the top layer).
 - The menus: `Menu` (`src/main/element/menu.ts`), one per key (`#menu(key, options)` of the element, made on first use and
   kept), with the options of the latest render (`placement`, `anchor`, `sameWidth`, `gutter`, `selected`,
   `onSelect`). The menu keeps its state (`open`, `highlighted`); the templates write its parts out, no spreading: the
   trigger (`id=${menu.triggerId}`, `aria-haspopup`, `aria-expanded`, `aria-controls`, `data-state`,
-  `@click=${menu.toggle}`, `@keydown=${menu.onTriggerKeyDown}`), the popup (`#menuPopup()`: a positioner and the
-  panel, `role="menu"` or `listbox`) and each item (`role`, `id=${menu.itemId(value)}`, `data-value`,
-  `?data-highlighted`).
+  `@click=${menu.toggle}`, `@keydown=${menu.onTriggerKeyDown}`), the popup and each item (`role`,
+  `id=${menu.itemId(value)}`, `data-value`, `?data-highlighted`).
+  - One menu for every element of the package (the cockpit, the nav tree, the app header): the behavior `Menu`, the
+    popup `menuPopup()` and the items of `MenuSection`s `menuSections()` (`element/menu-templates.ts`), the look
+    `menuStyles(values)` (`element/menu-styles.ts`, each element's values from its theme; its own variants after it:
+    the cockpit's `menu-popup--drop`, `--flush`, `--sheet`, `--page`, by `#menuPopup()`'s flags). The positioner is a
+    popover (`popover="manual"`, the top layer: above a frame that cuts its content, a sticky header, the banner),
+    shown and hidden by the menu itself after each render (`rendered()`); `placement-styles.ts` takes the browser's
+    popover look off. The app header draws its own items (links with descriptions, the check at the end) in the same
+    classes. Not a `Menu`: the two-pane menus (`panel…`), the search and the sheet (`<dialog>`s), the tooltips.
   - Keys: on the trigger Down opens at the first item, Up at the last, Enter or Space (a click from the keyboard) at
     the first; in the popup (it has the focus, the highlighted item by `aria-activedescendant`) Up and Down (they wrap
     around), Home, End, typing (the first letters, within half a second), Enter or Space choose, Escape and Tab close
@@ -105,8 +112,8 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   CSS at its target (the anchor name `--tip-anchor`; on the other side when there is no room, moved into the window at
   its edges); not on a button whose menu is open (`data-state="open"`). A popover (`popover="manual"`), so it shows
   above an open dialog too (the top layer).
-- Closed popups are `hidden` (forced by `[hidden] { display: none !important }`); open animations by
-  `@starting-style` (none on closing, except the search in the sidebar layout, see there).
+- Closed popups are `hidden` (forced by `[hidden] { display: none !important }`), closed menus not `:popover-open`;
+  open animations by `@starting-style` (none on closing, except the search in the sidebar layout, see there).
 - The name: package `@local/cockpit`, `createCockpitClass()` (clear rather than charming: not `tidy-cockpit`, nor
   `app-shell`, Mantine's `AppShell`). The element's tag is the host's choice (a hyphen needed); the root page and the
   package's demo register `<app-cockpit>`.
@@ -134,7 +141,8 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   group has no icon).
 - `NavItem`: `id` (the first hash segment), `title`, `description?` (search, sidebar tooltip), `icon?` (SVG markup,
   drawn in `currentColor`, the accent color; without one: no icon, only in the rail its initials), `group?`,
-  `subgroup?` (the second level inside its group), `element` (the tag), `attributes?` (set on the element), `load?`
+  `subgroup?` (the second level inside its group), `menu?` (its row's menu in the trees, see "The nav tree"; a folder's
+  in `groups[].subgroups[].menu`), `element` (the tag), `attributes?` (set on the element), `load?`
   (e.g. an `import()` that defines the element).
 - `placement?: 'pinned' | 'hidden'` (one field, not two flags: "pinned and hidden" would make no sense): where the item
   is in the navigation; without it, in its group.
@@ -189,7 +197,10 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   subgroups of all groups, a group's apps without a subgroup as "General"; a folder's name small and uppercase with its
   icon), in a grid (at least 240px a card): the icon on a light accent ground (initials in a frame without one), the
   title (the running dot with the taskbar), the description (two lines at most); hovered: an accent border and the
-  shadow. No greeting. The logo (all layouts) is a button that opens it (only a pointer, no tooltip); it does not toggle
+  shadow. A card of an item with a `menu`: a ⋯ button in its top right corner (`actionsFor`, also its tooltip), over
+  room the card keeps for it, shown like a tree row's (hover, focus, open; always without hover), no tab stop; the right
+  click, the ContextMenu key and Shift+F10 on the card open it too, from the keyboard at its first item, the focus back
+  on the card. Its popup in the page's scheme (`#menuPopup(…, { page: true })`, `menu-popup--page`), not the navigation's. No greeting. The logo (all layouts) is a button that opens it (only a pointer, no tooltip); it does not toggle
   the sidebar then (the footer's toggle does).
   - The filter hides the cards that do not match (the search panel's matching, `search()`: every word in the title,
     description, group or subgroup; the cards keep their order, no ranking), and the folders without a match;
@@ -531,9 +542,9 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   `createCockpitClass` and `createAppHeaderClass`, the same for every element of the class; its `onChange`
   re-renders). `textsOf` (`core/texts.ts`) asks `translate(namespace, key, params)`; `null` (or no adapter): the English
   text, formatted in the adapter's locale (`en-US` without one; the page's language is never read). Params: `items`
-  (`{ count }`, the English plural by `count === 1`), `taskbarClose` (`{ title }`), `headerBackTo`, `headerForwardTo` (`{ page }`).
+  (`{ count }`, the English plural by `count === 1`), `taskbarClose` and `actionsFor` (`{ title }`), `headerBackTo`, `headerForwardTo` (`{ page }`).
   - The keys (`i18n.md`: a library's keys flat camelCase, no dots): the cockpit's general ones without a prefix
-    (`loading`, `retry`, `items`, `group`), the cockpit's areas and the other parts with theirs, like the theme's keys:
+    (`loading`, `retry`, `items`, `group`, `actionsFor`), the cockpit's areas and the other parts with theirs, like the theme's keys:
     `search…` (with the panel's key hints `searchHintOpen`, `…Move`, `…Close`), `sidebar…`, `taskbar…`, `navTree…`,
     `header…` (the app header), `login…`, `statusView…`.
     The taskbar gets the cockpit's texts as a property (`texts`).
@@ -673,7 +684,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   end, `action`), `dismissible` (a close button, labeled `systemBannerDismiss`, "Dismiss": a cancelable `dismiss`; not
   canceled, the banner hides itself, `hidden`; remembering it is the host's).
 - In the cockpit: its slot `banner` (`.banners`, a flex column above `.mount`: as wide as the cockpit, above the
-  sidebar, the topbar and the app; the dialogs and popups placed in `.mount` do not cover it). Several stack.
+  sidebar, the topbar and the app; the dialogs placed in `.mount` do not cover it; the menus, in the top layer, may). Several stack.
 - The demos: the package's cockpit shows one (`index.html`, a warning: "Demo environment"); the tab "System banner"
   of `src/demo/cockpit-demo.ts` (switches for the tone, the button and the close button; a dismissed one comes back
   after a second; a log of the events).
@@ -797,6 +808,17 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   (`interpolate-size`: only Chrome and Edge animate it).
 - Up and Down (Home, End) move between its links and toggles; at an end the key is left to the host (the cockpit
   goes on to its next tree).
+- The rows' menus: `menu` of an item (`NavTreeItem`) or a folder (`groups[].subgroups[].menu`), sections of
+  `MenuItem`s like the cockpit's other menus (`element/menu-templates.ts`, shared with the cockpit: labels, checks,
+  icons, shortcuts). No menu for the group headings. A row with one (`.row`) has a ⋯ button at its end (`dotsIcon()`, Tabler's `dots`; the footer's kebab ⋮ is
+  `dotsVerticalIcon()`) (its label
+  `actionsFor`, "Actions for {title}"), over room the row keeps for it: shown on hover, with the focus in the row and
+  while its menu is open, always without hover (`@media (hover: none)`); no tab stop (one per row would be too many).
+  The right click, the ContextMenu key and Shift+F10 on the row open it too (from the keyboard at its first item).
+  A `Menu` per row (`item:<id>`, `folder:<group>/<folder>`, dropped with its row), placed below the row at its end
+  (`bottom-end`, the anchor the row), its popup the package's menu (`menuPopup()`, `menuStyles()`);
+  closed from the keyboard, the focus goes back to the row (`returnFocus` of `Menu`). The arrow keys skip the ⋯
+  buttons.
 - Right and Left as in a tree (the WAI-ARIA tree pattern; in a right-to-left page the other way round, by the
   element's computed `direction`): on a closed group or folder Right opens it, Left goes to its parent's toggle; on an
   open one Right goes to its first item, Left closes it; on an item Left goes to its group's or folder's toggle. Enter
@@ -812,7 +834,8 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   area (`overflow: visible`): the cockpit's sidebar scrolls, and a scroll area that cannot scroll, with
   `overscroll-behavior: none`, would keep the wheel from it (the sidebar scrolled only over its scrollbar).
 - In the cockpit: the expanded sidebar and the bottom bar's sheet (the rail keeps its own icons and flyouts). Items
-  `href: '#<id>'`; `navigate` canceled, `open(id)`. "Recent" is a tree of its own (its items in one group named
+  `href: '#<id>'`, their `menu` that of the `NavItem` (the folders' from the cockpit's `groups`; the topbar, the rail
+  and the search show no row menus, the start page has its own on the cards); `navigate` canceled, `open(id)`. "Recent" is a tree of its own (its items in one group named
   "Recent", without their folders); with the cockpit's own group select (`groupDisplay` `select`), a tree of the chosen
   group's items (without their group); to be replaced by the tree's `group-display="select"`. `collapsible-groups` with
   more than `FEW` items (unless `collapsibleGroups` is `never`), `marked` the open items (with the taskbar), its icons
@@ -822,10 +845,13 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   (one without a group, two groups, folders with and without an icon) in a sidebar-like frame (260px wide, 420px
   high, so the list scrolls; a title in `top`, a link in `bottom`, switchable), a made-up
   router (`navigate` canceled, the item becomes the active one), switches for `group-display`, `collapsible-groups`,
-  `marked` and `density`, a log of the events.
+  `marked`, `density` and the menus (every item and folder a made-up one, its items logged), a log of the events.
+  Both cockpit demos give every app a made-up menu (`withItemMenu()` of `src/demo/footer.ts`: Open, Close, "Copy link"
+  only logs).
 - Tests: `src/test/nav-tree/nav-tree-element.test.ts` (headings, folders, order, tooltip, active, marked, `navigate` and
   modified clicks, folders opened and closed (nothing remembered), collapsible groups and "Other", the group select
-  following the active item, the slots `top` and `bottom`).
+  following the active item, the slots `top` and `bottom`, the rows' menus: the button, the right click and the
+  ContextMenu key, `onSelect`, the focus back, the arrow keys). `src/test/setup.ts` stubs the popovers for jsdom.
 
 ## Layout and commands
 
@@ -835,7 +861,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   customer's copy too, the condition is ignored and `dist/` counts.
 - Three trees in `src/` (`general.md`): `main/`, `demo/`, `test/`.
 - `src/main/api/`: the types (by topic); `src/main/element/`: the custom element (`cockpit-element-base.ts`, `CockpitElementBase`, Lit: shadow root,
-  light-DOM apps, routing, the whole UI; `create-cockpit-class.ts`), `menu.ts` (the menus), `icons.ts`, its CSS
+  light-DOM apps, routing, the whole UI; `create-cockpit-class.ts`), `menu.ts` (the menus; `menu-templates.ts`, `menu-styles.ts`: their popup, items and look, for every element), `icons.ts`, its CSS
   (`styles.ts`); the taskbar (`taskbar-element.ts`, `taskbar-styles.ts`); `src/main/nav-tree/`: the nav tree (`create-nav-tree-class.ts`, `nav-tree-element-base.ts`,
   `nav-tree-styles.ts`, `nav-tree-tag.ts`); `src/main/login/`: the login (`create-login-class.ts`, `login-element-base.ts`, `login-styles.ts`);
   `src/main/status-view/`: the status view (`create-status-view-class.ts`, `status-view-element-base.ts`,

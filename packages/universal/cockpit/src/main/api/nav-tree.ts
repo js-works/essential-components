@@ -1,5 +1,6 @@
 import type { NavDensity } from './base.js';
 import type { I18nAdapter } from './i18n.js';
+import type { MenuSection } from './menus.js';
 import type { NavGroup } from './navigation.js';
 import type { CockpitTheme } from './theme.js';
 
@@ -26,6 +27,9 @@ type NavTreeItem = {
   // The folder inside its group (collapsible, with a count); without one, the group's items without a folder come
   // first.
   subgroup?: string;
+  // Its menu: a ⋯ button at the end of its row (shown on hover and focus, always on a touch screen), the right click,
+  // the ContextMenu key and Shift+F10. Without one (or without items), none.
+  menu?: readonly MenuSection[];
 };
 
 type NavTreeClassConfig = {
@@ -58,7 +62,7 @@ type NavTreeNavigateDetail = { id: string; href: string };
 // (a new tab).
 type NavTreeElement = HTMLElement & {
   items: readonly NavTreeItem[];
-  // The icons of the folders: `groups[].subgroups[].icon` (by the items' `group` and `subgroup`).
+  // The folders' icons and menus: `groups[].subgroups[].icon` and `menu` (by the items' `group` and `subgroup`).
   groups: readonly NavGroup[];
   // The id of the active item (`aria-current`), `''` for none; the attribute `active`.
   active: string;

@@ -2,7 +2,7 @@
 import './ui/ui.css';
 import './demo.css';
 
-import type { CockpitElement, MenuSection } from '@local/cockpit';
+import type { CockpitElement, MenuSection, NavItem } from '@local/cockpit';
 import { createCockpitClass, createThemeMenu, routeByHash } from '@local/cockpit';
 
 import {
@@ -15,6 +15,7 @@ import {
   THEME_ACCENTS,
   USER,
   userMenu,
+  withItemMenu,
 } from '../packages/universal/cockpit/src/demo/footer.js';
 import { DEMO_I18N } from '../packages/universal/cockpit/src/demo/i18n.js';
 import { loginDemo } from '../packages/universal/cockpit/src/demo/login.js';
@@ -165,7 +166,8 @@ Object.assign(
     // A made-up signed-in user, with their menu (from the cockpit's own demo).
     user: USER,
     userMenu: userMenu(() => signOut()),
-    items: [
+    // Each app with a made-up menu in the sidebar's tree (`withItemMenu` of the cockpit's demo).
+    items: ([
       {
         id: 'human-resources',
         title: 'Human Resources',
@@ -345,7 +347,7 @@ Object.assign(
         },
         load: planned,
       },
-    ],
+    ] satisfies NavItem[]).map(withItemMenu(cockpitElement)),
   } satisfies Partial<CockpitElement>,
 );
 
