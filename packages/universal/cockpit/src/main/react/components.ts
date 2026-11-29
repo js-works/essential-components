@@ -1,6 +1,4 @@
 import type {
-  AppearancePickerComponentConfig,
-  AppearancePickerProps,
   AppHeaderComponentConfig,
   AppHeaderProps,
   CockpitComponentConfig,
@@ -17,7 +15,6 @@ import type {
 import { defineComponent } from './define-component.js';
 
 export {
-  createAppearancePickerComponent,
   createAppHeaderComponent,
   createCockpitComponent,
   createLoginComponent,
@@ -29,18 +26,6 @@ export {
 // The React components of the package's elements, one factory per element class (`createNavTreeClass` …), with the
 // same config, its `i18n` a hook (`useI18n`). Each call makes a component of its own (a class of its own, under an
 // internal tag); the call has no side effect.
-
-function createAppearancePickerComponent(config: AppearancePickerComponentConfig = {}) {
-  const { useI18n, ...classConfig } = config;
-
-  return defineComponent<AppearancePickerProps>({
-    name: 'appearance-picker',
-    createClass: (client) => client.createAppearancePickerClass(classConfig),
-    properties: { scheme: 'system', accents: [], accent: '' },
-    events: { onChange: 'change' },
-    slots: {},
-  }, useI18n);
-}
 
 function createNavTreeComponent(config: NavTreeComponentConfig = {}) {
   const { useI18n, ...classConfig } = config;

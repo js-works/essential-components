@@ -1,4 +1,3 @@
-import { createAppearancePickerClass } from './appearance-picker/create-appearance-picker-class.js';
 import { createAppHeaderClass } from './element/create-app-header-class.js';
 import { createCockpitClass } from './element/create-cockpit-class.js';
 import { createLoginClass } from './login/create-login-class.js';
@@ -9,7 +8,6 @@ import { createSystemBannerClass } from './system-banner/create-system-banner-cl
 import { createThemeMenu } from './theme-menu/create-theme-menu.js';
 import { createCockpitTheme, createMantineCockpitTheme } from './themes/index.js';
 
-export type * from './api/appearance-picker.js';
 export type * from './api/base.js';
 export type * from './api/header.js';
 export type * from './api/i18n.js';
@@ -23,7 +21,6 @@ export type * from './api/texts.js';
 export type * from './api/theme.js';
 export type * from './api/theme-menu.js';
 export {
-  createAppearancePickerClass,
   createAppHeaderClass,
   createCockpitClass,
   createCockpitTheme,

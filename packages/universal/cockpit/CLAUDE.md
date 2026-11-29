@@ -34,9 +34,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   `NavTreeNavigateDetail`), `login.ts` (the login's: `LoginElement`, `LoginClass`,
   `LoginClassConfig`, `LoginProvider`), `status-view.ts` (`StatusViewElement`, `StatusViewClass`,
   `StatusViewClassConfig`, `StatusViewKind`, `StatusViewLayout`), `system-banner.ts` (`SystemBannerElement`,
-  `SystemBannerClass`, `SystemBannerClassConfig`, `SystemBannerTone`), `appearance-picker.ts`
-  (`AppearancePickerElement`, `AppearancePickerClass`, `AppearancePickerClassConfig`, `AppearanceScheme`,
-  `AppearanceAccent`), `theme-menu.ts` (`ThemeMenu`, `ThemeMenuOptions`, `ThemeMenuValue`,
+  `SystemBannerClass`, `SystemBannerClassConfig`, `SystemBannerTone`), `theme-menu.ts` (`ThemeMenu`, `ThemeMenuOptions`, `ThemeMenuValue`,
   `ThemeMenuScheme`, `ThemeMenuAccent`), the React entry's in `src/main/react/api/`, `texts.ts` (`CockpitTextKey`, `CockpitParams`, read from the English texts), `i18n.ts`
   (`I18nAdapter`, `TextParams`: a verbatim copy of those in `frontend/i18n.md`).
   `src/main/index.ts` exports them flat (`typescript.md`): `import type { NavItem } from '@local/cockpit'`. The demos'
@@ -752,39 +750,12 @@ This repository's rules for it (see the root's `CLAUDE.md`):
 - Tests: `src/test/theme-menu/create-theme-menu.test.ts` (the sections, the start, a choice (nothing stored), a value
   not offered, `set()`, the labels through the adapter).
 
-## The appearance picker
-
-- `createAppearancePickerClass({ theme?, i18n? })`, `AppearancePickerElement` (suggested `<app-appearance-picker>`;
-  not "theme picker": in this package a theme is the `CockpitTheme` object, which it does not pick), in
-  `src/main/appearance-picker/`, in the main entry: the user's choice of the look, for a settings page or a popover
-  (standalone; a cockpit footer action that opens an element as its panel would be a change of the cockpit: later).
-- Only what every part of an app can follow: the color scheme, and the accent when the host can apply it (`accents`).
-  No density: most UI libraries have none, so the cockpit would change and the apps not.
-- `scheme` (reflected; `AppearanceScheme`): `light`, `system` (the default), `dark`, in this order (from light to dark,
-  the system's in the middle); an invalid attribute is the default, an invalid value a `RangeError`. `accents`
-  (`AppearanceAccent`: `{ id, label, color }`, `color` any CSS color; `[]`: no accent section), `accent` (the chosen
-  `id`; `''` or an unknown id: none).
-- It applies nothing: a choice updates `scheme` or `accent`, then fires `change` (an `Event`, bubbling, like an
-  input's; only on a change); the host applies them (`<html data-scheme>`, the cockpit's `theme`, the apps' accent).
-- Its look: two labeled sections, no background of its own. The schemes a segmented control (a track, the chosen one
-  raised on it, its icon in the accent; Tabler's `sun`, `device-desktop`, `moon`), the accents round swatches (their
-  color an inline style, a value only known at run time; the chosen one with a ring in the text color and a check).
-  Each a radio group with one tab stop (the chosen one, else the first swatch); the arrow keys (Home, End) choose
-  within it, wrapping around. A swatch's name: its `label` (`aria-label`, `title`). Touch: 44px and 40px targets.
-- Texts: `appearancePickerScheme`, `appearancePickerLight`, `appearancePickerSystem`, `appearancePickerDark`,
-  `appearancePickerAccent`.
-- The demo: the tab "Appearance" of `src/demo/cockpit-demo.ts`: the picker (six of Mantine's colors) beside a preview
-  that follows it (its `color-scheme`, a nav tree's `theme`, a button's color), a log of the events.
-- Tests: `src/test/appearance-picker/appearance-picker-element.test.ts` (the order and the default, a click and
-  `change`, the keys, the swatches, the attribute, the adapter).
-
 ## The React components
 
 - The entry `@local/cockpit/react` (`src/main/react/`, an add-on: removable in one piece; React an optional peer
   dependency, `>=19`): one factory per element class, with the class's config and the i18n as a hook (`useI18n`,
   `i18n.md`): `createNavTreeComponent`, `createStatusViewComponent`, `createLoginComponent`,
-  `createAppHeaderComponent`, `createCockpitComponent`, `createSystemBannerComponent` (`onAction`, `onDismiss`),
-  `createAppearancePickerComponent` (`onChange`). Its types in `src/main/react/api/` (`NavTreeProps`,
+  `createAppHeaderComponent`, `createCockpitComponent`, `createSystemBannerComponent` (`onAction`, `onDismiss`). Its types in `src/main/react/api/` (`NavTreeProps`,
   `NavTreeComponentConfig`, …, `CockpitCommonProps`); the entry also exports the main entry's types.
 - One generic wrapper (`define-component.tsx`, `defineComponent(spec, useI18n)`), each factory a spec
   (`components.ts`): the props set as properties (only the changed ones; a missing prop is the element's default,
@@ -896,7 +867,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   (`styles.ts`); the taskbar (`taskbar-element.ts`, `taskbar-styles.ts`); `src/main/nav-tree/`: the nav tree (`create-nav-tree-class.ts`, `nav-tree-element-base.ts`,
   `nav-tree-styles.ts`, `nav-tree-tag.ts`); `src/main/login/`: the login (`create-login-class.ts`, `login-element-base.ts`, `login-styles.ts`);
   `src/main/status-view/`: the status view (`create-status-view-class.ts`, `status-view-element-base.ts`,
-  `status-view-styles.ts`); `src/main/system-banner/`: the system banner; `src/main/appearance-picker/`: the appearance picker; `src/main/theme-menu/`: the theme
+  `status-view-styles.ts`); `src/main/system-banner/`: the system banner; `src/main/theme-menu/`: the theme
   menu; `src/main/react/`: the React components (see there); `src/main/screen/screen-styles.ts`: the CSS they share;
   `src/main/core/`: groups (`groupsOf`, `subgroupsOf`: the groups and folders of the navigation), search, texts, the
   elements' i18n adapter (`i18n-controller.ts`); `src/main/texts/en.ts`: the English texts; `locales/`: the ICU
@@ -911,8 +882,8 @@ This repository's rules for it (see the root's `CLAUDE.md`):
 - `src/demo/cockpit-demo.ts` (`CockpitDemo`, light DOM, exported, not registered; its CSS `cockpit-demo.css`): the root
   page's "Cockpit" (Internals › Components). The app header twice (the default look, an own theme) with a made-up router
   (its own list of paths), switches (the switcher, its descriptions, the width) and a log of the events; a second tab
-  the nav tree (see "The nav tree"), a third the status view, a fourth the system banner, a fifth the appearance picker,
-  a sixth the React components; a seventh says where the cockpit is (the page itself, with `routeByHash()`: a second one
+  the nav tree (see "The nav tree"), a third the status view, a fourth the system banner, a fifth
+  the React components; a sixth says where the cockpit is (the page itself, with `routeByHash()`: a second one
   in it would share the URL's hash).
 - `npm run typecheck`, `npm run build` (library mode; Lit stays outside), `npm run format`.
 - `npm test` (Vitest, in jsdom; `src/test/setup.ts` adds what jsdom lacks: `adoptedStyleSheets`).
