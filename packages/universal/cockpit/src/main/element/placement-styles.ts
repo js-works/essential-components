@@ -1,4 +1,4 @@
-import { MENU_ANCHOR, MENU_EDGE } from './anchors.js';
+import { MENU_ANCHOR, MENU_CHILD_ANCHOR, MENU_EDGE } from './anchors.js';
 
 export { MENU_PLACEMENT_STYLES };
 
@@ -84,6 +84,16 @@ const MENU_PLACEMENT_STYLES = `
 [data-placement^='right'] {
   max-height: 100dvh;
   position-try-fallbacks: flip-block;
+}
+
+/* A child menu (an item's menu in a dropdown or a flyout, \`data-child\`): at its item, on its right, else on its
+   left. */
+[data-placement][data-child] {
+  position-anchor: ${MENU_CHILD_ANCHOR};
+}
+
+[data-placement^='right'][data-child] {
+  position-try-fallbacks: flip-inline, flip-block, flip-block flip-inline;
 }
 
 /* Its left at the edge (the sidebar's right one), not at its anchor's. */

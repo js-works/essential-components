@@ -81,6 +81,8 @@ This repository's rules for it (see the root's `CLAUDE.md`):
     shown and hidden by the menu itself after each render (`rendered()`); `placement-styles.ts` takes the browser's
     popover look off. The app header draws its own items (links with descriptions, the check at the end) in the same
     classes. Not a `Menu`: the two-pane menus (`panel…`), the search and the sheet (`<dialog>`s), the tooltips.
+  - A child menu (`parent`): the menu of an item of another menu (see "item's `menu`" below); the parent keeps it
+    (`#child`): closing the parent closes it, a pointer down in it is inside the parent.
   - Keys: on the trigger Down opens at the first item, Up at the last, Enter or Space (a click from the keyboard) at
     the first; in the popup (it has the focus, the highlighted item by `aria-activedescendant`) Up and Down (they wrap
     around), Home, End, typing (the first letters, within half a second), Enter or Space choose, Escape and Tab close
@@ -197,7 +199,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   subgroups of all groups, a group's apps without a subgroup as "General"; a folder's name small and uppercase with its
   icon), in a grid (at least 240px a card): the icon on a light accent ground (initials in a frame without one), the
   title (the running dot with the taskbar), the description (two lines at most); hovered: an accent border and the
-  shadow. A card of an item with a `menu`: a ⋯ button in its top right corner (`actionsFor`, also its tooltip), over
+  shadow. A card of an item with a `menu`: a ⋯ button in its top right corner (`actionsFor` its label, no tooltip), over
   room the card keeps for it, shown like a tree row's (hover, focus, open; always without hover), no tab stop; the right
   click, the ContextMenu key and Shift+F10 on the card open it too, from the keyboard at its first item, the focus back
   on the card. Its popup in the page's scheme (`#menuPopup(…, { page: true })`, `menu-popup--page`), not the navigation's. No greeting. The logo (all layouts) is a button that opens it (only a pointer, no tooltip); it does not toggle
@@ -286,6 +288,36 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   groups. Above `MANY` (30) items the rail would be too long: only the recent items and the open one (the search finds
   the rest).
 - Up and Down (Home, End) move between the buttons of the sidebar.
+- An item's `menu` (sections of `MenuItem`s), where it is shown: in the trees (the expanded sidebar, the bottom bar's
+  sheet; the nav tree's row menus, the folders' too), on the start page's cards and in the topbar (below), through
+  `#itemMenu(place, item, …)` (a `Menu` by `<place>:<id>`), `#itemMenuButton()` (the ⋯ button, `item-menu-button`:
+  `actionsFor` its label, no tooltip (the ⋯ says enough); no tab stop; shown on hover, with the focus in the item and while open, always
+  without hover), `#onItemMenuKey()` and `#onItemContextMenu()` (the ContextMenu key, Shift+F10, from the keyboard at
+  its first item; the right click). Closed from the keyboard, the focus goes back to the item. Not in the search.
+  - Inside a menu (the line's dropdowns, "More", the rail's flyouts): a child menu (`#childMenu`, `MenuOptions.parent`)
+    at the item, on its right (else its left; its own anchor name, `--menu-child-anchor`, `data-child`). Its trigger
+    the ⋯ at the item's end (`#childMenuButton`, `menu-item-menu`: a `span`, no button inside a menu item; shown on
+    hover, on the highlighted item and while open; its click does not choose the item, which still opens the app);
+    Right (the ContextMenu key, Shift+F10) on the highlighted item opens it at its first item (the parent's
+    `openChild`), Left and Escape close it, the focus back on the parent. While it is open the parent stays open (a
+    pointer down in it counts as inside the parent); a choice closes both. Its popup after the parent's, not inside it
+    (its clicks and keys would reach the parent). Its look, and that of a two-pane menu's item menu: the navigation's
+    (`menu-popup--nested`: square corners, a full line around it, the sidebar's colors and text size), like its
+    parent; the tree rows' and the cards' menus stay rounded. At the side of its item, never on the other side
+    (logical keywords: mirrored in a right-to-left page): on its right, its first entry level with the item (moved up
+    by its padding and line, 7px); opened upwards, its last entry level with it; else below its ⋯, else above it,
+    flush with the ⋯'s edge, 4px apart (the anchor name `--menu-trigger`, which a menu gives its trigger when it opens
+    at another element), covering the parent's entries meanwhile (`--menu-nested-…` position tries). The tree rows' and the cards' menus stay below their ⋯. Not a submenu arrow (▸): the item itself is an action (it opens the
+    app), and the right click alone is not discoverable.
+  - The topbar: an item of a two-pane menu has the ⋯ button at the end of its title's line (`panel-row`,
+    `panel-item-menu`), its menu on the right of the row, like a child menu; the popup lies inside the panel, so
+    the panel stays open (a pointer down there is inside, the focus stays in the topbar), Escape closes the item's menu
+    first (`#onShortcut` skips an Escape a menu has handled), then the panel. A pinned tab: the ⋯ at the tab's end
+    (`tab-menu`), in room the tab keeps for it (`data-menu`, so the tabs keep their widths and the title stays whole),
+    shown on hover and with the focus in it, always on a touch screen. Weighed: the ⋯ only on the open tab (the
+    others' menus only by the right click), the ⋯ over the title's end, faded out, without room. The trigger: that button; the anchor the tab's `li`, the focus back on the
+    tab; the right click and the keys on the tab too; a click on the tab still opens the item and closes the menu. The
+    menu a dropdown of the line (`menu-popup--drop`, at `.top-line`).
 - With `nav="side"`, the cockpit uses only the left column: no top bar; the right side is the open app alone. The
   host's parts: the `logo` slot (replaces the default logo: four filled squares, two of them lighter, in the accent
   color on no background) and the `sidebar-end` slot (at the bottom of the sidebar, above the footer, e.g. global
@@ -834,8 +866,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   area (`overflow: visible`): the cockpit's sidebar scrolls, and a scroll area that cannot scroll, with
   `overscroll-behavior: none`, would keep the wheel from it (the sidebar scrolled only over its scrollbar).
 - In the cockpit: the expanded sidebar and the bottom bar's sheet (the rail keeps its own icons and flyouts). Items
-  `href: '#<id>'`, their `menu` that of the `NavItem` (the folders' from the cockpit's `groups`; the topbar, the rail
-  and the search show no row menus, the start page has its own on the cards); `navigate` canceled, `open(id)`. "Recent" is a tree of its own (its items in one group named
+  `href: '#<id>'`, their `menu` that of the `NavItem` (the folders' from the cockpit's `groups`); `navigate` canceled, `open(id)`. "Recent" is a tree of its own (its items in one group named
   "Recent", without their folders); with the cockpit's own group select (`groupDisplay` `select`), a tree of the chosen
   group's items (without their group); to be replaced by the tree's `group-display="select"`. `collapsible-groups` with
   more than `FEW` items (unless `collapsibleGroups` is `never`), `marked` the open items (with the taskbar), its icons

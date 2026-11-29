@@ -1,6 +1,6 @@
 import type { CockpitTheme } from '../index.js';
 import { accentOf, DEFAULT_COCKPIT_THEME, withoutUndefined } from '../themes/default-cockpit-theme.js';
-import { TIP_ANCHOR } from './anchors.js';
+import { MENU_TRIGGER, TIP_ANCHOR } from './anchors.js';
 import { menuStyles } from './menu-styles.js';
 import { MENU_PLACEMENT_STYLES } from './placement-styles.js';
 import { overlayScrollbarStyles } from './scrollbar-styles.js';
@@ -925,6 +925,54 @@ ${
   }
 }
 
+/* A menu opened inside the topbar's or the rail's menus (an item's: in a dropdown, "More", a flyout, a two-pane menu):
+   their look (square corners, the sidebar's colors and text size), a full line around it (it floats, it does not hang
+   from the line). */
+.menu-popup.menu-popup--nested {
+  padding: 6px;
+  border-radius: 0;
+  background: ${v.sidebar};
+  box-shadow: 0 8px 24px rgb(0 0 0 / 18%);
+
+  .menu-item {
+    font-size: ${v.sidebarFontSize};
+  }
+
+  .menu-item[data-highlighted] {
+    background: color-mix(in srgb, ${v.text} 9%, transparent);
+  }
+}
+
+/* A nested menu at the side of its item, never on the other side (logical: on the left in a right-to-left page): on
+   its right, its first entry level with the item (moved up by its padding and line); opened upwards, its last entry
+   level with it; else below its ⋯ (its trigger), else above it, flush with the ⋯'s edge, 4px apart. */
+.menu-positioner[data-placement='right-start']:has(> .menu-popup--nested) {
+  position-area: span-block-end inline-end;
+  margin: 0;
+  margin-block-start: -7px;
+  position-try-fallbacks: --menu-nested-up, --menu-nested-below, --menu-nested-above;
+}
+
+@position-try --menu-nested-up {
+  position-area: span-block-start inline-end;
+  margin: 0;
+  margin-block-end: -7px;
+}
+
+@position-try --menu-nested-below {
+  position-anchor: ${MENU_TRIGGER};
+  position-area: block-end span-inline-start;
+  margin: 0;
+  margin-block-start: 4px;
+}
+
+@position-try --menu-nested-above {
+  position-anchor: ${MENU_TRIGGER};
+  position-area: block-start span-inline-start;
+  margin: 0;
+  margin-block-end: 4px;
+}
+
 /* The app switcher (nav="top-switcher"): the open app as a dropdown button in the top line; its panel is the search
    panel, below the line at the button, a plain panel like the topbar's menus. */
 .top-line .switcher {
@@ -1469,24 +1517,12 @@ ${
   -webkit-line-clamp: 2;
 }
 
-/* A card with a menu: its ⋯ button in the top right corner, over room the card keeps for it; shown on hover, with the
-   focus in the card and while open, always without hover (a touch screen). */
-.start-page-cell {
-  position: relative;
-
-  &[data-menu] .start-page-card {
-    padding-inline-end: 40px;
-  }
-}
-
-.start-page-card-menu {
+/* The ⋯ button of an item's menu (a card of the start page, an item of a two-pane menu), over room its item keeps for
+   it; shown on hover, with the focus in the item and while open, always without hover (a touch screen). */
+.item-menu-button {
   position: absolute;
-  top: 10px;
-  inset-inline-end: 10px;
   display: grid;
   place-items: center;
-  width: 28px;
-  height: 28px;
   padding: 0;
   border: 0;
   border-radius: ${v.buttonRadius};
@@ -1502,8 +1538,8 @@ ${
     color: ${v.text};
   }
 
-  .start-page-cell:hover > &,
-  .start-page-cell:focus-within > &,
+  :is(.start-page-cell, .panel-row):is(:hover, :focus-within) > &,
+  :is(.menu-item, .flyout-item):is(:hover, [data-highlighted]) > &,
   &[data-state='open'] {
     opacity: 1;
   }
@@ -1519,6 +1555,84 @@ ${
   }
 }
 
+.start-page-cell {
+  position: relative;
+
+  &[data-menu] .start-page-card {
+    padding-inline-end: 40px;
+  }
+}
+
+.start-page-card-menu {
+  top: 10px;
+  inset-inline-end: 10px;
+  width: 28px;
+  height: 28px;
+}
+
+/* An item inside a menu (a dropdown, "More", a flyout): the ⋯ at its end, in the row (its child menu opens on the
+   right). */
+.menu-item-menu {
+  position: static;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin-inline: auto -4px;
+}
+
+/* A tab of the line with a menu: the ⋯ at its end, in room the tab keeps for it; shown on hover and with the focus in
+   it, always on a touch screen. */
+.line-list > li:has(> .tab-menu) {
+  position: relative;
+
+  /* The ⋯ lies over the tab: the tab keeps its hover. */
+  &:hover > .tab {
+    background: ${v.hover};
+    color: ${v.text};
+  }
+
+  &:is(:focus-within, :has(> .tab-menu[data-state='open'])) > .tab-menu {
+    opacity: 1;
+  }
+
+  &:hover > .tab-menu {
+    opacity: 1;
+  }
+}
+
+.tab-menu {
+  top: 50%;
+  inset-inline-end: 4px;
+  width: 24px;
+  height: 24px;
+  translate: 0 -50%;
+}
+
+.top-line .tab[data-menu] {
+  padding-inline-end: 30px;
+}
+
+/* An item of a two-pane menu: the button at its title's line. */
+.panel-row {
+  position: relative;
+
+  &[data-menu] .panel-item {
+    padding-inline-end: 36px;
+  }
+
+  /* Its ⋯ button lies over it: the row keeps its hover (the open item keeps its own ground). */
+  &[data-menu]:hover .panel-item:not([aria-current='page']) {
+    background: color-mix(in srgb, ${v.text} 9%, transparent);
+  }
+}
+
+.panel-item-menu {
+  top: 6px;
+  inset-inline-end: 6px;
+  width: 24px;
+  height: 24px;
+}
+
 /* A menu of the start page: in the page's scheme (the others are the navigation's, dark by default). */
 .menu-popup.menu-popup--page {
   color-scheme: inherit;
@@ -1526,7 +1640,7 @@ ${
 
 @media (prefers-reduced-motion: reduce) {
   .start-page-search,
-  .start-page-card-menu,
+  .item-menu-button,
   .start-page-card {
     transition: none;
   }

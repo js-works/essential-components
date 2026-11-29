@@ -1,6 +1,6 @@
 import type { LitElement } from 'lit';
 
-import { addAnchorName, MENU_ANCHOR, MENU_EDGE, removeAnchorName } from './anchors.js';
+import { addAnchorName, MENU_ANCHOR, MENU_CHILD_ANCHOR, MENU_EDGE, MENU_TRIGGER, removeAnchorName } from './anchors.js';
 
 export type { MenuOptions, MenuPlacement };
 export { Menu };
@@ -20,6 +20,13 @@ type MenuOptions = {
   selected?: () => string | undefined;
   // Where the focus goes back to, if not to the trigger (e.g. the row of a nav tree, whose ⋯ button is no tab stop).
   returnFocus?: (trigger: HTMLElement) => HTMLElement | null;
+  // A child menu: the menu of an item of `parent` (its trigger inside that item). While it is open, the parent stays
+  // open (a pointer down in it is inside the parent too); closing the parent closes it; Left (and Escape) close it,
+  // the focus back on the parent's popup.
+  parent?: Menu;
+  // In a parent: Right (or the ContextMenu key, Shift+F10) on the highlighted item opens its child menu, if it has one
+  // (`true`: it was opened).
+  openChild?: (value: string) => boolean;
   onSelect: (value: string) => void;
 };
 
@@ -54,6 +61,8 @@ class Menu {
   #placedAt: Element | undefined;
   #named: [ElementCSSInlineStyle, string][] = [];
   #typed = '';
+  // The open child menu (`MenuOptions.parent`).
+  #child: Menu | undefined;
   #typedAt = 0;
 
   constructor(host: LitElement, id: string, options: MenuOptions) {
@@ -81,6 +90,17 @@ class Menu {
 
     this.highlighted = pick(this.#values());
     this.open = true;
+
+    const parent = this.options.parent;
+
+    if (parent !== undefined) {
+      if (parent.#child !== undefined && parent.#child !== this) {
+        parent.#child.close();
+      }
+
+      parent.#child = this;
+    }
+
     this.#nameAnchors(trigger);
     document.addEventListener('pointerdown', this.#onPointerDownOutside, true);
     this.#host.requestUpdate();
@@ -103,9 +123,16 @@ class Menu {
       return;
     }
 
+    this.#child?.close();
     this.open = false;
     this.highlighted = undefined;
     this.#placedAt = undefined;
+
+    const parent = this.options.parent;
+
+    if (parent !== undefined && parent.#child === this) {
+      parent.#child = undefined;
+    }
 
     for (const [element, name] of this.#named) {
       removeAnchorName(element, name);
@@ -118,7 +145,13 @@ class Menu {
     if (focusTrigger) {
       const trigger = this.#trigger();
 
-      (trigger === null ? null : this.options.returnFocus?.(trigger) ?? trigger)?.focus();
+      const parent = this.options.parent;
+
+      (parent !== undefined
+        ? parent.#popup()
+        : trigger === null
+        ? null
+        : this.options.returnFocus?.(trigger) ?? trigger)?.focus();
     }
   }
 
@@ -190,6 +223,24 @@ class Menu {
       case 'Escape':
         this.close(true);
         break;
+      case 'ArrowLeft':
+        if (this.options.parent === undefined) {
+          return;
+        }
+
+        this.close(true);
+        break;
+      case 'ArrowRight':
+      case 'ContextMenu':
+      case 'F10':
+        if (
+          this.highlighted === undefined || (event.key === 'F10' && !event.shiftKey)
+          || this.options.openChild?.(this.highlighted) !== true
+        ) {
+          return;
+        }
+
+        break;
       case 'Tab':
         // Not prevented: the focus moves on from the trigger.
         this.close(true);
@@ -223,13 +274,21 @@ class Menu {
 
   readonly #onPointerDownOutside = (event: PointerEvent) => {
     const path = event.composedPath();
-    const trigger = this.#trigger();
-    const positioner = this.#find(this.positionerId);
 
-    if ((trigger === null || !path.includes(trigger)) && (positioner === null || !path.includes(positioner))) {
+    const child = this.#child;
+
+    if (!this.#holds(path) && (child === undefined || !child.#holds(path))) {
       this.close();
     }
   };
+
+  // Whether a pointer down with this path is on the trigger or the popup.
+  #holds(path: EventTarget[]): boolean {
+    const trigger = this.#trigger();
+    const positioner = this.#find(this.positionerId);
+
+    return (trigger !== null && path.includes(trigger)) || (positioner !== null && path.includes(positioner));
+  }
 
   // `scroll`: from the keyboard, the item is scrolled into view.
   #highlight(value: string | undefined, scroll = true): void {
@@ -271,10 +330,14 @@ class Menu {
     const anchorElement = anchor === undefined ? trigger : trigger.closest<HTMLElement>(anchor) ?? trigger;
     const edgeElement = edge === undefined ? null : trigger.closest<HTMLElement>(edge);
 
-    this.#named = [[anchorElement, MENU_ANCHOR]];
+    this.#named = [[anchorElement, this.options.parent === undefined ? MENU_ANCHOR : MENU_CHILD_ANCHOR]];
 
     if (edgeElement !== null) {
       this.#named.push([edgeElement, MENU_EDGE]);
+    }
+
+    if (anchorElement !== trigger) {
+      this.#named.push([trigger, MENU_TRIGGER]);
     }
 
     for (const [element, name] of this.#named) {

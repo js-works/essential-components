@@ -93,7 +93,7 @@ const MAX_WIDTH = 420;
 const hasIcons = (items: readonly NavItem[]) => items.some((item) => item.icon !== undefined);
 
 // The looks of a menu's panel (`#menuPopup`).
-const LOOKS = Object.freeze(['drop', 'flush', 'sheet', 'page'] as const);
+const LOOKS = Object.freeze(['drop', 'flush', 'sheet', 'page', 'nested'] as const);
 
 const clamp = (value: number) => Math.round(Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, value)));
 const isMac = () => /mac|iphone|ipad/i.test(navigator.platform || navigator.userAgent);
@@ -794,7 +794,8 @@ class CockpitElementBase extends LitElement implements CockpitElement {
   // Ctrl+K (⌘K on a Mac) opens the search, wherever the focus is. Escape closes an open two-pane menu, wherever the focus
   // is (inside the cockpit, it goes back to its entry).
   readonly #onShortcut = (event: KeyboardEvent) => {
-    if (event.key === 'Escape' && this.#panelOpen !== undefined) {
+    // A menu inside it (an item's) closes first.
+    if (event.key === 'Escape' && this.#panelOpen !== undefined && !event.defaultPrevented) {
       event.preventDefault();
       this.#closePanel(this.matches(':focus-within'));
       return;
@@ -1113,8 +1114,9 @@ class CockpitElementBase extends LitElement implements CockpitElement {
             html`<li
               class="start-page-cell"
               ?data-menu=${hasMenu(item.menu)}
-              @keydown=${(event: KeyboardEvent) => this.#onCardKeyDown(event, item)}
-              @contextmenu=${(event: MouseEvent) => this.#onCardContextMenu(event, item)}
+              @keydown=${(event: KeyboardEvent) => this.#onItemMenuKey(event, this.#menuByKey.get(`card:${item.id}`))}
+              @contextmenu=${(event: MouseEvent) =>
+              this.#onItemContextMenu(event, this.#menuByKey.get(`card:${item.id}`))}
             ><button type="button" class="start-page-card" @click=${() => this.open(item.id)}>
                 ${itemIcon(item, 'framed')}
                 <span class="start-page-card-text">
@@ -1139,52 +1141,75 @@ class CockpitElementBase extends LitElement implements CockpitElement {
     </section>`;
   }
 
-  // The menu of a card (the item's `menu`): a ⋯ button in its top right corner (shown on hover, with the focus in the
-  // card and while open, always without hover), no tab stop; the right click, the ContextMenu key and Shift+F10 on the
-  // card open it too. Closed from the keyboard, the focus goes back to the card. In the page's scheme, like the cards.
+  // The menu of a card (the item's `menu`): a ⋯ button in its top right corner, in the page's scheme, like the cards.
   #cardMenu(texts: Texts, item: NavItem): TemplateResult | typeof nothing {
-    if (!hasMenu(item.menu)) {
-      return nothing;
+    const menu = this.#itemMenu('card', item, { placement: 'bottom-end', focus: '.start-page-card' });
+
+    return menu === undefined || !hasMenu(item.menu)
+      ? nothing
+      : html`${this.#itemMenuButton(texts, item, menu, 'start-page-card-menu')}${
+        this.#menuPopup(menu, { class: 'menu-popup', page: true }, this.#menuItems(menu, item.menu))
+      }`;
+  }
+
+  // --- Item menus ----------------------------------------------------------------------------------------------------
+
+  // The menu of an item (its `menu`) in a place outside the trees (`card`, `pane`, `tab`; the trees have the nav tree's
+  // own): a `Menu` by `<place>:<id>`, choosing an item calls its `onSelect`. Closed from the keyboard, the focus goes
+  // back to the element of `focus` (the closest around the trigger, or inside its parent: the card, the row's button).
+  #itemMenu(
+    place: string,
+    item: NavItem,
+    options: { placement: MenuOptions['placement']; anchor?: string; edge?: string; focus: string },
+  ): Menu | undefined {
+    const sections = item.menu;
+
+    if (!hasMenu(sections)) {
+      return undefined;
     }
 
-    const sections = item.menu;
-    const menu = this.#menu(`card:${item.id}`, {
-      placement: 'bottom-end',
-      returnFocus: (trigger) => trigger.parentElement?.querySelector<HTMLElement>('.start-page-card') ?? null,
+    return this.#menu(`${place}:${item.id}`, {
+      placement: options.placement,
+      ...(options.anchor === undefined ? {} : { anchor: options.anchor }),
+      ...(options.edge === undefined ? {} : { edge: options.edge }),
+      returnFocus: (trigger) =>
+        trigger.closest<HTMLElement>(options.focus) ?? trigger.parentElement?.querySelector<HTMLElement>(options.focus)
+          ?? null,
       onSelect: (value) => this.#select(sections, value),
     });
+  }
+
+  // The ⋯ button of an item's menu (`actionsFor`, its label; no tooltip: the ⋯ says enough): no tab stop (the right click, the ContextMenu key
+  // and Shift+F10 on the item open it too: `#onItemMenuKey`, `#onItemContextMenu`).
+  #itemMenuButton(texts: Texts, item: NavItem, menu: Menu, className: string): TemplateResult {
     const label = texts.actionsFor({ title: item.title });
 
     return html`<button
-        type="button"
-        class="start-page-card-menu"
-        tabindex="-1"
-        aria-label=${label}
-        data-tip=${label}
-        data-tip-side="bottom"
-        id=${menu.triggerId}
-        aria-haspopup="menu"
-        aria-expanded=${menu.open}
-        aria-controls=${menu.popupId}
-        data-state=${menu.open ? 'open' : 'closed'}
-        @click=${menu.toggle}
-        @keydown=${menu.onTriggerKeyDown}
-      >${dotsIcon()}</button>${
-      this.#menuPopup(menu, { class: 'menu-popup', page: true }, this.#menuItems(menu, sections))
-    }`;
+      type="button"
+      class="item-menu-button ${className}"
+      tabindex="-1"
+      aria-label=${label}
+      id=${menu.triggerId}
+      aria-haspopup="menu"
+      aria-expanded=${menu.open}
+      aria-controls=${menu.popupId}
+      data-state=${menu.open ? 'open' : 'closed'}
+      @click=${menu.toggle}
+      @keydown=${menu.onTriggerKeyDown}
+    >${dotsIcon()}</button>`;
   }
 
-  #onCardKeyDown(event: KeyboardEvent, item: NavItem): void {
-    if (hasMenu(item.menu) && (event.key === 'ContextMenu' || (event.key === 'F10' && event.shiftKey))) {
+  // The ContextMenu key and Shift+F10 open an item's menu at its first item.
+  #onItemMenuKey(event: KeyboardEvent, menu: Menu | undefined): void {
+    if (menu !== undefined && (event.key === 'ContextMenu' || (event.key === 'F10' && event.shiftKey))) {
       event.preventDefault();
-      this.#menuByKey.get(`card:${item.id}`)?.show('first');
+      event.stopPropagation();
+      menu.show('first');
     }
   }
 
-  // From the keyboard the menu may be open already (its keydown came first).
-  #onCardContextMenu(event: MouseEvent, item: NavItem): void {
-    const menu = hasMenu(item.menu) ? this.#menuByKey.get(`card:${item.id}`) : undefined;
-
+  // The right click opens it (from the keyboard it may be open already: its keydown came first).
+  #onItemContextMenu(event: MouseEvent, menu: Menu | undefined): void {
     if (menu !== undefined) {
       event.preventDefault();
 
@@ -1192,6 +1217,63 @@ class CockpitElementBase extends LitElement implements CockpitElement {
         menu.show(event.button === 2 ? undefined : 'first');
       }
     }
+  }
+
+  // The menu of an item inside a menu (a dropdown of the line, "More", a flyout of the rail): a child of that menu
+  // (`MenuOptions.parent`), at the item, on its right. Its trigger: the ⋯ at the item's end (`#childMenuButton`); from
+  // the keyboard, Right (the ContextMenu key, Shift+F10) on the highlighted item opens it (the parent's `openChild`:
+  // `#openChild`), Left closes it.
+  #childMenu(parent: Menu, item: NavItem): Menu | undefined {
+    const sections = item.menu;
+
+    return hasMenu(sections)
+      ? this.#menu(`child:${parent.triggerId}:${item.id}`, {
+        placement: 'right-start',
+        anchor: '.menu-item, .flyout-item',
+        parent,
+        // A choice closes the parent too (the whole menu).
+        onSelect: (value) => {
+          parent.close(true);
+          this.#select(sections, value);
+        },
+      })
+      : undefined;
+  }
+
+  // The parent's `openChild`: the child menu of its item `id`, if it has one, opened at its first item.
+  #openChild(parent: Menu, id: string): boolean {
+    const child = this.#menuByKey.get(`child:${parent.triggerId}:${id}`);
+
+    child?.show('first');
+
+    return child !== undefined;
+  }
+
+  // The ⋯ of an item with a menu inside a menu: not a button (a menu item holds no other control; the keys open it),
+  // its click does not choose the item.
+  #childMenuButton(child: Menu | undefined): TemplateResult | typeof nothing {
+    return child === undefined ? nothing : html`<span
+      class="item-menu-button menu-item-menu"
+      aria-hidden="true"
+      id=${child.triggerId}
+      data-state=${child.open ? 'open' : 'closed'}
+      @click=${(event: MouseEvent) => {
+      event.stopPropagation();
+      child.toggle(event);
+    }}
+    >${dotsIcon()}</span>`;
+  }
+
+  // The popups of the child menus of `items` (only the open one), after the parent's popup (not inside it: its clicks
+  // and keys would reach the parent).
+  #childMenuPopups(parent: Menu, items: readonly NavItem[]): TemplateResult[] {
+    return items.flatMap((item) => {
+      const child = this.#menuByKey.get(`child:${parent.triggerId}:${item.id}`);
+
+      return child?.open === true && hasMenu(item.menu)
+        ? [this.#menuPopup(child, { class: 'menu-popup', nested: true }, this.#menuItems(child, item.menu))]
+        : [];
+    });
   }
 
   // The folders of the start page, in the order of the groups: a group's items without a subgroup as one folder
@@ -1747,9 +1829,18 @@ class CockpitElementBase extends LitElement implements CockpitElement {
     }
   };
 
-  // An item of a panel: its icon, its title (the dot of an open one, with the taskbar) and its description.
-  #panelItem(item: NavItem): TemplateResult {
-    return html`<li><button
+  // An item of a panel: its icon, its title (the dot of an open one, with the taskbar) and its description; with a menu
+  // (`menu`), a ⋯ button at its end, its menu on the right of the row, its first entry level with it (the panel stays
+  // open: the popup lies inside it).
+  #panelItem(item: NavItem, texts: Texts): TemplateResult {
+    const menu = this.#itemMenu('pane', item, { placement: 'right-start', anchor: '.panel-row', focus: '.panel-item' });
+
+    return html`<li
+      class="panel-row"
+      ?data-menu=${menu !== undefined}
+      @keydown=${(event: KeyboardEvent) => this.#onItemMenuKey(event, menu)}
+      @contextmenu=${(event: MouseEvent) => this.#onItemContextMenu(event, menu)}
+    ><button
       type="button"
       class="panel-item"
       aria-current=${ifDefined(item.id === this.#active ? 'page' : undefined)}
@@ -1760,7 +1851,13 @@ class CockpitElementBase extends LitElement implements CockpitElement {
         : nothing
     }</span>${
       item.description === undefined ? nothing : html`<span class="panel-description">${item.description}</span>`
-    }</span></button></li>`;
+    }</span></button>${
+      menu === undefined || !hasMenu(item.menu)
+        ? nothing
+        : html`${this.#itemMenuButton(texts, item, menu, 'panel-item-menu')}${
+          this.#menuPopup(menu, { class: 'menu-popup', nested: true }, this.#menuItems(menu, item.menu))
+        }`
+    }</li>`;
   }
 
   #panelHeading(column: Pane): TemplateResult | typeof nothing {
@@ -1845,7 +1942,7 @@ class CockpitElementBase extends LitElement implements CockpitElement {
             ?inert=${column !== shown}
           >
             ${single ? this.#panelHeading(column) : nothing}
-            <ul class="panel-list">${column.items.map((item) => this.#panelItem(item))}</ul>
+            <ul class="panel-list">${column.items.map((item) => this.#panelItem(item, texts))}</ul>
           </div>`
       )
     }</div>
@@ -1974,14 +2071,35 @@ class CockpitElementBase extends LitElement implements CockpitElement {
   #entry(entry: Entry): TemplateResult {
     if (entry.kind === 'item') {
       const { item } = entry;
-
+      // Its menu (`menu`): a ⋯ button at the tab's end, in room the tab keeps for it, shown on hover and with the focus
+      // in it (always on a touch screen). The right
+      // click, the ContextMenu key and Shift+F10 on the tab open it too; the focus back on the tab; a click on the tab
+      // still opens the item and closes the menu. A dropdown of the line, like the others.
+      const menu = this.#itemMenu('tab-item', item, {
+        placement: 'bottom-start',
+        anchor: '.line-list > li',
+        edge: '.top-line',
+        focus: '.tab',
+      });
       return html`<button
         type="button"
         class="tab"
         aria-current=${ifDefined(item.id === this.#active ? 'page' : undefined)}
         title=${ifDefined(item.description)}
-        @click=${() => this.open(item.id)}
-      >${itemIcon(item)}<span class="tab-title">${item.title}</span></button>`;
+        ?data-menu=${menu !== undefined}
+        @click=${() => {
+        menu?.close();
+        this.open(item.id);
+      }}
+        @keydown=${(event: KeyboardEvent) => this.#onItemMenuKey(event, menu)}
+        @contextmenu=${(event: MouseEvent) => this.#onItemContextMenu(event, menu)}
+      >${itemIcon(item)}<span class="tab-title">${item.title}</span></button>${
+        menu === undefined || !hasMenu(item.menu)
+          ? nothing
+          : html`${this.#itemMenuButton(this.#texts, item, menu, 'tab-menu')}${
+            this.#menuPopup(menu, { class: 'menu-popup', drop: true }, this.#menuItems(menu, item.menu))
+          }`
+      }`;
     }
 
     if (entry.kind === 'group') {
@@ -1990,9 +2108,10 @@ class CockpitElementBase extends LitElement implements CockpitElement {
 
     // A subgroup: a dropdown of its items.
     const { parent, group } = entry;
-    const menu = this.#menu(`tab:${parent}/${group.name}`, {
+    const menu: Menu = this.#menu(`tab:${parent}/${group.name}`, {
       placement: 'bottom-start',
       edge: '.top-line',
+      openChild: (id) => this.#openChild(menu, id),
       onSelect: (id) => this.open(id),
     });
     const current = group.items.some((item) => item.id === this.#active);
@@ -2016,12 +2135,14 @@ class CockpitElementBase extends LitElement implements CockpitElement {
         { class: 'menu-popup', drop: true },
         group.items.map((item) => this.#itemMenuEntry(menu, item, hasIcons(group.items))),
       )
-    }`;
+    }${this.#childMenuPopups(menu, group.items)}`;
   }
 
   // An item of a dropdown of the line; `icons`: the menu has an icon slot (some of its items have an icon), so the
   // titles stay aligned.
   #itemMenuEntry(menu: Menu, item: NavItem, icons: boolean): TemplateResult {
+    const child = this.#childMenu(menu, item);
+
     return html`<div
       class="menu-item"
       role="menuitem"
@@ -2035,14 +2156,15 @@ class CockpitElementBase extends LitElement implements CockpitElement {
           item.icon === undefined ? nothing : unsafeHTML(item.icon)
         }</span>`
         : nothing
-    }<span class="menu-label">${item.title}</span></div>`;
+    }<span class="menu-label">${item.title}</span>${this.#childMenuButton(child)}</div>`;
   }
 
   // The "More" menu of the line: its hidden entries (a group or a subgroup lists its items under its name).
   #lineMore(key: string, entries: Entry[], texts: Texts): TemplateResult {
-    const menu = this.#menu(`more:${key}`, {
+    const menu: Menu = this.#menu(`more:${key}`, {
       placement: 'bottom-end',
       edge: '.top-line',
+      openChild: (id) => this.#openChild(menu, id),
       onSelect: (id) => this.open(id),
     });
     const current = entries.some((entry) =>
@@ -2077,6 +2199,8 @@ class CockpitElementBase extends LitElement implements CockpitElement {
               ${entry.group.items.map((item) => this.#itemMenuEntry(menu, item, icons))}`
         ),
       )
+    }${
+      this.#childMenuPopups(menu, entries.flatMap((entry) => entry.kind === 'item' ? [entry.item] : entry.group.items))
     }`;
   }
 
@@ -2149,12 +2273,21 @@ class CockpitElementBase extends LitElement implements CockpitElement {
     }
   }
 
-  // The popup of a menu (`menuPopup()`): `drop`, `flush`, `sheet`, `page` (the page's scheme, not the navigation's):
+  // The popup of a menu (`menuPopup()`): `drop`, `flush`, `sheet`, `page` (the page's scheme, not the navigation's),
+  // `nested` (a menu opened inside the topbar's or the rail's menus):
   // its look, as the panel's modifiers (`menu-popup--drop`, …; `styles.ts`). A list to choose from (the group select):
   // `listbox`.
   #menuPopup(
     menu: Menu,
-    panel: { class: string; listbox?: boolean; drop?: boolean; flush?: boolean; sheet?: boolean; page?: boolean },
+    panel: {
+      class: string;
+      listbox?: boolean;
+      drop?: boolean;
+      flush?: boolean;
+      sheet?: boolean;
+      page?: boolean;
+      nested?: boolean;
+    },
     content: unknown,
   ): TemplateResult {
     const looks = LOOKS.filter((look) => panel[look] === true).map((look) => ` menu-popup--${look}`).join('');
@@ -2175,9 +2308,10 @@ class CockpitElementBase extends LitElement implements CockpitElement {
   // A group (or a subgroup) in the rail: its button (its name as the tooltip), and a panel with its items (the items
   // without a subgroup first, then each subgroup with its name as a heading), at the button, touching the sidebar.
   #flyout(key: string, group: Group, label: string, icon: string | undefined): TemplateResult {
-    const menu = this.#menu(key, {
+    const menu: Menu = this.#menu(key, {
       placement: 'right-start',
       edge: '.sidebar',
+      openChild: (id) => this.#openChild(menu, id),
       onSelect: (id) => this.open(id),
     });
     const { loose, subgroups } = subgroupsOf(group.items);
@@ -2191,7 +2325,7 @@ class CockpitElementBase extends LitElement implements CockpitElement {
         data-value=${item.id}
         ?data-highlighted=${menu.highlighted === item.id}
         ?data-current=${item.id === this.#active}
-      >${this.#iconAndTitle(item, false, item.title, true)}</div>`;
+      >${this.#iconAndTitle(item, false, item.title, true)}${this.#childMenuButton(this.#childMenu(menu, item))}</div>`;
 
     return html`
       <button
@@ -2227,7 +2361,7 @@ class CockpitElementBase extends LitElement implements CockpitElement {
           })
         }`,
       )
-    }
+    }${this.#childMenuPopups(menu, group.items)}
     `;
   }
 

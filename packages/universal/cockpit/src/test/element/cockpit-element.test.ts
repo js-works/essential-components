@@ -219,4 +219,97 @@ describe('the cockpit element', () => {
     expect(buttons[0]!.getAttribute('aria-expanded')).toBe('true');
     expect(items()).toEqual(['Pin']);
   });
+
+  it('the topbar: a tab with a menu has a ⋯, it opens its menu by the right click; an item of a two-pane menu has a ⋯ button', async () => {
+    const chosen: string[] = [];
+    const menu = (id: string) => [[{ id: 'pin', label: 'Pin', onSelect: () => chosen.push(id) }]];
+    const cockpit = await mount((element) => {
+      element.nav = 'top';
+      element.items = [
+        { id: 'one', title: 'One', element: 'div', placement: 'pinned', menu: menu('one') },
+        { id: 'two', title: 'Two', element: 'div', group: 'G', menu: menu('two') },
+      ];
+    });
+    const root = cockpit.shadowRoot!;
+    const tab = [...root.querySelectorAll<HTMLElement>('.top-line .tab')].find((each) =>
+      each.textContent?.trim() === 'One'
+    )!;
+
+    // Each tab with a menu has the ⋯ (shown on hover).
+    expect(root.querySelectorAll('.top-line .tab-menu')).toHaveLength(1);
+    expect(tab.parentElement!.querySelector('.tab-menu')?.getAttribute('aria-label')).toBe('Actions for One');
+
+    tab.dispatchEvent(new MouseEvent('contextmenu', { button: 2, bubbles: true, cancelable: true }));
+    await cockpit.updateComplete;
+    root.querySelector<HTMLElement>('.menu-popup--drop .menu-item[data-value="pin"]')!.click();
+    await cockpit.updateComplete;
+    expect(chosen).toEqual(['one']);
+
+    root.querySelector<HTMLElement>('[data-panel-entry]')!.click();
+    await cockpit.updateComplete;
+
+    const button = root.querySelector<HTMLButtonElement>('.panel-row .panel-item-menu')!;
+
+    expect(button.getAttribute('aria-label')).toBe('Actions for Two');
+    button.click();
+    await cockpit.updateComplete;
+    root.querySelector<HTMLElement>('.panel-row .menu-item[data-value="pin"]')!.click();
+    await cockpit.updateComplete;
+    expect(chosen).toEqual(['one', 'two']);
+  });
+
+  it('a dropdown of the line: an item with a menu has a ⋯; it and Right open the child menu, Left closes it', async () => {
+    const chosen: string[] = [];
+    const cockpit = await mount((element) => {
+      element.nav = 'top';
+      element.items = [
+        {
+          id: 'one',
+          title: 'One',
+          element: 'div',
+          subgroup: 'S',
+          menu: [[{ id: 'pin', label: 'Pin', onSelect: () => chosen.push('pin') }]],
+        },
+        { id: 'two', title: 'Two', element: 'div', subgroup: 'S' },
+      ];
+    });
+    const root = cockpit.shadowRoot!;
+    const key = (target: Element, name: string) =>
+      target.dispatchEvent(
+        new KeyboardEvent('keydown', { key: name, bubbles: true, composed: true, cancelable: true }),
+      );
+
+    root.querySelector<HTMLElement>('.tab--menu')!.click();
+    await cockpit.updateComplete;
+
+    const dots = root.querySelectorAll<HTMLElement>('.menu-popup--drop .menu-item-menu');
+
+    expect(dots).toHaveLength(1);
+
+    dots[0]!.click();
+    await cockpit.updateComplete;
+    await cockpit.updateComplete;
+
+    const child = () => root.querySelector<HTMLElement>('[data-child] .menu-popup');
+
+    expect(child()?.textContent?.trim()).toBe('Pin');
+    expect(cockpit.active).toBe('one');
+
+    key(child()!, 'ArrowLeft');
+    await cockpit.updateComplete;
+    expect(child()).toBeNull();
+    expect(root.querySelector('.menu-popup--drop')).not.toBeNull();
+
+    const dropdown = root.querySelector<HTMLElement>('.menu-popup--drop')!;
+
+    key(dropdown, 'Home');
+    await cockpit.updateComplete;
+    key(dropdown, 'ArrowRight');
+    await cockpit.updateComplete;
+    await cockpit.updateComplete;
+    root.querySelector<HTMLElement>('[data-child] .menu-item')!.click();
+    await cockpit.updateComplete;
+    expect(chosen).toEqual(['pin']);
+    expect(child()).toBeNull();
+  });
 });

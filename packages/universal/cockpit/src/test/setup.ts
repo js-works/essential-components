@@ -30,3 +30,6 @@ globalThis.ResizeObserver ??= class {
 // jsdom has no popovers (the nav tree's and the app header's popups): shown and hidden without effect.
 HTMLElement.prototype.showPopover ??= function showPopover(): void {};
 HTMLElement.prototype.hidePopover ??= function hidePopover(): void {};
+
+// jsdom has no `scrollIntoView` (a menu's highlighted item is scrolled into view).
+Element.prototype.scrollIntoView ??= function scrollIntoView(): void {};

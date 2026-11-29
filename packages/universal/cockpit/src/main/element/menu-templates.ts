@@ -36,6 +36,7 @@ function menuPopup(menu: Menu, className: string, content: unknown, listbox = fa
     data-placement=${menu.options.placement}
     ?data-edge=${menu.options.edge !== undefined}
     ?data-same-width=${menu.options.sameWidth === true}
+    ?data-child=${menu.options.parent !== undefined}
   >
     <div
       class=${className}
