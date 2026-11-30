@@ -96,6 +96,26 @@ This repository's rules for it (see the root's `CLAUDE.md`):
 
 ## TODO
 
+- Field components by `defineField` (decided, to be built step by step), in place of the spread `{...field.x()}`:
+  - `defineField(render)`: a field component from a render function, written once per component type (e.g. in
+    `@local/micro-app` for Mantine). The render function gets `FieldRenderProps<T>` (`value: T`, `onChange(valueOrEvent)`,
+    `onBlur`, `ref`, `id`, `name`, `label`, `required`, `error?: string` only while visible, `invalid: boolean`,
+    `aria-invalid`) and maps them to its component itself: the prop names, the value's conversion (no `parse`,
+    `format`), where and how the label and the message are shown (antd's `Form.Item`, Fluent's `Field`, a popover).
+  - The returned component: the render function's other props (typed) plus `bind: FormField<T>`, `label?`,
+    `labelKey?`, `validateOn?`. `T` comes from the render function, so `tsc` keeps a `DateField` off a string field.
+  - No i18n argument: the handle carries its form, whose adapter translates the label and the message. The UI
+    library's own texts stay with its provider, or the render function calls the app's i18n hook.
+  - `field`: opaque handles (`FormField<T>`, internals behind a symbol, no public members), nested like the schema
+    (`field.customer.address.city`); a separate object, so a field may be named `reset` or `valid`.
+  - `bind={field.x}`, not a spread: the field component subscribes to its own field (a keystroke re-renders only it),
+    and one typed prop.
+  - `form`: the `<form>`'s props as a plain object (`<form {...form}>`), not a function (merging the app's props was
+    never used; `submit` and `requestSubmit` cover it).
+  - Removed: `field.x(…)`, `form(…)`, `binding()`, `props` and `bindings` of the config. No spread for one-offs: a
+    field component at module level is two lines.
+  - Open: a whole object as one field, arrays.
+
 - The demo shows the messages in English only (its small adapter has no ICU).
 
 - `requestSubmit` in the overlays' form dialog (`<Form confirm>`), to check in a real dialog: on `{ ok: false }` both
