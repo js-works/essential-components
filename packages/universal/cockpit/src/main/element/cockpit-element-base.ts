@@ -35,6 +35,7 @@ import type { NavTreeChoices } from '../nav-tree/nav-tree-element-base.js';
 import { embedNavTree } from '../nav-tree/nav-tree-element-base.js';
 import { navTreeTagFor } from '../nav-tree/nav-tree-tag.js';
 import { addAnchorName, removeAnchorName, TIP_ANCHOR } from './anchors.js';
+import { badge, badgeDot, badgeLabel } from './badge.js';
 import {
   checkIcon,
   chevronIcon,
@@ -53,7 +54,8 @@ import {
 } from './icons.js';
 import type { MenuOptions } from './menu.js';
 import { Menu } from './menu.js';
-import { hasMenu, menuPopup, menuSections, sectionsOf, selectMenuItem } from './menu-templates.js';
+import type { SubmenuOf } from './menu-templates.js';
+import { hasMenu, menuPopup, menuSections, sectionsOf, selectMenuItem, submenuPopups } from './menu-templates.js';
 import { layoutStyles, styles } from './styles.js';
 import type { Task, TaskEventDetail, TaskMoveEventDetail } from './taskbar-element.js';
 import { taskbarTagFor } from './taskbar-element.js';
@@ -89,11 +91,21 @@ const RECENT_STORED = 20;
 const MIN_WIDTH = 200;
 const MAX_WIDTH = 420;
 
+// An item's accessible name where only its badge's dot shows (the rail): its title, then what the badge says.
+const withBadge = (item: NavItem) => {
+  const label = badgeLabel(item.badge);
+
+  return label === '' ? item.title : `${item.title}, ${label}`;
+};
+
 // Whether any of the items has an icon (a menu of them then has an icon slot).
 const hasIcons = (items: readonly NavItem[]) => items.some((item) => item.icon !== undefined);
 
 // The looks of a menu's panel (`#menuPopup`).
 const LOOKS = Object.freeze(['drop', 'flush', 'sheet', 'page', 'nested'] as const);
+
+// A menu's popup: its class, and its look (`#menuPopup`).
+type PopupLook = { class: string; listbox?: boolean } & { [K in (typeof LOOKS)[number]]?: boolean };
 
 const clamp = (value: number) => Math.round(Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, value)));
 const isMac = () => /mac|iphone|ipad/i.test(navigator.platform || navigator.userAgent);
@@ -1124,7 +1136,7 @@ class CockpitElementBase extends LitElement implements CockpitElement {
               this.taskbar && this.#opened.includes(item.id)
                 ? html`<span class="running-dot" aria-hidden="true"></span>`
                 : nothing
-            }</span>
+            }${badge(item.badge)}</span>
                   ${
               item.description === undefined
                 ? nothing
@@ -1148,7 +1160,7 @@ class CockpitElementBase extends LitElement implements CockpitElement {
     return menu === undefined || !hasMenu(item.menu)
       ? nothing
       : html`${this.#itemMenuButton(texts, item, menu, 'start-page-card-menu')}${
-        this.#menuPopup(menu, { class: 'menu-popup', page: true }, this.#menuItems(menu, item.menu))
+        this.#sectionsPopup(menu, { class: 'menu-popup', page: true }, item.menu)
       }`;
   }
 
@@ -1271,7 +1283,7 @@ class CockpitElementBase extends LitElement implements CockpitElement {
       const child = this.#menuByKey.get(`child:${parent.triggerId}:${item.id}`);
 
       return child?.open === true && hasMenu(item.menu)
-        ? [this.#menuPopup(child, { class: 'menu-popup', nested: true }, this.#menuItems(child, item.menu))]
+        ? [this.#sectionsPopup(child, { class: 'menu-popup', nested: true }, item.menu)]
         : [];
     });
   }
@@ -1324,7 +1336,11 @@ class CockpitElementBase extends LitElement implements CockpitElement {
           class="bottom-item"
           aria-current=${ifDefined(item.id === this.#active ? 'page' : undefined)}
           @click=${() => this.open(item.id)}
-        >${itemIcon(item, true)}<span class="bottom-label">${item.title}</span></button>`)
+        >${itemIcon(item, true, badgeDot(item.badge))}<span class="bottom-label">${item.title}</span>${
+          badgeLabel(item.badge) === ''
+            ? nothing
+            : html`<span class="visually-hidden">${badgeLabel(item.badge)}</span>`
+        }</button>`)
     }
       ${
       this.#searchable
@@ -1505,7 +1521,7 @@ class CockpitElementBase extends LitElement implements CockpitElement {
       type="button"
       class="item"
       aria-current=${ifDefined(current ? 'page' : undefined)}
-      aria-label=${ifDefined(rail ? item.title : undefined)}
+      aria-label=${ifDefined(rail ? withBadge(item) : undefined)}
       title=${ifDefined(rail ? undefined : item.description)}
       data-tip=${ifDefined(rail ? item.title : undefined)}
       @click=${() => this.open(item.id)}
@@ -1513,16 +1529,16 @@ class CockpitElementBase extends LitElement implements CockpitElement {
   }
 
   // An item's icon and title. With the taskbar, an open item (one of its tasks) gets a dot, like the open one in the
-  // search panel: right after its title (the end of the row is kept for badges); in the rail (`rail`: no titles, the framed
-  // initials without an icon) on the corner of its icon. `framed`: the framed initials without an icon (the flyouts).
+  // search panel: right after its title (the end of the row is kept for its badge); in the rail (`rail`: no titles, the
+  // framed initials without an icon) on the corner of its icon, its badge's dot on the other corner. `framed`: the framed initials without an icon (the flyouts).
   #iconAndTitle(item: NavItem, rail: boolean, title: unknown, framed = false): TemplateResult {
     const dot = this.taskbar && this.#opened.includes(item.id)
       ? html`<span class="running-dot" aria-hidden="true"></span>`
       : nothing;
 
     return rail
-      ? html`${itemIcon(item, 'framed', dot)}${title}`
-      : html`${itemIcon(item, framed ? 'framed' : false)}${title}${dot}`;
+      ? html`${itemIcon(item, 'framed', html`${dot}${badgeDot(item.badge)}`)}${title}`
+      : html`${itemIcon(item, framed ? 'framed' : false)}${title}${dot}${badge(item.badge)}`;
   }
 
   #section(label: string, items: TemplateResult[]): TemplateResult {
@@ -1566,6 +1582,7 @@ class CockpitElementBase extends LitElement implements CockpitElement {
       ...(item.group === undefined ? {} : { group: item.group }),
       ...(item.subgroup === undefined ? {} : { subgroup: item.subgroup }),
       ...(item.menu === undefined ? {} : { menu: item.menu }),
+      ...(item.badge === undefined ? {} : { badge: item.badge }),
     }));
 
     return staticHtml`<${tag}
@@ -1851,11 +1868,11 @@ class CockpitElementBase extends LitElement implements CockpitElement {
         : nothing
     }</span>${
       item.description === undefined ? nothing : html`<span class="panel-description">${item.description}</span>`
-    }</span></button>${
+    }</span>${badge(item.badge)}</button>${
       menu === undefined || !hasMenu(item.menu)
         ? nothing
         : html`${this.#itemMenuButton(texts, item, menu, 'panel-item-menu')}${
-          this.#menuPopup(menu, { class: 'menu-popup', nested: true }, this.#menuItems(menu, item.menu))
+          this.#sectionsPopup(menu, { class: 'menu-popup', nested: true }, item.menu)
         }`
     }</li>`;
   }
@@ -2093,11 +2110,11 @@ class CockpitElementBase extends LitElement implements CockpitElement {
       }}
         @keydown=${(event: KeyboardEvent) => this.#onItemMenuKey(event, menu)}
         @contextmenu=${(event: MouseEvent) => this.#onItemContextMenu(event, menu)}
-      >${itemIcon(item)}<span class="tab-title">${item.title}</span></button>${
+      >${itemIcon(item)}<span class="tab-title">${item.title}</span>${badge(item.badge)}</button>${
         menu === undefined || !hasMenu(item.menu)
           ? nothing
           : html`${this.#itemMenuButton(this.#texts, item, menu, 'tab-menu')}${
-            this.#menuPopup(menu, { class: 'menu-popup', drop: true }, this.#menuItems(menu, item.menu))
+            this.#sectionsPopup(menu, { class: 'menu-popup', drop: true }, item.menu)
           }`
       }`;
     }
@@ -2237,15 +2254,15 @@ class CockpitElementBase extends LitElement implements CockpitElement {
         @keydown=${menu.onTriggerKeyDown}
       >${avatar}</button>
       ${
-      this.#menuPopup(
+      this.#sectionsPopup(
         menu,
         { class: 'menu-popup', drop: true },
+        sections,
         html`<div class="menu-user">
             <span class="user-name">${user.name}</span>
             ${user.detail === undefined ? nothing : html`<span class="user-detail">${user.detail}</span>`}
           </div>
-          <div class="menu-separator" role="separator"></div>
-          ${this.#menuItems(menu, sections)}`,
+          <div class="menu-separator" role="separator"></div>`,
       )
     }`;
   }
@@ -2279,15 +2296,7 @@ class CockpitElementBase extends LitElement implements CockpitElement {
   // `listbox`.
   #menuPopup(
     menu: Menu,
-    panel: {
-      class: string;
-      listbox?: boolean;
-      drop?: boolean;
-      flush?: boolean;
-      sheet?: boolean;
-      page?: boolean;
-      nested?: boolean;
-    },
+    panel: PopupLook,
     content: unknown,
   ): TemplateResult {
     const looks = LOOKS.filter((look) => panel[look] === true).map((look) => ` menu-popup--${look}`).join('');
@@ -2296,8 +2305,41 @@ class CockpitElementBase extends LitElement implements CockpitElement {
   }
 
   #menuItems(menu: Menu, sections: readonly MenuSection[]): TemplateResult[] {
-    return menuSections(menu, sections);
+    return menuSections(menu, sections, this.#submenuOf);
   }
+
+  // A menu of the host's sections (`#menuPopup`, `content` before its items: e.g. the user's name), then the popups of
+  // its open submenus: on the right of their items, in the navigation's look (`nested`), or the page's.
+  #sectionsPopup(
+    menu: Menu,
+    panel: PopupLook,
+    sections: readonly MenuSection[],
+    content: unknown = nothing,
+  ): TemplateResult {
+    const look = panel.page === true ? { page: true } : { nested: true };
+
+    return html`${this.#menuPopup(menu, panel, html`${content}${this.#menuItems(menu, sections)}`)}${
+      submenuPopups(
+        menu,
+        sections,
+        this.#submenuOf,
+        (submenu, items) => this.#menuPopup(submenu, { class: 'menu-popup', ...look }, items),
+      )
+    }`;
+  }
+
+  // The submenu of an item with a `menu` (`MenuItem`) in the menu `parent`: at the item, on its right; a choice closes
+  // the whole menu.
+  readonly #submenuOf: SubmenuOf = (parent, item) =>
+    this.#menu(`sub:${parent.triggerId}:${item.id}`, {
+      placement: 'right-start',
+      anchor: '.menu-item',
+      parent,
+      onSelect: (value) => {
+        parent.root.close(true);
+        this.#select(item.menu ?? [], value);
+      },
+    });
 
   // The item `value` was chosen: its `onSelect`, and the menu renders again (a choice's check moves).
   #select(sections: readonly MenuSection[], value: string): void {
@@ -2476,7 +2518,7 @@ class CockpitElementBase extends LitElement implements CockpitElement {
         ${content}
         <svg class="icon icon--chevron-right" viewBox="0 0 24 24" aria-hidden="true"><path d="m10 7 5 5-5 5" /></svg>
       </button>
-      ${this.#menuPopup(menu, { class: 'menu-popup', flush: true }, this.#menuItems(menu, sections))}
+      ${this.#sectionsPopup(menu, { class: 'menu-popup', flush: true }, sections)}
     </div>`;
   }
 
@@ -2523,7 +2565,7 @@ class CockpitElementBase extends LitElement implements CockpitElement {
       });
 
       return html`${menuButton(menu, action.label, this.#actionIcon(action))}${
-        this.#menuPopup(menu, { class: 'menu-popup menu-popup--choices', ...look }, this.#menuItems(menu, sections))
+        this.#sectionsPopup(menu, { class: 'menu-popup menu-popup--choices', ...look }, sections)
       }`;
     };
 
@@ -2608,7 +2650,7 @@ class CockpitElementBase extends LitElement implements CockpitElement {
       more === undefined
         ? nothing
         : html`${menuButton(more, texts.more, dotsVerticalIcon(), true)}${
-          this.#menuPopup(more, { class: 'menu-popup', ...look }, this.#menuItems(more, sections))
+          this.#sectionsPopup(more, { class: 'menu-popup', ...look }, sections)
         }`
     }
     </div>`;

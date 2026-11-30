@@ -1,4 +1,4 @@
-import type { NavGroup, NavItem } from '../main/index.js';
+import type { NavBadge, NavGroup, NavItem } from '../main/index.js';
 
 export { FEW, GROUPS, MANY, SOME };
 
@@ -33,10 +33,17 @@ const withIcon = (navItem: NavItem, icon: string): NavItem => ({
 });
 
 // Few items: no groups, every item with an icon.
+// Their badges: a plain count, "New" in the accent, unread mails in red.
 const FEW: readonly NavItem[] = [
-  withIcon(item('Documents', 'Contracts, templates and letters'), ICONS.folder),
-  withIcon(item('Calendar', 'Meetings, rooms and holidays'), ICONS.calendar),
-  withIcon(item('Mail', 'The shared mailboxes of the office'), ICONS.mail),
+  { ...withIcon(item('Documents', 'Contracts, templates and letters'), ICONS.folder), badge: { text: '12' } },
+  {
+    ...withIcon(item('Calendar', 'Meetings, rooms and holidays'), ICONS.calendar),
+    badge: { text: 'New', tone: 'info' },
+  },
+  {
+    ...withIcon(item('Mail', 'The shared mailboxes of the office'), ICONS.mail),
+    badge: { text: '3', tone: 'danger', label: '3 unread' },
+  },
 ];
 
 // The groups of the 100 items, each with its subgroups (the second level of the tree).
@@ -133,6 +140,15 @@ const ALL: readonly NavItem[] = Object.entries(AREAS).flatMap(([group, subgroups
   )
 );
 
+// A few badges among the many items, one of each kind.
+const BADGES: Readonly<Record<string, NavBadge>> = {
+  'Payment Approvals': { text: '4', tone: 'warning', label: '4 to approve' },
+  'Accounts Payable': { text: '27' },
+  Invoices: { text: '2', tone: 'danger', label: '2 overdue' },
+  Onboarding: { text: 'New', tone: 'info' },
+  'Time Tracking': { tone: 'success', label: 'Up to date' },
+};
+
 const MANY: readonly NavItem[] = (() => {
   const bySubgroup = new Map<string, NavItem[]>();
 
@@ -155,7 +171,10 @@ const MANY: readonly NavItem[] = (() => {
     }
   }
 
-  return ALL.filter((entry) => chosen.has(entry));
+  return ALL.filter((entry) => chosen.has(entry)).map((entry) => ({
+    ...entry,
+    ...(BADGES[entry.title] === undefined ? {} : { badge: BADGES[entry.title] }),
+  }));
 })();
 
 // 30 items: the most that still have all their groups open by default.

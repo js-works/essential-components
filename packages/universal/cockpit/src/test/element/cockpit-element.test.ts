@@ -181,6 +181,35 @@ describe('the cockpit element', () => {
     ]);
   });
 
+  it('badges: after a card\'s title, after a tab\'s; in the rail a dot on the icon, the label in its name', async () => {
+    const badged = ITEMS.map((item) =>
+      item.id === 'two' ? { ...item, badge: { text: '3', tone: 'danger' as const, label: '3 unread' } } : item
+    );
+    const cockpit = await mount((element) => {
+      element.startPage = true;
+      element.items = badged;
+    });
+    const root = cockpit.shadowRoot!;
+
+    cockpit.close(cockpit.active);
+    await cockpit.updateComplete;
+    expect(root.querySelector('.start-page-card-title .badge')?.textContent).toBe('3');
+
+    cockpit.nav = 'top';
+    cockpit.items = badged.map((item) => ({ ...item, placement: 'pinned' as const }));
+    await cockpit.updateComplete;
+    expect(root.querySelector('.tab .badge[data-tone="danger"]')?.textContent).toBe('3');
+
+    cockpit.nav = 'side';
+    cockpit.items = badged;
+    root.querySelector<HTMLButtonElement>('.footer-toggle')?.click();
+    await cockpit.updateComplete;
+
+    const railItem = root.querySelector('.item[aria-label="Two, 3 unread"]');
+
+    expect(railItem?.querySelector('.tile .badge-dot[data-tone="danger"]')).not.toBeNull();
+  });
+
   it('the start page: a card with a menu has a ⋯ button; it and the right click open the menu', async () => {
     const chosen: string[] = [];
     const cockpit = await mount((element) => {

@@ -131,6 +131,45 @@ function menuStyles(v: MenuStyleValues): string {
   white-space: nowrap;
 }
 
+/* A submenu's current choice (or another short value), muted, before the end. */
+.menu-detail {
+  flex: none;
+  max-width: 160px;
+  overflow: hidden;
+  color: ${v.muted};
+  font-weight: 400;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The chevron of an item with a submenu (its trigger), at the end; mirrored in a right-to-left page. */
+.menu-submenu {
+  display: grid;
+  flex: none;
+  place-items: center;
+  margin-inline-end: -4px;
+  color: ${v.muted};
+
+  svg {
+    width: 1em;
+    height: 1em;
+    font-size: ${v.iconSize};
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  &:dir(rtl) svg {
+    scale: -1 1;
+  }
+}
+
+.menu-item[data-open] {
+  background: ${v.hover};
+}
+
 .menu-group-label {
   padding: 6px 8px 4px;
   color: ${v.muted};

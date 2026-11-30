@@ -66,15 +66,16 @@ const EN = {
   statusViewErrorMessage: () => 'An unexpected error occurred. Please try again.',
   // The system banner's close button.
   systemBannerDismiss: () => 'Dismiss',
-  // The theme menu's (`createThemeMenu`).
-  themeMenu: () => 'Appearance',
-  themeMenuScheme: () => 'Color scheme',
-  themeMenuLight: () => 'Light',
-  themeMenuSystem: () => 'System',
-  themeMenuDark: () => 'Dark',
-  themeMenuAccent: () => 'Accent color',
-  themeMenuDensity: () => 'Density',
-  themeMenuCompact: () => 'Compact',
-  themeMenuNormal: () => 'Normal',
-  themeMenuComfortable: () => 'Comfortable',
+  // The settings menu's (`createSettingsMenu`).
+  settingsMenu: () => 'Settings',
+  settingsMenuScheme: () => 'Color scheme',
+  settingsMenuLight: () => 'Light',
+  settingsMenuSystem: () => 'System',
+  settingsMenuDark: () => 'Dark',
+  settingsMenuAccent: () => 'Accent color',
+  settingsMenuDensity: () => 'Density',
+  settingsMenuCompact: () => 'Compact',
+  settingsMenuNormal: () => 'Normal',
+  settingsMenuComfortable: () => 'Comfortable',
+  settingsMenuLanguage: () => 'Language',
 };

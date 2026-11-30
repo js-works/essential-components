@@ -4,10 +4,15 @@ import { ifDefined } from 'lit/directives/if-defined.js';
 import { unsafeHTML } from 'lit/directives/unsafe-html.js';
 
 import type { MenuItem, MenuSection } from '../index.js';
-import { checkIcon } from './icons.js';
+import { checkIcon, chevronIcon } from './icons.js';
 import type { Menu } from './menu.js';
 
-export { hasMenu, menuPopup, menuSections, sectionsOf, selectMenuItem };
+export type { SubmenuOf };
+export { hasMenu, menuPopup, menuSections, sectionsOf, selectMenuItem, submenuPopups };
+
+// The submenu of an item with a `menu` in the menu `parent`: a child menu (`MenuOptions.parent`), made and kept by the
+// element.
+type SubmenuOf = (parent: Menu, item: MenuItem) => Menu;
 
 // The sections of a menu with their items, the empty ones left out.
 const sectionsOf = (sections: readonly MenuSection[]) =>
@@ -54,9 +59,10 @@ function menuPopup(menu: Menu, className: string, content: unknown, listbox = fa
 }
 
 // The sections of a menu, separated by lines, each with its label. An item with `checked` is a radio option: the check
-// (on the checked one) in a column of its own, then its icon (when it has one), then its label. The cockpit's and the
-// nav tree's (each styles the classes in its own stylesheet).
-function menuSections(menu: Menu, sections: readonly MenuSection[]): TemplateResult[] {
+// (on the checked one) in a column of its own, then its icon (when it has one), then its label. An item with a `menu`
+// opens it (`submenuOf`): its `detail` and a chevron at its end, the chevron the submenu's trigger (`data-submenu`, how
+// `Menu` finds it). The cockpit's and the nav tree's (each styles the classes in its own stylesheet).
+function menuSections(menu: Menu, sections: readonly MenuSection[], submenuOf?: SubmenuOf): TemplateResult[] {
   return sectionsOf(sections).flatMap((section, index) => [
     ...(index > 0 ? [html`<div class="menu-separator" role="separator"></div>`] : []),
     ...(section.label === undefined ? [] : [html`<div class="menu-group-label">${section.label}</div>`]),
@@ -80,6 +86,27 @@ function menuSections(menu: Menu, sections: readonly MenuSection[]): TemplateRes
             : html`<span class="menu-icon" aria-hidden="true">${unsafeHTML(item.icon)}</span>`
         }
           <span class="menu-label">${item.label}</span>
+          ${detailOf(item)}
+        </div>`;
+      }
+
+      if (submenuOf !== undefined && hasMenu(item.menu)) {
+        const submenu = submenuOf(menu, item);
+
+        return html`<div
+          class="menu-item"
+          role="menuitem"
+          aria-haspopup="menu"
+          aria-expanded=${submenu.open}
+          id=${menu.itemId(item.id)}
+          data-value=${item.id}
+          ?data-highlighted=${menu.highlighted === item.id}
+          ?data-open=${submenu.open}
+        >
+          <span class="menu-icon" aria-hidden="true">${item.icon === undefined ? nothing : unsafeHTML(item.icon)}</span>
+          <span class="menu-label">${item.label}</span>
+          ${detailOf(item)}
+          <span class="menu-submenu" id=${submenu.triggerId} data-submenu aria-hidden="true">${chevronIcon()}</span>
         </div>`;
       }
 
@@ -92,10 +119,40 @@ function menuSections(menu: Menu, sections: readonly MenuSection[]): TemplateRes
       >
         <span class="menu-icon" aria-hidden="true">${item.icon === undefined ? nothing : unsafeHTML(item.icon)}</span>
         <span class="menu-label">${item.label}</span>
+        ${detailOf(item)}
         ${item.shortcut === undefined ? nothing : html`<kbd class="key">${item.shortcut}</kbd>`}
       </div>`;
     }),
   ]);
+}
+
+const detailOf = (item: MenuItem) =>
+  item.detail === undefined ? nothing : html`<span class="menu-detail">${item.detail}</span>`;
+
+// The popups of the open submenus of `sections` (and of theirs), after the parent's popup, not inside it (its clicks
+// and keys would reach the parent); each drawn by `popup` (the element's look).
+function submenuPopups(
+  parent: Menu,
+  sections: readonly MenuSection[],
+  submenuOf: SubmenuOf,
+  popup: (submenu: Menu, content: unknown) => TemplateResult,
+): TemplateResult[] {
+  return sectionsOf(sections).flatMap((section) =>
+    section.items.flatMap((item) => {
+      if (!hasMenu(item.menu)) {
+        return [];
+      }
+
+      const submenu = submenuOf(parent, item);
+
+      return submenu.open
+        ? [
+          popup(submenu, menuSections(submenu, item.menu, submenuOf)),
+          ...submenuPopups(submenu, item.menu, submenuOf, popup),
+        ]
+        : [];
+    })
+  );
 }
 
 // The item `value` of a menu was chosen: its `onSelect`.

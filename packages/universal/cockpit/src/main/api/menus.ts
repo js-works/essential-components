@@ -31,6 +31,14 @@ type MenuItem = {
   shortcut?: string;
   // A choice: checked or not, read whenever the menu renders (the host keeps the state); a check before its icon.
   checked?: () => boolean;
+  // A submenu: the item opens it (a click, Enter, Space, Right) in place of `onSelect`; a chevron at its end.
+  menu?: readonly MenuSection[];
+  // In a nav tree row's menu (an item's, a folder's): also an icon button before the row's ⋯ (shown like it; its
+  // `label` the tooltip). Only with an `icon`, not with `checked` or `menu`; the first two such items. When every item
+  // of the menu is one, the ⋯ is not shown (the right click, the ContextMenu key and Shift+F10 still open the menu).
+  inline?: boolean;
+  // A muted text before the end, e.g. a submenu's current choice ("Dark"); read whenever the menu renders (a getter).
+  detail?: string;
   onSelect?: () => void;
 };
 

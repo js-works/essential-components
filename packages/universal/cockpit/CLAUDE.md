@@ -27,15 +27,15 @@ This repository's rules for it (see the root's `CLAUDE.md`):
 
 - `src/main/api/` holds the draft API types we are discussing: `base.ts` (`CockpitElement`, `CockpitClass`,
   `CockpitClassConfig`, `NavDensity`), `navigation.ts` (`NavItem`, `NavGroup`, `NavSubgroup`,
-  `NavLayout`, `NavScheme`), `menus.ts` (`CockpitAction`, `ActionChoice`, `ActionChoices`, `MenuItem`, `MenuSection`,
+  `NavLayout`, `NavScheme`, `NavBadge`, `NavBadgeTone`), `menus.ts` (`CockpitAction`, `ActionChoice`, `ActionChoices`, `MenuItem`, `MenuSection`,
   `SignedInUser`), `header.ts` (the app header's: `AppHeaderElement`, `AppHeaderClass`,
   `AppHeaderClassConfig`, `AppHeaderLink`, `AppHeaderCrumb`, `AppHeaderStep`, `AppHeaderNavigateDetail`), `theme.ts`
   (`CockpitTheme`: one theme for every element), `nav-tree.ts` (`NavTreeElement`, `NavTreeClass`, `NavTreeClassConfig`, `NavTreeItem`,
   `NavTreeNavigateDetail`), `login.ts` (the login's: `LoginElement`, `LoginClass`,
   `LoginClassConfig`, `LoginProvider`), `status-view.ts` (`StatusViewElement`, `StatusViewClass`,
   `StatusViewClassConfig`, `StatusViewKind`, `StatusViewLayout`), `system-banner.ts` (`SystemBannerElement`,
-  `SystemBannerClass`, `SystemBannerClassConfig`, `SystemBannerTone`), `theme-menu.ts` (`ThemeMenu`, `ThemeMenuOptions`, `ThemeMenuValue`,
-  `ThemeMenuScheme`, `ThemeMenuAccent`), the React entry's in `src/main/react/api/`, `texts.ts` (`CockpitTextKey`, `CockpitParams`, read from the English texts), `i18n.ts`
+  `SystemBannerClass`, `SystemBannerClassConfig`, `SystemBannerTone`), `settings-menu.ts` (`SettingsMenu`, `SettingsMenuOptions`,
+  `SettingsMenuValue`, `SettingsMenuScheme`, `SettingsMenuAccent`, `SettingsMenuLanguage`), the React entry's in `src/main/react/api/`, `texts.ts` (`CockpitTextKey`, `CockpitParams`, read from the English texts), `i18n.ts`
   (`I18nAdapter`, `TextParams`: a verbatim copy of those in `frontend/i18n.md`).
   `src/main/index.ts` exports them flat (`typescript.md`): `import type { NavItem } from '@local/cockpit'`. The demos'
   variables of the element are `cockpitElement` or `element`.
@@ -142,8 +142,21 @@ This repository's rules for it (see the root's `CLAUDE.md`):
 - `NavItem`: `id` (the first hash segment), `title`, `description?` (search, sidebar tooltip), `icon?` (SVG markup,
   drawn in `currentColor`, the accent color; without one: no icon, only in the rail its initials), `group?`,
   `subgroup?` (the second level inside its group), `menu?` (its row's menu in the trees, see "The nav tree"; a folder's
-  in `groups[].subgroups[].menu`), `element` (the tag), `attributes?` (set on the element), `load?`
+  in `groups[].subgroups[].menu`), `badge?` (below), `element` (the tag), `attributes?` (set on the element), `load?`
   (e.g. an `import()` that defines the element).
+- Badges (`NavItem.badge`, `NavTreeItem.badge`: `NavBadge`, `{ text?, tone?, label? }`): a count, "New", a state.
+  `tone` (`NavBadgeTone`, the system banner's names and `neutral`): `neutral` (the default) muted text only; `info`
+  (the accent), `warning`, `danger`, `success` (the design language's colors) a pill in that color (its text white,
+  dark on the dark side, where the colors are light); without `text` a dot in the tone. `label` is read by assistive
+  technology in place of the visible badge (`badge-label`, visually hidden). Shared: `element/badge.ts` (`badge()`,
+  `badgeDot()`, `badgeLabel()`, `badgeStyles()`, in the cockpit's and the nav tree's stylesheets).
+  - Where: at the end of a nav tree row (before the room of its ⋯), of a flyout's and a menu's entry; after a tab's
+    and a start page card's title; at the end of a two-pane menu's title line. Where there is no room (the rail, the
+    bottom bar): a dot on the icon's top corner (none for `neutral`), its label (else its text) in the entry's name.
+  - Not in the search, not on folders (a closed folder or a subgroup's rail button does not show its items' badges).
+  - Weighed: two flat fields (`badge`, `badgeTone`: no room for a dot or a label), a plain string (no tones).
+  - The demos: the package's apps (a count, "New", unread mails in red; a few of the 30 and 100 apps, one of each
+    tone), the nav tree tab's items.
 - `placement?: 'pinned' | 'hidden'` (one field, not two flags: "pinned and hidden" would make no sense): where the item
   is in the navigation; without it, in its group.
   - `pinned`: an entry of its own, first, and not in its group: the first tabs of the topbar's line (their icons in the
@@ -252,14 +265,15 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   that share the room between the toggle and the kebab (they grow), a red dot for `badge`; with `choices` (`{ options: {
   value, label }[], value(), onChange }`) the button opens a menu with the options, the current one checked, read from
   `value()` whenever it renders, so the host keeps the state), on the right a kebab button with the host's menu (the
-  config's `menu`: sections of `{ id, label, icon?, shortcut?, checked?, onSelect? }`, separated by lines; a `Menu`). A
+  config's `menu`: sections of `{ id, label, icon?, shortcut?, checked?, menu?, inline?, detail?, onSelect? }`, separated by lines; a `Menu`). A
   section (`MenuSection`) is an array of items, or `{ label?, items }` with a small uppercase label on top; an item with
   `checked` (a function, read whenever the menu renders, so the host keeps the state) is a radio option: the check (on
   the checked one) in a column of its own, then its icon when it has one (4px closer to the check than to the label),
   then the label (also in `userMenu`). Weighed: the check in place of the icon (a color swatch as the icon disappeared
   on the chosen one), a field `color` for a swatch (only colors would use it), the swatch as the marker (a choice marked
-  differently from the other sections of the same menu). The demos' kebab: the page's language as such a section
-  ("Language": English, Deutsch; not a footer action: too many buttons). A footer action can have such a menu too
+  differently from the other sections of the same menu). An item with `menu` (sections) has a submenu (see "Submenus").
+  `detail`: a muted text before the end (a getter, read whenever the menu renders), e.g. a submenu's current choice.
+  A footer action can have such a menu too
   (`menu`, sections, in place of `choices`), e.g. several settings behind one button. With the sidebar expanded, the
   footer's menus (the kebab's, the choices) open as a sheet on top of the footer: as wide as the sidebar, square
   corners, a line on top, the sidebar's colors, only as high as their entries. Without actions or menu, those segments
@@ -267,9 +281,19 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   the choices) open to the right as plain panels like the groups' flyouts (touching the sidebar, square corners, a line
   between them, the sidebar's colors), but only as high as their entries, their bottom at their button's. The demo
   pages' footer (`src/demo/footer.ts`, also used by the root page): the navigation's settings (`navigationSetting()`),
-  the look as a theme menu (`createThemeMenu()`, created by each page: see "The theme menu"; the accents
-  `THEME_ACCENTS`, `applyAccent()`), the page's language (remembered, `restoreLanguage()`; in the kebab menu; the
-  cockpit's demo adds the number of apps), and a made-up kebab menu (`MENU`, its items only log).
+  the settings menu (`createSettingsMenu()`, created by each page: see "The settings menu"; the accents
+  `SETTINGS_ACCENTS`, `applyAccent()`; the languages `SETTINGS_LANGUAGES`, `applyLanguage()`, remembered,
+  `restoreLanguage()`), and a made-up kebab menu (`MENU`, its items only log; the cockpit's demo adds the number of
+  apps).
+- Submenus (`MenuItem.menu`), in every menu of host sections (the footer's, the kebab's, the user's, the items' menus,
+  the nav tree's row menus): the item shows its icon, label, `detail` and a chevron (`›`, mirrored in a right-to-left
+  page; the submenu's trigger, `data-submenu`), `aria-haspopup="menu"`, `aria-expanded`. A click, Enter, Space or
+  Right open it (a click again closes it), not `onSelect`; Left and Escape close it, the focus back on the parent.
+  It is a child menu (`MenuOptions.parent`; `Menu` finds it by the trigger inside the item, so the element passes no
+  `openChild` for it): on the right of its item, the navigation's look (`menu-popup--nested`, its position tries), the
+  page's for a start page card; a choice closes the whole menu (`Menu.root`). Shared: `menuSections(…, submenuOf)`
+  and `submenuPopups()` of `element/menu-templates.ts`. No opening on hover: a click is enough for settings. In
+  the bottom bar's sheet it covers the parent (the nested position tries); a drill-down in the sheet is not built.
 - The sidebar is resizable: a handle on its right edge (an accent line while hovered, dragged or focused;
   `role="separator"`): drag it, or Left/Right (Shift: more) when focused; a double click goes back to the default. 200
   to 420 px. The default is 256px (`sidebarWidth`). No handle in the rail.
@@ -504,7 +528,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
     (`running-dot`, `#iconAndTitle()`), only with `taskbar`. Right after the title, with or without an icon (also
     in the flyouts; the corner of the icon was tried), 5px, raised by 4px like a superscript. In the rail, which has no
     titles, on the bottom right corner of the icon (a ring in the sidebar's color; also on the initials). Not at the end
-    of the row: that is kept for badges (later).
+    of the row: that is the badge's place.
   - Reordering (pointer events, not native drag and drop: its ghost image moves freely, no touch, the others cannot
     slide aside): a task is dragged sideways only, inside the row (after 4px, so a click still selects; the click that
     ends a drag does not), the others slide aside (150 ms; none with reduced motion), the dragged one lifted by a
@@ -564,7 +588,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
     panel): a second stylesheet (`layoutStyles()`), with copies of the few rules that use them (the same selectors,
     later, so they win), rewritten when they change. Not inline styles: one of them is in `@starting-style`.
   - The taskbar has a `theme` too (`taskbarStyles(theme)`, the same `themeValues()`); the cockpit passes its own.
-  - The demos' accent (their theme menu, `applyAccent()` in `src/demo/footer.ts`) sets the cockpit's
+  - The demos' accent (their settings menu, `applyAccent()` in `src/demo/footer.ts`) sets the cockpit's
     `theme.accentColor` (merged into its theme, once the element is defined), and `--app-accent-color` on `<html>` for
     the page (the root page maps it to its apps).
 - Texts (`i18n.md`): English only in the package, as functions of their values and the locale (`src/main/texts/en.ts`,
@@ -585,7 +609,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
 - The demos' German (`src/demo/i18n.ts`, `DEMO_I18N`): an adapter that follows `<html lang>` (the footer's language
   switch), used by the cockpit's demo and the root page.
 - Nothing is remembered across visits: nothing of the package stores anything (no `localStorage`, no storage key; also
-  not `createThemeMenu`).
+  not `createSettingsMenu`).
   The recent items, the rail, the sidebar's width, the open groups and folders last while the element lives; a new
   visit starts fresh. A host that wants more keeps it itself. Inside the cockpit its nav trees (the sidebar's, the
   sheet's, "Recent", one made again for another layout) share the user's choices in memory
@@ -722,33 +746,41 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   slot, the attribute, `action`, `dismiss` canceled or not, the cockpit's slot); `src/test/setup.ts` stubs
   `ResizeObserver` for the cockpit in jsdom.
 
-## The theme menu
+## The settings menu
 
-- `createThemeMenu(options)` (`src/main/theme-menu/`, in the main entry): the look in a menu of the cockpit, with
-  little code for the host. Options: `accents?` (`ThemeMenuAccent`: `{ id, label, color }`; the section "Accent color",
-  none without), `densities?` (the section "Density": only when every part of the app follows it, most UI libraries
-  have none), `initial?` (also a choice the host kept: the menu remembers nothing), `i18n?`, `icon?`, `onChange(value)`
-  (`ThemeMenuValue`: `{ scheme, accent, density }`; the host applies it, in one place).
-- It returns `ThemeMenu`: `action` (a button, "Appearance", with the menu, for the cockpit's `actions`), `sections` (the
-  same for another menu, e.g. the user menu), `value()`, `set(partial)` (a choice by code: `onChange` called).
-- The sections: "Color scheme" (Light, System, Dark: always), "Accent color", "Density", each of radio items (the
-  cockpit's `checked`; the check, then the icon): the schemes with Tabler's `sun`, `device-desktop`, `moon`, each
-  accent with a filled circle in its color (a thin ring in the text color, so a light one shows; the color escaped,
-  it goes into SVG markup). The labels are getters (`themeMenu…` texts through the adapter), read
-  whenever the menu renders, so a change of the language shows at once.
+- `createSettingsMenu(options)` (`src/main/settings-menu/`, in the main entry): the user's settings in a menu of the
+  cockpit, with little code for the host. Options: `accents?` (`SettingsMenuAccent`: `{ id, label, color }`; the
+  setting "Accent color", none without), `densities?` (the setting "Density": only when every part of the app follows
+  it, most UI libraries have none), `languages?` (`SettingsMenuLanguage`: `{ id, label }`, the id a locale, the label
+  in its own language, "Deutsch", not translated; the setting "Language", none without), `initial?` (also a choice the
+  host kept: the menu remembers nothing), `i18n?`, `icon?`, `onChange(value)` (`SettingsMenuValue`: `{ scheme, accent,
+  density, language }`; the host applies it, in one place).
+- It returns `SettingsMenu`: `action` (a button, "Settings", a gear, with the menu, for the cockpit's `actions`),
+  `sections` (the same for another menu, e.g. the user menu), `value()`, `set(partial)` (a choice by code: `onChange`
+  called).
+- One section, one item per setting ("Color scheme": always, "Accent color", "Density", "Language"), each with its
+  current choice as `detail` and as its icon (the scheme's, the accent's swatch; Tabler's `baseline-density-medium`,
+  `language`), its choices in a submenu, so the menu stays short (a low window) however many choices there are. The
+  choices are radio items (the check, then the icon): the schemes with Tabler's `sun`, `device-desktop`, `moon`, each
+  accent with a filled circle in its color (a thin ring in the text color, so a light one shows; the color escaped, it
+  goes into SVG markup). Labels, details and icons are getters (`settingsMenu…` texts through the adapter), read
+  whenever the menu renders, so a change of the language or a choice shows at once. Weighed: flat sections (about 25
+  rows with a dozen accents), the accents as one row of swatches (a kind of item only this menu would use).
 - `onChange` once at the start (in a microtask: after the module's code, so the host's elements are defined), then
   after every choice. A value not offered (e.g. one the host kept, then taken out) is the default (`system`, the first
-  accent, `normal`). Nothing is remembered: a host that wants it saves the value in `onChange` and gives it back as
-  `initial`.
+  accent, `normal`, the first language; `''` without accents or languages). Nothing is remembered: a host that wants
+  it saves the value in `onChange` and gives it back as `initial`.
 - The package's demo uses it (`src/demo/main.ts`): the page's scheme, the accent (`applyAccent()` of
-  `src/demo/footer.ts`: the page's and the cockpit's), the cockpit's density, kept by the page under `demo-page:theme`
-  (`storedTheme()`, `storeTheme()` of `src/demo/footer.ts`; an accent no longer offered dropped, so the page's initial
-  one counts); in place of its footer's "Accent color" and "Color scheme" buttons, and the "Navigation" menu without its
-  "Density" (`navigationSetting(…, { density: false })`). The root page uses it too (`demo/main.ts`): the scheme (light
-  by default) and the accent (indigo), no density (its apps, Mantine, have none; the cockpit's own stays in its
-  "Navigation" menu).
-- Tests: `src/test/theme-menu/create-theme-menu.test.ts` (the sections, the start, a choice (nothing stored), a value
-  not offered, `set()`, the labels through the adapter).
+  `src/demo/footer.ts`: the page's and the cockpit's), the cockpit's density, the page's language (`applyLanguage()`),
+  kept by the page under `demo-page:theme` (`storedSettings()`, `storeSettings()` of `src/demo/footer.ts`; an accent
+  no longer offered dropped, so the page's initial one counts; the language under `demo-page:language`, read by
+  `restoreLanguage()` before anything renders); the "Navigation" menu without its "Density" (`navigationSetting(…, {
+  density: false })`). The root page uses it too (`demo/main.ts`): the scheme (light by default), the accent
+  (indigo) and the language, no density (its apps, Mantine, have none; the cockpit's own stays in its "Navigation"
+  menu).
+- Tests: `src/test/settings-menu/create-settings-menu.test.ts` (the settings, the start, the details, a choice
+  (nothing stored), a value not offered, `set()`, the labels through the adapter; in the cockpit: the submenu by a
+  click, Right and Enter, Left, a choice closing the whole menu).
 
 ## The React components
 
@@ -786,7 +818,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   (`src/main/nav-tree/`), for the cockpit and standalone in any app: `createNavTreeClass` in the main entry, its types
   in `api/nav-tree.ts`. The cockpit uses it under an internal tag (`navTreeTagFor()`, `internal-cockpit-nav-tree-<n>`,
   like the taskbar).
-- `items` (`NavTreeItem`: `id`, `title`, `href`, `icon?`, `description?` (the tooltip), `group?`, `subgroup?`),
+- `items` (`NavTreeItem`: `id`, `title`, `href`, `icon?`, `description?` (the tooltip), `group?`, `subgroup?`, `badge?`),
   `groups` (the folders' icons, `NavGroup`), `active` (attribute), `marked` (ids: a dot after the title),
   `collapsible-groups`, `density`, `theme` (the `CockpitTheme`: `accentColor`, `fontSize`, `fontFamily`,
   `navTreeIconColor`; live). The grouping is `core/groups.ts` (generic over the item type).
@@ -822,6 +854,18 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   (`bottom-end`, the anchor the row), its popup the package's menu (`menuPopup()`, `menuStyles()`);
   closed from the keyboard, the focus goes back to the row (`returnFocus` of `Menu`). The arrow keys skip the ⋯
   buttons.
+- Inline actions (`MenuItem.inline`): an item of a row's menu (an item's or a folder's) with an `icon` (not `checked`,
+  no submenu) is also an icon button before the ⋯ (`.row-actions`: `.row-action` buttons, then `.row-menu`), the first
+  two such items; its `label` the tooltip (`title`) and name; a click calls its `onSelect` (and closes the row's menu).
+  One list for both, like VS Code's inline menu group: every action stays reachable from the keyboard (through the
+  menu), as the buttons are no tab stops (like the ⋯; the arrow keys skip them). Shown like the ⋯ (hover, the focus in
+  the row, a menu open; always on a touch screen). At rest the row keeps the room of one button (32px); while they show,
+  the room of all (`data-buttons`: 58px, 84px; the title cut a bit more), and with a pointer (`hover: hover`) the
+  badge is hidden then (`data-inline`). When every item of the menu is an inline one, the ⋯ is `hidden` (still the
+  menu's trigger: the right click, the ContextMenu key and Shift+F10 open it). Only in the nav tree (the cockpit's
+  expanded sidebar and sheet); not on the start page's cards, the tabs or in menus. Weighed: a separate `actions` list on
+  the item (written twice, as buttons and in the menu, or not reachable from the keyboard). The demo: the nav tree tab
+  ("Add to favorites" on every row, "New item" on the folders).
 - Right and Left as in a tree (the WAI-ARIA tree pattern; in a right-to-left page the other way round, by the
   element's computed `direction`): on a closed group or folder Right opens it, Left goes to its parent's toggle; on an
   open one Right goes to its first item, Left closes it; on an item Left goes to its group's or folder's toggle. Enter
@@ -867,8 +911,8 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   (`styles.ts`); the taskbar (`taskbar-element.ts`, `taskbar-styles.ts`); `src/main/nav-tree/`: the nav tree (`create-nav-tree-class.ts`, `nav-tree-element-base.ts`,
   `nav-tree-styles.ts`, `nav-tree-tag.ts`); `src/main/login/`: the login (`create-login-class.ts`, `login-element-base.ts`, `login-styles.ts`);
   `src/main/status-view/`: the status view (`create-status-view-class.ts`, `status-view-element-base.ts`,
-  `status-view-styles.ts`); `src/main/system-banner/`: the system banner; `src/main/theme-menu/`: the theme
-  menu; `src/main/react/`: the React components (see there); `src/main/screen/screen-styles.ts`: the CSS they share;
+  `status-view-styles.ts`); `src/main/system-banner/`: the system banner; `src/main/settings-menu/`: the
+  settings menu; `src/main/react/`: the React components (see there); `src/main/screen/screen-styles.ts`: the CSS they share;
   `src/main/core/`: groups (`groupsOf`, `subgroupsOf`: the groups and folders of the navigation), search, texts, the
   elements' i18n adapter (`i18n-controller.ts`); `src/main/texts/en.ts`: the English texts; `locales/`: the ICU
   messages; `src/demo/i18n.ts`: the demos' German.

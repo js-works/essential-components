@@ -1,6 +1,7 @@
 import type { CockpitTheme } from '../index.js';
 import { accentOf, DEFAULT_COCKPIT_THEME, withoutUndefined } from '../themes/default-cockpit-theme.js';
 import { MENU_TRIGGER, TIP_ANCHOR } from './anchors.js';
+import { badgeStyles } from './badge.js';
 import { menuStyles } from './menu-styles.js';
 import { MENU_PLACEMENT_STYLES } from './placement-styles.js';
 import { overlayScrollbarStyles } from './scrollbar-styles.js';
@@ -842,6 +843,27 @@ ${
     })
   }
 
+/* The items' badges (\`NavItem.badge\`): at the end of a flyout's or a menu's entry, after a tab's or a card's title, at
+   the end of a two-pane menu's title line; a dot on the icon in the rail and the bottom bar. */
+${badgeStyles({ accent: v.accent, muted: v.muted, fontSize: `calc(${v.fontSize} * 11 / 14)` })}
+
+.badge ~ .menu-item-menu {
+  margin-inline-start: 0;
+}
+
+:is(.tab, .start-page-card-title) > .badge {
+  margin-inline-start: 0;
+}
+
+.panel-item > .badge {
+  align-self: flex-start;
+  margin-block-start: 1px;
+}
+
+.top-line .tab[data-menu] > .badge {
+  margin-inline-end: 4px;
+}
+
 /* The cockpit's menus: in the navigation's colors (dark by default). */
 .menu-popup {
   color-scheme: dark;
@@ -872,7 +894,7 @@ ${
   }
 
   /* The highlight from the text color: the hover token is about the panel's color. */
-  .menu-item[data-highlighted] {
+  .menu-item:is([data-highlighted], [data-open]) {
     background: color-mix(in srgb, ${v.text} 9%, transparent);
   }
 
@@ -889,7 +911,7 @@ ${
   border-left: 0;
   box-shadow: 0 -8px 24px rgb(0 0 0 / 18%);
 
-  .menu-item[data-highlighted] {
+  .menu-item:is([data-highlighted], [data-open]) {
     background: color-mix(in srgb, ${v.text} 9%, transparent);
   }
 
@@ -914,7 +936,7 @@ ${
 
   /* The highlight (hover, arrow keys) from the text color: the hover token is about the panel's color in the light
      scheme (with nav-scheme="page"). */
-  .menu-item[data-highlighted] {
+  .menu-item:is([data-highlighted], [data-open]) {
     background: color-mix(in srgb, ${v.text} 9%, transparent);
   }
 
@@ -938,7 +960,7 @@ ${
     font-size: ${v.sidebarFontSize};
   }
 
-  .menu-item[data-highlighted] {
+  .menu-item:is([data-highlighted], [data-open]) {
     background: color-mix(in srgb, ${v.text} 9%, transparent);
   }
 }

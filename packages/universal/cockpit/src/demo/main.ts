@@ -6,20 +6,22 @@ import type { CockpitAction, CockpitElement } from '../main/index.js';
 import {
   createAppHeaderClass,
   createCockpitClass,
+  createSettingsMenu,
   createSystemBannerClass,
-  createThemeMenu,
   routeByHash,
 } from '../main/index.js';
 import { FEW, GROUPS, MANY, SOME } from './apps.js';
 import { DEMO_APP_HEADER_TAG, DemoApp } from './demo-app.js';
 import {
   applyAccent,
+  applyLanguage,
   MENU,
   navigationSetting,
   restoreLanguage,
-  storedTheme,
-  storeTheme,
-  THEME_ACCENTS,
+  SETTINGS_ACCENTS,
+  SETTINGS_LANGUAGES,
+  storedSettings,
+  storeSettings,
   USER,
   userMenu,
   withItemMenu,
@@ -67,19 +69,21 @@ customElements.define('app-cockpit', createCockpitClass({ i18n: DEMO_I18N }));
 
 const cockpitElement = document.querySelector<CockpitElement>('app-cockpit')!;
 
-// The look in one menu (`createThemeMenu`): the page's color scheme, the accent (the page's and the cockpit's), the
-// cockpit's density; kept per browser by the page (`storedTheme()`).
-const themeMenu = createThemeMenu({
-  accents: THEME_ACCENTS,
+// The settings in one menu (`createSettingsMenu`): the page's color scheme, the accent (the page's and the cockpit's),
+// the cockpit's density, the page's language; kept per browser by the page (`storedSettings()`).
+const settingsMenu = createSettingsMenu({
+  accents: SETTINGS_ACCENTS,
   densities: true,
-  initial: { accent: 'violet', ...storedTheme() },
+  languages: SETTINGS_LANGUAGES,
+  initial: { accent: 'violet', ...storedSettings() },
   i18n: DEMO_I18N,
   onChange: (value) => {
-    const { scheme, accent, density } = value;
+    const { scheme, accent, density, language } = value;
 
-    storeTheme(value);
+    storeSettings(value);
     document.documentElement.dataset['scheme'] = scheme;
     applyAccent(accent);
+    applyLanguage(language);
     cockpitElement.density = density;
   },
 });
@@ -97,7 +101,7 @@ Object.assign(
     groupDisplay: set === 'many' ? 'select' : 'sections',
     // The open apps below the open one.
     taskbar: true,
-    actions: [appsAction, navigationSetting('app-cockpit', { density: false }), themeMenu.action],
+    actions: [appsAction, navigationSetting('app-cockpit', { density: false }), settingsMenu.action],
     menu: MENU,
     user: USER,
     userMenu: userMenu(() => void signOut()),

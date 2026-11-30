@@ -59,10 +59,13 @@ class Menu {
   readonly #host: LitElement;
   // The trigger it was opened at, and the elements it gave an anchor name (removed when it closes).
   #placedAt: Element | undefined;
+  #anchor: Element | undefined;
   #named: [ElementCSSInlineStyle, string][] = [];
   #typed = '';
   // The open child menu (`MenuOptions.parent`).
   #child: Menu | undefined;
+  // Every child menu made for it (a submenu is found by its trigger inside an item, `data-submenu`).
+  readonly #children = new Set<Menu>();
   #typedAt = 0;
 
   constructor(host: LitElement, id: string, options: MenuOptions) {
@@ -71,6 +74,14 @@ class Menu {
     this.positionerId = `${id}-positioner`;
     this.popupId = `${id}-popup`;
     this.options = options;
+    if (options.parent !== undefined) {
+      options.parent.#children.add(this);
+    }
+  }
+
+  // The menu at the top of a chain of child menus (itself without a parent).
+  get root(): Menu {
+    return this.options.parent?.root ?? this;
   }
 
   itemId(value: string): string {
@@ -127,6 +138,7 @@ class Menu {
     this.open = false;
     this.highlighted = undefined;
     this.#placedAt = undefined;
+    this.#anchor = undefined;
 
     const parent = this.options.parent;
 
@@ -217,7 +229,7 @@ class Menu {
       case 'Enter':
       case ' ':
         if (this.highlighted !== undefined) {
-          this.choose(this.highlighted);
+          this.#chooseOrOpen(this.highlighted, 'first');
         }
         break;
       case 'Escape':
@@ -233,10 +245,15 @@ class Menu {
       case 'ArrowRight':
       case 'ContextMenu':
       case 'F10':
-        if (
-          this.highlighted === undefined || (event.key === 'F10' && !event.shiftKey)
-          || this.options.openChild?.(this.highlighted) !== true
-        ) {
+        if (this.highlighted === undefined || (event.key === 'F10' && !event.shiftKey)) {
+          return;
+        }
+
+        const submenu = this.#submenuAt(this.highlighted);
+
+        if (submenu !== undefined) {
+          submenu.show('first');
+        } else if (this.options.openChild?.(this.highlighted) !== true) {
           return;
         }
 
@@ -268,7 +285,7 @@ class Menu {
     const value = this.#valueAt(event);
 
     if (value !== undefined) {
-      this.choose(value);
+      this.#chooseOrOpen(value, event.detail === 0 ? 'first' : undefined);
     }
   };
 
@@ -282,12 +299,35 @@ class Menu {
     }
   };
 
-  // Whether a pointer down with this path is on the trigger or the popup.
+  // Whether a pointer down with this path is on the trigger (a child menu's: also its item) or the popup.
   #holds(path: EventTarget[]): boolean {
     const trigger = this.#trigger();
     const positioner = this.#find(this.positionerId);
 
-    return (trigger !== null && path.includes(trigger)) || (positioner !== null && path.includes(positioner));
+    return (trigger !== null && path.includes(trigger)) || (this.#anchor !== undefined && path.includes(this.#anchor))
+      || (positioner !== null && path.includes(positioner));
+  }
+
+  // An item with a submenu opens it (again: closes it), any other is chosen.
+  #chooseOrOpen(value: string, at: 'first' | undefined): void {
+    const submenu = this.#submenuAt(value);
+
+    if (submenu === undefined) {
+      this.choose(value);
+    } else if (submenu.open) {
+      submenu.close();
+    } else {
+      submenu.show(at);
+    }
+  }
+
+  // The submenu of the item `value`: the child menu whose trigger is inside it (`data-submenu`).
+  #submenuAt(value: string): Menu | undefined {
+    const trigger = this.#find(this.itemId(value))?.querySelector('[data-submenu]');
+
+    return trigger === null || trigger === undefined
+      ? undefined
+      : [...this.#children].find((child) => child.triggerId === trigger.id);
   }
 
   // `scroll`: from the keyboard, the item is scrolled into view.
@@ -345,6 +385,8 @@ class Menu {
     }
 
     this.#placedAt = trigger;
+    // A child's item is part of it (a click there toggles it); not a parent's anchor (e.g. the whole footer).
+    this.#anchor = this.options.parent === undefined ? undefined : anchorElement;
   }
 
   readonly #valueAt = (event: Event) =>

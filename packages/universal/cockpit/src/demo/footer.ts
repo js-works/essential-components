@@ -6,27 +6,30 @@ import type {
   NavItem,
   NavLayout,
   NavScheme,
+  SettingsMenuAccent,
+  SettingsMenuLanguage,
+  SettingsMenuValue,
   SignedInUser,
-  ThemeMenuAccent,
-  ThemeMenuValue,
 } from '../main/index.js';
 
 export {
   accentColor,
   applyAccent,
+  applyLanguage,
   MENU,
   navigationSetting,
   restoreLanguage,
-  storedTheme,
-  storeTheme,
-  THEME_ACCENTS,
+  SETTINGS_ACCENTS,
+  SETTINGS_LANGUAGES,
+  storedSettings,
+  storeSettings,
   USER,
   userMenu,
   withItemMenu,
 };
 
-// The footer of the demo pages: the navigation's settings, the accents for the theme menu (`createThemeMenu`, which
-// the pages create), the page's language (in the kebab menu), and a made-up menu (its items only log). Icons after
+// The footer of the demo pages: the navigation's settings, the accents and languages for the settings menu
+// (`createSettingsMenu`, which the pages create), the page's language, and a made-up menu (its items only log). Icons after
 // Tabler icons, MIT.
 const svg = (paths: string) =>
   `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${paths}</svg>`;
@@ -88,33 +91,46 @@ function applyAccent(value: string, initial = 'violet', selector = 'app-cockpit'
   return id;
 }
 
-// The accents for `createThemeMenu()` (the package's demo): those of the menu above.
-const THEME_ACCENTS: readonly ThemeMenuAccent[] = Object.freeze(
+// The accents for `createSettingsMenu()` (the package's demo): those of the menu above.
+const SETTINGS_ACCENTS: readonly SettingsMenuAccent[] = Object.freeze(
   ACCENTS.map(([id, label, color]) => ({ id, label, color })),
 );
 
-// The theme menu's choice, kept per browser by the demo pages (the package remembers nothing): read back as the menu's
-// `initial` (an accent no longer offered dropped, so the page's own initial one counts), saved in its `onChange`.
-function storedTheme(): Partial<ThemeMenuValue> {
-  try {
-    const value = JSON.parse(localStorage.getItem('demo-page:theme') ?? '{}') as Partial<ThemeMenuValue>;
-    const { accent, ...rest } = value;
+// The page's languages, for `createSettingsMenu()`.
+const SETTINGS_LANGUAGES: readonly SettingsMenuLanguage[] = Object.freeze([
+  { id: 'en-US', label: 'English' },
+  { id: 'de-DE', label: 'Deutsch' },
+]);
 
-    return THEME_ACCENTS.some((each) => each.id === accent) ? value : rest;
+// The settings menu's choice, kept per browser by the demo pages (the package remembers nothing): read back as the
+// menu's `initial` (an accent no longer offered dropped, so the page's own initial one counts; the language is the
+// page's, `restoreLanguage()`), saved in its `onChange`.
+function storedSettings(): Partial<SettingsMenuValue> {
+  try {
+    const value = JSON.parse(localStorage.getItem('demo-page:theme') ?? '{}') as Partial<SettingsMenuValue>;
+    const { accent, language: _language, ...rest } = value;
+
+    return {
+      ...rest,
+      ...(SETTINGS_ACCENTS.some((each) => each.id === accent) ? { accent } : {}),
+      language: document.documentElement.lang,
+    };
   } catch {
-    return {};
+    return { language: document.documentElement.lang };
   }
 }
 
-function storeTheme(value: ThemeMenuValue): void {
+function storeSettings(value: SettingsMenuValue): void {
   try {
-    localStorage.setItem('demo-page:theme', JSON.stringify(value));
+    const { language: _language, ...rest } = value;
+
+    localStorage.setItem('demo-page:theme', JSON.stringify(rest));
   } catch {
     // Not kept.
   }
 }
 
-// The page's language, remembered per browser (the kebab menu's "Language").
+// The page's language, remembered per browser (the settings menu's "Language").
 function restoreLanguage(): void {
   try {
     document.documentElement.lang = localStorage.getItem('demo-page:language') ?? 'en-US';
@@ -261,28 +277,16 @@ function navigationSetting(
   };
 }
 
-// A made-up menu (the kebab menu of the footer): its items only log.
-// The page's language (`<html lang>`, restored by `restoreLanguage()`), a section of the kebab menu (2026-10-03; an action of
-// the footer before): the current one checked.
-const LANGUAGES = [{ value: 'en-US', label: 'English' }, { value: 'de-DE', label: 'Deutsch' }];
+// The page's language (`<html lang>`), remembered per browser (`restoreLanguage()`): the settings menu's choice.
+function applyLanguage(language: string): void {
+  document.documentElement.lang = language;
 
-const languageSection: MenuSection = {
-  label: 'Language',
-  items: LANGUAGES.map(({ value, label }) => ({
-    id: `language:${value}`,
-    label,
-    checked: () => document.documentElement.lang === value,
-    onSelect: () => {
-      document.documentElement.lang = value;
-
-      try {
-        localStorage.setItem('demo-page:language', value);
-      } catch {
-        // Not remembered.
-      }
-    },
-  })),
-};
+  try {
+    localStorage.setItem('demo-page:language', language);
+  } catch {
+    // Not remembered.
+  }
+}
 
 // "Reset demo" (2026-10-07): the demo as if it were opened for the very first time. Everything the page may have saved
 // is forgotten (`localStorage`, `sessionStorage`, IndexedDB, cookies, the cache storage: all of the origin, so this is
@@ -336,6 +340,7 @@ const withItemMenu = (cockpit: CockpitElement) => (item: NavItem): NavItem => ({
   ],
 });
 
+// A made-up menu (the kebab menu of the footer): its items only log.
 const MENU: readonly MenuSection[] = [
   [
     {
@@ -348,7 +353,6 @@ const MENU: readonly MenuSection[] = [
       onSelect: log('Keyboard shortcuts'),
     },
   ],
-  languageSection,
   [
     {
       id: 'reset-demo',

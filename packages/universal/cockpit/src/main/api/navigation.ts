@@ -1,6 +1,6 @@
 import type { MenuSection } from './menus.js';
 
-export type { NavGroup, NavItem, NavLayout, NavScheme, NavSubgroup };
+export type { NavBadge, NavBadgeTone, NavGroup, NavItem, NavLayout, NavScheme, NavSubgroup };
 
 type NavItem = {
   id: string;
@@ -16,9 +16,24 @@ type NavItem = {
   // Its menu in the trees of the navigation (the expanded sidebar, the bottom bar's sheet): a ⋯ button at the end of
   // its row (shown on hover and focus), the right click, the ContextMenu key and Shift+F10.
   menu?: readonly MenuSection[];
+  // A badge at the end of its entry (a count, "New", a state); where there is no room (the rail, the bottom bar) a dot
+  // on its icon.
+  badge?: NavBadge;
   element: string;
   attributes?: Readonly<Record<string, string>>;
   load?: () => Promise<unknown>;
+};
+
+// `neutral`: muted text only (no dot where there is no room); the others a pill in their color: `info` the accent,
+// `warning`, `danger`, `success` the design language's.
+type NavBadgeTone = 'neutral' | 'info' | 'warning' | 'danger' | 'success';
+
+// A badge of an entry: `text` (e.g. `'3'`, `'New'`; without one, a dot in its tone), `tone` (default `neutral`), `label`
+// for assistive technology in place of the text (e.g. `'3 unread'`).
+type NavBadge = {
+  text?: string;
+  tone?: NavBadgeTone;
+  label?: string;
 };
 
 type NavGroup = {

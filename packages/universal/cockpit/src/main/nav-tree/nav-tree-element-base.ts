@@ -7,9 +7,18 @@ import type { Group } from '../core/groups.js';
 import { groupsOf, subgroupsOf } from '../core/groups.js';
 import { I18nController } from '../core/i18n-controller.js';
 import { textsOf } from '../core/texts.js';
+import { badge } from '../element/badge.js';
 import { checkIcon, dotsIcon, selectorIcon } from '../element/icons.js';
 import { Menu } from '../element/menu.js';
-import { hasMenu, menuPopup, menuSections, selectMenuItem } from '../element/menu-templates.js';
+import type { SubmenuOf } from '../element/menu-templates.js';
+import {
+  hasMenu,
+  menuPopup,
+  menuSections,
+  sectionsOf,
+  selectMenuItem,
+  submenuPopups,
+} from '../element/menu-templates.js';
 import type {
   CockpitTheme,
   MenuSection,
@@ -79,6 +88,8 @@ class NavTreeElementBase extends LitElement implements NavTreeElement {
   readonly #rowMenus = new Map<string, { menu: Menu; sections: readonly MenuSection[] }>();
   #renderedRows = new Set<string>();
   #rowMenuCount = 0;
+  // The submenus of the row menus' items (`MenuItem.menu`), by the parent's trigger and the item.
+  readonly #submenus = new Map<string, Menu>();
 
   constructor(config: NavTreeClassConfig) {
     super();
@@ -150,7 +161,15 @@ class NavTreeElementBase extends LitElement implements NavTreeElement {
       }
     }
 
-    for (const menu of [this.#select, ...[...this.#rowMenus.values()].map((entry) => entry.menu)]) {
+    const rowMenus = [...this.#rowMenus.values()].map((entry) => entry.menu);
+
+    for (const [key, submenu] of this.#submenus) {
+      if (!rowMenus.includes(submenu.root)) {
+        this.#submenus.delete(key);
+      }
+    }
+
+    for (const menu of [this.#select, ...rowMenus, ...this.#submenus.values()]) {
       menu.rendered();
     }
   }
@@ -182,7 +201,8 @@ class NavTreeElementBase extends LitElement implements NavTreeElement {
       const menu: Menu = new Menu(this, `${this.#id}-menu${++this.#rowMenuCount}`, {
         placement: 'bottom-end',
         anchor: '.row',
-        returnFocus: (trigger) => trigger.parentElement?.querySelector<HTMLElement>('.item, .subgroup-trigger') ?? null,
+        returnFocus: (trigger) =>
+          trigger.closest('.row')?.querySelector<HTMLElement>('.item, .subgroup-trigger') ?? null,
         onSelect: (value) => {
           selectMenuItem(this.#rowMenus.get(key)?.sections ?? [], value);
           this.requestUpdate();
@@ -199,9 +219,18 @@ class NavTreeElementBase extends LitElement implements NavTreeElement {
     return entry.menu;
   }
 
-  // A row with a menu: the link or the folder's toggle, and the ⋯ button that opens the menu. The right click, the
-  // ContextMenu key and Shift+F10 on the row open it too (from the keyboard at its first item).
-  #row(menu: Menu, title: string, content: TemplateResult): TemplateResult {
+  // A row with a menu: the link or the folder's toggle, the menu's inline items as icon buttons (`MenuItem.inline`, at
+  // most two; no tab stops: they are in the menu too), and the ⋯ button that opens the menu (not shown when every item
+  // is an inline one; it stays the menu's trigger). The right click, the ContextMenu key and Shift+F10 on the row open
+  // the menu too (from the keyboard at its first item).
+  #row(menu: Menu, sections: readonly MenuSection[], title: string, content: TemplateResult): TemplateResult {
+    const items = sectionsOf(sections).flatMap((section) => section.items);
+    const inline = items
+      .filter((item) =>
+        item.inline === true && item.icon !== undefined && item.checked === undefined && !hasMenu(item.menu)
+      )
+      .slice(0, 2);
+    const dots = inline.length < items.length;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'ContextMenu' || (event.key === 'F10' && event.shiftKey)) {
         event.preventDefault();
@@ -217,12 +246,34 @@ class NavTreeElementBase extends LitElement implements NavTreeElement {
       }
     };
 
-    return html`<div class="row" @keydown=${onKeyDown} @contextmenu=${onContextMenu}>
+    return html`<div
+      class="row"
+      data-buttons=${inline.length + (dots ? 1 : 0)}
+      ?data-inline=${inline.length > 0}
+      @keydown=${onKeyDown}
+      @contextmenu=${onContextMenu}
+    >
       ${content}
-      <button
+      <span class="row-actions">${
+      inline.map((item) =>
+        html`<button
+          type="button"
+          class="row-action"
+          tabindex="-1"
+          aria-label=${item.label}
+          title=${item.label}
+          @click=${() => {
+          menu.close();
+          item.onSelect?.();
+          this.requestUpdate();
+        }}
+        >${unsafeHTML(item.icon ?? '')}</button>`
+      )
+    }<button
         type="button"
         class="row-menu"
         tabindex="-1"
+        ?hidden=${!dots}
         aria-label=${textsOf(this.#i18n.adapter).actionsFor({ title })}
         id=${menu.triggerId}
         aria-haspopup="menu"
@@ -231,7 +282,7 @@ class NavTreeElementBase extends LitElement implements NavTreeElement {
         data-state=${menu.open ? 'open' : 'closed'}
         @click=${menu.toggle}
         @keydown=${menu.onTriggerKeyDown}
-      >${dotsIcon()}</button>
+      >${dotsIcon()}</button></span>
     </div>`;
   }
 
@@ -245,8 +296,36 @@ class NavTreeElementBase extends LitElement implements NavTreeElement {
 
     const { menu, sections } = entry;
 
-    return menuPopup(menu, 'menu-popup', menuSections(menu, sections));
+    return html`${menuPopup(menu, 'menu-popup', menuSections(menu, sections, this.#submenuOf))}${
+      submenuPopups(menu, sections, this.#submenuOf, (submenu, items) => menuPopup(submenu, 'menu-popup', items))
+    }`;
   }
+
+  // The submenu of an item with a `menu` (`MenuItem`) in the menu `parent`: at the item, on its right; a choice closes
+  // the whole menu.
+  readonly #submenuOf: SubmenuOf = (parent, item) => {
+    const key = `${parent.triggerId}:${item.id}`;
+    const options = {
+      placement: 'right-start' as const,
+      anchor: '.menu-item',
+      parent,
+      onSelect: (value: string) => {
+        parent.root.close(true);
+        selectMenuItem(item.menu ?? [], value);
+        this.requestUpdate();
+      },
+    };
+    let submenu = this.#submenus.get(key);
+
+    if (submenu === undefined) {
+      submenu = new Menu(this, `${this.#id}-submenu${++this.#rowMenuCount}`, options);
+      this.#submenus.set(key, submenu);
+    }
+
+    submenu.options = options;
+
+    return submenu;
+  };
 
   // A plain click (no modifier, the main button) fires `navigate`; canceled, the browser does not follow the link.
   #click(event: MouseEvent, item: NavTreeItem): void {
@@ -272,9 +351,10 @@ class NavTreeElementBase extends LitElement implements NavTreeElement {
       return;
     }
 
-    const targets = [...this.renderRoot.querySelectorAll<HTMLElement>('.item, button:not(.row-menu)')].filter((
-      target,
-    ) => target.offsetParent !== null && target.closest('[inert]') === null);
+    const targets = [...this.renderRoot.querySelectorAll<HTMLElement>('.item, button:not(.row-menu, .row-action)')]
+      .filter((
+        target,
+      ) => target.offsetParent !== null && target.closest('[inert]') === null);
     const index = targets.indexOf(event.composedPath()[0] as HTMLElement);
     const next = ({
       ArrowDown: targets[index + 1],
@@ -321,7 +401,7 @@ class NavTreeElementBase extends LitElement implements NavTreeElement {
       if (inward && !open) {
         target.click();
       } else if (inward) {
-        next = collapseOf(target)?.querySelector<HTMLElement>('.item, button:not(.row-menu)');
+        next = collapseOf(target)?.querySelector<HTMLElement>('.item, button:not(.row-menu, .row-action)');
       } else if (open) {
         target.click();
       } else {
@@ -496,7 +576,7 @@ class NavTreeElementBase extends LitElement implements NavTreeElement {
           </button>`;
 
         return html`<li>
-          ${hasMenu(menu) ? this.#row(this.#rowMenu(`folder:${key}`, menu), folder.name, toggle) : toggle}
+          ${hasMenu(menu) ? this.#row(this.#rowMenu(`folder:${key}`, menu), menu, folder.name, toggle) : toggle}
           ${
           collapse(
             open,
@@ -511,7 +591,9 @@ class NavTreeElementBase extends LitElement implements NavTreeElement {
   #item(item: NavTreeItem): TemplateResult {
     const link = this.#link(item);
 
-    return hasMenu(item.menu) ? this.#row(this.#rowMenu(`item:${item.id}`, item.menu), item.title, link) : link;
+    return hasMenu(item.menu)
+      ? this.#row(this.#rowMenu(`item:${item.id}`, item.menu), item.menu, item.title, link)
+      : link;
   }
 
   #link(item: NavTreeItem): TemplateResult {
@@ -525,7 +607,7 @@ class NavTreeElementBase extends LitElement implements NavTreeElement {
       item.icon === undefined ? nothing : html`<span class="tile" aria-hidden="true">${unsafeHTML(item.icon)}</span>`
     }<span class="item-title">${item.title}</span>${
       this.marked.includes(item.id) ? html`<span class="dot" aria-hidden="true"></span>` : nothing
-    }</a>`;
+    }${badge(item.badge)}</a>`;
   }
 }
 

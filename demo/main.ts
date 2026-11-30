@@ -3,16 +3,18 @@ import './ui/ui.css';
 import './demo.css';
 
 import type { CockpitElement, MenuSection, NavItem } from '@local/cockpit';
-import { createCockpitClass, createThemeMenu, routeByHash } from '@local/cockpit';
+import { createCockpitClass, createSettingsMenu, routeByHash } from '@local/cockpit';
 
 import {
   applyAccent,
+  applyLanguage,
   MENU,
   navigationSetting,
   restoreLanguage,
-  storedTheme,
-  storeTheme,
-  THEME_ACCENTS,
+  SETTINGS_ACCENTS,
+  SETTINGS_LANGUAGES,
+  storedSettings,
+  storeSettings,
   USER,
   userMenu,
   withItemMenu,
@@ -32,17 +34,19 @@ function define(tag: string, element: CustomElementConstructor): void {
 
 restoreLanguage();
 
-// The look (`createThemeMenu` of the cockpit): the page's color scheme (light by default) and the accent of the page,
-// the cockpit and the apps (indigo by default), kept per browser by the page (`storedTheme()`). No density: the apps
-// (Mantine) have none; the cockpit's own stays in the "Navigation" menu.
-const themeMenu = createThemeMenu({
-  accents: THEME_ACCENTS,
-  initial: { scheme: 'light', accent: 'indigo', ...storedTheme() },
+// The settings (`createSettingsMenu` of the cockpit): the page's color scheme (light by default), the accent of the
+// page, the cockpit and the apps (indigo by default), and the page's language, kept per browser by the page
+// (`storedSettings()`). No density: the apps (Mantine) have none; the cockpit's own stays in the "Navigation" menu.
+const settingsMenu = createSettingsMenu({
+  accents: SETTINGS_ACCENTS,
+  languages: SETTINGS_LANGUAGES,
+  initial: { scheme: 'light', accent: 'indigo', ...storedSettings() },
   i18n: DEMO_I18N,
   onChange: (value) => {
-    storeTheme(value);
+    storeSettings(value);
     document.documentElement.dataset['scheme'] = value.scheme;
     applyAccent(value.accent, 'indigo');
+    applyLanguage(value.language);
   },
 });
 
@@ -153,14 +157,14 @@ Object.assign(
     // The start page (2026-10-08, the user's wish): shown when every app is closed, and by the logo. Not
     // `startPage: true` here: the footer's "Navigation" menu sets the attribute `start-page` (on by default), and a
     // stored "Off" must win.
-    // The cockpit's navigation (position, colors, density), the look (the page's color scheme and accent:
-    // `createThemeMenu`), and a made-up menu with the page's language, from the cockpit's own demo.
+    // The cockpit's navigation (position, colors, density), the settings (the page's color scheme, accent and
+    // language: `createSettingsMenu`), and a made-up menu, from the cockpit's own demo.
     actions: [
       // The navigation dark by default (2026-10-08, the user's wish; like the page before), the topbar of two lines
       // by default (2026-10-08, the user's wish; automatic before).
       // The start page on by default, switchable (2026-10-08, the user's wish).
       navigationSetting('app-cockpit', { scheme: 'dark', nav: 'top', startPage: true }),
-      themeMenu.action,
+      settingsMenu.action,
     ],
     menu,
     // A made-up signed-in user, with their menu (from the cockpit's own demo).

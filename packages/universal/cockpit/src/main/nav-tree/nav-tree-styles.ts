@@ -1,3 +1,4 @@
+import { badgeStyles } from '../element/badge.js';
 import { menuStyles } from '../element/menu-styles.js';
 import { MENU_PLACEMENT_STYLES } from '../element/placement-styles.js';
 import { overlayScrollbarStyles } from '../element/scrollbar-styles.js';
@@ -429,6 +430,9 @@ ${
     })
   }
 
+/* An item's badge (\`badge\`): at the end of its row, before the room of its ⋯. */
+${badgeStyles({ accent: v.accent, muted: v.muted, fontSize: size(11) })}
+
 .select-positioner,
 .menu-positioner {
   padding: 4px 0;
@@ -516,8 +520,10 @@ ${
   font-weight: 400;
 }
 
-/* A row with a menu (an item's, a folder's): its ⋯ button at the end, over the row's room kept for it; shown on hover,
-   with the focus in the row and while its menu is open, always without hover (a touch screen). */
+/* A row with a menu (an item's, a folder's): at its end its menu's inline items as buttons (\`MenuItem.inline\`) and its
+   ⋯ button, over the row's room kept for them; shown on hover, with the focus in the row and while its menu is open,
+   always without hover (a touch screen). At rest the row keeps the room of one button; while they show, the room of
+   all (\`data-buttons\`: the title is cut a bit more), and with a pointer the badge gives way to them. */
 .row {
   position: relative;
 
@@ -526,16 +532,48 @@ ${
     padding-inline-end: 32px;
   }
 
-  /* Its ⋯ button lies over it: the row keeps its hover. */
+  /* Its buttons lie over it: the row keeps its hover. */
   &:hover > :is(.item, .subgroup-trigger) {
     background: ${v.hover};
   }
 }
 
-.row-menu {
+/* While its buttons show (always on a touch screen): the room of all of them. */
+.row[data-buttons='2']:is(:hover, :focus-within, :has([data-state='open'])) > :is(.item, .subgroup-trigger) {
+  padding-inline-end: 58px;
+}
+
+.row[data-buttons='3']:is(:hover, :focus-within, :has([data-state='open'])) > :is(.item, .subgroup-trigger) {
+  padding-inline-end: 84px;
+}
+
+@media (hover: none) {
+  .row[data-buttons='2'] > :is(.item, .subgroup-trigger) {
+    padding-inline-end: 58px;
+  }
+
+  .row[data-buttons='3'] > :is(.item, .subgroup-trigger) {
+    padding-inline-end: 84px;
+  }
+}
+
+@media (hover: hover) {
+  .row[data-inline]:is(:hover, :focus-within, :has([data-state='open'])) .badge {
+    display: none;
+  }
+}
+
+.row-actions {
   position: absolute;
   top: 50%;
   inset-inline-end: 4px;
+  display: flex;
+  gap: 2px;
+  translate: 0 -50%;
+}
+
+.row-action,
+.row-menu {
   display: grid;
   place-items: center;
   width: 24px;
@@ -547,7 +585,6 @@ ${
   color: ${v.muted};
   cursor: pointer;
   opacity: 0;
-  translate: 0 -50%;
   transition: opacity 120ms;
 
   &:hover,
@@ -556,9 +593,9 @@ ${
     color: ${v.text};
   }
 
-  .row:hover > &,
-  .row:focus-within > &,
-  &[data-state='open'] {
+  .row:hover > .row-actions > &,
+  .row:focus-within > .row-actions > &,
+  .row:has([data-state='open']) > .row-actions > & {
     opacity: 1;
   }
 
@@ -566,14 +603,24 @@ ${
     opacity: 1;
   }
 
-  svg {
-    font-size: ${size(16)};
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2;
-    stroke-linecap: round;
-    stroke-linejoin: round;
+  &[hidden] {
+    display: none;
   }
+
+  /* The host's icon (SVG markup, drawn in \`currentColor\`) and the ⋯. */
+  svg {
+    width: 1em;
+    height: 1em;
+    font-size: ${size(16)};
+  }
+}
+
+.row-menu svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 /* A shortcut in a row's menu (MenuItem.shortcut). */
@@ -643,6 +690,7 @@ ${
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .row-action,
   .row-menu,
   .item,
   .chevron,

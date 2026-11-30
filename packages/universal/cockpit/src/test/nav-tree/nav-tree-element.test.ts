@@ -67,6 +67,65 @@ describe('the nav tree', () => {
     expect(link(tree, 'home').querySelector('.dot')).toBeNull();
   });
 
+  it('a badge at the end of a row: plain text, a pill in its tone, a dot; a label in place of the text', async () => {
+    const tree = await mount((element) => {
+      element.items = ITEMS.map((item) =>
+        item.id === 'home'
+          ? { ...item, badge: { text: '12' } }
+          : item.id === 'budget'
+          ? { ...item, badge: { text: '3', tone: 'danger', label: '3 overdue' } }
+          : item.id === 'people'
+          ? { ...item, badge: { tone: 'info' } }
+          : item
+      );
+    });
+    const badgeOf = (id: string) => link(tree, id).querySelector<HTMLElement>('.badge');
+
+    expect(badgeOf('home')?.dataset['tone']).toBe('neutral');
+    expect(badgeOf('home')?.textContent).toBe('12');
+    expect(badgeOf('home')?.hasAttribute('aria-hidden')).toBe(false);
+    expect(badgeOf('budget')?.dataset['tone']).toBe('danger');
+    expect(badgeOf('budget')?.getAttribute('aria-hidden')).toBe('true');
+    expect(text(link(tree, 'budget').querySelector('.badge-label'))).toBe('3 overdue');
+    expect(badgeOf('people')?.hasAttribute('data-dot')).toBe(true);
+    expect(badgeOf('ledger')).toBeNull();
+  });
+
+  it('inline menu items: buttons before the ⋯ (at most two, with an icon); the ⋯ gone when every item is one', async () => {
+    const chosen: string[] = [];
+    const ICON = '<svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg>';
+    const action = (id: string, inline = true) => ({
+      id,
+      label: id,
+      icon: ICON,
+      inline,
+      onSelect: () => chosen.push(id),
+    });
+    const tree = await mount((element) => {
+      element.items = ITEMS.map((item) =>
+        item.id === 'home'
+          ? { ...item, menu: [[action('a'), action('b'), action('c'), action('plain', false)]] }
+          : item.id === 'budget'
+          ? { ...item, menu: [[action('only')]] }
+          : item
+      );
+    });
+    const row = (id: string) => link(tree, id).closest('.row')!;
+    const buttons = (id: string) => [...row(id).querySelectorAll<HTMLButtonElement>('.row-action')];
+
+    expect(buttons('home').map((button) => button.getAttribute('aria-label'))).toEqual(['a', 'b']);
+    expect(row('home').getAttribute('data-buttons')).toBe('3');
+    expect(row('home').querySelector<HTMLButtonElement>('.row-menu')!.hidden).toBe(false);
+    expect(buttons('home')[0]!.tabIndex).toBe(-1);
+
+    buttons('home')[1]!.click();
+    expect(chosen).toEqual(['b']);
+
+    expect(buttons('budget')).toHaveLength(1);
+    expect(row('budget').querySelector<HTMLButtonElement>('.row-menu')!.hidden).toBe(true);
+    expect(row('budget').getAttribute('data-buttons')).toBe('1');
+  });
+
   it('a plain click fires `navigate`; canceled, the link is not followed', async () => {
     const tree = await mount();
     const navigate = vi.fn((event: Event) => event.preventDefault());

@@ -1,7 +1,7 @@
 import type { NavDensity } from './base.js';
 import type { I18nAdapter } from './i18n.js';
 import type { MenuSection } from './menus.js';
-import type { NavGroup } from './navigation.js';
+import type { NavBadge, NavGroup } from './navigation.js';
 import type { CockpitTheme } from './theme.js';
 
 export type {
@@ -30,6 +30,8 @@ type NavTreeItem = {
   // Its menu: a ⋯ button at the end of its row (shown on hover and focus, always on a touch screen), the right click,
   // the ContextMenu key and Shift+F10. Without one (or without items), none.
   menu?: readonly MenuSection[];
+  // A badge at the end of its row (`NavBadge`).
+  badge?: NavBadge;
 };
 
 type NavTreeClassConfig = {

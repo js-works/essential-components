@@ -90,12 +90,19 @@ const TREE_ITEMS: readonly NavTreeItem[] = Object.freeze([
     group: 'Work',
     description: 'Projects and their tasks',
   },
-  { id: 'tasks', title: 'Tasks', href: '/tasks', group: 'Work', subgroup: 'Planning' },
+  { id: 'tasks', title: 'Tasks', href: '/tasks', group: 'Work', subgroup: 'Planning', badge: { text: '5' } },
   { id: 'calendar', title: 'Calendar', href: '/calendar', group: 'Work', subgroup: 'Planning' },
   { id: 'timesheets', title: 'Timesheets', href: '/timesheets', group: 'Work', subgroup: 'Planning' },
-  { id: 'invoices', title: 'Invoices', href: '/invoices', group: 'Finance', subgroup: 'Billing' },
+  {
+    id: 'invoices',
+    title: 'Invoices',
+    href: '/invoices',
+    group: 'Finance',
+    subgroup: 'Billing',
+    badge: { text: '2', tone: 'danger', label: '2 overdue' },
+  },
   { id: 'payments', title: 'Payments', href: '/payments', group: 'Finance', subgroup: 'Billing' },
-  { id: 'reports', title: 'Reports', href: '/reports', group: 'Finance' },
+  { id: 'reports', title: 'Reports', href: '/reports', group: 'Finance', badge: { text: 'New', tone: 'info' } },
 ]);
 
 // The folders' icons (only "Billing" has one).
@@ -111,13 +118,34 @@ const TREE_GROUPS = Object.freeze([
   },
 ]);
 
-// A made-up menu of a row of the nav tree (an item or a folder): its items only log.
-const treeMenu = (title: string, write: (line: string) => void): readonly MenuSection[] => [
+// A made-up menu of a row of the nav tree (an item or a folder): its items only log. "Add to favorites" also as a
+// button before the ⋯ (`inline`), a folder's "New item" too (Tabler's `star`, `plus`).
+const STAR_ICON = svg(
+  '<path d="M12 17.75l-6.172 3.245l1.179-6.873l-5-4.867l6.9-1l3.086-6.253l3.086 6.253l6.9 1l-5 4.867l1.179 6.873z"/>',
+);
+const PLUS_ICON = svg('<path d="M12 5l0 14"/><path d="M5 12l14 0"/>');
+
+const treeMenu = (title: string, write: (line: string) => void, folder = false): readonly MenuSection[] => [
   [
+    ...(folder
+      ? [{
+        id: 'new',
+        label: 'New item',
+        icon: PLUS_ICON,
+        inline: true,
+        onSelect: () => write(`menu: new item in ${title}`),
+      }]
+      : []),
     { id: 'open-new-tab', label: 'Open in a new tab', onSelect: () => write(`menu: open ${title} in a new tab`) },
     { id: 'copy-link', label: 'Copy link', onSelect: () => write(`menu: copy the link of ${title}`) },
   ],
-  [{ id: 'favorite', label: 'Add to favorites', onSelect: () => write(`menu: add ${title} to the favorites`) }],
+  [{
+    id: 'favorite',
+    label: 'Add to favorites',
+    icon: STAR_ICON,
+    inline: true,
+    onSelect: () => write(`menu: add ${title} to the favorites`),
+  }],
 ];
 
 // The folders with menus: those of the items, and each folder's (its icon kept).
@@ -135,7 +163,7 @@ function treeGroupsWithMenus(write: (line: string) => void): readonly NavGroup[]
     subgroups: [...subgroups].map((subgroup) => ({
       ...TREE_GROUPS.find((group) => group.name === name)?.subgroups.find((each) => each.name === subgroup),
       name: subgroup,
-      menu: treeMenu(subgroup, write),
+      menu: treeMenu(subgroup, write, true),
     })),
   }));
 }
