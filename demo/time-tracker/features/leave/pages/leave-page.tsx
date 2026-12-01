@@ -1,7 +1,7 @@
 import { Loader, Stack, Tabs } from '@mantine/core';
 import { useState } from 'react';
 
-import { useSavedTableFilters } from '@local/micro-app';
+import { useSavedTableFilters } from '@local/mantine-kit/table';
 
 import { membersOf, todayDate, vacationBalance } from '../../../domain/index.js';
 import { useTranslate } from '../../../shared/lib/i18n/index.js';

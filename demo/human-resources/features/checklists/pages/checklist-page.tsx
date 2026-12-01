@@ -15,7 +15,7 @@ import {
 } from '@mantine/core';
 import { Link, useNavigate, useParams } from '@tanstack/react-router';
 
-import { AnchorLink } from '@local/micro-app';
+import { AnchorLink } from '@local/mantine-kit';
 
 import type { Checklist, ChecklistTask, HrData, TaskOwner } from '../../../domain/index.js';
 import { checklistAnchor, daysBetween, isOverdue, progressOf, TASK_OWNERS, todayDate } from '../../../domain/index.js';

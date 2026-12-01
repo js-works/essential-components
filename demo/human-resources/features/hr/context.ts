@@ -1,9 +1,9 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { createContext, useCallback, useContext } from 'react';
 
-import type { LocalPageOptions, RowSource } from '@local/data-table/react';
-import { localPage } from '@local/data-table/react';
 import { useQuerySource } from '@local/data-table/react-query';
+import type { LocalPageOptions, RowSource } from '@local/mantine-kit/table';
+import { localPage } from '@local/mantine-kit/table';
 
 import type { HrData } from '../../domain/index.js';
 import { hrKeys } from './keys.js';

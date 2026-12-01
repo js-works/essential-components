@@ -2,7 +2,7 @@ import { Group, Menu, Text, UnstyledButton } from '@mantine/core';
 import { createMemoryHistory, createRootRoute, createRoute, createRouter, Link, Outlet } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
 
-import { MicroAppHeader, mirrorInHash, pathFromHash } from '@local/micro-app';
+import { MicroAppHeader, mirrorInHash, pathFromHash } from '@local/mantine-kit';
 
 import { ApprovalsPage } from '../features/approvals/index.js';
 import { CalendarPage } from '../features/calendar/index.js';

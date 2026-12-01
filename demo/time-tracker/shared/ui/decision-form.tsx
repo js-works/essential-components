@@ -1,8 +1,9 @@
-import { Stack, Text, Textarea } from '@mantine/core';
+import { Stack, Text } from '@mantine/core';
 import { z } from 'zod';
 
+import { TextareaField, useForm } from '@local/mantine-kit/form';
+
 import type { Decision } from '../../domain/index.js';
-import { useForm } from '../lib/use-form.js';
 
 export { DecisionForm, decisionSchema };
 
@@ -25,7 +26,7 @@ function DecisionForm({ decision, summary, save }: {
     <DialogForm>
       <Stack gap="sm">
         <Text size="sm" style={{ whiteSpace: 'pre-line' }}>{summary}</Text>
-        <Textarea autosize minRows={2} data-autofocus {...field.comment()} />
+        <TextareaField autosize minRows={2} data-autofocus bind={field.comment} />
       </Stack>
     </DialogForm>
   );

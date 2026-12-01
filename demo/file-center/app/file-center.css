@@ -128,16 +128,16 @@
 
 /* The table fills the height: every element from the page down to it is a flex column that takes the rest, so its
    rows scroll and its toolbar, column headers and footer stay (the data table's "fixed header and footer").
-   `.micro-app__table` is around every table (`DataTable`) and has no box of its own. Not in a dialog (outside
+   `.mantine-kit__table` is around every table (`DataTable`) and has no box of its own. Not in a dialog (outside
    `.file-center__main`). Like the Board Manager and the Time Tracker. */
-.file-center__main :has(.micro-app__table) {
+.file-center__main :has(.mantine-kit__table) {
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
   min-height: 0;
 }
 
-.file-center__main .micro-app__table > * {
+.file-center__main .mantine-kit__table > * {
   flex: 1 1 auto;
   min-height: 0;
 }

@@ -1,9 +1,9 @@
 import { Loader, Text } from '@mantine/core';
 import { useNavigate } from '@tanstack/react-router';
 
-import type { TableActions, TableColumns, TableFilters } from '@local/data-table/react';
-import { dateRangeFilter } from '@local/data-table/react';
-import { AnchorLink, DataTable, useSavedTableFilters, useTableActions } from '@local/micro-app';
+import { AnchorLink } from '@local/mantine-kit';
+import type { TableActions, TableColumns, TableFilters } from '@local/mantine-kit/table';
+import { DataTable, dateRangeFilter, useSavedTableFilters, useTableActions } from '@local/mantine-kit/table';
 
 import type { HrData, Opening, OpeningStatus } from '../../../domain/index.js';
 import { isInProcess } from '../../../domain/index.js';

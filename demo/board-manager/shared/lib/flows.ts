@@ -1,4 +1,4 @@
-import { useDialogs, useToast } from '@local/overlays/react';
+import { useDialogs, useToast } from '@local/mantine-kit/dialogs';
 
 import { useTranslate } from './i18n/index.js';
 

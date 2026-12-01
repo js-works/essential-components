@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import type { ReactElement } from 'react';
 
-import { useDialogs } from '@local/overlays/react';
+import { useDialogs } from '@local/mantine-kit/dialogs';
 
 import type { Folder, MediaFile } from '../../domain/index.js';
 import { ROOT_ID } from '../../domain/index.js';

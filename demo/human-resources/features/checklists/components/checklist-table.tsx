@@ -1,8 +1,8 @@
 import { Badge, Loader, Stack, Text } from '@mantine/core';
 import { useNavigate } from '@tanstack/react-router';
 
-import type { TableActions, TableColumns, TableFilters } from '@local/data-table/react';
-import { DataTable, useSavedTableFilters, useTableActions } from '@local/micro-app';
+import type { TableActions, TableColumns, TableFilters } from '@local/mantine-kit/table';
+import { DataTable, useSavedTableFilters, useTableActions } from '@local/mantine-kit/table';
 
 import type { Checklist, Employee, HrData } from '../../../domain/index.js';
 import { checklistAnchor, isOverdue, nextTask, progressOf, todayDate } from '../../../domain/index.js';

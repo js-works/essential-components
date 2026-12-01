@@ -11,8 +11,8 @@ import {
 } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
 
-import type { MicroAppCrumbItem } from '@local/micro-app';
-import { MicroAppHeader, mirrorInHash, pathFromHash } from '@local/micro-app';
+import type { MicroAppCrumbItem } from '@local/mantine-kit';
+import { MicroAppHeader, mirrorInHash, pathFromHash } from '@local/mantine-kit';
 
 import { ancestorsOf, ROOT_ID } from '../domain/index.js';
 import { browserKeys, FolderPage, FolderTree, folderLink, useBrowserService } from '../features/browser/index.js';

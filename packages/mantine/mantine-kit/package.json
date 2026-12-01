@@ -1,0 +1,123 @@
+{
+  "name": "@local/mantine-kit",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Everything a Mantine app with i18next and Zod needs from this repository: the micro-app's building blocks, forms, the themes, the rich-text editor, and the universal components in Mantine's look.",
+  "license": "MIT",
+  "sideEffects": [
+    "*.css",
+    "./src/main/themes/font.ts",
+    "./dist/font-*.js"
+  ],
+  "type": "module",
+  "exports": {
+    ".": {
+      "source": "./src/main/index.ts",
+      "default": "./dist/index.js"
+    },
+    "./form": {
+      "source": "./src/main/form/index.ts",
+      "default": "./dist/form.js"
+    },
+    "./form/dates": {
+      "source": "./src/main/form/dates/index.ts",
+      "default": "./dist/form-dates.js"
+    },
+    "./table": {
+      "source": "./src/main/table/index.ts",
+      "default": "./dist/table.js"
+    },
+    "./dialogs": {
+      "source": "./src/main/dialogs/index.ts",
+      "default": "./dist/dialogs.js"
+    },
+    "./upload": {
+      "source": "./src/main/upload/index.ts",
+      "default": "./dist/upload.js"
+    },
+    "./themes": {
+      "source": "./src/main/themes/index.ts",
+      "default": "./dist/themes.js"
+    },
+    "./rich-text": {
+      "source": "./src/main/rich-text/index.ts",
+      "default": "./dist/rich-text.js"
+    },
+    "./styles.css": {
+      "source": "./src/main/app/styles.css",
+      "default": "./dist/styles.css"
+    },
+    "./rich-text/styles.css": {
+      "source": "./src/main/rich-text/styles.css",
+      "default": "./dist/rich-text-styles.css"
+    },
+    "./locales/*.json": "./locales/*.json"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "npm run typecheck && vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "format": "dprint fmt",
+    "format:check": "dprint check",
+    "loc": "node scripts/loc.mjs",
+    "loc:all": "node scripts/loc.mjs --all"
+  },
+  "dependencies": {
+    "@blocknote/core": "^0.55.0",
+    "@blocknote/mantine": "^0.55.0",
+    "@blocknote/react": "^0.55.0",
+    "@fontsource-variable/inter": "5.3.0",
+    "@local/cockpit": "*",
+    "@local/data-table": "*",
+    "@local/file-upload": "*",
+    "@local/overlays": "*"
+  },
+  "devDependencies": {
+    "@mantine/core": "9.5.1",
+    "@mantine/dates": "9.5.1",
+    "@mantine/hooks": "9.5.1",
+    "@tanstack/react-router": "1.170.41",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.7",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.1.1",
+    "dayjs": "1.11.23",
+    "dprint": "^0.57.4",
+    "i18next": "^26.4.2",
+    "i18next-icu": "^2.7.0",
+    "jsdom": "^30.1.0",
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0",
+    "react-i18next": "^17.0.15",
+    "sloc": "0.3.2",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.0",
+    "vitest": "^5.0.1",
+    "zod": "^4.6.5"
+  },
+  "peerDependencies": {
+    "@mantine/core": "^9.5.1",
+    "@mantine/dates": "^9.5.1",
+    "@mantine/hooks": "^9.5.1",
+    "@tanstack/react-router": "^1.170.0",
+    "dayjs": "^1.11.0",
+    "i18next": ">=26",
+    "i18next-icu": ">=2.7",
+    "react": ">=19",
+    "react-dom": ">=19",
+    "react-i18next": ">=17",
+    "zod": "^4"
+  },
+  "peerDependenciesMeta": {
+    "@mantine/dates": {
+      "optional": true
+    },
+    "dayjs": {
+      "optional": true
+    }
+  }
+}

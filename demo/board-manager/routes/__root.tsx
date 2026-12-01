@@ -1,6 +1,6 @@
 import { createRootRoute, Outlet } from '@tanstack/react-router';
 
-import { MicroAppHeader } from '@local/micro-app';
+import { MicroAppHeader } from '@local/mantine-kit';
 
 import { useTranslate } from '../shared/lib/i18n/index.js';
 import { appIcons } from '../shared/shared.js';

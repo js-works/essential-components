@@ -2,7 +2,7 @@ import { Stack, Text } from '@mantine/core';
 import { useQuery } from '@tanstack/react-query';
 import { useParams } from '@tanstack/react-router';
 
-import { AnchorLink } from '@local/micro-app';
+import { AnchorLink } from '@local/mantine-kit';
 
 import { ROOT_ID } from '../../../domain/index.js';
 import { FolderTable } from '../components/folder-table.js';

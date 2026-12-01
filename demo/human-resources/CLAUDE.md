@@ -5,7 +5,7 @@ package). The employees (their job, salary history and documents), the departmen
 (openings, a pipeline board of candidates, the hire), and the checklists of joiners and leavers. Same look and UX as
 the Board Manager (Mantine, the same theme, its full-height layout); built like the Time Tracker (the decided target
 structure). Four packages: data tables for the lists, the dialogs and toasts of the overlays package,
-form-validation (Zod) for the forms, the file upload for the documents. The rules of the root's `CLAUDE.md` apply.
+the kit's forms (Zod), the file upload for the documents. The rules of the root's `CLAUDE.md` apply.
 Started 2026-10-08.
 
 - No leave, absences or time: the Time Tracker has them. Its own made-up data (no data shared with the Time Tracker:
@@ -44,11 +44,11 @@ Started 2026-10-08.
   `departments/`, `recruiting/`, `checklists/`. Each with an `index.ts`; they import each other only through it.
 - `shared/`: `DocumentUpload`, icons, page parts (header, avatar, labels, the pills, the stat card, `Detail`, the
   rating, a progress cell), the translations (with the building blocks' texts), formatting, `useForm`
-  (`defineForm()`). The tables are `DataTable`s (compact, `footer="auto"`, `showTotal`).
-- Built on `@local/micro-app` (2026-10-17, like the other apps; the app's own copies before: the app header, the look,
+  (the kit's `useForm`). The tables are `DataTable`s (compact, `footer="auto"`, `showTotal`).
+- Built on `@local/mantine-kit` (2026-10-17, like the other apps; the app's own copies before: the app header, the look,
   the Mantine scope, the hash history, the data table's wrapper, the table actions, the saved filters' hook,
   `FieldError` and the form hook): `MicroAppHeader` (with the user menu as its `actions`), `createLook`,
-  `MantineScope`, `mirrorInHash`, `DataTable`, `useTableActions`, `useSavedTableFilters`, `defineForm`,
+  `MantineScope`, `mirrorInHash`, `DataTable`, `useTableActions`, `useSavedTableFilters`, `useForm` and its field components,
   `AnchorLink`, inside a `MicroAppProvider`. Routing with TanStack Router (React Router before), typed:
   `app/router-types.ts` registers the app's router, only in the app's own check (`demo/human-resources/tsconfig.json`, run by
   `npm run typecheck`).
@@ -70,7 +70,7 @@ Started 2026-10-08.
 ## App
 
 - Saved filters (2026-10-11, the user's wish) in Employees, Recruiting (the openings) and Checklists, with colleagues'
-  shared filters: see "Saved filters in the root's apps" in the root's `CLAUDE.md` (`useSavedTableFilters` of `@local/micro-app`).
+  shared filters: see "Saved filters in the root's apps" in the root's `CLAUDE.md` (`useSavedTableFilters` of `@local/mantine-kit`).
 - The header (`MicroAppHeader`, the cockpit's app header since 2026-10-28, its own before, since 2026-10-17; the app's own `AppHeader` from 2026-10-08, "top bar" before): the app icon (`TbUsersGroup`; the cockpit's the same Tabler icon), "Human Resources" ("Personal" in German),
   the user menu (the viewer's avatar and title, "My page"; the title hidden below 640px of the window), Back and Forward.
   - The modules as tabs (2026-10-08, the user's wish: tried here first, then rolled out to the Board Manager, the User
@@ -102,7 +102,7 @@ Started 2026-10-08.
 - English and German (i18next, like the Time Tracker's: flat keys typed by `en.ts`).
 - Unsaved changes (2026-10-09, the user's wish; the pilot, then the Board Manager, the Time Tracker and the User
   Manager; not the File Center, whose dialogs have one field or a tree): `DialogForm`
-  (`use-form.tsx`) passes form-validation's `isDirty` to the overlays' `<Form dirty>`. Cancel, Escape and the close
+  (the kit's `useForm`) passes the form's `isDirty` to the overlays' `<Form dirty>`. Cancel, Escape and the close
   button of a form dialog then ask in place of the dialog's content, "Discard your changes?" (Discard, Keep editing; the overlays'
   own texts, English and German), when a value differs from its initial one; without changes they close at once. Escape there answers Discard (2026-10-09, the user's wish: Escape, Escape leaves a changed form), said in a line below the question ("Press Esc to discard them.", the overlays' text; only with a keyboard).
   (An `openForm` helper with a `guardClose` loop per call was tried first and dropped the same day: the library does

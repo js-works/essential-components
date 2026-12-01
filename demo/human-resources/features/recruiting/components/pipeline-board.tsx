@@ -2,7 +2,7 @@ import { ActionIcon, Group, Menu, Stack, Text } from '@mantine/core';
 import type { DragEvent } from 'react';
 import { useState } from 'react';
 
-import { AnchorLink } from '@local/micro-app';
+import { AnchorLink } from '@local/mantine-kit';
 
 import type { Candidate, HrData, Opening, Stage } from '../../../domain/index.js';
 import { PIPELINE, STAGES } from '../../../domain/index.js';

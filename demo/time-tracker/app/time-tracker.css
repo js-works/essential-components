@@ -35,16 +35,16 @@
 
 /* A page with a table: every element from the page down to the table is a flex column that takes the rest of the
    height, and the table fills it, so its rows scroll and its toolbar, column headers and footer stay (the data
-   table's "fixed header and footer"). `.micro-app__table` is around every table (`DataTable`) and has no box of
+   table's "fixed header and footer"). `.mantine-kit__table` is around every table (`DataTable`) and has no box of
    its own. Not in a dialog (outside `.time-tracker__main`). Like the Board Manager. */
-.time-tracker__main :has(.micro-app__table) {
+.time-tracker__main :has(.mantine-kit__table) {
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
   min-height: 0;
 }
 
-.time-tracker__main .micro-app__table > * {
+.time-tracker__main .mantine-kit__table > * {
   flex: 1 1 auto;
   min-height: 0;
 }
@@ -307,7 +307,7 @@
   }
 }
 
-/* The doctor's note upload's error badge, in the look of a field's message (`FieldError` of `@local/micro-app`). Not
+/* The doctor's note upload's error badge, in the look of a field's message (`FieldError` of `@local/mantine-kit`). Not
    nested (`&` is an `:is()`, which cannot hold `::part()`). */
 .time-tracker .time-tracker__upload::part(error) {
   padding: 0.35em 0.65em;

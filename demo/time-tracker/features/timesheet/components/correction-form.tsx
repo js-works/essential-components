@@ -1,10 +1,11 @@
-import { Stack, Text, Textarea } from '@mantine/core';
-import { DatePickerInput, TimeInput } from '@mantine/dates';
+import { Stack, Text } from '@mantine/core';
 import { z } from 'zod';
+
+import { TextareaField, useForm } from '@local/mantine-kit/form';
+import { DatePickerField, TimeField } from '@local/mantine-kit/form/dates';
 
 import { addDays, todayDate } from '../../../domain/index.js';
 import { useTranslate } from '../../../shared/lib/i18n/index.js';
-import { useForm } from '../../../shared/lib/use-form.js';
 
 export { CorrectionForm, correctionSchema };
 
@@ -34,15 +35,15 @@ function CorrectionForm({ date, save }: {
     <DialogForm>
       <Stack gap="sm">
         <Text size="sm" c="dimmed">{t('correction.explain')}</Text>
-        <DatePickerInput
+        <DatePickerField
           maxDate={addDays(todayDate(), -1)}
           valueFormat="ll"
           popoverProps={{ floatingStrategy: 'fixed' }}
-          {...field.date()}
+          bind={field.date}
         />
-        <TimeInput {...field.start()} />
-        <TimeInput {...field.end()} />
-        <Textarea autosize minRows={2} data-autofocus {...field.reason()} />
+        <TimeField bind={field.start} />
+        <TimeField bind={field.end} />
+        <TextareaField autosize minRows={2} data-autofocus bind={field.reason} />
       </Stack>
     </DialogForm>
   );

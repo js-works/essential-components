@@ -1,12 +1,13 @@
-import { Group, Stack, Text, TextInput } from '@mantine/core';
-import { DatePickerInput } from '@mantine/dates';
+import { Group, Stack, Text } from '@mantine/core';
 import { z } from 'zod';
+
+import { TextField, useForm } from '@local/mantine-kit/form';
+import { DatePickerField } from '@local/mantine-kit/form/dates';
 
 import type { HrData } from '../../../domain/index.js';
 import { CHECKLIST_KINDS, statusOf, TASK_OWNERS, todayDate } from '../../../domain/index.js';
 import { useTranslate } from '../../../shared/lib/i18n/index.js';
-import { useForm } from '../../../shared/lib/use-form.js';
-import { FormSelect } from '../../../shared/ui/form-select.js';
+import { FormSelectField } from '../../../shared/ui/form-select.js';
 
 export { ChecklistForm, checklistSchema, TaskForm, taskSchema };
 
@@ -36,15 +37,15 @@ function ChecklistForm({ data, save }: {
     <DialogForm>
       <Stack gap="sm">
         <Text size="sm" c="dimmed">{t('checklists.newExplain')}</Text>
-        <FormSelect
+        <FormSelectField
+          bind={field.employeeId}
           data={employees.map((employee) => ({ value: employee.id, label: `${employee.name} (${employee.title})` }))}
           placeholder={t('common.choose')}
           data-autofocus
-          {...field.employeeId()}
         />
-        <FormSelect
+        <FormSelectField
+          bind={field.kind}
           data={CHECKLIST_KINDS.map((value) => ({ value, label: t(`checklistKind.${value}`) }))}
-          {...field.kind()}
         />
       </Stack>
     </DialogForm>
@@ -72,13 +73,13 @@ function TaskForm({ due, save }: {
   return (
     <DialogForm>
       <Stack gap="sm">
-        <TextInput autoComplete="off" data-autofocus {...field.title()} />
+        <TextField autoComplete="off" data-autofocus bind={field.title} />
         <Group grow align="flex-start">
-          <FormSelect
+          <FormSelectField
+            bind={field.owner}
             data={TASK_OWNERS.map((value) => ({ value, label: t(`taskOwner.${value}`) }))}
-            {...field.owner()}
           />
-          <DatePickerInput valueFormat="ll" popoverProps={{ floatingStrategy: 'fixed' }} {...field.due()} />
+          <DatePickerField valueFormat="ll" popoverProps={{ floatingStrategy: 'fixed' }} bind={field.due} />
         </Group>
       </Stack>
     </DialogForm>

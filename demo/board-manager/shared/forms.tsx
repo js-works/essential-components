@@ -1,11 +1,21 @@
-import { Group, NativeSelect, Select, SimpleGrid, Stack, Textarea, TextInput } from '@mantine/core';
-import { DatePickerInput } from '@mantine/dates';
-import type { FocusEvent } from 'react';
+import { Group, SimpleGrid, Stack } from '@mantine/core';
+import type { ComponentProps, FocusEvent } from 'react';
 import { useRef } from 'react';
 import { z } from 'zod';
 
 import type { FileItem, UploadFunction } from '@local/file-upload';
-import { binding } from '@local/form-validation';
+import {
+  defineField,
+  mantineInputProps,
+  NativeSelectField,
+  NumberField,
+  SelectField,
+  TextareaField,
+  TextField,
+  useForm,
+} from '@local/mantine-kit/form';
+import { DatePickerField } from '@local/mantine-kit/form/dates';
+import { FileUploadField } from '@local/mantine-kit/upload';
 
 import type {
   AgendaItem,
@@ -22,9 +32,7 @@ import { normalizeWebsite, ROLES } from '../domain/index.js';
 import { MinutesEditor } from '../features/meetings/minutes.js';
 import { countryOptions } from './lib/countries.js';
 import { useTranslate } from './lib/i18n/index.js';
-import { useForm } from './lib/use-form.js';
 import { AsyncSelect } from './ui/async-select.js';
-import { DocumentUpload } from './ui/document-upload.js';
 
 export type { MeetingFormValues };
 export {
@@ -56,6 +64,28 @@ export {
 
 type Save<S extends z.ZodType> = (values: z.output<S>) => Promise<void>;
 
+// The app's own inputs as fields: the person of a new member (loaded while typing) and the minutes (a rich text).
+// Both take their start value once (`defaultValue`): no label is known for a person's id, and the editor keeps its
+// document.
+const AsyncSelectField = defineField<string, Omit<ComponentProps<typeof AsyncSelect>, 'defaultValue' | 'onChange'>>(
+  (f, props) => (
+    <AsyncSelect
+      {...props}
+      {...mantineInputProps(f)}
+      defaultValue={f.value}
+      onChange={f.onChange}
+    />
+  ),
+);
+
+const MinutesField = defineField<string, Pick<ComponentProps<typeof MinutesEditor>, 'description' | 'people'>>(
+  (f, props) => {
+    const { id: _id, name: _name, required: _required, ...input } = mantineInputProps(f);
+
+    return <MinutesEditor {...props} {...input} defaultValue={f.value ?? ''} onChange={f.onChange} />;
+  },
+);
+
 // The upload drawer: the file upload is one field, `files`. Its value is the state of every file that was not
 // rejected (the upload reports it with each change; no files is no value, so "required"). A failed or unfinished
 // upload is an error of the field (`errors.uploadFailed`, `errors.uploadPending`), shown by the upload itself (its
@@ -78,16 +108,6 @@ const uploadSchema = z.object({
     ),
 });
 
-const uploadFiles = binding({
-  parse: (items: readonly FileItem[]) => {
-    const files = items
-      .filter((item) => item.status !== 'rejected')
-      .map(({ status, result }) => ({ status, result }));
-
-    return files.length === 0 ? undefined : files;
-  },
-});
-
 function UploadForm({
   upload,
   save,
@@ -104,12 +124,13 @@ function UploadForm({
 
   return (
     <DialogForm>
-      <DocumentUpload
+      <FileUploadField
+        bind={field.files}
         className="board-manager__upload"
         multiple
         previews
         upload={upload}
-        {...field.files(uploadFiles, { onChange })}
+        onItems={onChange}
       />
     </DialogForm>
   );
@@ -136,8 +157,8 @@ function BoardForm({
   return (
     <DialogForm>
       <Stack gap="sm">
-        <TextInput autoComplete="off" {...field.name()} />
-        <Textarea autosize minRows={3} {...field.description()} />
+        <TextField autoComplete="off" bind={field.name} />
+        <TextareaField autosize minRows={3} bind={field.description} />
       </Stack>
     </DialogForm>
   );
@@ -195,34 +216,34 @@ function MeetingForm({
     <DialogForm>
       <Stack gap="sm">
         {boards !== undefined && (
-          <NativeSelect
+          <NativeSelectField
             data={boards.map((board) => ({
               value: board.id,
               label: board.name,
             }))}
-            {...field.boardId()}
+            bind={field.boardId}
           />
         )}
-        <TextInput autoComplete="off" {...field.title()} />
+        <TextField autoComplete="off" bind={field.title} />
         {
           /* The date and the time side by side: Mantine's date picker and a select of the times (searchable: typing
         "14" leaves the afternoon). Their popups in the dialog (no portal: the dialog is modal), fixed, so its scrolling
         body does not clip them. */
         }
         <SimpleGrid cols={2} spacing="sm">
-          <DatePickerInput
+          <DatePickerField
             valueFormat="DD.MM.YYYY"
             popoverProps={{ withinPortal: false, floatingStrategy: 'fixed' }}
-            {...field.date()}
+            bind={field.date}
           />
-          <Select
+          <SelectField
             data={timeOptions(meeting?.start.slice(11, 16))}
             searchable
             comboboxProps={{ withinPortal: false, floatingStrategy: 'fixed' }}
-            {...field.time()}
+            bind={field.time}
           />
         </SimpleGrid>
-        <TextInput autoComplete="off" {...field.location()} />
+        <TextField autoComplete="off" bind={field.location} />
       </Stack>
     </DialogForm>
   );
@@ -259,9 +280,9 @@ function AgendaItemForm({
   return (
     <DialogForm>
       <Stack gap="sm">
-        <TextInput autoComplete="off" {...field.title()} />
+        <TextField autoComplete="off" bind={field.title} />
         {sections.length > 0 && (
-          <NativeSelect
+          <NativeSelectField
             data={[
               { value: '', label: t('common.none') },
               ...sections.map((section) => ({
@@ -269,18 +290,18 @@ function AgendaItemForm({
                 label: section.title,
               })),
             ]}
-            {...field.sectionId()}
+            bind={field.sectionId}
           />
         )}
-        <NativeSelect
+        <NativeSelectField
           data={members.map((person) => ({
             value: person.id,
             label: person.name,
           }))}
-          {...field.presenterId()}
+          bind={field.presenterId}
         />
-        <TextInput type="number" step={5} {...field.duration()} />
-        <Textarea autosize minRows={3} {...field.description()} />
+        <NumberField bind={field.duration} step={5} />
+        <TextareaField autosize minRows={3} bind={field.description} />
       </Stack>
     </DialogForm>
   );
@@ -312,16 +333,16 @@ function MinutesForm({
   return (
     <DialogForm>
       <Stack gap="sm" className="board-manager__minutes-form">
-        <MinutesEditor
+        <MinutesField
+          bind={field.minutes}
           description={t('forms.minutesDescription')}
           people={members}
-          {...field.minutes()}
         />
-        <Textarea
+        <TextareaField
           description={t('forms.decisionDescription')}
           autosize
           minRows={3}
-          {...field.decision()}
+          bind={field.decision}
         />
       </Stack>
     </DialogForm>
@@ -348,19 +369,18 @@ function DocumentForm({
 
   return (
     <DialogForm>
-      <TextInput
+      <TextField
+        bind={field.name}
         autoComplete="off"
-        {...field.name({
-          onFocus: (event: FocusEvent<HTMLInputElement>) => {
-            if (!focusedRef.current) {
-              focusedRef.current = true;
-              const input = event.currentTarget;
-              const dot = input.value.lastIndexOf('.');
+        onFocus={(event: FocusEvent<HTMLInputElement>) => {
+          if (!focusedRef.current) {
+            focusedRef.current = true;
+            const input = event.currentTarget;
+            const dot = input.value.lastIndexOf('.');
 
-              input.setSelectionRange(0, dot > 0 ? dot : input.value.length);
-            }
-          },
-        })}
+            input.setSelectionRange(0, dot > 0 ? dot : input.value.length);
+          }
+        }}
       />
     </DialogForm>
   );
@@ -395,9 +415,9 @@ function PersonForm({
   return (
     <DialogForm>
       <Stack gap="sm">
-        <TextInput autoComplete="off" {...field.name()} />
-        <TextInput type="email" autoComplete="off" {...field.email()} />
-        <NativeSelect
+        <TextField autoComplete="off" bind={field.name} />
+        <TextField type="email" autoComplete="off" bind={field.email} />
+        <NativeSelectField
           data={[
             { value: '', label: t('common.none') },
             ...organizations.map((organization) => ({
@@ -405,7 +425,7 @@ function PersonForm({
               label: organization.name,
             })),
           ]}
-          {...field.organizationId()}
+          bind={field.organizationId}
         />
       </Stack>
     </DialogForm>
@@ -459,21 +479,21 @@ function OrganizationForm({
   return (
     <DialogForm>
       <Stack gap="sm">
-        <TextInput autoComplete="off" {...field.name()} />
-        <Textarea autosize minRows={2} {...field.description()} />
-        <TextInput autoComplete="off" {...field.street()} />
+        <TextField autoComplete="off" bind={field.name} />
+        <TextareaField autosize minRows={2} bind={field.description} />
+        <TextField autoComplete="off" bind={field.street} />
         <Group gap="sm" align="flex-start" wrap="nowrap">
-          <TextInput w="8rem" autoComplete="off" {...field.zipCode()} />
-          <TextInput flex={1} autoComplete="off" {...field.city()} />
+          <TextField w="8rem" autoComplete="off" bind={field.zipCode} />
+          <TextField flex={1} autoComplete="off" bind={field.city} />
         </Group>
-        <NativeSelect
+        <NativeSelectField
           data={[{ value: '', label: t('common.none') }, ...countryOptions()]}
-          {...field.country()}
+          bind={field.country}
         />
-        <TextInput
+        <TextField
           placeholder="https://www.example.com"
           autoComplete="off"
-          {...field.website()}
+          bind={field.website}
         />
       </Stack>
     </DialogForm>
@@ -514,7 +534,8 @@ function MemberForm({
       <Stack gap="sm">
         {people !== undefined && suggest !== undefined && (
           // Loaded while typing, like the data table's autocomplete filter: all candidates when the list opens.
-          <AsyncSelect
+          <AsyncSelectField
+            bind={field.personId}
             minQueryLength={0}
             placeholder={t('forms.memberSearch')}
             load={async (query, signal) =>
@@ -523,12 +544,11 @@ function MemberForm({
                 label: option.name,
                 description: option.organization,
               }))}
-            {...field.personId()}
           />
         )}
-        <NativeSelect
+        <NativeSelectField
           data={ROLES.map((value) => ({ value, label: t(`roles.${value}`) }))}
-          {...field.role()}
+          bind={field.role}
         />
       </Stack>
     </DialogForm>

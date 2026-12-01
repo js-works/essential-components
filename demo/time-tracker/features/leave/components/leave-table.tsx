@@ -1,9 +1,8 @@
 import { Badge, Stack, Text } from '@mantine/core';
 
-import type { SavedFilters, TableActions, TableColumn, TableColumns, TableFilters } from '@local/data-table/react';
-import { multiRowAction } from '@local/data-table/react';
-import { DataTable, useTableActions } from '@local/micro-app';
-import { useToast } from '@local/overlays/react';
+import { useToast } from '@local/mantine-kit/dialogs';
+import type { SavedFilters, TableActions, TableColumn, TableColumns, TableFilters } from '@local/mantine-kit/table';
+import { DataTable, multiRowAction, useTableActions } from '@local/mantine-kit/table';
 
 import type { Employee, LeaveRequest, TimeData } from '../../../domain/index.js';
 import { leaveDays, todayDate } from '../../../domain/index.js';

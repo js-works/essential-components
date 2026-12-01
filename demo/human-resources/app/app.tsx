@@ -1,7 +1,7 @@
 import { Group, Menu, Text, UnstyledButton } from '@mantine/core';
 import { createMemoryHistory, createRootRoute, createRoute, createRouter, Link, Outlet } from '@tanstack/react-router';
 
-import { MicroAppHeader, mirrorInHash, pathFromHash } from '@local/micro-app';
+import { MicroAppHeader, mirrorInHash, pathFromHash } from '@local/mantine-kit';
 
 import type { HrData } from '../domain/index.js';
 import { ChecklistPage, ChecklistsPage } from '../features/checklists/index.js';

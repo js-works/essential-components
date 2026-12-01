@@ -1,8 +1,15 @@
 import { Badge } from '@mantine/core';
 
-import type { TableActions, TableColumn, TableColumns, TableFilters } from '@local/data-table/react';
-import { dateRangeFilter, multiRowAction, singleRowAction } from '@local/data-table/react';
-import { AnchorLink, DataTable, useSavedTableFilters, useTableActions } from '@local/micro-app';
+import { AnchorLink } from '@local/mantine-kit';
+import type { TableActions, TableColumn, TableColumns, TableFilters } from '@local/mantine-kit/table';
+import {
+  DataTable,
+  dateRangeFilter,
+  multiRowAction,
+  singleRowAction,
+  useSavedTableFilters,
+  useTableActions,
+} from '@local/mantine-kit/table';
 
 import type { AccessData, Grant } from '../../../domain/index.js';
 import { scopeLabel } from '../../../domain/index.js';

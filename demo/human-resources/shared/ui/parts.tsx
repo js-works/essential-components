@@ -3,7 +3,7 @@ import type { LinkProps } from '@tanstack/react-router';
 import { Link } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
 
-import { AnchorLink } from '@local/micro-app';
+import { AnchorLink } from '@local/mantine-kit';
 
 import type { Employee, EmployeeStatus, OpeningStatus, Stage } from '../../domain/index.js';
 import { useTranslate } from '../lib/i18n/index.js';

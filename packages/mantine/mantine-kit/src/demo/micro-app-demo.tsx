@@ -1,0 +1,109 @@
+import { Stack, Table, Text, Title } from '@mantine/core';
+import {
+  createMemoryHistory,
+  createRootRoute,
+  createRoute,
+  createRouter,
+  Outlet,
+  RouterProvider,
+} from '@tanstack/react-router';
+import { useState } from 'react';
+
+import { AnchorLink, MicroAppHeader } from '../main/index.js';
+
+export { MicroAppDemo };
+
+const PROJECTS = [
+  { id: 'p1', name: 'Website relaunch', lead: 'Helena Brandt' },
+  { id: 'p2', name: 'New ERP', lead: 'Jonas Weber' },
+  { id: 'p3', name: 'Office move', lead: 'Maria Keller' },
+];
+
+const rootRoute = createRootRoute({
+  component: () => (
+    <>
+      <MicroAppHeader
+        icon="P"
+        title="Projects"
+        modules={[
+          { to: '/', label: 'Overview', exact: true },
+          { to: '/projects', label: 'Projects' },
+          { to: '/people', label: 'People' },
+        ]}
+      />
+      <main className="mantine-kit-demo__panel">
+        <Outlet />
+      </main>
+    </>
+  ),
+});
+
+const overviewRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/',
+  component: () => (
+    <Stack>
+      <Title order={2}>Overview</Title>
+      <Text>A micro-app with the kit's header: the modules, the breadcrumb, Back and Forward.</Text>
+    </Stack>
+  ),
+});
+
+// No crumb of their own: the header shows the current module's label as the first crumb.
+const projectsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/projects',
+});
+
+const projectListRoute = createRoute({
+  getParentRoute: () => projectsRoute,
+  path: '/',
+  component: () => (
+    <Table>
+      <Table.Tbody>
+        {PROJECTS.map((project) => (
+          <Table.Tr key={project.id}>
+            <Table.Td>
+              <AnchorLink to="/projects/$projectId" params={{ projectId: project.id }}>{project.name}</AnchorLink>
+            </Table.Td>
+            <Table.Td>{project.lead}</Table.Td>
+          </Table.Tr>
+        ))}
+      </Table.Tbody>
+    </Table>
+  ),
+});
+
+const projectRoute = createRoute({
+  getParentRoute: () => projectsRoute,
+  path: '$projectId',
+  staticData: { crumb: (params) => PROJECTS.find((project) => project.id === params['projectId'])?.name },
+  component: function ProjectPage() {
+    const { projectId } = projectRoute.useParams();
+    const project = PROJECTS.find((candidate) => candidate.id === projectId);
+
+    return <Title order={2}>{project?.name ?? 'Not found'}</Title>;
+  },
+});
+
+const peopleRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/people',
+  component: () => <Text>Everyone in the projects.</Text>,
+});
+
+const routeTree = rootRoute.addChildren([
+  overviewRoute,
+  projectsRoute.addChildren([projectListRoute, projectRoute]),
+  peopleRoute,
+]);
+
+// One router per demo element (a memory history: the demo shares the page's URL with others).
+const createDemoRouter = () => createRouter({ routeTree, history: createMemoryHistory({ initialEntries: ['/'] }) });
+
+// A small micro-app on its own memory router: the header with its modules, the breadcrumb, Back and Forward.
+function MicroAppDemo() {
+  const [router] = useState(createDemoRouter);
+
+  return <RouterProvider router={router} />;
+}

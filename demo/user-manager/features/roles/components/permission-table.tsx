@@ -1,7 +1,7 @@
 import { Text } from '@mantine/core';
 
-import type { TableColumns, TableFilters } from '@local/data-table/react';
-import { DataTable } from '@local/micro-app';
+import type { TableColumns, TableFilters } from '@local/mantine-kit/table';
+import { DataTable } from '@local/mantine-kit/table';
 
 import type { AccessData } from '../../../domain/index.js';
 import { permissionParts } from '../../../domain/index.js';

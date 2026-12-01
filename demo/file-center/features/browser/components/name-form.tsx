@@ -1,7 +1,7 @@
 import { TextInput } from '@mantine/core';
 import { useRef, useState } from 'react';
 
-import { Form } from '@local/overlays/react';
+import { Form } from '@local/mantine-kit/dialogs';
 
 export { NameForm };
 

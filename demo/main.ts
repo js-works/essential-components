@@ -291,39 +291,17 @@ Object.assign(
         },
       },
       {
-        id: 'form-validation',
-        title: 'Form validation',
-        description: 'Validated forms with Zod, a useForm hook for React',
+        id: 'mantine-kit',
+        title: 'Mantine kit',
+        description: 'The building blocks of Mantine apps: the micro-app\'s header, forms, rich text, the theme',
         group: 'Internals',
         subgroup: 'Components',
-        element: 'form-validation-demo',
+        element: 'mantine-kit-demo',
         load: async () => {
           define(
-            'form-validation-demo',
-            (await import('../packages/react/form-validation/demo/form-validation-demo.js')).FormValidationDemo,
+            'mantine-kit-demo',
+            (await import('../packages/mantine/mantine-kit/src/demo/mantine-kit-demo.js')).MantineKitDemo,
           );
-        },
-      },
-      {
-        id: 'rich-text',
-        title: 'Rich text',
-        description: 'A rich-text editor for Mantine apps, built on BlockNote',
-        group: 'Internals',
-        subgroup: 'Components',
-        element: 'rich-text-demo',
-        load: async () => {
-          define('rich-text-demo', (await import('../packages/mantine/rich-text/demo/rich-text-demo.js')).RichTextDemo);
-        },
-      },
-      {
-        id: 'micro-app',
-        title: 'Micro-app',
-        description: 'The building blocks of the cockpit\'s apps: the header, with modules and breadcrumb',
-        group: 'Internals',
-        subgroup: 'Components',
-        element: 'micro-app-demo',
-        load: async () => {
-          define('micro-app-demo', (await import('../packages/mantine/micro-app/demo/micro-app-demo.js')).MicroAppDemo);
         },
       },
       {

@@ -1,9 +1,17 @@
 import { useNavigate } from '@tanstack/react-router';
 
-import type { RowSource, TableActions, TableColumn, TableColumns, TableFilters } from '@local/data-table/react';
-import { criteriaOf, dateRangeFilter, singleRowAction, textFilter } from '@local/data-table/react';
 import { useFindSource } from '@local/data-table/react-query';
-import { AnchorLink, DataTable, useSavedTableFilters, useTableActions } from '@local/micro-app';
+import { AnchorLink } from '@local/mantine-kit';
+import type { RowSource, TableActions, TableColumn, TableColumns, TableFilters } from '@local/mantine-kit/table';
+import {
+  criteriaOf,
+  DataTable,
+  dateRangeFilter,
+  singleRowAction,
+  textFilter,
+  useSavedTableFilters,
+  useTableActions,
+} from '@local/mantine-kit/table';
 
 import type { MeetingCriteria, MeetingSummary } from '../../domain/index.js';
 import { MEETING_SORT_KEYS } from '../../domain/index.js';

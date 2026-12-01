@@ -1,0 +1,80 @@
+/* The data table's box (`DataTable`): none of its own, so the page's layout reaches the table. */
+.mantine-kit__table {
+  display: contents;
+}
+
+/* Mantine reserves room under the input for the message; the popover is out of the flow, so that would only push the
+   next field down. */
+.mantine-InputWrapper-root:has(> .mantine-InputWrapper-error > .mantine-kit__field-error-text) .mantine-Input-wrapper {
+  margin-bottom: 0;
+}
+
+/* Mantine's error element only holds the popover (and keeps its id for the input's `aria-describedby`): no box, and
+   the message's plain text (for a place without a field, see `FieldError`) hidden. */
+.mantine-InputWrapper-error:has(> .mantine-kit__field-error-text) {
+  position: absolute;
+  inline-size: 0;
+  block-size: 0;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+
+  & > .mantine-kit__field-error-text {
+    display: none;
+  }
+}
+
+/* The popover: placed by `FieldError` (`top`, `left`, inline); the browser's own look of a popover undone. No
+   `display` here: a closed popover is hidden by it. */
+.mantine-kit__field-error {
+  inset: auto;
+  max-inline-size: min(24rem, calc(100vw - 16px));
+  margin: 0;
+  overflow: visible;
+  padding: 0.35em 0.65em;
+  border-radius: 0.25em;
+  border: 1px solid var(--mantine-color-error);
+  background: var(--mantine-color-error);
+  color: var(--mantine-color-white);
+  font-family: var(--mantine-font-family);
+  font-size: calc(var(--mantine-font-size-xs) + 1px);
+  font-weight: 500;
+  line-height: 1.35;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.25);
+}
+
+/* The arrow pointing at the field: a mask in the text's color (Tabler's `arrow-up`, stroked), turned when the popover
+   is above the field. Decoration only. */
+.mantine-kit__field-error::before {
+  content: '';
+  display: inline-block;
+  inline-size: 1.05em;
+  block-size: 1.05em;
+  margin-inline-end: 0.5em;
+  vertical-align: -0.2em;
+  background-color: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5v14M18 11l-6-6-6 6'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+
+.mantine-kit__field-error[data-side='top']::before {
+  rotate: 180deg;
+}
+
+/* Fades in (from a little closer to the field), cuts out. */
+.mantine-kit__field-error:popover-open {
+  opacity: 1;
+  translate: 0 0;
+  transition: opacity 140ms ease-out, translate 140ms ease-out;
+
+  @starting-style {
+    opacity: 0;
+    translate: 0 -0.25em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mantine-kit__field-error:popover-open {
+    transition: none;
+  }
+}

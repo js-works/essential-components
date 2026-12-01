@@ -9,7 +9,7 @@
 /* The app fills the height of its element where that has one (2026-10-05; the root page's cockpit gives it its content
    area): the app header stays, the page below it scrolls (`.board-manager__main`). On a host page without a height (the
    `<board-manager>` element, e.g. in XWiki) the app is as high as its content and the page scrolls: the app header is
-   sticky there (`@local/micro-app`). */
+   sticky there (`@local/mantine-kit`). */
 .board-manager:has(> .board-manager__app),
 .board-manager__app {
   height: 100%;
@@ -36,17 +36,17 @@
    and the table shrinks into it (`min-height: 0`), so its rows scroll and its toolbar, column headers and footer stay
    (the data table's "fixed header and footer"). A short table grows into it too (`flex: 1 1 auto`), so its footer
    is always at the bottom (its rows area takes the empty space). Pages without a table scroll
-   as a whole. `.micro-app__table` is around every table (`DataTable`) and has no box of its own:
+   as a whole. `.mantine-kit__table` is around every table (`DataTable`) and has no box of its own:
    its child is the data table. Not in a drawer (outside `.board-manager__main`), which sets its table's height
    itself. */
-.board-manager__main :has(.micro-app__table) {
+.board-manager__main :has(.mantine-kit__table) {
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
   min-height: 0;
 }
 
-.board-manager__main .micro-app__table > * {
+.board-manager__main .mantine-kit__table > * {
   flex: 1 1 auto;
   min-height: 0;
 }
@@ -64,7 +64,7 @@
   user-select: none;
 }
 
-/* The upload's error badge, in the look of a field's message (`FieldError` of `@local/micro-app`). Not nested (`&` is
+/* The upload's error badge, in the look of a field's message (`FieldError` of `@local/mantine-kit`). Not nested (`&` is
    an `:is()`, which cannot hold `::part()`). */
 .board-manager .board-manager__upload::part(error) {
   padding: 0.35em 0.65em;
@@ -126,7 +126,7 @@
   flex: 2 1 auto;
 
   /* The editor (`.board-manager__minutes-editor`, the first child) and its field: its Mantine input
-     (`@local/rich-text`) takes the room left by the label and the description. */
+     (`@local/mantine-kit/rich-text`) takes the room left by the label and the description. */
   & > * {
     display: flex;
     flex: 1 1 auto;

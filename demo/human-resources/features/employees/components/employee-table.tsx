@@ -1,9 +1,8 @@
 import { Loader } from '@mantine/core';
 import { useNavigate } from '@tanstack/react-router';
 
-import type { TableActions, TableColumns, TableFilters } from '@local/data-table/react';
-import { dateRangeFilter } from '@local/data-table/react';
-import { DataTable, useSavedTableFilters, useTableActions } from '@local/micro-app';
+import type { TableActions, TableColumns, TableFilters } from '@local/mantine-kit/table';
+import { DataTable, dateRangeFilter, useSavedTableFilters, useTableActions } from '@local/mantine-kit/table';
 
 import type { Employee, EmployeeStatus, HrData } from '../../../domain/index.js';
 import { statusOf, todayDate } from '../../../domain/index.js';

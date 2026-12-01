@@ -1,8 +1,7 @@
 import { Badge, Group, Text } from '@mantine/core';
 
-import type { TableActions, TableColumn, TableColumns, TableFilters } from '@local/data-table/react';
-import { generalAction, singleRowAction } from '@local/data-table/react';
-import { DataTable, useTableActions } from '@local/micro-app';
+import type { TableActions, TableColumn, TableColumns, TableFilters } from '@local/mantine-kit/table';
+import { DataTable, generalAction, singleRowAction, useTableActions } from '@local/mantine-kit/table';
 
 import type { Employee, SickNote } from '../../../domain/index.js';
 import { certificateRequired, sickDays, todayDate } from '../../../domain/index.js';

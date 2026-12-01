@@ -16,7 +16,7 @@ import {
   TbUsers,
 } from 'react-icons/tb';
 
-import { MantineScope } from '@local/micro-app';
+import { MantineScope } from '@local/mantine-kit';
 
 export {
   appIcons,

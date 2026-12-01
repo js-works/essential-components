@@ -1,8 +1,7 @@
 import { Group } from '@mantine/core';
 
-import type { TableActions, TableColumns, TableFilters } from '@local/data-table/react';
-import { dateRangeFilter, generalAction, singleRowAction } from '@local/data-table/react';
-import { DataTable, useTableActions } from '@local/micro-app';
+import type { TableActions, TableColumns, TableFilters } from '@local/mantine-kit/table';
+import { DataTable, dateRangeFilter, generalAction, singleRowAction, useTableActions } from '@local/mantine-kit/table';
 
 import type { Employee, EmployeeDocument } from '../../../domain/index.js';
 import { formatSize, formatStamp } from '../../../shared/lib/format.js';

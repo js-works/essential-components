@@ -1,7 +1,7 @@
 import { Badge, SimpleGrid, Stack, Text } from '@mantine/core';
 
-import type { TableActions, TableColumns } from '@local/data-table/react';
-import { DataTable, useTableActions } from '@local/micro-app';
+import type { TableActions, TableColumns } from '@local/mantine-kit/table';
+import { DataTable, useTableActions } from '@local/mantine-kit/table';
 
 import type { Employee, HrData, SalaryChange } from '../../../domain/index.js';
 import { currentSalary, todayDate } from '../../../domain/index.js';

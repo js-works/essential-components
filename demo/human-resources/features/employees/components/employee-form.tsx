@@ -1,12 +1,13 @@
-import { Divider, Group, NumberInput, SimpleGrid, Stack, Switch, Text, Textarea, TextInput } from '@mantine/core';
-import { DatePickerInput } from '@mantine/dates';
+import { Divider, Group, SimpleGrid, Stack, Text } from '@mantine/core';
 import { z } from 'zod';
+
+import { NumberField, SwitchField, TextareaField, TextField, useForm } from '@local/mantine-kit/form';
+import { DatePickerField } from '@local/mantine-kit/form/dates';
 
 import type { Employee, HrData } from '../../../domain/index.js';
 import { EMPLOYMENT_TYPES, todayDate } from '../../../domain/index.js';
 import { useTranslate } from '../../../shared/lib/i18n/index.js';
-import { useForm } from '../../../shared/lib/use-form.js';
-import { FormSelect } from '../../../shared/ui/form-select.js';
+import { FormSelectField } from '../../../shared/ui/form-select.js';
 import { departmentOptions, managerOptions } from '../../hr/index.js';
 
 export { EmployeeForm, employeeSchema, newEmployeeSchema };
@@ -71,42 +72,42 @@ function EmployeeForm({ data, employee, save }: {
         <Stack gap="sm">
           <Text size="xs" c="dimmed" tt="uppercase" fw={600}>{t('employees.person')}</Text>
           <SimpleGrid cols={2} spacing="sm">
-            <TextInput autoComplete="off" data-autofocus {...field.firstName()} />
-            <TextInput autoComplete="off" {...field.lastName()} />
+            <TextField autoComplete="off" data-autofocus bind={field.firstName} />
+            <TextField autoComplete="off" bind={field.lastName} />
           </SimpleGrid>
-          <TextInput autoComplete="off" type="email" {...field.email()} />
+          <TextField autoComplete="off" type="email" bind={field.email} />
           <SimpleGrid cols={2} spacing="sm">
-            <TextInput autoComplete="off" type="tel" {...field.phone()} />
-            <DatePickerInput {...datePicker} {...field.birthDate()} />
+            <TextField autoComplete="off" type="tel" bind={field.phone} />
+            <DatePickerField {...datePicker} bind={field.birthDate} />
           </SimpleGrid>
           {/* Free notes (2026-10-10, the user's wish): growing with their text, 3 to 6 rows. */}
-          <Textarea autosize minRows={3} maxRows={6} {...field.notes()} />
+          <TextareaField autosize minRows={3} maxRows={6} bind={field.notes} />
         </Stack>
         <Stack gap="sm">
           <Text size="xs" c="dimmed" tt="uppercase" fw={600}>{t('employees.job')}</Text>
-          <TextInput autoComplete="off" {...field.title()} />
+          <TextField autoComplete="off" bind={field.title} />
           <SimpleGrid cols={2} spacing="sm">
-            <FormSelect data={departmentOptions(data)} {...field.departmentId()} />
-            <FormSelect
+            <FormSelectField data={departmentOptions(data)} bind={field.departmentId} />
+            <FormSelectField
               data={managerOptions(data, today, employee?.id)}
               clearable
               placeholder={t('common.none')}
-              {...field.managerId()}
+              bind={field.managerId}
             />
           </SimpleGrid>
           <SimpleGrid cols={2} spacing="sm">
-            <FormSelect
+            <FormSelectField
+              bind={field.employmentType}
               data={EMPLOYMENT_TYPES.map((value) => ({ value, label: t(`employmentType.${value}`) }))}
-              {...field.employmentType()}
             />
-            <NumberInput allowDecimal={false} suffix={` ${t('common.hoursUnit')}`} {...field.weeklyHours()} />
+            <NumberField allowDecimal={false} suffix={` ${t('common.hoursUnit')}`} bind={field.weeklyHours} />
           </SimpleGrid>
           <Group grow align="flex-start">
-            <TextInput autoComplete="off" {...field.location()} />
-            <DatePickerInput {...datePicker} {...field.startDate()} />
+            <TextField autoComplete="off" bind={field.location} />
+            <DatePickerField {...datePicker} bind={field.startDate} />
           </Group>
           {employee === undefined && (
-            <NumberInput
+            <NumberField
               allowDecimal={false}
               thousandSeparator
               min={0}
@@ -114,7 +115,7 @@ function EmployeeForm({ data, employee, save }: {
               prefix="€ "
               description={t('employees.salaryHint')}
               withAsterisk
-              {...field.salary()}
+              bind={field.salary}
             />
           )}
         </Stack>
@@ -126,7 +127,7 @@ function EmployeeForm({ data, employee, save }: {
       {employee === undefined && (
         <>
           <Divider my="md" />
-          <Switch {...field.onboarding()} />
+          <SwitchField bind={field.onboarding} />
         </>
       )}
     </DialogForm>

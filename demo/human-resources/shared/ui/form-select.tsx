@@ -2,9 +2,11 @@ import type { SelectProps } from '@mantine/core';
 import { Select } from '@mantine/core';
 import { useRef, useState } from 'react';
 
+import { defineField, mantineInputProps } from '@local/mantine-kit/form';
+
 import { useTranslate } from '../lib/i18n/index.js';
 
-export { FormSelect };
+export { FormSelectField };
 
 // The longer lists are searchable (typing narrows them).
 const SEARCHABLE_FROM = 8;
@@ -54,3 +56,9 @@ function FormSelect({ clearable = false, onChange, data, ...props }: Omit<Select
     />
   );
 }
+
+// `FormSelect` as a form field (`<FormSelectField bind={form.field.department} data={…} />`): the form gives its value,
+// its label and its message.
+const FormSelectField = defineField<string, Omit<SelectProps, 'value' | 'defaultValue' | 'onChange' | 'error'>>(
+  (f, props) => <FormSelect {...props} {...mantineInputProps(f)} value={f.value ?? null} onChange={f.onChange} />,
+);

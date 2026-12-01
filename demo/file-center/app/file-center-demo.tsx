@@ -1,7 +1,7 @@
 // Mantine's layered styles (`@layer mantine`): below every unlayered rule of the page, so its global rules do not
 // restyle the other demos.
 import '@mantine/core/styles.layer.css';
-import '@local/micro-app/styles.css';
+import '@local/mantine-kit/styles.css';
 import './file-center.css';
 import { MantineProvider } from '@mantine/core';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -11,8 +11,8 @@ import { StrictMode } from 'react';
 import type { Root } from 'react-dom/client';
 import { createRoot } from 'react-dom/client';
 
-import { createLook, MantineScope, MicroAppProvider, usePageScheme } from '@local/micro-app';
-import { OverlaysProvider } from '@local/overlays/react';
+import { createLook, MantineScope, MicroAppProvider, usePageScheme } from '@local/mantine-kit';
+import { OverlaysProvider } from '@local/mantine-kit/dialogs';
 
 import type { SavedFilterRepository } from '../domain/index.js';
 import type { BrowserService } from '../features/browser/index.js';
@@ -24,7 +24,7 @@ import { createAppRouter } from './app.js';
 export { FileCenterDemo };
 
 // The File Center: storages, folders and files, like a file manager. Mantine, TanStack Router, TanStack Query, the
-// building blocks of `@local/micro-app`, a data table for a folder's contents, the dialogs and toasts of the overlays
+// building blocks of `@local/mantine-kit`, a data table for a folder's contents, the dialogs and toasts of the overlays
 // package, and a file upload. Built
 // like a larger data-driven app: the domain (entities, queries, repository interfaces), the repositories' in-memory
 // implementation (`infra/in-memory/`), a service per feature, and the app that wires them.

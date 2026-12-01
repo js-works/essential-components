@@ -1,6 +1,5 @@
-import type { TableActions, TableColumns } from '@local/data-table/react';
-import { singleRowAction } from '@local/data-table/react';
-import { DataTable, useTableActions } from '@local/micro-app';
+import type { TableActions, TableColumns } from '@local/mantine-kit/table';
+import { DataTable, singleRowAction, useTableActions } from '@local/mantine-kit/table';
 
 import type { Department, Employee, HrData } from '../../../domain/index.js';
 import { departmentPath, todayDate } from '../../../domain/index.js';

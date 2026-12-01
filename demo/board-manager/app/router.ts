@@ -1,6 +1,6 @@
 import { createMemoryHistory, createRouter } from '@tanstack/react-router';
 
-import { mirrorInHash, pathFromHash } from '@local/micro-app';
+import { mirrorInHash, pathFromHash } from '@local/mantine-kit';
 
 import { routeTree } from '../.generated/route-tree.js';
 

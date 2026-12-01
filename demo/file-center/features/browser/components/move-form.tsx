@@ -3,7 +3,7 @@ import { Group, Paper, Text, Tree, UnstyledButton, useTree } from '@mantine/core
 import { useMemo, useState } from 'react';
 import { TbChevronRight } from 'react-icons/tb';
 
-import { Form } from '@local/overlays/react';
+import { Form } from '@local/mantine-kit/dialogs';
 
 import type { Folder } from '../../../domain/index.js';
 import { ancestorsOf, isInside, ROOT_ID } from '../../../domain/index.js';

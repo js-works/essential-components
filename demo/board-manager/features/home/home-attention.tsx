@@ -1,7 +1,7 @@
 import { Avatar, Badge, Group, Paper, SimpleGrid, Stack, Text, useMantineTheme } from '@mantine/core';
 import { useMemo } from 'react';
 
-import { AnchorLink } from '@local/micro-app';
+import { AnchorLink } from '@local/mantine-kit';
 
 import { localDateTime } from '../../domain/index.js';
 import { useTranslate } from '../../shared/lib/i18n/index.js';

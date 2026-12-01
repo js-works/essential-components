@@ -2,8 +2,8 @@ import { createInstance } from 'i18next';
 import ICU from 'i18next-icu';
 import { useSyncExternalStore } from 'react';
 
-import FORM_VALIDATION_DE from '@local/form-validation/locales/de.json' with { type: 'json' };
-import FORM_VALIDATION_EN from '@local/form-validation/locales/en.json' with { type: 'json' };
+import FORM_VALIDATION_DE from '@local/mantine-kit/locales/de.json' with { type: 'json' };
+import FORM_VALIDATION_EN from '@local/mantine-kit/locales/en.json' with { type: 'json' };
 
 export type { LoginTextKey };
 export { i18n, useText };

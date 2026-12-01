@@ -1,0 +1,51 @@
+import cockpitDe from '@local/cockpit/locales/de.json' with { type: 'json' };
+import cockpitEn from '@local/cockpit/locales/en.json' with { type: 'json' };
+import dataTableDe from '@local/data-table/locales/de.json' with { type: 'json' };
+import dataTableEn from '@local/data-table/locales/en.json' with { type: 'json' };
+import fileUploadDe from '@local/file-upload/locales/de.json' with { type: 'json' };
+import fileUploadEn from '@local/file-upload/locales/en.json' with { type: 'json' };
+import overlaysDe from '@local/overlays/locales/de.json' with { type: 'json' };
+import overlaysEn from '@local/overlays/locales/en.json' with { type: 'json' };
+
+import formValidationDe from '../../../../locales/de.json' with { type: 'json' };
+import formValidationEn from '../../../../locales/en.json' with { type: 'json' };
+
+export { mantineKitResources };
+
+// The texts of the building blocks, in English and German, as i18next resources (ICU messages: the app's i18next uses
+// `i18next-icu`), which the app adds to its instance (`resources: { en: { ...mantineKitResources.en, app: … }, … }`):
+// the namespace `mantineKit`, and the translations of the tier-1 packages it uses, as they ship them (`cockpit`, the app
+// header's; `dataTable`; `fileUpload`; `formValidation`; `overlays`).
+const mantineKitTexts = {
+  en: {
+    headerHome: 'Home',
+    tableOpen: 'Open',
+    tableEdit: 'Edit',
+    tableDelete: 'Delete',
+  },
+  de: {
+    headerHome: 'Start',
+    tableOpen: 'Öffnen',
+    tableEdit: 'Bearbeiten',
+    tableDelete: 'Löschen',
+  },
+} as const;
+
+const mantineKitResources = {
+  en: {
+    mantineKit: mantineKitTexts.en,
+    cockpit: cockpitEn,
+    dataTable: dataTableEn,
+    fileUpload: fileUploadEn,
+    formValidation: formValidationEn,
+    overlays: overlaysEn,
+  },
+  de: {
+    mantineKit: mantineKitTexts.de,
+    cockpit: cockpitDe,
+    dataTable: dataTableDe,
+    fileUpload: fileUploadDe,
+    formValidation: formValidationDe,
+    overlays: overlaysDe,
+  },
+} as const;

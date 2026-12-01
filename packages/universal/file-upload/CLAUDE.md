@@ -111,7 +111,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
     XWiki's CSS properties), and so does the upload through `createMantineFileUploadTheme()`. Only an upload directly in a wiki page
     would need one.
   - An entry for i18next: not here (a tier-1 package names no i18n library, `i18n.md`); an adapter over the app's
-    i18next for every tier-1 package belongs to `@local/micro-app`.
+    i18next for every tier-1 package belongs to `@local/mantine-kit`.
   - The Mantine and the antd theme are not in the package's demo: it has neither; the root's apps use the first. The
     demo's `acme-upload` is `createFileUploadTheme({ … })`.
 - `src/test/`: the tests, in the folders of what they test.

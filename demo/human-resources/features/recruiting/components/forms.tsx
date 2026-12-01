@@ -1,12 +1,13 @@
-import { NumberInput, SimpleGrid, Stack, Switch, Text, Textarea, TextInput } from '@mantine/core';
-import { DatePickerInput } from '@mantine/dates';
+import { SimpleGrid, Stack, Text } from '@mantine/core';
 import { z } from 'zod';
+
+import { NumberField, SwitchField, TextareaField, TextField, useForm } from '@local/mantine-kit/form';
+import { DatePickerField } from '@local/mantine-kit/form/dates';
 
 import type { Candidate, HrData, Opening } from '../../../domain/index.js';
 import { addDays, CANDIDATE_SOURCES, EMPLOYMENT_TYPES, OPENING_STATUSES, todayDate } from '../../../domain/index.js';
 import { useTranslate } from '../../../shared/lib/i18n/index.js';
-import { useForm } from '../../../shared/lib/use-form.js';
-import { FormSelect } from '../../../shared/ui/form-select.js';
+import { FormSelectField } from '../../../shared/ui/form-select.js';
 import { departmentOptions, managerOptions } from '../../hr/index.js';
 
 export { CandidateForm, candidateSchema, HireForm, hireSchema, OpeningForm, openingSchema };
@@ -44,31 +45,31 @@ function OpeningForm({ data, opening, save }: {
   return (
     <DialogForm>
       <Stack gap="sm">
-        <TextInput autoComplete="off" data-autofocus {...field.title()} />
+        <TextField autoComplete="off" data-autofocus bind={field.title} />
         <SimpleGrid cols={2} spacing="sm">
-          <FormSelect data={departmentOptions(data)} {...field.departmentId()} />
-          <FormSelect
+          <FormSelectField data={departmentOptions(data)} bind={field.departmentId} />
+          <FormSelectField
             data={managerOptions(data, todayDate())}
             clearable
             placeholder={t('common.none')}
-            {...field.hiringManagerId()}
+            bind={field.hiringManagerId}
           />
         </SimpleGrid>
         <SimpleGrid cols={2} spacing="sm">
-          <TextInput autoComplete="off" {...field.location()} />
-          <FormSelect
+          <TextField autoComplete="off" bind={field.location} />
+          <FormSelectField
+            bind={field.employmentType}
             data={EMPLOYMENT_TYPES.map((value) => ({ value, label: t(`employmentType.${value}`) }))}
-            {...field.employmentType()}
           />
         </SimpleGrid>
         <SimpleGrid cols={2} spacing="sm">
-          <NumberInput allowDecimal={false} min={1} max={20} {...field.positions()} />
-          <FormSelect
+          <NumberField allowDecimal={false} min={1} max={20} bind={field.positions} />
+          <FormSelectField
+            bind={field.status}
             data={OPENING_STATUSES.map((value) => ({ value, label: t(`openingStatus.${value}`) }))}
-            {...field.status()}
           />
         </SimpleGrid>
-        <Textarea autosize minRows={3} maxRows={8} {...field.description()} />
+        <TextareaField autosize minRows={3} maxRows={8} bind={field.description} />
       </Stack>
     </DialogForm>
   );
@@ -99,22 +100,22 @@ function CandidateForm({ candidate, save }: {
   return (
     <DialogForm>
       <Stack gap="sm">
-        <TextInput autoComplete="off" data-autofocus {...field.name()} />
-        <TextInput autoComplete="off" type="email" {...field.email()} />
+        <TextField autoComplete="off" data-autofocus bind={field.name} />
+        <TextField autoComplete="off" type="email" bind={field.email} />
         <SimpleGrid cols={2} spacing="sm">
-          <FormSelect
+          <FormSelectField
+            bind={field.source}
             data={CANDIDATE_SOURCES.map((value) => ({ value, label: t(`source.${value}`) }))}
-            {...field.source()}
           />
-          <FormSelect
+          <FormSelectField
             data={[0, 1, 2, 3, 4, 5].map((value) => ({
               value: String(value),
               label: value === 0 ? t('candidates.notRated') : '★'.repeat(value) + '☆'.repeat(5 - value),
             }))}
-            {...field.rating()}
+            bind={field.rating}
           />
         </SimpleGrid>
-        <Textarea autosize minRows={2} maxRows={6} {...field.note()} />
+        <TextareaField autosize minRows={2} maxRows={6} bind={field.note} />
       </Stack>
     </DialogForm>
   );
@@ -163,37 +164,37 @@ function HireForm({ data, candidate, opening, save }: {
     <DialogForm>
       <Stack gap="sm">
         <Text size="sm">{t('hire.explain', { name: candidate.name })}</Text>
-        <TextInput autoComplete="off" {...field.title()} />
+        <TextField autoComplete="off" bind={field.title} />
         <SimpleGrid cols={2} spacing="sm">
-          <FormSelect data={departmentOptions(data)} {...field.departmentId()} />
-          <FormSelect
+          <FormSelectField data={departmentOptions(data)} bind={field.departmentId} />
+          <FormSelectField
             data={managerOptions(data, today)}
             clearable
             placeholder={t('common.none')}
-            {...field.managerId()}
+            bind={field.managerId}
           />
         </SimpleGrid>
         <SimpleGrid cols={2} spacing="sm">
-          <FormSelect
+          <FormSelectField
+            bind={field.employmentType}
             data={EMPLOYMENT_TYPES.map((value) => ({ value, label: t(`employmentType.${value}`) }))}
-            {...field.employmentType()}
           />
-          <NumberInput allowDecimal={false} suffix={` ${t('common.hoursUnit')}`} {...field.weeklyHours()} />
+          <NumberField allowDecimal={false} suffix={` ${t('common.hoursUnit')}`} bind={field.weeklyHours} />
         </SimpleGrid>
         <SimpleGrid cols={2} spacing="sm">
-          <TextInput autoComplete="off" {...field.location()} />
-          <DatePickerInput {...datePicker} minDate={today} {...field.startDate()} />
+          <TextField autoComplete="off" bind={field.location} />
+          <DatePickerField {...datePicker} minDate={today} bind={field.startDate} />
         </SimpleGrid>
-        <NumberInput
+        <NumberField
           allowDecimal={false}
           thousandSeparator
           min={0}
           step={1000}
           prefix="€ "
           data-autofocus
-          {...field.salary()}
+          bind={field.salary}
         />
-        <Switch {...field.onboarding()} />
+        <SwitchField bind={field.onboarding} />
       </Stack>
     </DialogForm>
   );

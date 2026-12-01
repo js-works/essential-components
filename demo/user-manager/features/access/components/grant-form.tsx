@@ -1,12 +1,11 @@
-import { Input, NativeSelect, Stack } from '@mantine/core';
+import { Input, Stack } from '@mantine/core';
 import type { FocusEvent, ReactNode } from 'react';
 import { z } from 'zod';
 
-import { binding } from '@local/form-validation';
+import { defineField, mantineInputProps, NativeSelectField, useForm } from '@local/mantine-kit/form';
 
 import type { AccessData, PrincipalRef, Scope } from '../../../domain/index.js';
 import { scopeLabel } from '../../../domain/index.js';
-import { useForm } from '../../../shared/lib/use-form.js';
 import { ScopePicker } from './scope-picker.js';
 
 export { GrantForm };
@@ -19,9 +18,6 @@ const grantSchema = z.object({
   roleId: z.string().min(1),
   scopeId: z.string().min(1),
 });
-
-// The scope tree is controlled: its value from the form, its `onChange` gives the scope's id.
-const scopeBinding = binding({ valueProp: 'value' });
 
 function GrantForm({ data, principal, roleId, scopeId, save }: {
   data: AccessData;
@@ -44,7 +40,9 @@ function GrantForm({ data, principal, roleId, scopeId, save }: {
   return (
     <DialogForm>
       <Stack gap="sm">
-        <NativeSelect
+        <NativeSelectField
+          bind={field.who}
+          label="Who"
           data={[
             { value: '', label: 'Choose a user or a group…' },
             {
@@ -59,16 +57,16 @@ function GrantForm({ data, principal, roleId, scopeId, save }: {
               })),
             },
           ]}
-          {...field.who({ label: 'Who' })}
         />
-        <NativeSelect
+        <NativeSelectField
           data={[
             { value: '', label: 'Choose a role…' },
             ...sorted(data.roles).map((candidate) => ({ value: candidate.id, label: candidate.name })),
           ]}
-          {...field.roleId({ label: 'Role' })}
+          bind={field.roleId}
+          label="Role"
         />
-        <ScopeField scopes={data.scopes} {...field.scopeId(scopeBinding, { label: 'Where' })} />
+        <ScopeField bind={field.scopeId} scopes={data.scopes} label="Where" />
       </Stack>
     </DialogForm>
   );
@@ -76,9 +74,14 @@ function GrantForm({ data, principal, roleId, scopeId, save }: {
 
 // The scope tree as a field of the form: Mantine's wrapper (label, the hint below the tree, the error), so it looks and
 // behaves like the other fields (the message's popover follows the focus in the tree).
-function ScopeField({ scopes, value, onChange, onBlur, label, error, required, id, ref }: {
+const ScopeField = defineField<string, { scopes: readonly Scope[] }>((f, { scopes }) => {
+  const { name: _name, ...input } = mantineInputProps(f);
+
+  return <ScopeInput scopes={scopes} {...input} value={f.value} onChange={f.onChange} />;
+});
+
+function ScopeInput({ scopes, value, onChange, onBlur, label, error, required, id, ref }: {
   scopes: readonly Scope[];
-  // Given by the controlled binding (not in form-validation's type of the field's props).
   value?: string;
   onChange: (id: string) => void;
   onBlur: (event: FocusEvent) => void;

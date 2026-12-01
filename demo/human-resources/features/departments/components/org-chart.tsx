@@ -1,7 +1,7 @@
 import { ActionIcon, Badge, Group, Menu, Stack, Text } from '@mantine/core';
 import { useLayoutEffect, useRef } from 'react';
 
-import { AnchorLink } from '@local/micro-app';
+import { AnchorLink } from '@local/mantine-kit';
 
 import type { Department, HrData } from '../../../domain/index.js';
 import { childrenOf, todayDate } from '../../../domain/index.js';

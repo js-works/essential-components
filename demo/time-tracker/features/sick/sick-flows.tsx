@@ -1,4 +1,4 @@
-import { useDialogs, useToast } from '@local/overlays/react';
+import { useDialogs, useToast } from '@local/mantine-kit/dialogs';
 
 import type { Employee, SickNote } from '../../domain/index.js';
 import { todayDate } from '../../domain/index.js';

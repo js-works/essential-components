@@ -1,8 +1,9 @@
-import { Stack, Textarea, TextInput } from '@mantine/core';
+import { Stack } from '@mantine/core';
 import { z } from 'zod';
 
+import { TextareaField, TextField, useForm } from '@local/mantine-kit/form';
+
 import type { Group } from '../../../domain/index.js';
-import { useForm } from '../../../shared/lib/use-form.js';
 
 export { GroupForm };
 
@@ -21,8 +22,8 @@ function GroupForm({ group, save }: { group?: Group; save: (values: Values) => P
   return (
     <DialogForm>
       <Stack gap="sm">
-        <TextInput data-autofocus autoComplete="off" {...field.name({ label: 'Name' })} />
-        <Textarea autosize minRows={2} {...field.description({ label: 'Description' })} />
+        <TextField data-autofocus autoComplete="off" bind={field.name} label="Name" />
+        <TextareaField autosize minRows={2} bind={field.description} label="Description" />
       </Stack>
     </DialogForm>
   );

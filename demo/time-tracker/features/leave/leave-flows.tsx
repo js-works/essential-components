@@ -1,4 +1,4 @@
-import { useDialogs, useToast } from '@local/overlays/react';
+import { useDialogs, useToast } from '@local/mantine-kit/dialogs';
 
 import type { Decision, Employee, LeaveRequest, TimeData } from '../../domain/index.js';
 import { addDays, todayDate, vacationBalance, weekStart } from '../../domain/index.js';

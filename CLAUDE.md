@@ -56,10 +56,10 @@ The rules of this repository on top of them:
   - License: MIT or the Unlicense.
 - Two tiers of packages; each package's `CLAUDE.md` states its own in one line:
   - Tier 1, framework-free where possible, for any customer's stack: `overlays`, `file-upload`, `data-table`,
-    `cockpit` (with the login), `form-validation`. No UI library, no i18n library (an `I18nAdapter`), themes as JS objects.
+    `cockpit` (with the login). No UI library, no i18n library (an `I18nAdapter`), themes as JS objects.
     Expensive to build: only for packages that important.
-  - Tier 2, opinionated, for apps built on Mantine: `mantine-themes`, `rich-text`, `micro-app`. Mantine and
-    react-i18next (with i18next and `i18next-icu`: ICU messages everywhere) as peers, and TanStack Router where routing is involved; their look from Mantine's
+  - Tier 2, opinionated, for apps built on Mantine: `mantine-kit`. Mantine and
+    react-i18next (with i18next and `i18next-icu`: ICU messages everywhere) and Zod as peers, and TanStack Router where routing is involved; their look from Mantine's
     theme and variables (`var(--mantine-…)`, never new custom properties of their own), their texts from an i18next
     namespace of their own.
   - A tier-2 package may depend on a tier-1 one, never the other way round.
@@ -82,12 +82,11 @@ The rules of this repository on top of them:
 ## Layout
 
 - `packages/`: the components, npm workspaces (`"workspaces": ["packages/*/*"]`), each private and self-contained, so it
-  can be copied as it is (the package's folder, with `packages/ai`), in three folders by what an app needs to use it (2026-10-30, the
+  can be copied as it is (the package's folder, with `packages/ai`), in folders by what an app needs to use it (2026-10-30, the
   user's decision, proposed at about 75%):
   - `universal/`: for any stack (tier 1): `cockpit`, `data-table`, `file-upload`, `overlays`. Inside they
     may use Lit or React; a `/react` entry is an add-on.
-  - `react/`: for React apps, no UI library (tier 1): `form-validation`.
-  - `mantine/`: for Mantine apps with i18next (tier 2): `mantine-themes`, `micro-app`, `rich-text`.
+  - `mantine/`: for Mantine apps with i18next and Zod (tier 2): `mantine-kit`.
   - `ai/`: no component: the AI-agnostic instructions (see "Conventions").
   - A package that changes its kind moves to the other folder.
   - Weighed: `vanilla` (none of them is), one flat folder (what a package needs was not visible).
@@ -97,8 +96,6 @@ The rules of this repository on top of them:
     spreadsheet (cell-by-cell editing, the ARIA `grid` role).
   - `file-upload` (`@local/file-upload`): a file upload custom element, with a React wrapper.
   - `overlays` (`@local/overlays`): dialogs and toasts.
-  - `form-validation` (`@local/form-validation`): form validation for React with Zod, a `useForm` hook. Tests, and a
-    small demo (2026-10-07, `npm run dev` inside it).
   - `cockpit` (`@local/cockpit`, `createCockpitClass()`; `app-cockpit` until 2026-10-11, the user's wish: the host
     chooses the tag; the root page registers `<app-cockpit>`): an admin panel shell for office mini-apps
     (micro-frontends): only a sidebar with the apps (search, recent, groups; from a few apps up to hundreds); the
@@ -106,17 +103,14 @@ The rules of this repository on top of them:
   - The login screen: a Lit element of `cockpit` (`createLoginClass`); the root page shows it when signed out.
   - The status view (an empty list, no results, not found, no access, …; inline or as a screen in the login's layout):
     a Lit element of `cockpit` (`createStatusViewClass`).
-  - `mantine-themes` (`@local/mantine-themes`, 2026-10-04): a few nicer Mantine themes, to be used easily:
-    `createMantineTheme({ colors, size, variant })` gives the theme and the CSS variables resolver for a
-    `MantineProvider`; named color setups; `modernTheme` (small corners, a bit more contrast), which the root's three
-    apps use (2026-10-04, merged into their own themes); a demo.
-  - `rich-text` (`@local/rich-text`, 2026-10-17): a rich-text editor for Mantine apps (React), built on BlockNote:
-    `RichTextEditor` (a Mantine field) and `RichText` (read-only); values as BlockNote's JSON, HTML or Markdown;
-    generic mentions. A demo (`npm run dev` inside it). The Board Manager's minutes use it (2026-10-17).
-  - `micro-app` (`@local/micro-app`, 2026-10-17): opinionated building blocks for the cockpit's micro-apps (Mantine,
-    TanStack Router, react-i18next): the header, the look, the scope, the hash history, the table with its actions and
-    saved filters, the form hook (see its `CLAUDE.md`). All five root apps are built on it (2026-10-17). A demo
-    (`npm run dev` inside it). See the TODO.
+  - `mantine-kit` (`@local/mantine-kit`): everything a Mantine app with i18next and Zod needs from this repository: the
+    cockpit's micro-apps' building blocks (the header, the provider, the look, the scope, the hash history), forms
+    (`useForm` with field components: `<TextField bind={form.field.name} />`), the Mantine theme
+    (`createMantineTheme()`), the rich-text editor (BlockNote), and the universal packages in Mantine's look and the
+    app's texts (`/table`, `/dialogs`, `/upload`): an app imports from it, not from the universal packages (except
+    what it does not wrap: `@local/data-table/react-query`, the themes and locales of the file upload, the cockpit).
+    Its UI-free part (`src/main/core/`) could be shared by another kit. All five root apps and the root's login are
+    built on it. A demo (`npm run dev` inside it). See its `CLAUDE.md`.
   - No package for what is only types or a shared file: their masters are in `packages/ai/instructions/`, copied
     verbatim into each package that needs them (TypeScript compares types by their shape, so the copies fit
     together): the i18n adapter's types (`frontend/i18n.md`), the design language (`frontend/design-language.md`).
@@ -133,9 +127,8 @@ The rules of this repository on top of them:
       and a valid custom element name of its own, like `<board-manager>`),
       decided 2026-10-03.
     - "Internals": the folders
-      "Components" ("Data table", "File upload", "Dialogs + Toasts", "Form validation" (2026-10-07; a "Planned"
-      placeholder before), "Rich text" (2026-10-17, `packages/mantine/rich-text/demo/rich-text-demo.tsx`), "Micro-app" (2026-10-17,
-      `packages/mantine/micro-app/demo/micro-app-demo.tsx`), "Cockpit" (`packages/universal/cockpit/src/demo/cockpit-demo.ts`: the app header with a made-up router, its switcher, an own theme and an events log; the nav tree on its own; the status view; the system banner; the React components; the cockpit itself is this page)) and "Planned" ("Autocomplete"; placeholders of `demo/planned/planned-demo.ts` (`planned-demo`): what it will be, and that there is
+      "Components" ("Data table", "File upload", "Dialogs + Toasts", "Mantine kit"
+      (`packages/mantine/mantine-kit/src/demo/mantine-kit-demo.tsx`: the micro-app's header, forms, rich text, the theme), "Cockpit" (`packages/universal/cockpit/src/demo/cockpit-demo.ts`: the app header with a made-up router, its switcher, an own theme and an events log; the nav tree on its own; the status view; the system banner; the React components; the cockpit itself is this page)) and "Planned" ("Autocomplete"; placeholders of `demo/planned/planned-demo.ts` (`planned-demo`): what it will be, and that there is
       no demo yet, in a light gray box with rounded corners, `demo.css`).
     - The apps of "Apps" are pinned (`placement: 'pinned'`, 2026-10-08, the user's wish; File Center and User Manager
       too for a few hours): entries of
@@ -161,17 +154,17 @@ The rules of this repository on top of them:
       `packages/universal/cockpit/src/demo/login.ts`, its behavior there), signed out remembered under `demo-page:signed-in`.
       Its content is the root's own (`demo/login/`, `content: mantineContent`): Mantine's inputs and buttons (the submit button and the provider buttons are the element's: `useSubmitButton()` sets its label and spinner) rendered by
       React into `<app-login>` (a fragment, so they are its slotted children; the element is the Mantine scope,
-      `.login-mantine`, the look of `createLook` with the page's accent), the checks by the apps' form hook (`defineForm()` of `@local/micro-app`: form-validation with Zod, an invalid
+      `.login-mantine`, the look of `createLook` with the page's accent), the checks by the kit's forms (`useForm` and its field components of `@local/mantine-kit/form`: Zod, an invalid
       field's message as the floating popover, `FieldError`), no suggestions of the browser in its inputs
       (`autoComplete="off"`: a demo), the texts
-      in English and German by an i18next instance of its own (ICU, form-validation's `locales/` too; the page's
+      in English and German by an i18next instance of its own (ICU, the kit's form messages, `@local/mantine-kit/locales/`, too; the page's
       language), read through a typed hook (`useText()`, not react-i18next's `t`: the Board Manager types i18next's
       resources globally).
     - The URL hash: the app's id first, then one segment per level of tabs inside it: `#file-upload/react`,
       `#dialogs-toasts/react-i18n`, `#board-manager/boards/b1`. No hash: Human Resources (the cockpit's `defaultItem`, 2026-10-08, the user's wish; the start page for a few hours that day, Human Resources before, the Board Manager since 2026-10-03 before that). The cockpit's start page (the attribute `start-page`, set by the footer's "Navigation" menu, "Start page": On by default, Off switchable; 2026-10-08, the user's wish: the title, the filter, the apps as cards by folder) shows when every app is closed, and by the logo.
       - The browser's Back and Forward (2026-10-07, the user's wish; before, the apps only replaced the hash): opening a
         cockpit app is a new history entry (`routeByHash()` of the cockpit, which itself never touches the URL), and so is every new page inside the root's five
-        apps (`mirrorInHash` of `@local/micro-app` since 2026-10-17; `app/hash-history.ts`, the same file in each, before). Their memory routers follow the
+        apps (`mirrorInHash` of `@local/mantine-kit` since 2026-10-17; `app/hash-history.ts`, the same file in each, before). Their memory routers follow the
         browser's Back and Forward, and their own Back and Forward buttons move the browser too (unless another app was
         used in between: then they replace the entry). The package demos' tabs (`ui.ts`) still only replace the hash.
   - `demo/main.ts`: creates the cockpit (`createCockpitClass` with the theme, the i18n adapter and the storage key; its data as the element's properties: `headline` "Back Office", `subheadline` "Acme Corporate" (2026-10-03; "App Center" without a subtitle before), with the search, a made-up
@@ -202,7 +195,7 @@ The rules of this repository on top of them:
     timesheets with corrections, leave requests and their approval, sick calls with the doctor's note, a team calendar
     of who is off when, and the employees; a role switch (employee or team lead). The Board Manager's look (also its
     full-height layout) and texts (i18next, en/de), the User Manager's architecture; data tables, overlays,
-    form-validation and the file upload. Details: `demo/time-tracker/CLAUDE.md`.
+    the kit's forms and the file upload. Details: `demo/time-tracker/CLAUDE.md`.
   - `demo/board-manager/`: the "Board Manager" app, a demo of the root (a small app, not a product): boards and
     committees, their meetings, agendas, minutes and documents, with Mantine, TanStack Router, Zustand and all three
     packages; also as a `<board-manager>` element for a host page (`npm run build:board-manager`). Details:
@@ -242,7 +235,7 @@ The rules of this repository on top of them:
   package needs a build for the demo. Weighed: an alias per package and entry in the Vite config and `paths` (two
   places to keep in sync). The package demos (`packages/*/*/demo/…`, their `i18n.js` too) stay relative: they are no
   entries.
-- `tsconfig.json` (`resolveJsonModule`: the root login's import of form-validation's `locales/*.json`): `tsc` also checks the imported demo files, so the compiler options are the loosest common set: like
+- `tsconfig.json` (`resolveJsonModule`: the root login's import of the kit's `locales/*.json`): `tsc` also checks the imported demo files, so the compiler options are the loosest common set: like
   `data-table`/`file-upload`, but with `experimentalDecorators`, `ES2025`/`ESNext`, and without
   `noUncheckedIndexedAccess` and `noImplicitOverride` (the `overlays` code is not written for them; each package still
   checks its own code strictly). It excludes the apps' `app/router-types.ts`: each of the five apps has a
@@ -266,9 +259,9 @@ The rules of this repository on top of them:
   version for the router's `1.170.41`; so far the Board Manager only, `vite.routes.ts`) and `@tanstack/router-cli`
   (`tsr generate`, `npm run routes`, before every typecheck; pinned to `1.167.40`, the plugin's generator), and `zustand`, `react-icons` (the board manager's icons: its Tabler set, `tb`),
   `@mantine/dates` with `dayjs` (pinned to the versions the workspace has from `overlays`: `9.5.1`, `1.11.23`),
-  `i18next` (the board manager's translations), `zod` (the schemas of `form-validation` in the board manager),
+  `i18next` (the board manager's translations), `zod` (the schemas of the apps' forms),
   `@tanstack/react-query` (the reads and changes of the board manager, the file center and the user manager).
-  `@mantine/form` was removed (2026-10-02): the board manager's forms use `form-validation`.
+  `@mantine/form` was removed (2026-10-02): the apps' forms use `@local/mantine-kit/form`.
 - No overscroll (2026-10-08, the user's wish): see `packages/ai/instructions/frontend/css.md`; the root's apps follow it too.
 - Tables in the root's apps: 50 rows a page by default (2026-10-08, the user's wish; 10 or 25 before, set per table):
   the default of each app's `DataTable` wrapper (`defaultPageSize={50}` before the table's own props), and no table sets its
@@ -357,7 +350,7 @@ The rules of this repository on top of them:
     inline. A filter that needs texts or data is a function of them (`roleFilter(t)`, `boardFilter(boards)`), not a
     hook: it is called inside `filtersOf`.
 - The standard actions of a table in the root's apps (2026-10-14, the user's choice of three, proposed at about 70%):
-  builders of `useTableActions()` of `@local/micro-app` (2026-10-17; `<app>/shared/ui/table-actions.ts` before, plain functions since 2026-10-15, the user's wish: the hook
+  builders of `useTableActions()` of `@local/mantine-kit/table` (2026-10-17; `<app>/shared/ui/table-actions.ts` before, plain functions since 2026-10-15, the user's wish: the hook
   `useTableActions()` before, only for `t`; their texts from `translate()` when called: `newAction(label, onClick)`,
   `openAction(onClick)`, `editAction(onClick)`, `deleteAction(onClick)`, each with a few options: `key`, `label`, `tip`,
   `show`, `default`, `contextMenu`, `visible`; a `label` replaces the standard tip, 2026-10-15), in the app's look and
@@ -380,7 +373,7 @@ The rules of this repository on top of them:
     `save`, `remove`, `setShared` by the table's name, e.g. `boards`, `team-leave`; `domain/saved-filter.ts`), the
     in-memory one (`infra/in-memory/saved-filter-repository.ts`: the others' filters given to it, the user's own per
     browser in `localStorage` under `<app>:saved-filters:<table>`, the keys of before), and `useSavedTableFilters(table)` of
-    `@local/micro-app` (2026-10-17; `useSavedFilters(table)` of `shared/ui/saved-filters.ts` before), the data table's `useSavedFilters(store, table)` over the app's repository (over
+    `@local/mantine-kit/table` (2026-10-17; `useSavedFilters(table)` of `shared/ui/saved-filters.ts` before), the data table's `useSavedFilters(store, table)` over the app's repository (over
     TanStack Query in the app for a few hours the same day), the repository given by the app (`MicroAppProvider`'s `savedFilters`). These
     three files are the same in each of the five apps (a change goes into all five); the colleagues' filters are each
     app's (`infra/in-memory/saved-filter-seed.ts`). A table only calls `useSavedFilters('boards')`.
@@ -429,38 +422,9 @@ The rules of this repository on top of them:
 
 ## TODO
 
-- `@local/micro-app` (2026-10-17, the user's decision; to be discussed step by step): a tier-2 package of highly
-  opinionated building blocks for the cockpit's apps (micro-apps, as in micro frontends), built on Mantine and
-  react-i18next. A micro-app has the header of the root's apps (the app icon, the title, the modules as tabs, the
-  breadcrumb, Back and Forward); embeddable where possible (not a high priority). The name in every form: BEM
-  `micro-app__…`, the i18n namespace `'microApp'`, components `MicroAppHeader`, `MicroAppPage`, … (weighed: `mini-app`,
-  which sounds odd, `app-kit`, whose generic BEM block `app__` and namespace `'app'` would collide in customers' code,
-  `app-blocks`, `office-kit`, `admin-kit`, `app-shell`, Mantine's `AppShell`). The idea behind it: the cockpit with a
-  few ready micro-apps (the File Center, the User Manager) and the ones a customer needs developed on these building
-  blocks, together a full app. The router: TanStack Router (2026-10-17, the user's decision, after weighing
-  React Router 8, which the root's apps use: React Router's params and links are untyped strings in the mode the apps
-  use, typed routes only in its framework mode; TanStack Router's params, search params and links are type-checked, it
-  has a memory history for embedded apps, preloading on intent and a typed router context; its code is about the same,
-  the routes file about 1.5 times as long), code-based (routes as objects, `createRoute({ getParentRoute, path })`),
-  not file-based (that would dictate the files and folders). Links of Mantine through `createLink(Anchor)`.
-  `MicroAppHeader` (the first building block): `icon`, `title`, `modules` (the tabs, router links; the start page's
-  tab first; a menu when narrow), the breadcrumb from the current route's matches (each route's crumb in its
-  `staticData`, "Home" first), Back and Forward through the router's history (disabled at either end; tooltips "Back
-  to <page>" from the crumbs). The root's apps would move from React Router to it. The package's own texts ("Home",
-  "Back", "Forward", "Back to {page}", the modules menu): English and German in its i18next namespace `'microApp'`,
-  exported as resources the app adds to its i18next instance; the building blocks read them with
-  `useTranslation('microApp')` (2026-10-17, the user's choice, proposed at about 60%; texts as props weighed).
-  The header's look (2026-10-17, the user's choice of the three proposals): two lines (the icon, the title, the tabs
-  and Back and Forward on top, the breadcrumb below: it needs the width); narrow, the tabs become a menu (the current
-  module and a chevron) and Back and Forward hide (container queries on the header's own width, so it works embedded
-  too); sticky at the top while the page scrolls below it.
-  Built 2026-10-17: the package with `MicroAppHeader`, then everything the five apps had as copies (the hash history,
-  the look, the scope, the form field's error popover, `useForm`, the table actions, the saved filters, the
-  `DataTable` wrapper; see its `CLAUDE.md`), and all five apps moved to it and to TanStack Router the same day (the
-  user's wish). Open: the contract with
-  the cockpit (the signed-in user and the permissions, deep links between micro-apps), and the ready micro-apps as
-  packages.
-- A demo example of `MicroAppHeader`'s switcher (the title as a switcher; `@local/micro-app`'s header is the cockpit's
+- The micro-apps (`@local/mantine-kit`'s building blocks): open are the contract with the cockpit (the signed-in user
+  and the permissions, deep links between micro-apps), and the ready micro-apps as packages.
+- A demo example of `MicroAppHeader`'s switcher (the title as a switcher; `@local/mantine-kit`'s header is the cockpit's
   app header since 2026-10-28, the user's wish, in all five apps).
 - Decide about the name `TFunction` (2026-10-15, the user's wish; later): i18next's type of its `t`, which the apps'
   translation function has (the Board Manager's `Translate = ReturnType<typeof useTranslate>`, a
@@ -504,7 +468,7 @@ The rules of this repository on top of them:
   in their `look.tsx`, and would pass it on).
 - The overlays' dialogs: a Reset button for forms (2026-10-08, the user's wish; later, apart from the custom
   `actions`): a built-in role `reset` (`buttons: { reset: 'Reset' }`, forms only, shown only when given; the dialog
-  stays open, the form is reset natively, the note removed). Needs form-validation to follow the form's `reset` event
+  stays open, the form is reset natively, the note removed). Needs the kit's forms to follow the form's `reset` event
   (controlled components ignore a native reset).
 - The overlays' dialogs: review "buttons vs. actions" some day (2026-10-08, the user's wish): two fields now,
   `buttons` (relabels the built-in buttons, changeable by `update()`) and `actions` (buttons of the dialog's own, by id,

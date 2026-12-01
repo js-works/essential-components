@@ -1,10 +1,11 @@
-import { Group, NativeSelect, NumberInput, Stack, Switch, TextInput } from '@mantine/core';
-import { DatePickerInput } from '@mantine/dates';
+import { Group, Stack } from '@mantine/core';
 import { z } from 'zod';
+
+import { NativeSelectField, NumberField, SwitchField, TextField, useForm } from '@local/mantine-kit/form';
+import { DatePickerField } from '@local/mantine-kit/form/dates';
 
 import type { Employee, Team } from '../../../domain/index.js';
 import { useTranslate } from '../../../shared/lib/i18n/index.js';
-import { useForm } from '../../../shared/lib/use-form.js';
 
 export { EmployeeForm, employeeSchema };
 
@@ -36,16 +37,16 @@ function EmployeeForm({ employee, teams, save }: {
   return (
     <DialogForm>
       <Stack gap="sm">
-        <TextInput autoComplete="off" data-autofocus {...field.name()} />
-        <TextInput autoComplete="off" type="email" {...field.email()} />
-        <TextInput autoComplete="off" {...field.title()} />
-        <NativeSelect data={teams.map((team) => ({ value: team.id, label: team.name }))} {...field.teamId()} />
+        <TextField autoComplete="off" data-autofocus bind={field.name} />
+        <TextField autoComplete="off" type="email" bind={field.email} />
+        <TextField autoComplete="off" bind={field.title} />
+        <NativeSelectField data={teams.map((team) => ({ value: team.id, label: team.name }))} bind={field.teamId} />
         <Group grow align="flex-start">
-          <NumberInput allowDecimal={false} suffix={` ${t('employees.hoursUnit')}`} {...field.weeklyHours()} />
-          <NumberInput allowDecimal={false} suffix={` ${t('employees.daysUnit')}`} {...field.vacationDays()} />
+          <NumberField allowDecimal={false} suffix={` ${t('employees.hoursUnit')}`} bind={field.weeklyHours} />
+          <NumberField allowDecimal={false} suffix={` ${t('employees.daysUnit')}`} bind={field.vacationDays} />
         </Group>
-        <DatePickerInput valueFormat="ll" popoverProps={{ floatingStrategy: 'fixed' }} {...field.startDate()} />
-        <Switch {...field.active()} />
+        <DatePickerField valueFormat="ll" popoverProps={{ floatingStrategy: 'fixed' }} bind={field.startDate} />
+        <SwitchField bind={field.active} />
       </Stack>
     </DialogForm>
   );

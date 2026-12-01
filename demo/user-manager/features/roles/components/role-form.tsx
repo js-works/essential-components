@@ -1,7 +1,7 @@
-import { Stack, Textarea, TextInput } from '@mantine/core';
+import { Stack } from '@mantine/core';
 import { z } from 'zod';
 
-import { useForm } from '../../../shared/lib/use-form.js';
+import { TextareaField, TextField, useForm } from '@local/mantine-kit/form';
 
 export { RoleForm };
 
@@ -20,8 +20,8 @@ function RoleForm({ initial, save }: { initial?: Values; save: (values: Values) 
   return (
     <DialogForm>
       <Stack gap="sm">
-        <TextInput data-autofocus autoComplete="off" {...field.name({ label: 'Name' })} />
-        <Textarea autosize minRows={2} {...field.description({ label: 'Description' })} />
+        <TextField bind={field.name} label="Name" data-autofocus autoComplete="off" />
+        <TextareaField bind={field.description} label="Description" autosize minRows={2} />
       </Stack>
     </DialogForm>
   );

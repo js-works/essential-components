@@ -2,7 +2,7 @@ import { Badge, Button, Group, Paper, Stack, Text, Title } from '@mantine/core';
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import { Fragment, useMemo } from 'react';
 
-import { AnchorLink } from '@local/micro-app';
+import { AnchorLink } from '@local/mantine-kit';
 
 import type { MeetingSummary } from '../../domain/index.js';
 import { agendaNumbers } from '../../domain/index.js';

@@ -1,7 +1,7 @@
 // Mantine's layered styles (`@layer mantine`): below every unlayered rule of the page, so its global rules do not
 // restyle the other demos.
 import '@mantine/core/styles.layer.css';
-import '@local/micro-app/styles.css';
+import '@local/mantine-kit/styles.css';
 import './user-manager.css';
 import { MantineProvider } from '@mantine/core';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -11,8 +11,8 @@ import { StrictMode } from 'react';
 import type { Root } from 'react-dom/client';
 import { createRoot } from 'react-dom/client';
 
-import { createLook, MantineScope, MicroAppProvider, usePageScheme } from '@local/micro-app';
-import { OverlaysProvider } from '@local/overlays/react';
+import { createLook, MantineScope, MicroAppProvider, usePageScheme } from '@local/mantine-kit';
+import { OverlaysProvider } from '@local/mantine-kit/dialogs';
 
 import type { SavedFilterRepository } from '../domain/index.js';
 import type { IamService } from '../features/iam/index.js';
@@ -25,7 +25,7 @@ export { UserManagerDemo };
 
 // A user manager: users, groups, roles (sets of permissions) and who has which role where (grants on scopes, inherited
 // downwards), with a check of access that says why. Mantine, TanStack Router, TanStack Query, the building blocks of
-// `@local/micro-app`, data tables for the lists, the dialogs and toasts of the overlays package. Built like the File
+// `@local/mantine-kit`, data tables for the lists, the dialogs and toasts of the overlays package. Built like the File
 // Center: the domain (with the rules of access), the repositories' in-memory implementation, a service, the app that
 // wires them.
 

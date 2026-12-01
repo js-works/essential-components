@@ -9,9 +9,8 @@ import type {
   TableActions,
   TableColumns,
   TableController,
-} from '@local/data-table/react';
-import { singleRowAction, useDataTableController } from '@local/data-table/react';
-import { DataTable, useTableActions } from '@local/micro-app';
+} from '@local/mantine-kit/table';
+import { DataTable, singleRowAction, useDataTableController, useTableActions } from '@local/mantine-kit/table';
 
 import type { AgendaEntry, SectionDraft } from '../../domain/index.js';
 import { agendaNumbers, withSections } from '../../domain/index.js';

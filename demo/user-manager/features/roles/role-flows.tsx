@@ -1,6 +1,6 @@
 import { useNavigate } from '@tanstack/react-router';
 
-import { useDialogs, useToast } from '@local/overlays/react';
+import { useDialogs, useToast } from '@local/mantine-kit/dialogs';
 
 import type { Role } from '../../domain/index.js';
 import { countText } from '../../shared/lib/format.js';

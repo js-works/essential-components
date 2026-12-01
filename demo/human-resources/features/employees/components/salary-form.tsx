@@ -1,13 +1,14 @@
-import { Group, NumberInput, Stack, Text, Textarea } from '@mantine/core';
-import { DatePickerInput } from '@mantine/dates';
+import { Group, Stack, Text } from '@mantine/core';
 import { z } from 'zod';
+
+import { NumberField, TextareaField, useForm } from '@local/mantine-kit/form';
+import { DatePickerField } from '@local/mantine-kit/form/dates';
 
 import type { SalaryChange } from '../../../domain/index.js';
 import { SALARY_REASONS } from '../../../domain/index.js';
 import { formatMoney } from '../../../shared/lib/format.js';
 import { useTranslate } from '../../../shared/lib/i18n/index.js';
-import { useForm } from '../../../shared/lib/use-form.js';
-import { FormSelect } from '../../../shared/ui/form-select.js';
+import { FormSelectField } from '../../../shared/ui/form-select.js';
 
 export { SalaryForm, salarySchema };
 
@@ -39,22 +40,22 @@ function SalaryForm({ current, from, save }: {
           <Text size="sm" c="dimmed">{t('salary.current', { amount: formatMoney(current.amount) })}</Text>
         )}
         <Group grow align="flex-start">
-          <NumberInput
+          <NumberField
             allowDecimal={false}
             thousandSeparator
             min={0}
             step={1000}
             prefix="€ "
             data-autofocus
-            {...field.amount()}
+            bind={field.amount}
           />
-          <DatePickerInput valueFormat="ll" popoverProps={{ floatingStrategy: 'fixed' }} {...field.from()} />
+          <DatePickerField valueFormat="ll" popoverProps={{ floatingStrategy: 'fixed' }} bind={field.from} />
         </Group>
-        <FormSelect
+        <FormSelectField
+          bind={field.reason}
           data={SALARY_REASONS.map((value) => ({ value, label: t(`salaryReason.${value}`) }))}
-          {...field.reason()}
         />
-        <Textarea autosize minRows={2} {...field.note()} />
+        <TextareaField autosize minRows={2} bind={field.note} />
       </Stack>
     </DialogForm>
   );

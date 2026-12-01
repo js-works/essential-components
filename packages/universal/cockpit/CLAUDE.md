@@ -379,7 +379,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
     high as the window, at most 320px or 85%, sliding in; its brand with the search button before the close button),
     the whole sidebar in it, like the bottom bar's. No bottom bar, no taskbar; the menus are bottom sheets (below).
     - The open app's header is that bar: an app header of this package (`createAppHeaderClass`, also the React one
-      and `@local/micro-app`'s) inside a cockpit links to it, internally (`element/app-header-connection.ts`): when
+      and `@local/mantine-kit`'s `MicroAppHeader`) inside a cockpit links to it, internally (`element/app-header-connection.ts`): when
       connected, it fires `internal-cockpit-app-header-connect` (bubbling, composed: out of the app's shadow roots),
       its detail a connection; the cockpit around it takes it (stops the event; the app it is in: the cockpit's child
       on the event's path), keeps it until the header is disconnected (`disconnect`), and gives it the ☰
@@ -855,7 +855,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   subscribed to its `onChange` while connected; a new one renders again). The cockpit gives its own to its nav trees.
 - A slotted icon or logo through React sits in that `<span>`: the element's `::slotted(svg)` sizes do not reach it,
   the host sizes its SVG itself.
-- `@local/micro-app`'s header is built on `createAppHeaderComponent`.
+- `@local/mantine-kit`'s header (`MicroAppHeader`) is built on `createAppHeaderComponent`.
 - The demo: the tab "React" of `src/demo/cockpit-demo.ts` (`src/demo/react-demo.tsx`): the nav tree and the status
   view as React components, a made-up router.
 - Tests: `src/test/react/components.test.tsx` (the placeholder and the tag, props as properties and defaults, the
@@ -990,8 +990,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
 
 - The app header: the header of a micro-app as a Lit element of this package, `createAppHeaderClass(config?)`
   (`element/app-header-element-base.ts`, `AppHeaderElementBase`; its CSS `app-header-styles.ts`), the only
-  implementation. `micro-app`'s `AppHeader` is its React wrapper (TanStack Router), used by the Board Manager; it
-  replaces `MicroAppHeader` in the other apps later.
+  implementation. `@local/mantine-kit`'s `MicroAppHeader` is its React wrapper (TanStack Router), used by the root's five apps.
   - One line (the icon on its tile, the title, the modules as tabs, the slot `end`, Back and Forward), the breadcrumb
     below ("Home", then `crumbs`); narrow (container queries, its own width): the tabs a menu below 896px, Back and
     Forward hidden below 640px; sticky. The menus are `Menu`s, their positioners popovers (`popover="manual"`, the top
@@ -1024,7 +1023,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
     (`buttonActiveTransform: 'translateY(calc(0.0625rem * var(--mantine-scale)))'`: its `activeClassName`'s global
     class does not reach into a shadow root, so its transform is copied; an app that turns it off passes `none`), and Mantine's button
     radius (`buttonBorderRadius: 'var(--mantine-radius-default)'`), so the elements follow the app's Mantine
-    theme. Only inside a Mantine scope, where its variables are defined: an element in an app (`micro-app`'s header),
+    theme. Only inside a Mantine scope, where its variables are defined: an element in an app (`@local/mantine-kit`'s header),
     not the shell above the apps (the root page's are scoped per app).
   - The name: `AppHeader` (`createAppHeaderClass()`, `AppHeaderElement`; the host chooses the tag). Weighed:
     `MicroAppHeader` (the other package's name), `CockpitHeader` (reads like the cockpit's own header).
@@ -1038,7 +1037,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
     which a router adapter cancels to navigate itself; `back` and `forward` likewise.
   - The title as a switcher (optional, `switcher`): a dropdown of the other apps of an embedded app made of very
     different ones (expected: a handful; no filter field).
-  - A `mantine` theme (reads Mantine's variables), so it looks almost like Mantine in the apps; `micro-app`'s wrapper
+  - A `mantine` theme (reads Mantine's variables), so it looks almost like Mantine in the apps; `@local/mantine-kit`'s wrapper
     passes it.
 - Split into smaller parts: today the cockpit is a launcher for mini-apps; later it shall be built from smaller parts,
   and the launcher for mini-apps will be one incarnation of them.

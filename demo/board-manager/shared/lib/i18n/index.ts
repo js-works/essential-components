@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 
 import fileUploadDe from '@local/file-upload/locales/de.json' with { type: 'json' };
 import fileUploadEn from '@local/file-upload/locales/en.json' with { type: 'json' };
-import { i18nAdapterOf, microAppResources } from '@local/micro-app';
+import { i18nAdapterOf, mantineKitResources } from '@local/mantine-kit';
 
 import { de } from './locales/de.js';
 import { en } from './locales/en.js';
@@ -40,10 +40,10 @@ void i18n.use(ICU).init({
   supportedLngs: ['en', 'de'],
   nonExplicitSupportedLngs: true,
   defaultNS: 'app',
-  // The building blocks' texts (`@local/micro-app`: its own and its packages'; the file upload's) beside the app's.
+  // The building blocks' texts (`@local/mantine-kit`: its own and its packages'; the file upload's) beside the app's.
   resources: {
-    en: { ...microAppResources.en, fileUpload: fileUploadEn, app: en },
-    de: { ...microAppResources.de, fileUpload: fileUploadDe, app: de },
+    en: { ...mantineKitResources.en, fileUpload: fileUploadEn, app: en },
+    de: { ...mantineKitResources.de, fileUpload: fileUploadDe, app: de },
   },
   interpolation: { escapeValue: false }, // React escapes
 });
@@ -77,6 +77,6 @@ function translateKey(key: string, params?: object): string {
   return resolve(key, { ...params });
 }
 
-// The adapter of the tier-1 packages (the file upload, form-validation, the overlays): `@local/micro-app`'s, over this
+// The adapter of the tier-1 packages (the file upload, form-validation, the overlays): `@local/mantine-kit`'s, over this
 // instance.
 const i18nAdapter = i18nAdapterOf(i18n);

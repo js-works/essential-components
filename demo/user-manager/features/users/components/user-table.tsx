@@ -1,9 +1,15 @@
 import { Badge, Group, Stack, Text } from '@mantine/core';
 import { useNavigate } from '@tanstack/react-router';
 
-import type { TableActions, TableColumns, TableFilters } from '@local/data-table/react';
-import { multiRowAction, singleRowAction } from '@local/data-table/react';
-import { AnchorLink, DataTable, useSavedTableFilters, useTableActions } from '@local/micro-app';
+import { AnchorLink } from '@local/mantine-kit';
+import type { TableActions, TableColumns, TableFilters } from '@local/mantine-kit/table';
+import {
+  DataTable,
+  multiRowAction,
+  singleRowAction,
+  useSavedTableFilters,
+  useTableActions,
+} from '@local/mantine-kit/table';
 
 import type { AccessData, User } from '../../../domain/index.js';
 import { groupsOf } from '../../../domain/index.js';

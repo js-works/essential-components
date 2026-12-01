@@ -1,7 +1,7 @@
 import { Anchor } from '@mantine/core';
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
 
-import { AnchorLink } from '@local/micro-app';
+import { AnchorLink } from '@local/mantine-kit';
 
 import { MeetingTable } from '../../features/meetings/meeting-table.js';
 import { usePerson } from '../../features/members/member-data.js';

@@ -1,9 +1,10 @@
-import { Stack, Switch, Text } from '@mantine/core';
-import { DatePickerInput } from '@mantine/dates';
+import { Stack, Text } from '@mantine/core';
 import { z } from 'zod';
 
+import { SwitchField, useForm } from '@local/mantine-kit/form';
+import { DatePickerField } from '@local/mantine-kit/form/dates';
+
 import { useTranslate } from '../../../shared/lib/i18n/index.js';
-import { useForm } from '../../../shared/lib/use-form.js';
 
 export { EndForm, endSchema };
 
@@ -31,13 +32,13 @@ function EndForm({ name, initial, canStartOffboarding, save }: {
     <DialogForm>
       <Stack gap="sm">
         <Text size="sm">{t('employees.endExplain', { name })}</Text>
-        <DatePickerInput
+        <DatePickerField
           valueFormat="ll"
           popoverProps={{ floatingStrategy: 'fixed' }}
           data-autofocus
-          {...field.endDate()}
+          bind={field.endDate}
         />
-        {canStartOffboarding && <Switch {...field.offboarding()} />}
+        {canStartOffboarding && <SwitchField bind={field.offboarding} />}
       </Stack>
     </DialogForm>
   );

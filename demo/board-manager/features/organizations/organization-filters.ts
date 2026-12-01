@@ -1,5 +1,5 @@
-import type { TableFilter } from '@local/data-table/react';
-import { autocompleteFilter, selectFilter } from '@local/data-table/react';
+import type { TableFilter } from '@local/mantine-kit/table';
+import { autocompleteFilter, selectFilter } from '@local/mantine-kit/table';
 
 import type { Organization, SuggestOrganizations } from '../../domain/index.js';
 import { countryName } from '../../shared/lib/countries.js';

@@ -3,7 +3,7 @@
 import '@mantine/core/styles.layer.css';
 import '@mantine/dates/styles.layer.css';
 import 'dayjs/locale/de';
-import '@local/micro-app/styles.css';
+import '@local/mantine-kit/styles.css';
 import './time-tracker.css';
 import { MantineProvider } from '@mantine/core';
 import { DatesProvider } from '@mantine/dates';
@@ -16,14 +16,15 @@ import { StrictMode } from 'react';
 import type { Root } from 'react-dom/client';
 import { createRoot } from 'react-dom/client';
 
-import { createLook, MantineScope, MicroAppProvider, usePageScheme } from '@local/micro-app';
-import { OverlaysProvider } from '@local/overlays/react';
+import { createLook, MantineScope, MicroAppProvider, usePageScheme } from '@local/mantine-kit';
+import { OverlaysProvider } from '@local/mantine-kit/dialogs';
 
 import type { SavedFilterRepository } from '../domain/index.js';
 import type { TimeService } from '../features/tracker/index.js';
 import { createTimeService, TimeServiceContext } from '../features/tracker/index.js';
 import { ViewerProvider } from '../features/viewer/index.js';
 import { createInMemoryRepositories, createInMemorySavedFilters, VIEWER_ID } from '../infra/in-memory/index.js';
+import { formErrorMessage } from '../shared/lib/form-error.js';
 import { i18n, i18nAdapter, useLanguage } from '../shared/lib/i18n/index.js';
 import { createAppRouter } from './app.js';
 
@@ -69,7 +70,7 @@ function App({ router, service, savedFilters, queryClient }: {
   return (
     <QueryClientProvider client={queryClient}>
       <TimeServiceContext.Provider value={service}>
-        <MicroAppProvider i18n={i18n} savedFilters={savedFilters}>
+        <MicroAppProvider i18n={i18n} savedFilters={savedFilters} formErrorMessage={formErrorMessage}>
           <ViewerProvider employeeId={VIEWER_ID}>
             <MantineProvider
               theme={LOOK.theme}

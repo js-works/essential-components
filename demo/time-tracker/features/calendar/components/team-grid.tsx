@@ -1,7 +1,7 @@
 import { Group, Text } from '@mantine/core';
 import { Fragment } from 'react';
 
-import { AnchorLink } from '@local/micro-app';
+import { AnchorLink } from '@local/mantine-kit';
 
 import type { Employee, Team, TimeData } from '../../../domain/index.js';
 import { absenceOn, isWeekend, monthDates } from '../../../domain/index.js';

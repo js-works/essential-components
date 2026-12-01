@@ -1,8 +1,7 @@
 import { Text } from '@mantine/core';
 
-import type { TableActions, TableColumns } from '@local/data-table/react';
-import { multiRowAction } from '@local/data-table/react';
-import { DataTable } from '@local/micro-app';
+import type { TableActions, TableColumns } from '@local/mantine-kit/table';
+import { DataTable, multiRowAction } from '@local/mantine-kit/table';
 
 import type { Correction, Employee, TimeData } from '../../../domain/index.js';
 import { minutesOf } from '../../../domain/index.js';

@@ -1,4 +1,4 @@
-import type { GroupTotal, RowPage } from '@local/data-table/react';
+import type { GroupTotal, RowPage } from '@local/mantine-kit/table';
 
 import type { AgendaEntry, AgendaItem, Person } from '../../domain/index.js';
 import { agendaNumbers } from '../../domain/index.js';

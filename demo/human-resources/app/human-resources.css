@@ -36,16 +36,16 @@
 
 /* A page with a table: every element from the page down to the table is a flex column that takes the rest of the
    height, and the table fills it, so its rows scroll and its toolbar, column headers and footer stay (the data
-   table's "fixed header and footer"). `.micro-app__table` is around every table (`DataTable`) and has no
+   table's "fixed header and footer"). `.mantine-kit__table` is around every table (`DataTable`) and has no
    box of its own. Not in a dialog (outside `.human-resources__main`). Like the Board Manager. */
-.human-resources__main :has(.micro-app__table) {
+.human-resources__main :has(.mantine-kit__table) {
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
   min-height: 0;
 }
 
-.human-resources__main .micro-app__table > * {
+.human-resources__main .mantine-kit__table > * {
   flex: 1 1 auto;
   min-height: 0;
 }
@@ -297,7 +297,7 @@
   }
 }
 
-/* The upload's error badge, in the look of a field's message (`FieldError` of `@local/micro-app`). Not nested (`&` is
+/* The upload's error badge, in the look of a field's message (`FieldError` of `@local/mantine-kit`). Not nested (`&` is
    an `:is()`, which cannot hold `::part()`). */
 .human-resources .human-resources__upload::part(error) {
   padding: 0.35em 0.65em;

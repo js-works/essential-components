@@ -1,13 +1,13 @@
-import { Alert, Group, NativeSelect, Stack, Text, Textarea } from '@mantine/core';
-import { DatePickerInput } from '@mantine/dates';
-import { useState } from 'react';
+import { Alert, Group, Stack, Text } from '@mantine/core';
 import { z } from 'zod';
+
+import { NativeSelectField, TextareaField, useFieldValue, useForm } from '@local/mantine-kit/form';
+import { DatePickerField } from '@local/mantine-kit/form/dates';
 
 import type { HalfDay, Holiday, VacationBalance } from '../../../domain/index.js';
 import { leaveDays } from '../../../domain/index.js';
 import { formatDays } from '../../../shared/lib/format.js';
 import { useTranslate } from '../../../shared/lib/i18n/index.js';
-import { useForm } from '../../../shared/lib/use-form.js';
 
 export { LeaveForm, leaveSchema };
 
@@ -35,62 +35,54 @@ function LeaveForm({ balance, holidays, initial, save }: {
   save: (values: z.output<typeof leaveSchema>) => Promise<void>;
 }) {
   const t = useTranslate();
-  // What the hint needs, followed from the fields' changes (a date picker gives its value, a select its event).
-  const [draft, setDraft] = useState({ type: 'vacation', ...initial, halfDay: 'none' });
-  const change = (key: keyof typeof draft) => (value: unknown) =>
-    setDraft((current) => ({
-      ...current,
-      [key]: typeof value === 'string'
-        ? value
-        : typeof value === 'object' && value !== null && 'currentTarget' in value
-        ? String((value as { currentTarget: HTMLSelectElement }).currentTarget.value)
-        : '',
-    }));
   const { DialogForm, field } = useForm(leaveSchema, {
     labels: 'leaveForm',
     initial: { type: 'vacation', ...initial },
     submit: save,
   });
-  const valid = draft.from !== '' && draft.to !== '' && draft.to >= draft.from;
-  const halfDay: HalfDay = draft.from === draft.to && (draft.halfDay === 'am' || draft.halfDay === 'pm')
-    ? draft.halfDay
-    : 'none';
-  const days = valid ? leaveDays({ from: draft.from, to: draft.to, halfDay }, holidays) : 0;
+  // What the hint needs: the fields' values of the moment.
+  const type = useFieldValue(field.type);
+  const from = useFieldValue(field.from) ?? '';
+  const to = useFieldValue(field.to) ?? '';
+  const chosenHalfDay = useFieldValue(field.halfDay);
+  const valid = from !== '' && to !== '' && to >= from;
+  const halfDay: HalfDay = from === to && (chosenHalfDay === 'am' || chosenHalfDay === 'pm') ? chosenHalfDay : 'none';
+  const days = valid ? leaveDays({ from, to, halfDay }, holidays) : 0;
 
   return (
     <DialogForm>
       <Stack gap="sm">
-        <NativeSelect
+        <NativeSelectField
+          bind={field.type}
           data={(['vacation', 'special', 'unpaid'] as const).map((value) => ({ value, label: t(`absence.${value}`) }))}
-          {...field.type({ onChange: change('type') })}
         />
         <Group grow align="flex-start">
-          <DatePickerInput
+          <DatePickerField
             valueFormat="ll"
             popoverProps={{ floatingStrategy: 'fixed' }}
-            {...field.from({ onChange: change('from') })}
+            bind={field.from}
           />
-          <DatePickerInput
+          <DatePickerField
             valueFormat="ll"
             popoverProps={{ floatingStrategy: 'fixed' }}
-            {...field.to({ onChange: change('to') })}
+            bind={field.to}
           />
         </Group>
-        <NativeSelect
+        <NativeSelectField
+          bind={field.halfDay}
           data={(['none', 'am', 'pm'] as const).map((value) => ({ value, label: t(`halfDay.${value}`) }))}
           description={t('leave.halfDayHint')}
-          {...field.halfDay({ onChange: change('halfDay') })}
         />
-        <Textarea autosize minRows={2} {...field.note()} />
+        <TextareaField autosize minRows={2} bind={field.note} />
         {valid && (
           <Alert
             variant="light"
-            color={draft.type === 'vacation' && days > balance.remaining ? 'danger' : 'accent'}
+            color={type === 'vacation' && days > balance.remaining ? 'danger' : 'accent'}
             p="xs"
           >
             <Text size="sm">
               {t('leave.workingDays', { count: days, days: formatDays(days) })}
-              {draft.type === 'vacation'
+              {type === 'vacation'
                 && ` · ${t('leave.leftAfter', { days: formatDays(balance.remaining - days) })}`}
             </Text>
           </Alert>

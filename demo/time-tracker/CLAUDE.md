@@ -5,7 +5,7 @@ The clock (clock in and out, breaks), the timesheet of a week with corrections, 
 calls with the doctor's note, a team calendar of who is off when, and the employees. Same look as the Board Manager
 (Mantine, the same theme, its full-height layout); built like the File Center and the User Manager (the decided target
 structure). Four packages: data tables for the lists, the dialogs and toasts of the overlays package,
-form-validation (Zod) for the forms, the file upload for the doctor's notes. The rules of the root's `CLAUDE.md` apply.
+the kit's forms (Zod), the file upload for the doctor's notes. The rules of the root's `CLAUDE.md` apply.
 Started 2026-10-06.
 
 ## Model
@@ -59,11 +59,11 @@ Started 2026-10-06.
 - `shared/`: the file upload in Mantine's look,
   icons, page parts (header, an employee's avatar and link, the badges of absences, requests and the clock, the cards,
   the notice of a page only for team leads), the decision dialog of a team lead, the translations, formatting,
-  `useForm` (`defineForm()`), `useNow`, `errorText`. The tables are `DataTable`s.
-- Built on `@local/micro-app` (2026-10-17, like the other apps; the app's own copies before: the app header, the look,
+  the field components of `@local/mantine-kit/form`, `useNow`, `errorText`. The tables are `DataTable`s.
+- Built on `@local/mantine-kit` (2026-10-17, like the other apps; the app's own copies before: the app header, the look,
   the Mantine scope, the hash history, the data table's wrapper, the table actions, the saved filters' hook,
   `FieldError` and the form hook): `MicroAppHeader` (with the user menu as its `actions`), `createLook`,
-  `MantineScope`, `mirrorInHash`, `DataTable`, `useTableActions`, `useSavedTableFilters`, `defineForm`,
+  `MantineScope`, `mirrorInHash`, `DataTable`, `useTableActions`, `useSavedTableFilters`, `useForm` and its field components,
   `AnchorLink`, inside a `MicroAppProvider`. Routing with TanStack Router (React Router before), typed:
   `app/router-types.ts` registers the app's router, only in the app's own check (`demo/time-tracker/tsconfig.json`, run by
   `npm run typecheck`).
@@ -73,7 +73,7 @@ Started 2026-10-06.
 
 ## Look
 
-- The theme: `modernTheme` of `packages/mantine/mantine-themes` merged with the app's own, like the Board Manager's.
+- The theme: `createMantineTheme()` of `@local/mantine-kit/themes` (through `createLook`) merged with the app's own, like the Board Manager's.
 - Two custom properties of its own (2026-10-06, allowed by the user), set by the host page's CSS (the root page maps the
   cockpit's onto them in `demo/demo.css`): `--time-tracker-accent-color` (Mantine's ten accent shades as mixes of it,
   straight in Mantine's own variables; without it, mixes of indigo) and `--time-tracker-font-size` (the app's normal
@@ -102,7 +102,7 @@ Started 2026-10-06.
   same keys (its type says so). The texts are ICU messages (`i18next-icu`; a plural `{count, plural, one {…} other
   {…}}`). No declaration of i18next's types
   (`CustomTypeOptions`): it is global, and the Board Manager's would clash.
-- The labels of the forms: `<form>.<field>` (form-validation's `labels`); the server's refusals and the schemas' own
+- The labels of the forms: `<form>.<field>` (`useForm`'s `labels`); the server's refusals and the schemas' own
   messages: `errors.<key>`.
 - Dates, times and numbers with `Intl` in the page's language (`shared/lib/format.ts`); Mantine's dates by its
   `DatesProvider` (`dayjs/locale/de`).
@@ -111,7 +111,7 @@ Started 2026-10-06.
 
 - Saved filters (2026-10-11, the user's wish) in Employees and in the team's tab of Leave (`LeaveTable`'s
   `savedFilters`, given by `LeavePage`), with colleagues' shared filters: see "Saved filters in the root's apps" in
-  the root's `CLAUDE.md` (`useSavedTableFilters` of `@local/micro-app`).
+  the root's `CLAUDE.md` (`useSavedTableFilters` of `@local/mantine-kit`).
 - The header (`MicroAppHeader`, the cockpit's app header since 2026-10-28, its own before, since 2026-10-17; the app's own `AppHeader` from 2026-10-08, "top bar" before), two lines (2026-10-08, the Human Resources' trial, rolled out; a menu of the modules
   on the title, the breadcrumb in the same line before): the app icon (`TbClock`, also the cockpit's), "Time Tracker",
   the modules as tabs (Overview, Time clock, Timesheet, Leave, Sick calls, Team calendar; for a team lead also Approvals
@@ -122,7 +122,7 @@ Started 2026-10-06.
   query: the header's container is in its shadow DOM).
 - Routes: `/`, `/clock`, `/timesheet`, `/leave`, `/sick`, `/calendar`, `/approvals`, `/employees`,
   `/employees/$employeeId`; mirrored in the hash after `#time-tracker`, with the browser's Back and Forward
-  (`mirrorInHash` of `@local/micro-app`). A page only for team leads (Approvals,
+  (`mirrorInHash` of `@local/mantine-kit`). A page only for team leads (Approvals,
   Employees, another's page) shows a notice to an employee.
 - Overview (the start page): the clock, four cards (vacation left, my open requests (side by side: both open Leave),
   this week's balance; a team lead:
@@ -147,13 +147,14 @@ Started 2026-10-06.
 - Employees (a team lead): a table (name and title, team, today: the clock's state or the absence, hours, vacation
   left, email, status); new, edit, open. An employee's page: Overview (vacation, details, two months of absences),
   Timesheet, Leave, Sick calls.
-- Forms: Mantine inputs in the overlays' form dialogs, validated by form-validation (a Zod schema each); native selects
+- Forms: the kit's field components in the overlays' form dialogs (`@local/mantine-kit/form`, a Zod schema each); the
+  leave form's live hint follows its fields by `useFieldValue`; native selects
   in dialogs (a Mantine select would open outside the modal dialog), Mantine's date pickers with a fixed position.
-  - Unsaved changes (2026-10-09, the user's wish, like the Board Manager's): `DialogForm` passes form-validation's
+  - Unsaved changes (2026-10-09, the user's wish, like the Board Manager's): `DialogForm` passes the form's
     `isDirty` to the overlays' `<Form dirty>`: after a change, closing a form dialog asks first, in place of the dialog's content
     ("Discard your changes?"). Escape there answers Discard (2026-10-09, the user's wish: Escape, Escape leaves a changed form), said in a line below the question ("Press Esc to discard them.", the overlays' text; only with a keyboard).
   - The message of an invalid field is a popover below it (2026-10-06, the user's wish; first the Board Manager's
-    absolutely placed badge, the same day): `FieldError` (of `@local/micro-app` since 2026-10-17; `shared/ui/` before), given as Mantine's `error` by `useForm` (it
+    absolutely placed badge, the same day): `FieldError` (of `@local/mantine-kit` since 2026-10-17; `shared/ui/` before), given as Mantine's `error` by `useForm` (it
     wraps every field function). A native `popover="manual"` in the top layer (a dialog's scrolling body never cuts it
     off), opened while the field has the focus and no date picker's calendar of it is open, placed by script below the
     field, 2px away (2026-10-07; 4px before) (above it when there is no room, the arrow turned; inside the window;

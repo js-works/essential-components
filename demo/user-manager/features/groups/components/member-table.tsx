@@ -1,8 +1,8 @@
 import { Badge, Group as MantineGroup } from '@mantine/core';
 
-import type { TableActions, TableColumns } from '@local/data-table/react';
-import { multiRowAction, singleRowAction } from '@local/data-table/react';
-import { AnchorLink, DataTable, useTableActions } from '@local/micro-app';
+import { AnchorLink } from '@local/mantine-kit';
+import type { TableActions, TableColumns } from '@local/mantine-kit/table';
+import { DataTable, multiRowAction, singleRowAction, useTableActions } from '@local/mantine-kit/table';
 
 import type { Group, User } from '../../../domain/index.js';
 import { membersOf } from '../../../domain/index.js';

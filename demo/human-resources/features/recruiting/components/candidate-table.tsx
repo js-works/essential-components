@@ -1,8 +1,7 @@
 import { Text } from '@mantine/core';
 
-import type { TableActions, TableColumns, TableFilters } from '@local/data-table/react';
-import { dateRangeFilter, multiRowAction, singleRowAction } from '@local/data-table/react';
-import { DataTable, useTableActions } from '@local/micro-app';
+import type { TableActions, TableColumns, TableFilters } from '@local/mantine-kit/table';
+import { DataTable, dateRangeFilter, multiRowAction, singleRowAction, useTableActions } from '@local/mantine-kit/table';
 
 import type { Candidate, HrData, Opening, Stage } from '../../../domain/index.js';
 import { STAGES } from '../../../domain/index.js';

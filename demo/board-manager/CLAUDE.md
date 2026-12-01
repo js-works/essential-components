@@ -2,16 +2,16 @@
 
 The "Board Manager" tab of the root's demo page: a demo of the root (a small app, not a product): boards and
 committees, their meetings, agendas, minutes and documents. Mantine, TanStack Router, Zustand, the building blocks of
-`@local/micro-app`, and three packages: a data
+`@local/mantine-kit`, and three packages: a data
 table for every list, the dialogs and toasts of the overlays package, the file upload for documents. The rules of
 the root's `CLAUDE.md` apply.
 
 - File structure (the target, open questions, decisions): `STRUCTURE.md`. Read it before moving or adding files.
-- Built on `@local/micro-app` (2026-10-17, like the other four apps; the app's own copies before: the app header with
+- Built on `@local/mantine-kit` (2026-10-17, like the other four apps; the app's own copies before: the app header with
   its history, the look, the hash history, the data table's wrapper, the table actions, the saved filters' hook,
   `FieldError` and the form hook): `MicroAppHeader` (the cockpit's app header), `createLook` (`createBoardManagerLook()` in `board-manager-app.tsx`
   passes the element's colors and the app's custom properties), `MantineScope` (with the element's own color scheme,
-  `scheme`), `mirrorInHash`, `DataTable`, `useTableActions`, `useSavedTableFilters`, `defineForm`,
+  `scheme`), `mirrorInHash`, `DataTable`, `useTableActions`, `useSavedTableFilters`, `useForm` and its field components,
   `AnchorLink`, inside a `MicroAppProvider`. Routing with TanStack Router (React Router before), typed:
   `app/router-types.ts` registers the app's router, only in the app's own check (`demo/board-manager/tsconfig.json`,
   run by `npm run typecheck`); a member's link (`memberLink`) is link options, not a string. The standard actions look like the package's since then (Delete in the danger color;
@@ -155,12 +155,12 @@ the root's `CLAUDE.md` apply.
   - The forms (`forms.tsx`): the labels (`labels: '<form>'`), the texts around the fields (`forms.*`), "(none)"
     (`common.none`), the roles (`roles.<stored value>`: `t(`roles.${role}`)`, the stored English value is the key, so
     the filters and the server keep working on it; the same for `statuses`), the messages of the schemas (the key as
-    the message: `.refine(fn, 'errors.urlInvalid')`, which form-validation gives to the adapter as an app key).
+    the message: `.refine(fn, 'errors.urlInvalid')`, which the form gives to i18next as an app key).
   - The fake server does not know the language: it throws an `AppError` (`shared/lib/app-error.ts` since 2026-10-16, `infra/in-memory/errors.ts` before: a key of
-    `errors` and its values), and `use-form.tsx` makes the text (`errorMessage`, `translateKey`). The `ErrorKey` type
+    `errors` and its values), and `shared/lib/form-error.ts` makes the text (`formErrorMessage`, `translateKey`, given to the `MicroAppProvider`). The `ErrorKey` type
     is the keys of `en.errors` (the only import of infra from the UI, a type).
   - The dialogs' own texts (buttons, titles, "Maximize") come from the overlays package through the app's i18next
-    (`OverlaysProvider`'s `config.i18n`, the app's `i18nAdapter`, `@local/micro-app`'s `i18nAdapterOf`), so a dialog
+    (`OverlaysProvider`'s `config.i18n`, the app's `i18nAdapter`, `@local/mantine-kit`'s `i18nAdapterOf`), so a dialog
     that is open follows a switch. The close button's label is ours (`common.close`, `translate()`: a render function, no hook).
   - The pages of a feature: the tables follow "The structure of a table in the root's apps" in the root's `CLAUDE.md`
     (2026-10-15, worked out on the board page's members table, `MemberTable`, then rolled out): `useColumns()`,
@@ -174,7 +174,7 @@ the root's `CLAUDE.md` apply.
     meeting page's tables are files of their own (`AgendaTable`, `SectionTable`, `DocumentTable`; `meeting-page.tsx`
     from 967 to 297 lines), and its "Approve minutes" and "Mark as held" are flows too. `MemberTable` has no
     comments (2026-10-16, the user's wish: they were not useful). The standard builders are plain functions
-    (`newAction`, `openAction`, `editAction`, `deleteAction` of `useTableActions()`, `@local/micro-app`, since 2026-10-17;
+    (`newAction`, `openAction`, `editAction`, `deleteAction` of `useTableActions()`, `@local/mantine-kit`, since 2026-10-17;
     `shared/ui/table-actions.ts` before). A filter of a feature's `<subject>-filters.ts` is a function of `t` or of data (`roleFilter(t)`), called in `useFilters()`. The actions and their dialogs use `t`; the
     texts of a feature are under its key (`boards.*`), the words every feature shares under `common`. A sentence with a
     number or a name is one key with the plural forms (`one`: a single one, with its name; `other`: the number), not
@@ -230,10 +230,9 @@ the root's `CLAUDE.md` apply.
   - Success toasts in the accent color, like info and loading (2026-10-01, the user's wish: one accent color in the
     app; Mantine's `green` before): only the icon differs, so a toast from a spinner to success changes only its icon.
     Warnings orange, errors the danger color.
-- Forms (`forms.tsx`) are validated by the root's `form-validation` package (2026-10-02; Mantine's `@mantine/form`
-  before), not by the browser. Each form is the dialog's form: `<DialogForm>` of the app's `useForm` (`use-form.tsx`:
-  form-validation's hook, `defineUseForm` once, plus the overlays' React `Form` bound to its `requestSubmit`, a stable
-  component); "OK" runs `requestSubmit`, which validates, shows the errors on the inputs and calls the form's `save` prop
+- Forms (`forms.tsx`) are validated by the kit's forms (`useForm` of `@local/mantine-kit/form`, its field components:
+  `<TextField bind={field.name} />`), not by the browser. Each form is the dialog's form: `<DialogForm>` of `useForm`
+  (the overlays' React `Form` bound to its `requestSubmit`, a stable component); "OK" runs `requestSubmit`, which validates, shows the errors on the inputs and calls the form's `save` prop
   with the schema's typed output; the dialog closes when it is saved and shows a failed save as its note (the library's
   server's message). A caller opens it with `dialogs.form({ …, content: <PersonForm save={createPerson} /> })`.
   - A Zod schema per form (`boardSchema`, `meetingSchema`, …) gives the rules and the required marks; optional strings
@@ -244,22 +243,22 @@ the root's `CLAUDE.md` apply.
   - A field only some dialogs show (the board of a new meeting on the meetings page, the person of a new member) gets
     a second schema (`meetingWithBoardSchema`, `memberWithPersonSchema`), so it is required only there.
   - `MinutesForm` too (nothing to validate): its editor is a field like the others (`MinutesEditor`, see Meetings).
-    The upload drawer is a form too (2026-10-06, the user's wish; `UploadForm`): the file upload is one field, `files`, with
-    a `binding` (its value: the state of each file that was not rejected, none when there is no file) and the schema's
+    The upload drawer is a form too (2026-10-06, the user's wish; `UploadForm`): the file upload is one field, `files`, the
+    kit's `FileUploadField` (its value: the state of each file that was not rejected, none when there is no file) and the schema's
     messages `errors.uploadFailed` and `errors.uploadPending`; the upload shows them itself (its `error` prop, display
     only), on "Apply", not while a file is uploading. "Apply" saves the ids of the done files; cancelling discards the
     uploaded ones. No native validation, no browser bubble.
-  - A failed save shows the fake server's message (`errorMessage` in `use-form.tsx`: its errors are meant for the
-    user), else form-validation's generic one.
+  - A failed save shows the fake server's message (`formErrorMessage` of `shared/lib/form-error.ts`, given to the
+    `MicroAppProvider`: its errors are meant for the user), else the `Error`'s message.
   - Unsaved changes (2026-10-09, the user's wish; the same in the Time Tracker, the User Manager and Human
-    Resources): `DialogForm` passes form-validation's `isDirty` to the overlays' `<Form dirty>`, so Cancel, Escape
+    Resources): `DialogForm` passes the form's `isDirty` to the overlays' `<Form dirty>`, so Cancel, Escape
     and the close button ask first, in place of the dialog's content ("Discard your changes?", Discard, Keep editing; the
     overlays' texts), when a value differs from its initial one; the dialog shakes briefly. Escape there answers Discard (2026-10-09, the user's wish: Escape, Escape leaves a changed form), said in a line below the question ("Press Esc to discard them.", the overlays' text; only with a keyboard).
-  - The labels are translated (`labels: '<form>'`, keys like `person.email`) by the app's i18next (see "Languages"). The adapter is `@local/micro-app`'s (`defineForm`). The messages come from the library's translations
-    (`locales/*.json`, in `microAppResources`) in the same language
+  - The labels are translated (`labels: '<form>'`, keys like `person.email`) by the app's i18next (see "Languages"). The kit's `useForm` reads them through the `MicroAppProvider`. The messages come from the library's translations
+    (`locales/*.json`, in `mantineKitResources`) in the same language
     ("Please fill out this field." instead of the former "Required"); the schemas' own messages are keys of `errors` (see "Languages").
 - The message of an invalid input is a badge below it (`board-manager.css`, 2026-10-02, taken from the overlays' React
-  demo): white text on the danger color (2026-10-10, the user's wish, in all four apps and form-validation's demo; white with a border and text in the danger color from 2026-10-06, filled before), and a shadow, an arrow pointing up (a CSS mask; a warning triangle until 2026-10-06, the user's wish), no nose (removed 2026-10-06, the user's wish; it pointed up at the field); shown only while the
+  demo): white text on the danger color (2026-10-10, the user's wish, in all four apps; white with a border and text in the danger color from 2026-10-06, filled before), and a shadow, an arrow pointing up (a CSS mask; a warning triangle until 2026-10-06, the user's wish), no nose (removed 2026-10-06, the user's wish; it pointed up at the field); shown only while the
   field has the focus (`:focus-within`), hanging over the field below, so nothing moves. For every Mantine input (the
   shared classes `.mantine-InputWrapper-error`, `.mantine-Input-wrapper`); before, only `TextInput` had it, through the
   overlays demo's global CSS. Hidden while a date input's calendar is open (`:has([data-dates-dropdown])`; it lay half under it;
@@ -270,7 +269,7 @@ the root's `CLAUDE.md` apply.
     A native `popover="manual"` in the browser's top layer, so a dialog's scrolling body never cuts it off; opened
     while the field has the focus and no date picker's calendar of it is open, placed by script below the field at its
     start, 2px away (`GAP`; 4px before 2026-10-07, the user's wish; the same in the Time Tracker, the User Manager and
-    form-validation's demo) (above it, the arrow turned, when there is no room below; inside the window; following
+    the kit's demo) (above it, the arrow turned, when there is no room below; inside the window; following
     scrolling and resizing; no library). Mantine's error element only holds it (no box; its id stays for `aria-describedby`). Same
     look, fading in. The document upload's error (a slot of the upload, rendered in its shadow DOM part) cannot be a
     popover: there the component is plain text, in the badge of `::part(error)` as before.
@@ -298,7 +297,7 @@ the root's `CLAUDE.md` apply.
     members yet), those whose name or organization contains the query, by name; each option shows the organization
     as its second line (dimmed, `xs`).
   - It starts empty (the native select had the first person preselected): the person is required, so "OK" without one
-    shows the field's error. form-validation binds it uncontrolled (`defaultValue` in, `onChange(id)` out).
+    shows the field's error. Its field (`AsyncSelectField` in `forms.tsx`, `defineField`) gives it the start value once (`defaultValue`) and takes `onChange(id)`.
 
 ## The entries
 
@@ -331,7 +330,7 @@ the root's `CLAUDE.md` apply.
     replaces `Object.values` with a function of the bundle (`define`, defined in the `banner`, from `Object.keys`); the
     page's one is untouched. Not chosen: restoring the page's (it is global), the app in an iframe (much work).
   - The size of the module (2026-10-16, the user's wish; 3.9 MB, 1.19 MB gzipped, before): 3.26 MB, 1.06 MB gzipped;
-    3.45 MB, 1.10 MB gzipped with `@local/rich-text` (2026-10-17: it brings all of BlockNote's 23 locales, where the
+    3.45 MB, 1.10 MB gzipped with `@local/mantine-kit/rich-text` (2026-10-17: it brings all of BlockNote's 23 locales, where the
     app imported German and English); 2.98 MB, 0.98 MB gzipped without the start page's charts (2026-10-17).
     One file is a must (no chunks loaded later), and BlockNote stays (ruled out as an option).
     - No emoji menu in the minutes editor (`emojiPicker={false}`): BlockNote loads emoji-mart and its data (about
@@ -357,7 +356,7 @@ the root's `CLAUDE.md` apply.
     `--board-manager-danger-color` (any CSS color), the `accent` and `danger` of `createBoardManagerLook()`. Without them, or with
     an invalid color, Mantine's indigo and red. Read once, on connect (`getComputedStyle`; there is no event for a
     changed custom property). The accent also live, for the demo element too: see below.
-  - The theme is `modernTheme` of `packages/mantine/mantine-themes` merged with the app's own (2026-10-04): smaller corners
+  - The theme is `createMantineTheme()` of `@local/mantine-kit/themes` (through `createLook`) merged with the app's own (2026-10-04): smaller corners
     (`2 3 6 8 10px` since 2026-10-06, the default radius 3px; `1 2 5 6 8px` before) and a bit more contrast (the borders, the dimmed text and the placeholders one
     step stronger, which this look had partly itself before); the toasts and the dialogs take the radii too. The app's
     own settings win (the Board Manager: the colors, the font and the size by custom properties, the button weight 400). A `var()` in them is resolved by the browser (custom properties are computed with it).
@@ -444,7 +443,7 @@ the root's `CLAUDE.md` apply.
   The flows are `useCrudFlows` (`shared/lib/crud-flows.tsx`: "New", "Edit", "Delete" from a form, the repository's
   methods and the texts' prefix, `organizations.new`, `.created`, …; those texts by `translateKey`, unchecked), the
   page is `RecordPage` (`shared/ui/record-page.tsx`: the header, "Overview" with the fields, Edit and Delete, and the
-  record's tabs). Both are candidates for `@local/micro-app` once the pattern is decided. The feature went from 494 to
+  record's tabs). Both are candidates for `@local/mantine-kit` once the pattern is decided. The feature went from 494 to
   about 300 lines; the two helpers add 179, which pay off with the next entities.
 - The list (`OrganizationTable`, `routes/organizations/index.tsx`): Organization (a link), City, Country (a select filter of the countries in use; its value the ISO code since 2026-10-16, the name before: the
   repository knows no language),
@@ -479,7 +478,7 @@ the root's `CLAUDE.md` apply.
   - Saved filters (2026-10-11, the user's wish; the data table's `savedFilters`, in its filter view and drawer):
     only in the Meetings module (not on a board's or a member's page, 2026-10-11, the user's wish), with the
     colleagues' "Minutes to approve" (Maria Keller), "Planned, next 90 days" (Jonas Weber) and "Supervisory Board"
-    (Lena Hoffmann); see "Saved filters in the root's apps" in the root's `CLAUDE.md` (`useSavedTableFilters` of `@local/micro-app`).
+    (Lena Hoffmann); see "Saved filters in the root's apps" in the root's `CLAUDE.md` (`useSavedTableFilters` of `@local/mantine-kit`).
     Also in Boards, Members (not an organization's People tab) and Organizations, with colleagues' filters too.
 - A meeting's page opens on "Overview" (`RecordPage`'s, since 2026-10-17; `MeetingOverview` before): its base information as labels and values (title, board,
   date and time with the end from the agenda's duration, location, status and minutes badges, the number of items and
@@ -491,7 +490,7 @@ the root's `CLAUDE.md` apply.
 - The agenda is reordered by dragging (`reorder`), has a reload button (`reloadable`, 2026-10-07, like the documents), the minutes are recorded per item (a form dialog), the minutes tab
   shows them as one document; a held meeting's minutes are approved there. Its frame (a Mantine `Paper` with a border)
   is there without minutes too, around the note of a planned or cancelled meeting (2026-10-02).
-- The minutes of an item are a rich text of `@local/rich-text` (2026-10-17; BlockNote in `minutes.tsx` itself from
+- The minutes of an item are a rich text of `@local/mantine-kit/rich-text` (2026-10-17; BlockNote in `minutes.tsx` itself from
   2026-10-01, with its own Mantine look, dictionary switch and CSS; a `Textarea` before): stored as BlockNote's JSON in
   `AgendaItem.minutes` (`''` for an empty document); plain text (the seed) is read as one paragraph per line.
   `minutes.tsx` only adds the mentions of the board's members (`suggest`, the current name or "(deleted)" by
@@ -505,7 +504,7 @@ the root's `CLAUDE.md` apply.
     the overlays' dialog element, `.board-manager__minutes-form`). The textarea gets `min-height: 100%`: Mantine's
     `autosize` sets its height inline with `!important`, which no stylesheet beats. (Tried the same day: only the
     minutes growing.)
-  - The dialog's editor (`MinutesEditor`) is a field of form-validation (2026-10-02; a hidden input `minutes` for the
+  - The dialog's editor (`MinutesEditor`) is a field of the form (`MinutesField` in `forms.tsx`, `defineField`; 2026-10-02; a hidden input `minutes` for the
     dialog's form data before): in Mantine's input wrapper (label, description, error), `defaultValue` and `onChange`
     with the JSON (`toMinutes`); "Decision" stays a `Textarea`. Framed like a Mantine input (`.board-manager__minutes-editor`),
     in the app's size and font (`--mantine-font-size-sm`, `--mantine-font-family`; BlockNote's own are 16px and Inter).

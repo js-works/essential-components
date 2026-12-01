@@ -2,23 +2,24 @@
 // restyle the other apps of the page.
 import './mantine.css';
 import '@mantine/dates/styles.layer.css';
-import '@local/rich-text/styles.css';
-import '@local/micro-app/styles.css';
+import '@local/mantine-kit/rich-text/styles.css';
+import '@local/mantine-kit/styles.css';
 import './board-manager.css';
 import { MantineProvider } from '@mantine/core';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { RouterProvider } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
 
-import type { MicroAppLook, MicroAppLookOptions } from '@local/micro-app';
-import { createLook, MicroAppProvider } from '@local/micro-app';
-import { OverlaysProvider } from '@local/overlays/react';
+import type { MicroAppLook, MicroAppLookOptions } from '@local/mantine-kit';
+import { createLook, MicroAppProvider } from '@local/mantine-kit';
+import { OverlaysProvider } from '@local/mantine-kit/dialogs';
 
 import { BoardServiceContext, createBoardService } from '../features/boards/board-data.js';
 import { createMeetingService, MeetingServiceContext } from '../features/meetings/meeting-data.js';
 import { createMemberService, MemberServiceContext } from '../features/members/member-data.js';
 import { OrganizationServiceContext } from '../features/organizations/organization-data.js';
 import { createInMemoryRepositories } from '../infra/in-memory/index.js';
+import { formErrorMessage } from '../shared/lib/form-error.js';
 import { i18n, i18nAdapter } from '../shared/lib/i18n/index.js';
 import { withChanges } from '../shared/lib/with-changes.js';
 import { SCOPE_CLASS, Scope, useScheme } from '../shared/shared.js';
@@ -28,7 +29,7 @@ export type { Look };
 export { App as BoardManagerApp, createBoardManagerLook };
 
 // A board manager: boards and committees, their meetings, agendas, minutes and documents. Mantine, TanStack Router,
-// TanStack Query, the building blocks of `@local/micro-app`, and three packages: data tables for every list, the
+// TanStack Query, the building blocks of `@local/mantine-kit`, and three packages: data tables for every list, the
 // dialogs and toasts of the overlays package, and a file upload for the documents of a meeting. The server is fake
 // (`infra/in-memory/`), the data lives in memory.
 
@@ -73,7 +74,11 @@ function Services({ children }: { children: ReactNode }) {
         <MemberServiceContext.Provider value={services.members}>
           <OrganizationServiceContext.Provider value={services.organizations}>
             <MeetingServiceContext.Provider value={services.meetings}>
-              <MicroAppProvider i18n={i18n} savedFilters={repositories.savedFilters}>
+              <MicroAppProvider
+                i18n={i18n}
+                savedFilters={repositories.savedFilters}
+                formErrorMessage={formErrorMessage}
+              >
                 {children}
               </MicroAppProvider>
             </MeetingServiceContext.Provider>

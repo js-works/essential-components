@@ -1,4 +1,4 @@
-import type { useDialogs } from '@local/overlays/react';
+import type { useDialogs } from '@local/mantine-kit/dialogs';
 
 export { confirmAndRun };
 

@@ -1,4 +1,4 @@
-import { selectFilter } from '@local/data-table/react';
+import { selectFilter } from '@local/mantine-kit/table';
 
 import { DEPARTMENTS } from './components/user-form.js';
 

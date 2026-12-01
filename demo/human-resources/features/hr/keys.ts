@@ -1,4 +1,4 @@
-import type { RowQuery } from '@local/data-table/react';
+import type { RowQuery } from '@local/mantine-kit/table';
 
 export { hrKeys };
 

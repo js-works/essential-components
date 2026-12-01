@@ -1,7 +1,14 @@
-import type { RowSource, TableActions, TableColumns, TableFilters } from '@local/data-table/react';
-import { criteriaOf, dateRangeFilter, generalAction, singleRowAction, textFilter } from '@local/data-table/react';
 import { useFindSource } from '@local/data-table/react-query';
-import { DataTable, useTableActions } from '@local/micro-app';
+import type { RowSource, TableActions, TableColumns, TableFilters } from '@local/mantine-kit/table';
+import {
+  criteriaOf,
+  DataTable,
+  dateRangeFilter,
+  generalAction,
+  singleRowAction,
+  textFilter,
+  useTableActions,
+} from '@local/mantine-kit/table';
 
 import type { DocumentCriteria, Meeting, MeetingDocument } from '../../domain/index.js';
 import { DOCUMENT_SORT_KEYS } from '../../domain/index.js';

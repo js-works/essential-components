@@ -2,7 +2,7 @@ import { Anchor, Button, Grid, Group, Loader, Menu, Paper, SimpleGrid, Stack, Ta
 import { useParams } from '@tanstack/react-router';
 import { useState } from 'react';
 
-import { AnchorLink } from '@local/micro-app';
+import { AnchorLink } from '@local/mantine-kit';
 
 import type { Employee, HrData } from '../../../domain/index.js';
 import { progressOf, reportsOf, statusOf, todayDate, yearsBetween } from '../../../domain/index.js';

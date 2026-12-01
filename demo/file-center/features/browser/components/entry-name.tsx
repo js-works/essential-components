@@ -1,6 +1,6 @@
 import { Group, Text } from '@mantine/core';
 
-import { AnchorLink } from '@local/micro-app';
+import { AnchorLink } from '@local/mantine-kit';
 
 import { appIcons, kindIcon } from '../../../shared/ui/icons.js';
 import { folderLink } from '../context.js';

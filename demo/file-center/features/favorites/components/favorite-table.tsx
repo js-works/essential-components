@@ -1,11 +1,18 @@
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 
-import type { RowSource, TableActions, TableColumns, TableFilters } from '@local/data-table/react';
-import { criteriaOf, multiRowAction, singleRowAction } from '@local/data-table/react';
 import { useFindSource } from '@local/data-table/react-query';
-import { AnchorLink, DataTable, useSavedTableFilters, useTableActions } from '@local/micro-app';
-import { useToast } from '@local/overlays/react';
+import { AnchorLink } from '@local/mantine-kit';
+import { useToast } from '@local/mantine-kit/dialogs';
+import type { RowSource, TableActions, TableColumns, TableFilters } from '@local/mantine-kit/table';
+import {
+  criteriaOf,
+  DataTable,
+  multiRowAction,
+  singleRowAction,
+  useSavedTableFilters,
+  useTableActions,
+} from '@local/mantine-kit/table';
 
 import type { Folder } from '../../../domain/index.js';
 import { ancestorsOf, FILE_SORT_KEYS } from '../../../domain/index.js';

@@ -1,7 +1,7 @@
 import { Grid, Group, Loader, Paper, Progress, SimpleGrid, Stack, Text, ThemeIcon, Title } from '@mantine/core';
 import type { ReactElement } from 'react';
 
-import { AnchorLink } from '@local/micro-app';
+import { AnchorLink } from '@local/mantine-kit';
 
 import type { HrData, UpcomingEvent } from '../../domain/index.js';
 import {

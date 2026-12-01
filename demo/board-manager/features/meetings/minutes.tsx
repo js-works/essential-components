@@ -2,8 +2,8 @@ import { Text } from '@mantine/core';
 import { useNavigate } from '@tanstack/react-router';
 import type { ReactNode, Ref } from 'react';
 
-import type { RichTextMentions } from '@local/rich-text';
-import { RichText, RichTextEditor } from '@local/rich-text';
+import type { RichTextMentions } from '@local/mantine-kit/rich-text';
+import { RichText, RichTextEditor } from '@local/mantine-kit/rich-text';
 
 import type { Person } from '../../domain/index.js';
 import { useTranslate } from '../../shared/lib/i18n/index.js';
@@ -11,7 +11,7 @@ import { usePersonList } from '../members/member-data.js';
 
 export { MinutesEditor, MinutesText };
 
-// The minutes of an agenda item: a rich text (`@local/rich-text`), stored as BlockNote's JSON in `AgendaItem.minutes`
+// The minutes of an agenda item: a rich text (`@local/mantine-kit/rich-text`), stored as BlockNote's JSON in `AgendaItem.minutes`
 // (`''` for none; old plain text, the seed, is read as one paragraph per line). A mention (`@` and a member of the
 // board) stores the person's id, so it always shows the current name, and "(deleted)" for a person that is gone.
 

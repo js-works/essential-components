@@ -1,6 +1,6 @@
 import { Stack, Text, Title } from '@mantine/core';
 
-import { AnchorLink } from '@local/micro-app';
+import { AnchorLink } from '@local/mantine-kit';
 
 import { useTranslate } from '../lib/i18n/index.js';
 

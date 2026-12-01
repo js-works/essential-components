@@ -1,6 +1,6 @@
 import { createMemoryHistory, createRootRoute, createRoute, createRouter, Outlet } from '@tanstack/react-router';
 
-import { MicroAppHeader, mirrorInHash, pathFromHash } from '@local/micro-app';
+import { MicroAppHeader, mirrorInHash, pathFromHash } from '@local/mantine-kit';
 
 import { AccessPage, CheckAccessPage } from '../features/access/index.js';
 import { GroupPage, GroupsPage } from '../features/groups/index.js';

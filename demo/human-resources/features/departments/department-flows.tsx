@@ -1,4 +1,4 @@
-import { useDialogs, useToast } from '@local/overlays/react';
+import { useDialogs, useToast } from '@local/mantine-kit/dialogs';
 
 import type { Department, HrData } from '../../domain/index.js';
 import { errorText } from '../../shared/lib/error-text.js';

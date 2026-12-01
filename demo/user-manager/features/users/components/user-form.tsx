@@ -1,8 +1,9 @@
-import { NativeSelect, Stack, Switch, TextInput } from '@mantine/core';
+import { Stack } from '@mantine/core';
 import { z } from 'zod';
 
+import { NativeSelectField, SwitchField, TextField, useForm } from '@local/mantine-kit/form';
+
 import type { User, UserValues } from '../../../domain/index.js';
-import { useForm } from '../../../shared/lib/use-form.js';
 
 export { DEPARTMENTS, UserForm };
 
@@ -27,11 +28,11 @@ function UserForm({ user, save }: { user?: User; save: (values: UserValues) => P
   return (
     <DialogForm>
       <Stack gap="sm">
-        <TextInput data-autofocus autoComplete="off" {...field.name({ label: 'Name' })} />
-        <TextInput type="email" autoComplete="off" {...field.email({ label: 'Email' })} />
-        <TextInput autoComplete="off" {...field.title({ label: 'Title' })} />
-        <NativeSelect data={DEPARTMENTS} {...field.department({ label: 'Department' })} />
-        <Switch {...field.active({ label: 'Active (may sign in and has access)' })} />
+        <TextField data-autofocus autoComplete="off" bind={field.name} label="Name" />
+        <TextField type="email" autoComplete="off" bind={field.email} label="Email" />
+        <TextField autoComplete="off" bind={field.title} label="Title" />
+        <NativeSelectField data={DEPARTMENTS} bind={field.department} label="Department" />
+        <SwitchField bind={field.active} label="Active (may sign in and has access)" />
       </Stack>
     </DialogForm>
   );

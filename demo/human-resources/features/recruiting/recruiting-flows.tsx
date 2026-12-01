@@ -1,6 +1,6 @@
 import { useNavigate } from '@tanstack/react-router';
 
-import { useDialogs, useToast } from '@local/overlays/react';
+import { useDialogs, useToast } from '@local/mantine-kit/dialogs';
 
 import type { Candidate, Employee, HrData, Opening, Stage } from '../../domain/index.js';
 import { errorText } from '../../shared/lib/error-text.js';

@@ -1,4 +1,4 @@
-import { useDialogs, useToast } from '@local/overlays/react';
+import { useDialogs, useToast } from '@local/mantine-kit/dialogs';
 
 import type { Grant, PrincipalRef } from '../../domain/index.js';
 import { scopeLabel } from '../../domain/index.js';

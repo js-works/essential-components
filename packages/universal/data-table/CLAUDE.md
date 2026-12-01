@@ -2323,7 +2323,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
 - The look of the data table: the user does not like it yet. What exactly is not decided: ask first. Suspects, from
   what the demo shows in the root's cockpit:
   - Corners that do not match: the buttons are 5px (`buttonRadius`), the rest of the root page has 1 to 2px (the
-    modern look of `packages/mantine/mantine-themes`).
+    look of `createMantineTheme()` of `packages/mantine/mantine-kit`).
   - The header row: the bold labels, the sort arrows on every column.
   - The toolbar: an icon-only refresh, a bordered search field, outlined "Filters", "Add user", "Export": different
     weights, tight together.

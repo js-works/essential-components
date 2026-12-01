@@ -1,9 +1,9 @@
 import { useQueryClient } from '@tanstack/react-query';
 
 import type { FileItem } from '@local/file-upload';
-import { createFileUploadComponent } from '@local/file-upload/react';
 import { createMantineFileUploadTheme } from '@local/file-upload/themes';
-import { useDialogs, useToast } from '@local/overlays/react';
+import { useDialogs, useToast } from '@local/mantine-kit/dialogs';
+import { createFileUploadComponent } from '@local/mantine-kit/upload';
 
 import type { Folder, MediaFile } from '../../domain/index.js';
 import { countText } from '../../shared/lib/format.js';

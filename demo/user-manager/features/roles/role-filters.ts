@@ -1,5 +1,5 @@
-import type { TableFilter } from '@local/data-table/react';
-import { selectFilter } from '@local/data-table/react';
+import type { TableFilter } from '@local/mantine-kit/table';
+import { selectFilter } from '@local/mantine-kit/table';
 
 import type { AccessData, Role } from '../../domain/index.js';
 

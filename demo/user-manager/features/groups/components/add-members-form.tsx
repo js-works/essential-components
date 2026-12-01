@@ -1,11 +1,11 @@
+import type { CheckboxGroupProps } from '@mantine/core';
 import { Checkbox, Paper, ScrollArea, Stack, Text, TextInput } from '@mantine/core';
 import { useState } from 'react';
 import { z } from 'zod';
 
-import { binding } from '@local/form-validation';
+import { defineField, mantineInputProps, useFieldValue, useForm } from '@local/mantine-kit/form';
 
 import type { User } from '../../../domain/index.js';
-import { useForm } from '../../../shared/lib/use-form.js';
 
 export { AddMembersForm };
 
@@ -16,19 +16,25 @@ const membersSchema = z.object({
   userIds: z.array(z.string()).min(1, 'Please choose at least one user.'),
 });
 
-// The checklist is controlled: its value from the form, its `onChange` gives the chosen ids.
-const checklist = binding({ valueProp: 'value' });
+// Mantine's checkbox group as a field: its value the chosen ids.
+const ChecklistField = defineField<readonly string[], Omit<CheckboxGroupProps, 'value' | 'onChange' | 'error'>>(
+  (f, props) => {
+    const { required: _required, ...input } = mantineInputProps(f);
+
+    return <Checkbox.Group {...props} {...input} value={[...(f.value ?? [])]} onChange={f.onChange} />;
+  },
+);
 
 function AddMembersForm({ candidates, save }: {
   candidates: readonly User[];
   save: (userIds: readonly string[]) => Promise<void>;
 }) {
   const [filter, setFilter] = useState('');
-  const [count, setCount] = useState(0);
   const { DialogForm, field } = useForm(membersSchema, {
     initial: { userIds: [] },
     submit: ({ userIds }) => save(userIds),
   });
+  const chosen = useFieldValue(field.userIds)?.length ?? 0;
   const needle = filter.trim().toLowerCase();
   const sorted = [...candidates].sort((a, b) => a.name.localeCompare(b.name));
   const shown = (user: User) => needle === '' || `${user.name} ${user.department}`.toLowerCase().includes(needle);
@@ -43,12 +49,7 @@ function AddMembersForm({ candidates, save }: {
           value={filter}
           onChange={(event) => setFilter(event.currentTarget.value)}
         />
-        <Checkbox.Group
-          {...field.userIds(checklist, {
-            label: 'Users to add',
-            onChange: (value: readonly string[]) => setCount(value.length),
-          })}
-        >
+        <ChecklistField bind={field.userIds} label="Users to add">
           <Paper withBorder radius="sm" mt={4}>
             <ScrollArea.Autosize mah={280} p="xs">
               <Stack gap={8}>
@@ -65,8 +66,8 @@ function AddMembersForm({ candidates, save }: {
               </Stack>
             </ScrollArea.Autosize>
           </Paper>
-        </Checkbox.Group>
-        <Text size="xs" c="dimmed">{count} chosen</Text>
+        </ChecklistField>
+        <Text size="xs" c="dimmed">{chosen} chosen</Text>
       </Stack>
     </DialogForm>
   );

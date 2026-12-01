@@ -4,7 +4,7 @@ import type { LinkProps } from '@tanstack/react-router';
 import { Link } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
 
-import { AnchorLink } from '@local/micro-app';
+import { AnchorLink } from '@local/mantine-kit';
 
 import type { Folder } from '../../domain/index.js';
 import { formatDateTime, formatSize } from '../../shared/lib/format.js';

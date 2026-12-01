@@ -1,7 +1,7 @@
 import { Avatar, Group, Stack, Text, ThemeIcon, Title } from '@mantine/core';
 import type { ReactNode } from 'react';
 
-import { AnchorLink } from '@local/micro-app';
+import { AnchorLink } from '@local/mantine-kit';
 
 import type { AccessData, PrincipalRef } from '../../domain/index.js';
 import { appIcons } from './icons.js';

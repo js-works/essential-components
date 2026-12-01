@@ -1,9 +1,17 @@
 import { useNavigate } from '@tanstack/react-router';
 
-import type { RowSource, TableActions, TableColumns, TableFilters } from '@local/data-table/react';
-import { criteriaOf, dateRangeFilter, generalAction, multiRowAction, singleRowAction } from '@local/data-table/react';
 import { useFindSource } from '@local/data-table/react-query';
-import { DataTable, useSavedTableFilters, useTableActions } from '@local/micro-app';
+import type { RowSource, TableActions, TableColumns, TableFilters } from '@local/mantine-kit/table';
+import {
+  criteriaOf,
+  DataTable,
+  dateRangeFilter,
+  generalAction,
+  multiRowAction,
+  singleRowAction,
+  useSavedTableFilters,
+  useTableActions,
+} from '@local/mantine-kit/table';
 
 import type { Folder } from '../../../domain/index.js';
 import { FILE_SORT_KEYS, ROOT_ID } from '../../../domain/index.js';

@@ -1,9 +1,8 @@
 import { Group, Text } from '@mantine/core';
 
-import type { RowSource, TableActions, TableColumns } from '@local/data-table/react';
-import { generalAction, multiRowAction } from '@local/data-table/react';
 import { useFindSource } from '@local/data-table/react-query';
-import { DataTable } from '@local/micro-app';
+import type { RowSource, TableActions, TableColumns } from '@local/mantine-kit/table';
+import { DataTable, generalAction, multiRowAction } from '@local/mantine-kit/table';
 
 import { formatDateTime, formatSize } from '../../../shared/lib/format.js';
 import { appIcons, kindIcon } from '../../../shared/ui/icons.js';

@@ -1,14 +1,13 @@
 import { Stack, Text } from '@mantine/core';
 import { z } from 'zod';
 
-import type { FileItem, UploadFunction } from '@local/file-upload';
-import { binding } from '@local/form-validation';
+import type { UploadFunction } from '@local/file-upload';
+import { useForm } from '@local/mantine-kit/form';
+import { FileUploadField } from '@local/mantine-kit/upload';
 
 import { DOCUMENT_CATEGORIES } from '../../../domain/index.js';
 import { useTranslate } from '../../../shared/lib/i18n/index.js';
-import { useForm } from '../../../shared/lib/use-form.js';
-import { FormSelect } from '../../../shared/ui/form-select.js';
-import { DocumentUpload } from '../../../shared/ui/upload.js';
+import { FormSelectField } from '../../../shared/ui/form-select.js';
 
 export { DocumentsForm, documentsSchema };
 
@@ -27,16 +26,6 @@ const documentsSchema = z.object({
     .refine((files) => files.every((file) => file.status === 'done'), 'errors.uploadPending'),
 });
 
-const uploadFiles = binding({
-  parse: (items: readonly FileItem[]) => {
-    const files = items
-      .filter((item) => item.status !== 'rejected')
-      .map(({ status, result }) => ({ status, result }));
-
-    return files.length === 0 ? undefined : files;
-  },
-});
-
 function DocumentsForm({ name, upload, save }: {
   name: string;
   upload: UploadFunction;
@@ -53,16 +42,16 @@ function DocumentsForm({ name, upload, save }: {
     <DialogForm>
       <Stack gap="sm">
         <Text size="sm" c="dimmed">{t('documents.explain', { name })}</Text>
-        <FormSelect
+        <FormSelectField
+          bind={field.category}
           data={DOCUMENT_CATEGORIES.map((value) => ({ value, label: t(`documentCategory.${value}`) }))}
-          {...field.category()}
         />
-        <DocumentUpload
+        <FileUploadField
+          bind={field.files}
           className="human-resources__upload"
           accept="application/pdf,image/*,.doc,.docx"
           multiple
           upload={upload}
-          {...field.files(uploadFiles)}
         />
       </Stack>
     </DialogForm>

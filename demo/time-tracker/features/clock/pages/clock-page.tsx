@@ -1,6 +1,6 @@
 import { Grid, Group, Loader, Paper, Stack, Text, Title } from '@mantine/core';
 
-import { AnchorLink } from '@local/micro-app';
+import { AnchorLink } from '@local/mantine-kit';
 
 import type { Employee, TimeData } from '../../../domain/index.js';
 import { addDays, daySheet, weekStart } from '../../../domain/index.js';

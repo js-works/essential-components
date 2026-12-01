@@ -2,8 +2,8 @@ import { Alert, Badge, Button, Group, Stack, Tabs, Text } from '@mantine/core';
 import { useNavigate, useParams } from '@tanstack/react-router';
 import { useEffect, useState } from 'react';
 
-import { AnchorLink } from '@local/micro-app';
-import { useToast } from '@local/overlays/react';
+import { AnchorLink } from '@local/mantine-kit';
+import { useToast } from '@local/mantine-kit/dialogs';
 
 import { appIcons } from '../../../shared/ui/icons.js';
 import { PageHeader } from '../../../shared/ui/parts.js';

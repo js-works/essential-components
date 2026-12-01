@@ -1,17 +1,17 @@
 // Mantine's layered styles (`@layer mantine`): below every unlayered rule of the page, so its global rules do not
 // restyle the other demos.
 import '@mantine/core/styles.layer.css';
-import '@local/micro-app/styles.css';
+import '@local/mantine-kit/styles.css';
 import './mantine-login.css';
-import { Alert, Anchor, MantineProvider, PasswordInput, SimpleGrid, Stack, Text, TextInput } from '@mantine/core';
+import { Alert, Anchor, MantineProvider, SimpleGrid, Stack, Text } from '@mantine/core';
 import type { ReactNode } from 'react';
 import { StrictMode, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { I18nextProvider } from 'react-i18next';
 import { z } from 'zod';
 
 import type { LoginElement } from '@local/cockpit';
-import { createLook, defineForm, MantineScope, usePageScheme } from '@local/micro-app';
+import { createLook, MantineScope, MicroAppProvider, usePageScheme } from '@local/mantine-kit';
+import { PasswordField, TextField, useForm } from '@local/mantine-kit/form';
 
 import type { LoginContent } from '../../packages/universal/cockpit/src/demo/login.js';
 import { DEMO_SERVER, PROVIDERS } from '../../packages/universal/cockpit/src/demo/login.js';
@@ -30,10 +30,6 @@ const LOOK = createLook({
   tokens: { accent: '--app-accent-color' },
 });
 
-// The apps' form hook: form-validation, its messages from the i18next instance above (`I18nextProvider`), the message
-// of an invalid field as a popover (`FieldError`, `@local/micro-app`'s styles).
-const useForm = defineForm();
-
 const loginSchema = z.object({ username: z.string().trim().min(1), password: z.string().min(1) });
 
 const forgotSchema = z.object({ account: z.string().trim().min(1) });
@@ -51,7 +47,7 @@ const registerSchema = z
 // `username` and `current-password`, which password managers need).
 //
 // The root page's login content: Mantine's inputs and buttons in the login element's slots, rendered by React into the
-// element (a fragment: its children are the element's), the checks by form-validation, the texts by i18next (English
+// element (a fragment: its children are the element's), the checks by the kit's forms (`useForm`, its messages from the i18next instance through `MicroAppProvider`), the texts by i18next (English
 // and German, the page's language). The made-up server is the demos' (`DEMO_SERVER`).
 const mantineContent: LoginContent = (login, signIn) => {
   const root = createRoot(login);
@@ -59,9 +55,9 @@ const mantineContent: LoginContent = (login, signIn) => {
   login.classList.add(SCOPE_CLASS);
   root.render(
     <StrictMode>
-      <I18nextProvider i18n={i18n}>
+      <MicroAppProvider i18n={i18n}>
         <Frame login={login} signIn={signIn} />
-      </I18nextProvider>
+      </MicroAppProvider>
     </StrictMode>,
   );
 
@@ -179,11 +175,11 @@ function LoginForm({ login, signIn, onForgot }: LoginFormProps) {
   useSubmitButton(login, t('submit'), submitting);
 
   return (
-    <form {...form()}>
+    <form {...form}>
       <Stack gap="md">
-        <TextInput autoFocus autoComplete="off" readOnly={submitting} {...field.username({ label: t('username') })} />
+        <TextField autoFocus autoComplete="off" readOnly={submitting} bind={field.username} label={t('username')} />
         <Stack gap={4}>
-          <PasswordInput autoComplete="off" readOnly={submitting} {...field.password({ label: t('password') })} />
+          <PasswordField autoComplete="off" readOnly={submitting} bind={field.password} label={t('password')} />
           <Anchor component="button" type="button" size="sm" ml="auto" onClick={onForgot}>{t('forgotLink')}</Anchor>
         </Stack>
         {formError === undefined ? null : <Alert color="red" variant="light" role="alert">{formError}</Alert>}
@@ -212,10 +208,10 @@ function ForgotForm({ login }: { login: LoginElement }) {
   }
 
   return (
-    <form {...form()}>
+    <form {...form}>
       <Stack gap="md">
         <Text size="sm" c="dimmed">{t('forgotIntro')}</Text>
-        <TextInput autoFocus autoComplete="off" readOnly={submitting} {...field.account({ label: t('account') })} />
+        <TextField autoFocus autoComplete="off" readOnly={submitting} bind={field.account} label={t('account')} />
         {formError === undefined ? null : <Alert color="red" variant="light" role="alert">{formError}</Alert>}
       </Stack>
     </form>
@@ -244,13 +240,13 @@ function RegisterForm({ login, onDone }: RegisterFormProps) {
   useSubmitButton(login, t('registerSubmit'), submitting);
 
   return (
-    <form {...form()}>
+    <form {...form}>
       <Stack gap="md">
-        <TextInput autoFocus autoComplete="off" readOnly={submitting} {...field.username({ label: t('username') })} />
-        <TextInput type="email" autoComplete="off" readOnly={submitting} {...field.email({ label: t('email') })} />
+        <TextField autoFocus autoComplete="off" readOnly={submitting} bind={field.username} label={t('username')} />
+        <TextField type="email" autoComplete="off" readOnly={submitting} bind={field.email} label={t('email')} />
         <SimpleGrid cols={2} spacing="sm">
-          <PasswordInput autoComplete="off" readOnly={submitting} {...field.password({ label: t('password') })} />
-          <PasswordInput autoComplete="off" readOnly={submitting} {...field.repeat({ label: t('passwordRepeat') })} />
+          <PasswordField autoComplete="off" readOnly={submitting} bind={field.password} label={t('password')} />
+          <PasswordField autoComplete="off" readOnly={submitting} bind={field.repeat} label={t('passwordRepeat')} />
         </SimpleGrid>
         {formError === undefined ? null : <Alert color="red" variant="light" role="alert">{formError}</Alert>}
       </Stack>

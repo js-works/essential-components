@@ -1,14 +1,13 @@
-import { Group, Stack, Text, Textarea } from '@mantine/core';
-import { DatePickerInput } from '@mantine/dates';
+import { Group, Stack, Text } from '@mantine/core';
 import { z } from 'zod';
 
-import type { FileItem, UploadFunction } from '@local/file-upload';
-import { binding } from '@local/form-validation';
+import type { UploadFunction } from '@local/file-upload';
+import { TextareaField, useForm } from '@local/mantine-kit/form';
+import { DatePickerField } from '@local/mantine-kit/form/dates';
+import { FileUploadField } from '@local/mantine-kit/upload';
 
 import { CERTIFICATE_FROM_DAY } from '../../../domain/index.js';
 import { useTranslate } from '../../../shared/lib/i18n/index.js';
-import { useForm } from '../../../shared/lib/use-form.js';
-import { CertificateUpload } from '../../../shared/ui/upload.js';
 
 export { CertificateForm, certificateSchema, SickForm, sickSchema };
 
@@ -33,10 +32,10 @@ function SickForm({ initial, save }: {
       <Stack gap="sm">
         <Text size="sm" c="dimmed">{t('sick.explain', { day: CERTIFICATE_FROM_DAY })}</Text>
         <Group grow align="flex-start">
-          <DatePickerInput valueFormat="ll" popoverProps={{ floatingStrategy: 'fixed' }} {...field.from()} />
-          <DatePickerInput valueFormat="ll" popoverProps={{ floatingStrategy: 'fixed' }} {...field.to()} />
+          <DatePickerField valueFormat="ll" popoverProps={{ floatingStrategy: 'fixed' }} bind={field.from} />
+          <DatePickerField valueFormat="ll" popoverProps={{ floatingStrategy: 'fixed' }} bind={field.to} />
         </Group>
-        <Textarea autosize minRows={2} {...field.note()} />
+        <TextareaField autosize minRows={2} bind={field.note} />
       </Stack>
     </DialogForm>
   );
@@ -56,16 +55,6 @@ const certificateSchema = z.object({
     .refine((files) => files.every((file) => file.status === 'done'), 'errors.uploadPending'),
 });
 
-const uploadFiles = binding({
-  parse: (items: readonly FileItem[]) => {
-    const files = items
-      .filter((item) => item.status !== 'rejected')
-      .map(({ status, result }) => ({ status, result }));
-
-    return files.length === 0 ? undefined : files;
-  },
-});
-
 function CertificateForm({ upload, save }: {
   upload: UploadFunction;
   save: (values: z.output<typeof certificateSchema>) => Promise<void>;
@@ -77,11 +66,11 @@ function CertificateForm({ upload, save }: {
     <DialogForm>
       <Stack gap="sm">
         <Text size="sm" c="dimmed">{t('sick.certificateExplain')}</Text>
-        <CertificateUpload
+        <FileUploadField
+          bind={field.files}
           className="time-tracker__upload"
           accept="application/pdf,image/*"
           upload={upload}
-          {...field.files(uploadFiles)}
         />
       </Stack>
     </DialogForm>

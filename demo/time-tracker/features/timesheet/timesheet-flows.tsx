@@ -1,4 +1,4 @@
-import { useDialogs, useToast } from '@local/overlays/react';
+import { useDialogs, useToast } from '@local/mantine-kit/dialogs';
 
 import type { Correction, Decision, Employee } from '../../domain/index.js';
 import { formatDate, formatTime } from '../../shared/lib/format.js';

@@ -1,5 +1,5 @@
-import type { TableFilter } from '@local/data-table/react';
-import { selectFilter } from '@local/data-table/react';
+import type { TableFilter } from '@local/mantine-kit/table';
+import { selectFilter } from '@local/mantine-kit/table';
 
 import type { Employee } from '../../domain/index.js';
 import { DOCUMENT_CATEGORIES, EMPLOYEE_STATUSES, EMPLOYMENT_TYPES } from '../../domain/index.js';

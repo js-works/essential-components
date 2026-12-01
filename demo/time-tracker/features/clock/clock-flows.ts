@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import { useToast } from '@local/overlays/react';
+import { useToast } from '@local/mantine-kit/dialogs';
 
 import type { ClockAction } from '../../domain/index.js';
 import { errorText } from '../../shared/lib/error-text.js';

@@ -284,7 +284,7 @@ const en = {
     },
   },
 
-  // The shell: the app header (its own texts, Back and Forward, the breadcrumb's Home: `@local/micro-app`).
+  // The shell: the app header (its own texts, Back and Forward, the breadcrumb's Home: `@local/mantine-kit`).
   shell: {
     appName: 'Board Manager',
     overview: 'Overview',

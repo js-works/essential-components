@@ -1,9 +1,16 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
 
-import type { RowSource, TableActions, TableColumns, TableFilters } from '@local/data-table/react';
-import { criteriaOf, dateRangeFilter, textFilter } from '@local/data-table/react';
 import { useFindSource } from '@local/data-table/react-query';
-import { AnchorLink, DataTable, useSavedTableFilters, useTableActions } from '@local/micro-app';
+import { AnchorLink } from '@local/mantine-kit';
+import type { RowSource, TableActions, TableColumns, TableFilters } from '@local/mantine-kit/table';
+import {
+  criteriaOf,
+  DataTable,
+  dateRangeFilter,
+  textFilter,
+  useSavedTableFilters,
+  useTableActions,
+} from '@local/mantine-kit/table';
 
 import type { BoardCriteria, BoardSummary } from '../../domain/index.js';
 import { BOARD_SORT_KEYS } from '../../domain/index.js';
