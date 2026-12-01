@@ -19,7 +19,7 @@ The general rules (`packages/ai`, always copied along with this package):
 
 This repository's rules for it (see the root's `CLAUDE.md`):
 
-- Tier 2 (for apps built on Mantine): Mantine, i18next (with ICU, `i18next-icu`), react-i18next, Zod and TanStack Router
+- Tier 2 (for apps built on Mantine): Mantine, i18next (with MessageFormat 2, `i18next-mf2`), react-i18next, Zod and TanStack Router
   as peers; its look from Mantine's theme and variables (it may read `var(--mantine-…)`, never new custom properties of
   its own), its texts from an i18next namespace of its own. It depends on the tier-1 packages (`cockpit`, `data-table`,
   `file-upload`, `overlays`), never the other way round.
@@ -41,7 +41,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   `upload/`, `themes/`, `rich-text/` (with its own `styles.css`).
 - The entries (`package.json`'s `exports`, each with a `source` condition first, its file in `src/main/`, then its built
   file in `dist/`): `.` (`src/main/index.ts`), `./form`, `./form/dates`, `./table`, `./dialogs`, `./upload`, `./themes`,
-  `./rich-text`, `./styles.css`, `./rich-text/styles.css`, `./locales/*.json` (the form engine's ICU messages, the
+  `./rich-text`, `./styles.css`, `./rich-text/styles.css`, `./locales/*.json` (the form engine's MessageFormat 2 messages, the
   namespace `formValidation`). An app loads only what it imports; `./form/dates` and `./rich-text` apart, so an app
   without `@mantine/dates` or BlockNote does not need them.
 - Tree-shakeable: `sideEffects` lists only the stylesheets and the font (`themes/font.ts`, its own chunk
@@ -64,7 +64,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
 
 ## Texts
 
-- `mantineKitResources` (`core/micro-app/texts.ts`): the i18next resources (ICU) in English and German, which the app
+- `mantineKitResources` (`core/micro-app/texts.ts`): the i18next resources (MessageFormat 2) in English and German, which the app
   spreads into its instance's `resources`: the namespace `mantineKit` (the package's own: `headerHome`, `tableOpen`,
   `tableEdit`, `tableDelete`; a key starts with the part that uses it), and the tier-1 packages' translations as they
   ship them (`cockpit`, `dataTable`, `fileUpload`, `overlays`) and the form engine's (`formValidation`, this package's
@@ -72,7 +72,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
 - Read through `useTexts()`: the namespace's fixed `t` of the app's instance, typed by the package's own keys, so an
   app that types its own resources (i18next's `CustomTypeOptions`) need not list the package's.
 - `i18nAdapterOf(i18n)` and `useI18nAdapter()`: the `I18nAdapter` of the tier-1 packages (`frontend/i18n.md`) over an
-  i18next instance with ICU, one per instance: `exists` then `t`, else `null`; the namespace `null` is the instance's
+  i18next instance with MessageFormat 2, one per instance: `exists` then `t`, else `null`; the namespace `null` is the instance's
   `defaultNS`; its `onChange` on `languageChanged` and `loaded`. The hook reads the instance of the nearest
   `I18nextProvider` (`MicroAppProvider`). Used by the header, `DataTable`, `FileUpload` and `useForm`.
 
@@ -165,9 +165,10 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   field's text a number (`,` as the decimal point too; an invalid one stays a string, which Zod reports); a date
   field's `YYYY-MM-DD` (or with a time) a local `Date`. `isDirty()` compares with the initial values: empty values are
   alike, dates by time, a value changed and changed back does not count.
-- Its texts: the engine's English messages (`core/form-engine/texts/en.ts`, the master), their ICU translations in
-  `locales/*.json` (the namespace `formValidation`, in `mantineKitResources`; `texts.test.ts` checks keys and
-  placeholders); the labels and the schema's and server's messages are the app's keys (a literal text where there is
+- Its texts: the engine's English messages (`core/form-engine/texts/en.ts`, the master), their MessageFormat 2 translations
+  in `locales/*.json` (the namespace `formValidation`, in `mantineKitResources`; `texts.test.ts` checks keys and
+  variables; a date goes to a translation formatted, `dateStyle: 'medium'` in the adapter's locale, `i18n.ts`:
+  MessageFormat 2's `:date` is a draft); the labels and the schema's and server's messages are the app's keys (a literal text where there is
   no translation; a missing label is the field's humanized name, with a warning).
 - `FieldError`: the message of an invalid field as a popover in the top layer (no dialog's scrolling body cuts it off),
   inside Mantine's error element (which keeps its id for `aria-describedby`), shown while the field has the focus and
@@ -244,7 +245,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
 ## Dependencies
 
 - Peers: `react`, `react-dom` (`>=19`), `@mantine/core`, `@mantine/hooks` (`^9.5.1`), `@tanstack/react-router`
-  (`^1.170.0`), `i18next` (`>=26`), `i18next-icu` (`>=2.7`), `react-i18next` (`>=17`), `zod` (`^4`); optional:
+  (`^1.170.0`), `i18next` (`>=26`), `i18next-mf2` (`>=2.1`), `react-i18next` (`>=17`), `zod` (`^4`); optional:
   `@mantine/dates` (`^9.5.1`), `dayjs` (`^1.11.0`).
 - Dependencies: `@local/cockpit`, `@local/data-table`, `@local/file-upload`, `@local/overlays`, `@blocknote/core`,
   `@blocknote/react`, `@blocknote/mantine` (`^0.55.0`), `@fontsource-variable/inter` (`5.3.0`).

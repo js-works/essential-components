@@ -59,7 +59,7 @@ The rules of this repository on top of them:
     `cockpit` (with the login). No UI library, no i18n library (an `I18nAdapter`), themes as JS objects.
     Expensive to build: only for packages that important.
   - Tier 2, opinionated, for apps built on Mantine: `mantine-kit`. Mantine and
-    react-i18next (with i18next and `i18next-icu`: ICU messages everywhere) and Zod as peers, and TanStack Router where routing is involved; their look from Mantine's
+    react-i18next (with i18next and `i18next-mf2`: MessageFormat 2 messages everywhere) and Zod as peers, and TanStack Router where routing is involved; their look from Mantine's
     theme and variables (`var(--mantine-…)`, never new custom properties of their own), their texts from an i18next
     namespace of their own.
   - A tier-2 package may depend on a tier-1 one, never the other way round.
@@ -157,7 +157,7 @@ The rules of this repository on top of them:
       `.login-mantine`, the look of `createLook` with the page's accent), the checks by the kit's forms (`useForm` and its field components of `@local/mantine-kit/form`: Zod, an invalid
       field's message as the floating popover, `FieldError`), no suggestions of the browser in its inputs
       (`autoComplete="off"`: a demo), the texts
-      in English and German by an i18next instance of its own (ICU, the kit's form messages, `@local/mantine-kit/locales/`, too; the page's
+      in English and German by an i18next instance of its own (MessageFormat 2, the kit's form messages, `@local/mantine-kit/locales/`, too; the page's
       language), read through a typed hook (`useText()`, not react-i18next's `t`: the Board Manager types i18next's
       resources globally).
     - The URL hash: the app's id first, then one segment per level of tabs inside it: `#file-upload/react`,
@@ -259,7 +259,7 @@ The rules of this repository on top of them:
   version for the router's `1.170.41`; so far the Board Manager only, `vite.routes.ts`) and `@tanstack/router-cli`
   (`tsr generate`, `npm run routes`, before every typecheck; pinned to `1.167.40`, the plugin's generator), and `zustand`, `react-icons` (the board manager's icons: its Tabler set, `tb`),
   `@mantine/dates` with `dayjs` (pinned to the versions the workspace has from `overlays`: `9.5.1`, `1.11.23`),
-  `i18next` (the board manager's translations), `zod` (the schemas of the apps' forms),
+  `i18next` (the board manager's translations) with `i18next-mf2` (its MessageFormat 2 messages, all apps'), `zod` (the schemas of the apps' forms),
   `@tanstack/react-query` (the reads and changes of the board manager, the file center and the user manager).
   `@mantine/form` was removed (2026-10-02): the apps' forms use `@local/mantine-kit/form`.
 - No overscroll (2026-10-08, the user's wish): see `packages/ai/instructions/frontend/css.md`; the root's apps follow it too.

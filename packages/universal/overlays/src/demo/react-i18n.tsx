@@ -35,7 +35,7 @@ import type { I18nAdapter, OverlaysTextKey } from "../main/index.js";
 
 type Lang = "en" | "de";
 
-/** What the library asks for (the demo has no ICU: plain texts). Missing keys fall back to the built-in English. */
+/** What the library asks for (the demo has no MessageFormat: plain texts). Missing keys fall back to the built-in English. */
 const CHROME: Record<Lang, Partial<Record<OverlaysTextKey, string>>> = {
   en: {},
   de: {

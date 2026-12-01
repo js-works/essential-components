@@ -1,9 +1,9 @@
 export { EN };
 
 // The English (en-US) messages as functions of their values and the locale (the formatting follows it, e.g. `en-GB`
-// dates): the library's default when the adapter has no translation, and the master of the ICU messages in `locales/`
-// (`en.json`, `de.json`, derived from it; `src/texts.test.ts` checks that they match). Only what ICU can express:
-// values, `number()`, `date()`, and the plural by `count === 1`. No other logic.
+// dates): the library's default when the adapter has no translation, and the master of the MessageFormat 2 messages in
+// `locales/` (`en.json`, `de.json`, derived from it; `src/test/form/texts.test.ts` checks that they match). Only
+// values, `number()`, `date()` (a translation gets the date formatted: `i18n.ts`), and the plural by `count === 1`. No other logic.
 
 const number = (value: number, locale: string) => new Intl.NumberFormat(locale).format(value);
 const date = (value: Date, locale: string) => new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(value);

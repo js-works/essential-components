@@ -3,7 +3,7 @@ import type { FileUploadParams, FileUploadTextKey, I18nAdapter } from '../main/i
 
 export { createDemoI18n, createLocaleI18n };
 
-// The demo's translations, as plain functions (the demo has no ICU; an app loads `locales/de.json` into its i18n).
+// The demo's translations, as plain functions (the demo has no MessageFormat; an app loads `locales/de.json` into its i18n).
 // English is missing on purpose: the component's own texts are the defaults.
 type DemoTexts = { readonly [K in FileUploadTextKey]: string | ((params: FileUploadParams[K]) => string) };
 

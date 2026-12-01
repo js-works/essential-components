@@ -1,5 +1,5 @@
 import { createInstance } from 'i18next';
-import ICU from 'i18next-icu';
+import MF2 from 'i18next-mf2';
 import { useSyncExternalStore } from 'react';
 
 import FORM_VALIDATION_DE from '@local/mantine-kit/locales/de.json' with { type: 'json' };
@@ -9,7 +9,7 @@ export type { LoginTextKey };
 export { i18n, useText };
 
 // The login's texts (the namespace `login`, the default one) and the form validation's messages (`formValidation`), in
-// English and German, ICU messages. It follows the page's language (`<html lang>`, the footer's switch).
+// English and German, MessageFormat 2 messages. It follows the page's language (`<html lang>`, the footer's switch).
 const EN = {
   heading: 'Sign in',
   username: 'Username',
@@ -66,7 +66,7 @@ const language = () => (document.documentElement.lang.toLowerCase().startsWith('
 
 const i18n = createInstance();
 
-void i18n.use(ICU).init({
+void i18n.use(new MF2({ bidiIsolation: 'none' })).init({
   initAsync: false,
   lng: language(),
   fallbackLng: 'en',

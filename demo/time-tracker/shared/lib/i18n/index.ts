@@ -1,5 +1,5 @@
 import i18next from 'i18next';
-import ICU from 'i18next-icu';
+import MF2 from 'i18next-mf2';
 import { useTranslation } from 'react-i18next';
 
 import fileUploadDe from '@local/file-upload/locales/de.json' with { type: 'json' };
@@ -20,8 +20,8 @@ export { i18n, i18nAdapter, translate, translateKey, useLanguage, useTranslate }
 // - Outside a component (flows, toasts): `translate('key')`.
 //
 // The keys are flat (`'leave.title'`, no nesting: `keySeparator: false`) and typed by the English texts; `de.ts` must
-// have the same ones. The texts are ICU messages (`i18next-icu`): `{name}` a value, a plural `{count, plural, one {…}
-// other {…}}`, called with a `count`. No declaration of
+// have the same ones. The texts are MessageFormat 2 messages (`i18next-mf2`): `{$name}` a value, a plural
+// `.input {$count :number} .match $count one {{…}} * {{…}}`, called with a `count`. No declaration of
 // i18next's own types (`CustomTypeOptions`): it is global, and the Board Manager has one for its texts.
 
 type TextKey = keyof typeof en;
@@ -32,7 +32,7 @@ const i18n = i18next.createInstance();
 
 const pageLanguage = () => document.documentElement.lang || 'en';
 
-void i18n.use(ICU).init({
+void i18n.use(new MF2({ bidiIsolation: 'none' })).init({
   initAsync: false,
   lng: pageLanguage(),
   fallbackLng: 'en',

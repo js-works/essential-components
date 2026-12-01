@@ -2,7 +2,7 @@ import type { DataTableTextKey, I18nAdapter } from '../src/react/index.js';
 
 export { i18n, useI18n };
 
-// The demo's translations, with `{name}` placeholders (the demo has no ICU; an app loads `locales/de.json` into its
+// The demo's translations, with `{name}` placeholders (the demo has no MessageFormat; an app loads `locales/de.json` into its
 // i18n). English is missing on purpose: the component's own texts are the defaults.
 const GERMAN: Readonly<Record<DataTableTextKey, string>> = {
   selectedCount: '{count} ausgewählt',

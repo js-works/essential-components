@@ -1,8 +1,8 @@
 export { EN };
 
 // The English (en-US) texts as functions of their values and the locale (the formatting follows it, e.g. `de-CH`
-// numbers): the library's default when the adapter has no translation, and the master of the ICU messages in
-// `locales/` (`src/texts/texts.test.ts` checks that they match). Only what ICU can express: values and `number()`.
+// numbers): the library's default when the adapter has no translation, and the master of the MessageFormat 2
+// messages in `locales/` (`src/texts/texts.test.ts` checks that they match). Only values and `number()`.
 // `locale` is always a valid tag (`useTexts` checks it).
 
 const number = (value: number, locale: string) => new Intl.NumberFormat(locale).format(value);

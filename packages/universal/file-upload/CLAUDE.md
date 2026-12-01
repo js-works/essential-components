@@ -88,7 +88,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   - `icons.ts`: the SVG icons (Tabler, with the license notice, including Tabler's `upload` for the drop area).
 - `src/main/texts/en.ts`: the English (en-US) texts as functions of their values and the locale (typed), the library's
   default and the master.
-- `locales/`: the translations as ICU messages (`en.json`, `de.json`), derived from the master, by hand (or the AI)
+- `locales/`: the translations as MessageFormat 2 messages (`en.json`, `de.json`), derived from the master, by hand (or the AI)
   after every change; exported as they are (`@local/file-upload/locales/de.json`), no part of the build.
 - `src/main/index.ts`: the public API (`createFileUploadClass` and the types, flat).
 - `src/main/react/`: the React wrapper, the subpath `@local/file-upload/react` (built as `dist/react.js`, the main entry as `dist/index.js`).
@@ -346,14 +346,14 @@ This repository's rules for it (see the root's `CLAUDE.md`):
     class config: `createFileUploadClass({ i18n: i18nAdapter })`, the same adapter for every element of the class.
     - `translate('fileUpload', key, params)`: `key` a `FileUploadTextKey`, `params` raw numbers (`count`, `percent`),
       `null` for a text without values; `size` and `types` come formatted (a size with its unit chosen by magnitude, a
-      list: ICU cannot format them). `null` from the adapter: the English text (`src/main/texts/en.ts`), formatted in
+      list: MessageFormat 2 cannot format them). `null` from the adapter: the English text (`src/main/texts/en.ts`), formatted in
       the adapter's locale.
     - `currentLocale()` is read once per render, for `Intl` (sizes, numbers). An invalid tag falls back to `en-US`.
     - `onChange`: the element subscribes while connected (and unsubscribes when disconnected). A notification
       refreshes every text, accessible name and formatted size; list, uploads and focus stay. On connect the texts are
       refreshed too.
     - Without an adapter: the English texts, formatted in `en-US`.
-    - The translations: ICU messages, `locales/en.json`, `locales/de.json`, which the app loads into its i18n under the
+    - The translations: MessageFormat 2 messages, `locales/en.json`, `locales/de.json`, which the app loads into its i18n under the
       namespace `fileUpload`.
   - Icons: the SVGs of the Tabler icons, copied into `icons.ts` (with the MIT license notice), no icon dependency. The
     drop area shows Tabler's `upload` (a tray with an arrow up), with a thinner stroke (1.5).

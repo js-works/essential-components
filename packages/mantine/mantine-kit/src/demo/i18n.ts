@@ -1,5 +1,5 @@
 import { createInstance } from 'i18next';
-import ICU from 'i18next-icu';
+import MF2 from 'i18next-mf2';
 import { initReactI18next } from 'react-i18next';
 
 import { mantineKitResources } from '../main/index.js';
@@ -40,10 +40,10 @@ const DEMO_TEXTS = {
 
 const languageOf = () => (document.documentElement.lang.toLowerCase().startsWith('de') ? 'de' : 'en');
 
-// The demo's i18next instance (ICU): the kit's texts and the demo's, in the language of `<html lang>`.
+// The demo's i18next instance (MessageFormat 2): the kit's texts and the demo's, in the language of `<html lang>`.
 const i18n = createInstance();
 
-void i18n.use(ICU).use(initReactI18next).init({
+void i18n.use(new MF2({ bidiIsolation: 'none' })).use(initReactI18next).init({
   lng: languageOf(),
   fallbackLng: 'en',
   keySeparator: false,

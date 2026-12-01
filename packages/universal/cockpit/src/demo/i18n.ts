@@ -3,7 +3,7 @@ import type { I18nAdapter } from '../main/index.js';
 export { DEMO_I18N };
 
 // The demo's translations of the cockpit's texts (German; `{name}` a param, `_one`/`_other` the plural by `count`;
-// the demo has no ICU: an app loads `locales/de.json` into its i18n).
+// the demo has no MessageFormat: an app loads `locales/de.json` into its i18n).
 const GERMAN: Readonly<Record<string, string>> = {
   navigation: 'Menü',
   group: 'Gruppe',

@@ -1,5 +1,5 @@
 import { createInstance } from 'i18next';
-import ICU from 'i18next-icu';
+import MF2 from 'i18next-mf2';
 
 import { i18nAdapterOf, mantineKitResources } from '@local/mantine-kit';
 
@@ -9,7 +9,7 @@ export { i18n, i18nAdapter };
 // is English only: its own texts are in its code, and the instance stays English whatever `<html lang>` says.
 const i18n = createInstance();
 
-void i18n.use(ICU).init({
+void i18n.use(new MF2({ bidiIsolation: 'none' })).init({
   initAsync: false,
   lng: 'en',
   fallbackLng: 'en',

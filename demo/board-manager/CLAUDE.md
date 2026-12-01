@@ -147,8 +147,9 @@ the root's `CLAUDE.md` apply.
     loaded on demand. Only `en` and `de` (`supportedLngs`; `de-DE` is `de`).
   - The language is `<html lang>`, observed (a `MutationObserver` changes the language), like the packages' adapters.
   - The keys are typed by `en.ts`; `de.ts` has the type `Catalog<typeof en>`, so a missing or an extra German text is
-    an error of `tsc`. The texts are ICU messages (`i18next-icu`): a plural is `{count, plural, one {…} other {…}}`
-    (`t('home.boards', { count })`).
+    an error of `tsc`. The texts are MessageFormat 2 messages (`i18next-mf2`): a plural is
+    `.input {$count :number} .match $count one {{…}} * {{…}}` (`t('home.boards', { count })`); `parseInterpolation: false` in
+    `CustomTypeOptions`, else i18next's types read MF2's `{{…}}` as their placeholders.
   - In a component: `const t = useTranslate();` (`useTranslation('app', { i18n })`: the instance is given, no provider,
     so it also works in the content of the overlays' dialogs and toasts and in the shadow root). Outside React (flows,
     the fake server's errors): `translate('key')`. Rich text: `<Trans i18n={i18n} t={t} …>`.

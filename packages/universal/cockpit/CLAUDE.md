@@ -650,7 +650,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
     `search…` (with the panel's key hints `searchHintOpen`, `…Move`, `…Close`), `sidebar…`, `taskbar…`, `navTree…`,
     `header…` (the app header), `login…`, `statusView…`.
     The taskbar gets the cockpit's texts as a property (`texts`).
-  - The translations: ICU messages, `locales/en.json`, `locales/de.json` (exported as
+  - The translations: MessageFormat 2 messages, `locales/en.json`, `locales/de.json` (exported as
     `@local/cockpit/locales/*.json`), which the app loads into its i18n under the namespace `cockpit`. Derived from
     the master by hand (or the AI) after every change; `src/test/texts/texts.test.ts` checks their keys and
     placeholders (`npm test`, Vitest).
@@ -964,8 +964,8 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   `status-view-styles.ts`); `src/main/system-banner/`: the system banner; `src/main/settings-menu/`: the
   settings menu; `src/main/react/`: the React components (see there); `src/main/screen/screen-styles.ts`: the CSS they share;
   `src/main/core/`: groups (`groupsOf`, `subgroupsOf`: the groups and folders of the navigation), search, texts, the
-  elements' i18n adapter (`i18n-controller.ts`); `src/main/texts/en.ts`: the English texts; `locales/`: the ICU
-  messages; `src/demo/i18n.ts`: the demos' German.
+  elements' i18n adapter (`i18n-controller.ts`); `src/main/texts/en.ts`: the English texts; `locales/`: the
+  MessageFormat 2 messages; `src/demo/i18n.ts`: the demos' German.
 - `src/demo/`: the package's demo (`npm run dev`), with 3, 30 or 100 apps (the "Apps" choice in the footer; `?apps=some`,
   `?apps=many`); the 100 apps with `groupDisplay` `select`; in the 30 and 100 apps every app has a group and a
   subgroup (no "Other"); `src/demo/ui/`: the design language (a copy, like in every package). Each made-up app

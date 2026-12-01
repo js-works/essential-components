@@ -1,7 +1,7 @@
 export { en };
 
 // The English texts (the default and the fallback). The structure is the type of every other language, the texts
-// ICU messages (a plural: `{count, plural, one {…} other {…}}`): a missing text is an error of `tsc` (see `de.ts`, `index.ts`).
+// MessageFormat 2 messages (a plural: `.input {$count :number} .match $count one {{…}} * {{…}}`): a missing text is an error of `tsc` (see `de.ts`, `index.ts`).
 const en = {
   // The labels of the forms (form-validation: `labels: '<form>'`, keys like `person.email`).
   organization: {
@@ -77,7 +77,7 @@ const en = {
     uploadFailed: 'Retry or remove the files that failed.',
     urlInvalid: 'Not a valid URL',
     nameRequired: 'The name is required.',
-    organizationExists: 'There is already an organization "{name}".',
+    organizationExists: 'There is already an organization "{$name}".',
     websiteInvalid: 'The website is not a valid URL.',
     nameEmpty: 'The name must not be empty.',
     documentMissing: 'The document does not exist anymore.',
@@ -105,21 +105,21 @@ const en = {
     new: 'New board',
     created: 'Board created',
     editTitle: 'Edit board',
-    saved: '"{name}" saved',
-    deleteTitle: '{count, plural, one {Delete board} other {Delete boards}}',
+    saved: '"{$name}" saved',
+    deleteTitle: '.input {$count :number} .match $count one {{Delete board}} * {{Delete boards}}',
     deleteContent:
-      '{count, plural, one {Delete "{name}", including its meetings ({meetings}), agendas, minutes and documents?\nThis cannot be undone.} other {Delete the # selected boards, including their meetings ({meetings}), agendas, minutes and documents?\nThis cannot be undone.}}',
-    deleted: '{count, plural, one {"{name}" deleted} other {# boards deleted}}',
+      '.input {$count :number} .match $count one {{Delete "{$name}", including its meetings ({$meetings}), agendas, minutes and documents?\nThis cannot be undone.}} * {{Delete the {$count} selected boards, including their meetings ({$meetings}), agendas, minutes and documents?\nThis cannot be undone.}}',
+    deleted: '.input {$count :number} .match $count one {{"{$name}" deleted}} * {{{$count} boards deleted}}',
     addMember: 'Add member',
     allAreMembers: 'Everyone is a member of this board already.',
     memberAdded: 'Member added',
     changeRole: 'Change role',
-    roleOf: 'Role of {name}',
+    roleOf: 'Role of {$name}',
     roleChanged: 'Role changed',
-    removeTitle: '{count, plural, one {Remove member} other {Remove members}}',
+    removeTitle: '.input {$count :number} .match $count one {{Remove member}} * {{Remove members}}',
     removeContent:
-      '{count, plural, one {Remove {name} from "{board}"?} other {Remove the # selected members from "{board}"?}}',
-    removed: '{count, plural, one {"{name}" removed} other {# members removed}}',
+      '.input {$count :number} .match $count one {{Remove {$name} from "{$board}"?}} * {{Remove the {$count} selected members from "{$board}"?}}',
+    removed: '.input {$count :number} .match $count one {{"{$name}" removed}} * {{{$count} members removed}}',
   },
 
   members: {
@@ -140,14 +140,15 @@ const en = {
     created: 'Member created',
     editTitle: 'Edit member',
     saved: 'Member saved',
-    deleteTitle: '{count, plural, one {Delete member} other {Delete members}}',
-    deleteQuestion: '{count, plural, one {Delete "{name}"?} other {Delete the # selected members?}}',
+    deleteTitle: '.input {$count :number} .match $count one {{Delete member}} * {{Delete members}}',
+    deleteQuestion:
+      '.input {$count :number} .match $count one {{Delete "{$name}"?}} * {{Delete the {$count} selected members?}}',
     alsoRemoved:
-      '{count, plural, one {This also removes them from # board.} other {This also removes them from # boards.}}',
-    deleted: '{count, plural, one {"{name}" deleted} other {# members deleted}}',
+      '.input {$count :number} .match $count one {{This also removes them from {$count} board.}} * {{This also removes them from {$count} boards.}}',
+    deleted: '.input {$count :number} .match $count one {{"{$name}" deleted}} * {{{$count} members deleted}}',
     openBoard: 'Open board',
     boardsSubtitle: 'The boards of this member. Memberships are changed on the page of a board.',
-    meetingsSubtitle: 'The meetings of the boards of {name}, the latest first.',
+    meetingsSubtitle: 'The meetings of the boards of {$name}, the latest first.',
   },
 
   organizations: {
@@ -162,16 +163,17 @@ const en = {
     },
     overview: { name: 'Name', zipCity: 'ZIP code, city', people: 'People' },
     people: 'People',
-    peopleSubtitle: 'The people of {name}. A new one belongs to it.',
+    peopleSubtitle: 'The people of {$name}. A new one belongs to it.',
     new: 'New organization',
     created: 'Organization created',
     editTitle: 'Edit organization',
-    saved: '"{name}" saved',
-    deleteTitle: '{count, plural, one {Delete organization} other {Delete organizations}}',
-    deleteQuestion: '{count, plural, one {Delete "{name}"?} other {Delete the # selected organizations?}}',
+    saved: '"{$name}" saved',
+    deleteTitle: '.input {$count :number} .match $count one {{Delete organization}} * {{Delete organizations}}',
+    deleteQuestion:
+      '.input {$count :number} .match $count one {{Delete "{$name}"?}} * {{Delete the {$count} selected organizations?}}',
     leaves:
-      '{count, plural, one {This leaves # person without an organization.} other {This leaves # people without an organization.}}',
-    deleted: '{count, plural, one {"{name}" deleted} other {# organizations deleted}}',
+      '.input {$count :number} .match $count one {{This leaves {$count} person without an organization.}} * {{This leaves {$count} people without an organization.}}',
+    deleted: '.input {$count :number} .match $count one {{"{$name}" deleted}} * {{{$count} organizations deleted}}',
     opensInNewTab: '(opens in a new tab)',
   },
 
@@ -196,23 +198,23 @@ const en = {
     editTitle: 'Edit meeting',
     saved: 'Meeting saved',
     cancel: 'Cancel meeting',
-    cannotCancel: '"{title}" is {status}.\nOnly a planned meeting can be cancelled.',
-    cancelContent: 'Cancel "{title}" on {date}?',
+    cannotCancel: '"{$title}" is {$status}.\nOnly a planned meeting can be cancelled.',
+    cancelContent: 'Cancel "{$title}" on {$date}?',
     keep: 'Keep',
-    cancelled: '"{title}" cancelled',
-    deleteTitle: '{count, plural, one {Delete meeting} other {Delete meetings}}',
+    cancelled: '"{$title}" cancelled',
+    deleteTitle: '.input {$count :number} .match $count one {{Delete meeting}} * {{Delete meetings}}',
     deleteContent:
-      '{count, plural, one {Delete "{name}", with the agenda, the minutes and the documents?\nThis cannot be undone.} other {Delete the # selected meetings, with the agendas, the minutes and the documents?\nThis cannot be undone.}}',
-    deleted: '{count, plural, one {"{name}" deleted} other {# meetings deleted}}',
+      '.input {$count :number} .match $count one {{Delete "{$name}", with the agenda, the minutes and the documents?\nThis cannot be undone.}} * {{Delete the {$count} selected meetings, with the agendas, the minutes and the documents?\nThis cannot be undone.}}',
+    deleted: '.input {$count :number} .match $count one {{"{$name}" deleted}} * {{{$count} meetings deleted}}',
     // A meeting's page.
     tabs: { agenda: 'Agenda', minutes: 'Minutes', documents: 'Documents' },
-    durationMin: '{count} min',
+    durationMin: '{$count} min',
     approveTitle: 'Approve minutes',
-    approveContent: 'Approve the minutes of "{title}"?\nThey are final then.',
+    approveContent: 'Approve the minutes of "{$title}"?\nThey are final then.',
     approve: 'Approve',
     markHeldTitle: 'Mark as held',
-    markHeldContent: 'Mark "{title}" as held?\nThen its minutes can be approved.',
-    markHeldDone: '"{title}" held',
+    markHeldContent: 'Mark "{$title}" as held?\nThen its minutes can be approved.',
+    markHeldDone: '"{$title}" held',
     overview: {
       title: 'Title',
       board: 'Board',
@@ -222,8 +224,8 @@ const en = {
       agenda: 'Agenda',
       documents: 'Documents',
     },
-    agendaItems: '{count, plural, one {# item} other {# items}}',
-    inSections: '{count, plural, one {in # section} other {in # sections}}',
+    agendaItems: '.input {$count :number} .match $count one {{{$count} item}} * {{{$count} items}}',
+    inSections: '.input {$count :number} .match $count one {{in {$count} section}} * {{in {$count} sections}}',
     // The agenda.
     agenda: {
       title: 'Agenda',
@@ -236,12 +238,12 @@ const en = {
       editItem: 'Edit agenda item',
       itemSaved: 'Agenda item saved',
       minutesSaved: 'Minutes saved',
-      deleteTitle: '{count, plural, one {Delete agenda item} other {Delete agenda items}}',
+      deleteTitle: '.input {$count :number} .match $count one {{Delete agenda item}} * {{Delete agenda items}}',
       deleteContent:
-        '{count, plural, one {Delete "{name}", with its minutes?\nThis cannot be undone.} other {Delete the # selected agenda items, with their minutes?\nThis cannot be undone.}}',
-      deleted: '{count, plural, one {"{name}" deleted} other {# agenda items deleted}}',
+        '.input {$count :number} .match $count one {{Delete "{$name}", with its minutes?\nThis cannot be undone.}} * {{Delete the {$count} selected agenda items, with their minutes?\nThis cannot be undone.}}',
+      deleted: '.input {$count :number} .match $count one {{"{$name}" deleted}} * {{{$count} agenda items deleted}}',
       other: 'Other',
-      decision: 'Decision: {decision}',
+      decision: 'Decision: {$decision}',
       noMinutesYet: 'No minutes recorded yet.',
     },
     sections: {
@@ -257,8 +259,8 @@ const en = {
     minutesView: {
       cancelled: 'The meeting was cancelled: there are no minutes.',
       planned: 'The minutes are recorded per agenda item ("Minutes" in the agenda), during or after the meeting.',
-      title: 'Minutes of the {title}',
-      members: 'Members: {names}',
+      title: 'Minutes of the {$title}',
+      members: 'Members: {$names}',
       approved: 'Approved',
       draft: 'Draft: not approved yet',
       none: '(No minutes.)',
@@ -270,17 +272,17 @@ const en = {
       columns: { document: 'Document', type: 'Type', size: 'Size', user: 'Uploaded by', uploaded: 'Uploaded' },
       upload: 'Upload',
       uploadTitle: 'Upload documents',
-      uploaded: '{count, plural, one {"{name}" uploaded} other {# documents uploaded}}',
+      uploaded: '.input {$count :number} .match $count one {{"{$name}" uploaded}} * {{{$count} documents uploaded}}',
       download: 'Download',
       notAvailable: 'Downloading is not available in this demo.\nThere is no real content behind the documents.',
       rename: 'Rename',
       renameTitle: 'Rename document',
-      renamed: '"{name}" renamed',
+      renamed: '"{$name}" renamed',
       deleteTip: 'Delete document',
-      deleteTitle: '{count, plural, one {Delete document} other {Delete documents}}',
+      deleteTitle: '.input {$count :number} .match $count one {{Delete document}} * {{Delete documents}}',
       deleteContent:
-        '{count, plural, one {Delete "{name}"?\nThis cannot be undone.} other {Delete the # selected documents?\nThis cannot be undone.}}',
-      deleted: '{count, plural, one {"{name}" deleted} other {# documents deleted}}',
+        '.input {$count :number} .match $count one {{Delete "{$name}"?\nThis cannot be undone.}} * {{Delete the {$count} selected documents?\nThis cannot be undone.}}',
+      deleted: '.input {$count :number} .match $count one {{"{$name}" deleted}} * {{{$count} documents deleted}}',
     },
   },
 
@@ -308,10 +310,11 @@ const en = {
     title: 'Overview',
     intro:
       'Boards and committees, their meetings, agendas and minutes. All data is made up and lives in this page only.',
-    boards: '{count, plural, one {# board or committee} other {# boards and committees}}',
-    meetings: '{planned} planned, {total} in all',
-    people: '{count, plural, one {# person} other {# people}}',
-    organizations: '{count, plural, one {# organization} other {# organizations}}',
+    boards:
+      '.input {$count :number} .match $count one {{{$count} board or committee}} * {{{$count} boards and committees}}',
+    meetings: '{$planned} planned, {$total} in all',
+    people: '.input {$count :number} .match $count one {{{$count} person}} * {{{$count} people}}',
+    organizations: '.input {$count :number} .match $count one {{{$count} organization}} * {{{$count} organizations}}',
     tabUpNext: 'Up next',
     tabAttention: 'Attention',
     attention: {
@@ -324,7 +327,7 @@ const en = {
       noOrganization: 'People without an organization',
       noOrganizationHint: 'Not assigned to any organization.',
       allGood: 'Nothing to do.',
-      more: 'and {count} more',
+      more: 'and {$count} more',
     },
     nextMeetings: 'Next meetings',
     noPlannedMeetings: 'No planned meetings.',

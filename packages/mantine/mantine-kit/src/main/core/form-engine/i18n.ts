@@ -44,8 +44,9 @@ function createTranslator(config: FormCoreConfig) {
     if (err.custom) return adapter?.translate(appNamespace, err.key, params) ?? err.key;
     // The keys and their values come from `issues.ts`, which only gives keys of `EN` with their values.
     const english = (EN[err.key as FormValidationTextKey] ?? EN.invalid) as (values: unknown, locale: string) => string;
-    return adapter?.translate(LIBRARY_NAMESPACE, err.key, params)
-      ?? english(params ?? {}, adapter?.currentLocale() ?? DEFAULT_LOCALE);
+    const locale = adapter?.currentLocale() ?? DEFAULT_LOCALE;
+    return adapter?.translate(LIBRARY_NAMESPACE, err.key, params && withFormattedDates(params, locale))
+      ?? english(params ?? {}, locale);
   }
 
   /** The label's translation, else the humanized field name, with a warning. */
@@ -57,6 +58,17 @@ function createTranslator(config: FormCoreConfig) {
   }
 
   return { message, label };
+}
+
+/**
+ * The values for a translation, its dates formatted in the locale (`dateStyle: 'medium'`, like the English texts): the
+ * stable functions of MessageFormat 2 have no `:date`.
+ */
+function withFormattedDates(params: Record<string, unknown>, locale: string): Record<string, unknown> {
+  const format = new Intl.DateTimeFormat(locale, { dateStyle: 'medium' });
+  return Object.fromEntries(
+    Object.entries(params).map(([name, value]) => [name, value instanceof Date ? format.format(value) : value]),
+  );
 }
 
 /** "contractStart" -> "Contract start" */

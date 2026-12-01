@@ -57,7 +57,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
     and input stay); the toasts' controller subscribes for its life and re-renders the stack. The provider also
     rebuilds the dialog on screen when its `i18n` is a new object (an i18n that only exists inside React), and
     compares it by identity for the toasts.
-  - The translations: ICU messages, `locales/en.json`, `locales/de.json` (exported as `@local/overlays/locales/*.json`),
+  - The translations: MessageFormat 2 messages, `locales/en.json`, `locales/de.json` (exported as `@local/overlays/locales/*.json`),
     derived from the master by hand (or the AI); `src/test/texts/texts.test.ts` checks them (`npm test`, Vitest).
 - The dialogs' theme: its values are put straight into the dialog's stylesheet (`styleText(theme)` in
   `src/main/dialogs/element/styles.ts`, built once per theme), no `--dialog-*` custom properties on the host (they

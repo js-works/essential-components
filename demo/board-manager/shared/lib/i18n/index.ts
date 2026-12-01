@@ -1,5 +1,5 @@
 import i18next from 'i18next';
-import ICU from 'i18next-icu';
+import MF2 from 'i18next-mf2';
 import { useTranslation } from 'react-i18next';
 
 import fileUploadDe from '@local/file-upload/locales/de.json' with { type: 'json' };
@@ -24,6 +24,8 @@ declare module 'i18next' {
   interface CustomTypeOptions {
     defaultNS: 'app';
     resources: { app: typeof en };
+    // The texts are MessageFormat 2: its `{{…}}` are no placeholders of i18next.
+    parseInterpolation: false;
   }
 }
 
@@ -31,7 +33,7 @@ const i18n = i18next.createInstance();
 
 const pageLanguage = () => document.documentElement.lang || 'en';
 
-void i18n.use(ICU).init({
+void i18n.use(new MF2({ bidiIsolation: 'none' })).init({
   // The resources are inline, so `init` finishes synchronously.
   initAsync: false,
   lng: pageLanguage(),

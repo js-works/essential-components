@@ -7,7 +7,7 @@ export { i18nAdapterOf, useI18nAdapter };
 
 const adapters = new WeakMap<I18nInstance, I18nAdapter>();
 
-// The `I18nAdapter` of the tier-1 packages (`frontend/i18n.md`) over an app's i18next instance (with ICU): the
+// The `I18nAdapter` of the tier-1 packages (`frontend/i18n.md`) over an app's i18next instance (with MessageFormat 2): the
 // translation of the key in its namespace, `null` without one (`t()` would give the key itself), so the package uses
 // its English text. Its `onChange` reports a change of the language and the arrival of a namespace loaded later. One
 // per instance, the same object every time.

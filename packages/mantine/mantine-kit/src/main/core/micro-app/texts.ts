@@ -12,8 +12,8 @@ import formValidationEn from '../../../../locales/en.json' with { type: 'json' }
 
 export { mantineKitResources };
 
-// The texts of the building blocks, in English and German, as i18next resources (ICU messages: the app's i18next uses
-// `i18next-icu`), which the app adds to its instance (`resources: { en: { ...mantineKitResources.en, app: … }, … }`):
+// The texts of the building blocks, in English and German, as i18next resources (MessageFormat 2 messages: the app's
+// i18next uses `i18next-mf2`), which the app adds to its instance (`resources: { en: { ...mantineKitResources.en, app: … }, … }`):
 // the namespace `mantineKit`, and the translations of the tier-1 packages it uses, as they ship them (`cockpit`, the app
 // header's; `dataTable`; `fileUpload`; `formValidation`; `overlays`).
 const mantineKitTexts = {

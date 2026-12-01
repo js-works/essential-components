@@ -1,7 +1,7 @@
 export { EN };
 
 // The English (en-US) texts of the package's elements as functions of their values and the locale: the default when
-// the adapter has no translation, and the master of the ICU messages in `locales/`. Only what ICU can express: values,
+// the adapter has no translation, and the master of the MessageFormat 2 messages in `locales/`. Only values,
 // `number()`, and the plural by `count === 1`. `locale` is always a valid tag (`textsOf` checks it).
 
 const number = (value: number, locale: string) => new Intl.NumberFormat(locale).format(value);

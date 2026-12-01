@@ -350,7 +350,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   - The params hold raw numbers (`count`, `from`, `to`, `total`, `pages`) and strings (`label`, `name`); the
     translation formats them. Texts without params get `null`.
   - Without an adapter: the English texts, formatted in `en-US` (`i18n.md`).
-  - The translations: ICU messages, `locales/en.json`, `locales/de.json` (exported as
+  - The translations: MessageFormat 2 messages, `locales/en.json`, `locales/de.json` (exported as
     `@local/data-table/locales/*.json`), which the app loads into its i18n under the namespace `dataTable`.
   - No i18n library is a dependency. An adapter for react-i18next (or any other library) is a few lines.
   - No hidden `useTranslation('dataTable')` of react-i18next: it would tie every app to one i18n library.
@@ -1115,8 +1115,8 @@ This repository's rules for it (see the root's `CLAUDE.md`):
 - The component must be localizable (i18n).
   - No hard-coded user-visible strings.
   - The texts: the English (en-US) ones as functions of their values and the locale, `src/texts/en.ts`, the master
-    (`frontend/i18n.md`); their translations as ICU messages in `locales/` (`src/texts/texts.test.ts` checks their
-    keys and placeholders against the master).
+    (`frontend/i18n.md`); their translations as MessageFormat 2 messages in `locales/` (`src/texts/texts.test.ts` checks their
+    keys and variables against the master).
   - There is no `messages` prop and no i18n in `Props`: the texts come from the `I18nAdapter` of the configuration.
     - Numbers are formatted in the locale of the adapter (`Intl`), `en-US` without one.
   - The tests check that every text is provided.
@@ -1239,7 +1239,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   - The item range is only the numbers (`Texts.itemRange`, `{from}-{to} of {total}`, German `{from}-{to} von {total}`).
     A range of one item has a text of its own
     (`Texts.itemSingle`, `{item} of {total}`): "1 of 1", "21 of 21" on a last page with
-    one row, not "1-1 of 1" (one text with an ICU `select` was weighed: the default texts and the demo's adapter only
+    one row, not "1-1 of 1" (one text with a MessageFormat `select` was weighed: the default texts and the demo's adapter only
     replace `{name}` placeholders). In a narrow footer the item range ("11-20 of 57") and the pager ("2 of 6", the pages)
     read alike; accepted for now.
   - Between the pager and the page size the toolbar's divider (`.toolbarDivider`, 1px, `--param-color-border`), also with the narrow pager. Lower than in the toolbar (0.4 × the control height,

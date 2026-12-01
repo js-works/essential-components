@@ -1,7 +1,7 @@
 export { EN };
 
 // The English (en-US) texts of the dialogs and the toasts: the default when the adapter has no translation, and the
-// master of the ICU messages in `locales/`. None has values. The `*Critical` titles repeat their siblings in English
+// master of the MessageFormat 2 messages in `locales/`. None has values. The `*Critical` titles repeat their siblings in English
 // on purpose: separate keys, so a translation can tell them apart.
 
 const EN = {
