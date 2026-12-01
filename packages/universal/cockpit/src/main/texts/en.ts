@@ -41,6 +41,8 @@ const EN = {
   headerBack: () => 'Back',
   headerForward: () => 'Forward',
   headerBackTo: ({ page }: { page: string }) => `Back to ${page}`,
+  // A submenu's first entry in a bottom sheet (a phone): back to its parent menu, named after the submenu's item.
+  menuBackTo: ({ menu }: { menu: string }) => `Back to ${menu}`,
   headerForwardTo: ({ page }: { page: string }) => `Forward to ${page}`,
   headerModules: () => 'Modules',
   headerSwitchApp: () => 'Switch app',

@@ -121,4 +121,25 @@ const MENU_PLACEMENT_STYLES = `
 [data-placement='right-end'] > * {
   transform-origin: left bottom;
 }
+/* A bottom sheet (\`data-bottom-sheet\`: the menus on a phone): at the bottom of the window, as wide as it, at most
+   85% of its height (it scrolls), not at its anchor; the rest of the page dimmed by its shadow (a popover has no
+   backdrop; a pointer down there closes it). A submenu lies over its parent, which is hidden meanwhile
+   (\`data-covered\`). */
+[data-placement][data-bottom-sheet] {
+  inset: auto 0 0;
+  width: auto;
+  min-width: 0;
+  max-height: 85dvh;
+  position-area: none;
+  position-try: none;
+  box-shadow: 0 0 0 100vmax rgb(0 0 0 / 32%);
+
+  & > * {
+    transform-origin: center bottom;
+  }
+}
+
+[data-placement][data-bottom-sheet][data-covered] {
+  visibility: hidden;
+}
 `;

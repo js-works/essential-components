@@ -292,8 +292,8 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   It is a child menu (`MenuOptions.parent`; `Menu` finds it by the trigger inside the item, so the element passes no
   `openChild` for it): on the right of its item, the navigation's look (`menu-popup--nested`, its position tries), the
   page's for a start page card; a choice closes the whole menu (`Menu.root`). Shared: `menuSections(…, submenuOf)`
-  and `submenuPopups()` of `element/menu-templates.ts`. No opening on hover: a click is enough for settings. In
-  the bottom bar's sheet it covers the parent (the nested position tries); a drill-down in the sheet is not built.
+  and `submenuPopups()` of `element/menu-templates.ts`. No opening on hover: a click is enough for settings. In a
+  bottom sheet (below) it lies over its parent, "Back to …" first.
 - The sidebar is resizable: a handle on its right edge (an accent line while hovered, dragged or focused;
   `role="separator"`): drag it, or Left/Right (Shift: more) when focused; a double click goes back to the default. 200
   to 420 px. The default is 256px (`sidebarWidth`). No handle in the rail.
@@ -356,6 +356,12 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   - `bottom`: a bar at the bottom, for phones (below, "Bottom bar").
   - `auto`: by the cockpit's width: the sidebar (its rail only when the user collapses it), below 768px (`NARROW`) the
     bottom bar.
+  - On a phone (the cockpit narrower than 600px, `PHONE`) every value is a phone's layout: `top` and `top-switcher`
+    the phone's top bar (below), `side`, `auto` and `bottom` the bottom bar. A host gets phones right without doing
+    anything (its choice of top or side carries over), and a rail (68px) would take a fifth of the width. From 600 to 768px (`NARROW`, a tablet
+    upright) `side` and the topbars are the rail, `auto` the bottom bar. By the cockpit's own width (its
+    `ResizeObserver`), so it works embedded too; the attribute keeps its value (the host's choice comes back when it
+    is wider again).
   - The bottom bar (the cockpit becomes configurable later, then its entries too): the open app over the whole height
     (no top line: the apps have their own), a bar below it in the sidebar's colors, above the device's home indicator
     (`env(safe-area-inset-bottom)`). Its entries, all equally wide, an icon above a short label:
@@ -368,6 +374,38 @@ This repository's rules for it (see the root's `CLAUDE.md`):
       one in the accent. Their icon (else the first letters) and title (with an ellipsis).
     - "Search" (`texts.searchShort`), when the search is on: the search panel over the whole cockpit, sliding up.
     - Not taken: "Recent" and "More" as menus, pinned apps, a top line with the app's title.
+  - The phone's top bar (`data-layout="phone-top"`, `#phoneTop`): a bar above the open app with ☰ (Tabler's `menu-2`,
+    `hamburgerIcon()`), which opens the sheet as a drawer from the start (`data-side="start"` on the sheet's dialog: as
+    high as the window, at most 320px or 85%, sliding in; its brand with the search button before the close button),
+    the whole sidebar in it, like the bottom bar's. No bottom bar, no taskbar; the menus are bottom sheets (below).
+    - The open app's header is that bar: an app header of this package (`createAppHeaderClass`, also the React one
+      and `@local/micro-app`'s) inside a cockpit links to it, internally (`element/app-header-connection.ts`): when
+      connected, it fires `internal-cockpit-app-header-connect` (bubbling, composed: out of the app's shadow roots),
+      its detail a connection; the cockpit around it takes it (stops the event; the app it is in: the cockpit's child
+      on the event's path), keeps it until the header is disconnected (`disconnect`), and gives it the ☰
+      (`setNavigation({ open, scheme })`, `null` outside the phone's top bar; `scheme` the cockpit's `nav-scheme`). The
+      header shows the ☰ at its start (`.navigation-button`) and takes the navigation's colors (the bar's
+      `data-navigation-scheme`: the sidebar's background, text and divider, dark by default, the page's with `page`;
+      the links' accent follows the scheme, `accentOf()`; the modules' button neutral) and reaches over the
+      cockpit's padding to the edges (`inset`, see `contentPadding`), so the ☰ and the header are one bar like the
+      cockpit's own (on desktop and tablet the header keeps its own look) (on a phone, the header's one row: `☰ ‹ Meetings
+      Board meeting 12 Modules ▾`). No public API: the contract of a mini-app stays a custom element tag.
+    - An app without an app header (or the start page): the cockpit's own bar (`.phone-bar`, the sidebar's colors,
+      48px and the top safe area): ☰, the app's title (the headline on the start page), the search button.
+    - Weighed: the cockpit drawing the app's header (each app handing over its modules and crumbs), two bars stacked
+      (about 96px of a 667px screen), the ☰ laid over the app's header (its padding and stickiness are the app's).
+  - Menus as bottom sheets: in a phone's layout (`#mobile`: the bottom bar, `auto` when narrow, the phone's top bar), every
+    menu of the cockpit (the footer's, the kebab's, the choices, the user's, the start page cards', the settings) and
+    of its nav trees (the rows' menus, `embedNavTree(…, bottomSheets)`) is a sheet at the bottom of the window, as wide
+    as it (`data-bottom-sheet` on the positioner, `menuPopup(…, bottomSheet)`; `placement-styles.ts` and
+    `menu-styles.ts`): at most 85% of the height, rounded on top, rows of 44px, room for the home indicator, sliding
+    up; the rest dimmed by its shadow (a popover has no backdrop; a pointer down there closes it). The menus' plain
+    look (the navigation's, the page's for the cards; not `flush`, `sheet`, `nested`, `drop`). A submenu is a sheet
+    over its parent (the parent hidden meanwhile, `data-covered`, `Menu.childOpen`), its first entry "Back to {menu}"
+    (`menuBack()`, the value `MENU_BACK`: it closes the submenu, the focus back on the parent; `menuBackTo`, the
+    submenu item's label), then a line. Not the group select (a list below its button). Weighed: the popups at their
+    anchors (on a phone the side menus covered their parents and left little room), a sheet with a drill-down inside
+    one popup (one element for two menus, its own keys).
   - The topbar (`nav="top"`, and `top-switcher`): one line over the open app, with the same data:
   - The line, dark like the sidebar (`--app-cockpit-topbar-height`, 3.25rem): logo and title (and subtitle), the pinned
     apps as tabs (their icons in the accent, 15px at 14; no lines between the entries: tried and dropped, not calm),
@@ -384,7 +422,8 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   - Left and Right (Home, End) move between the entries of the line.
   - The search: a panel below the top line, centered (36rem), only as high as its content; the backdrop darkens below
     the top line.
-  - No `sidebar-end` slot (like the rail). Below 768px of the cockpit's width: the sidebar's rail.
+  - No `sidebar-end` slot (like the rail). Below 768px of the cockpit's width: the sidebar's rail; below 600px the
+    bottom bar.
   - The demos (the package's and the root page): a "Navigation" button in the footer (`navigationSetting()` in
     `src/demo/footer.ts`) with three sections: "Navigation" (Automatic, Sidebar, Topbar, App switcher, Bottom bar; the key
     `demo-page:nav`; a stored value no longer known is the default; the root page's default `top`, the package's
@@ -458,6 +497,15 @@ This repository's rules for it (see the root's `CLAUDE.md`):
     30px (32px).
   - `comfortable`: 40px, 34px, 30px, 16px; the popups' rows 34px.
   - Unchanged: the font sizes, the topbar's lines (heights and text), the brand, the user row, the footer, the widths.
+- Touch screens (`@media (pointer: coarse)`, by the pointer, not the width: a tablet in landscape is wide and still
+  touch): every row at least 44px high (the sidebar's and the nav tree's items, its folders, the menus' items in every
+  element, the group select's options, the flyouts' items, the two-pane menus' tabs), the group select and "Try again"
+  44px, the nav tree's group toggles 40px; the icon buttons bigger (the search button and the start page's clear
+  button 40px, a card's ⋯ 36px, a row's ⋯ and inline buttons 36px, a tab's, a two-pane item's and a menu item's ⋯
+  32px), the room kept for them with them. Over the density (`:host([density])`, after its rules): a finger needs
+  the room whatever the density. CSS only, at the end of `styles.ts`, `nav-tree-styles.ts`, `menu-styles.ts`. Big
+  enough already: the topbar's line, the footer, the bottom bar, the user row, the search's options, the start page's
+  filter. Not yet: the app header (its tabs, Back and Forward).
 - `search`: the search button and Ctrl+K also with few apps (`always`), or never (`never`); `auto` (the default):
   only with more than 8 apps. The root page uses `always`.
 - A subtle line (`--app-cockpit-divider`) below the header (logo, title, search), from edge to edge of the sidebar,
@@ -596,7 +644,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   `createCockpitClass` and `createAppHeaderClass`, the same for every element of the class; its `onChange`
   re-renders). `textsOf` (`core/texts.ts`) asks `translate(namespace, key, params)`; `null` (or no adapter): the English
   text, formatted in the adapter's locale (`en-US` without one; the page's language is never read). Params: `items`
-  (`{ count }`, the English plural by `count === 1`), `taskbarClose` and `actionsFor` (`{ title }`), `headerBackTo`, `headerForwardTo` (`{ page }`).
+  (`{ count }`, the English plural by `count === 1`), `taskbarClose` and `actionsFor` (`{ title }`), `headerBackTo`, `headerForwardTo` (`{ page }`), `menuBackTo` (`{ menu }`).
   - The keys (`i18n.md`: a library's keys flat camelCase, no dots): the cockpit's general ones without a prefix
     (`loading`, `retry`, `items`, `group`, `actionsFor`), the cockpit's areas and the other parts with theirs, like the theme's keys:
     `search…` (with the panel's key hints `searchHintOpen`, `…Move`, `…Close`), `sidebar…`, `taskbar…`, `navTree…`,
@@ -628,8 +676,10 @@ This repository's rules for it (see the root's `CLAUDE.md`):
 - The cockpit's own parts have a font of their own (the theme's `fontFamily`, default `system-ui`), so a mini-app's
   global CSS (e.g. Mantine's on `body`) does not change them. A host sets (the theme): `fontSize` (the base size of all
   texts and icons, `14px`), `sidebarWidth` (the default width), `railWidth`, `contentPadding` (around the open app;
-  `16px 20px`). In the topbars and beside the rail a plain `12px 16px` (less room there); not the theme's, so the
-  host's value counts only beside the expanded sidebar and the bottom bar.
+  `16px 20px`). In the topbars and beside the rail a plain `12px 16px` (less room there), in a phone's layout `12px`
+  (`PHONE_PADDING`; in the phone's top bar none on top when the open app's header is the bar, `.main[data-app-header]`,
+  and the header reaches over the sides itself, `margin-inline: -12px` from the connection's `inset`); not the theme's,
+  so the host's value counts only beside the expanded sidebar.
 
 ## The login
 
@@ -948,6 +998,16 @@ This repository's rules for it (see the root's `CLAUDE.md`):
     layer: above another sticky header and a frame that cuts its content), the Back and Forward tooltips a popover too
     (below the button, CSS anchor positioning). The container of the container queries is the inner `.header` (a container is the containing block
     of `position: fixed` inside it), the popups are rendered after it.
+  - On a phone (its own width below 600px): one row of 48px. Below the app's start page (`crumbs` given; the bar
+    `data-crumbs`): "‹ <parent>" (the crumb before the current one, a link one level up; "Home" below a module's
+    start; at most 40% of the row) and the current page (bold) in place of the icon and the title (the cockpit's bottom
+    bar names the app), then the modules' menu and the slot `end`; no breadcrumb line, no Back and Forward (the
+    browser's back gesture). On the start page: the icon and the title (only the title next to the cockpit's ☰), no
+    breadcrumb (it would only say "Home"). CSS
+    only (a container query): the breadcrumb's own crumbs (their slots `crumb-<index>` too) shown in the row (`.line`
+    `display: contents` in a `.bar`: a container query cannot style its container). The title's switcher is hidden
+    there too. Weighed: hiding the header on scrolling (keeps two lines and a cut breadcrumb), the cockpit showing the
+    page's title (it would have to know each app's pages).
   - The switcher's entries: the icon, the label and, with `description`, a muted line below it (two lines at most, at
     most 280px), the check on the current one; the modules menu shows only the labels.
   - Slots: `icon`, `end`, `crumb-<index>` (in place of a crumb's label: a framework's content, e.g. a name that is

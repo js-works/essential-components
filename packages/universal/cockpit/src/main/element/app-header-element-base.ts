@@ -16,8 +16,10 @@ import type {
   CockpitTheme,
 } from '../index.js';
 import { addAnchorName, removeAnchorName, TIP_ANCHOR } from './anchors.js';
+import type { AppHeaderConnection, AppHeaderNavigation } from './app-header-connection.js';
+import { APP_HEADER_CONNECT } from './app-header-connection.js';
 import { appHeaderStyles } from './app-header-styles.js';
-import { arrowLeftIcon, arrowRightIcon, checkIcon, chevronDownIcon, homeIcon } from './icons.js';
+import { arrowLeftIcon, arrowRightIcon, checkIcon, chevronDownIcon, hamburgerIcon, homeIcon } from './icons.js';
 import { Menu } from './menu.js';
 import { menuPopup } from './menu-templates.js';
 
@@ -65,6 +67,9 @@ class AppHeaderElementBase extends LitElement implements AppHeaderElement {
   readonly #id = `app-header${++instances}`;
   readonly #switcherMenu: Menu;
   readonly #modulesMenu: Menu;
+  // The cockpit around it (`connectedCallback`), and its navigation (`null`: no ☰).
+  #connection: AppHeaderConnection | undefined;
+  #navigation: AppHeaderNavigation | null = null;
   readonly #i18n: I18nController;
   #tip: { text: string; target: HTMLElement } | undefined;
   #tipTarget: HTMLElement | undefined;
@@ -98,8 +103,32 @@ class AppHeaderElementBase extends LitElement implements AppHeaderElement {
     });
   }
 
+  // Inside a cockpit: it takes the header (`app-header-connection.ts`); in its phone layout with a top bar, the header
+  // shows the navigation's ☰ at its start, so the two make one bar.
+  override connectedCallback(): void {
+    super.connectedCallback();
+
+    const connection: AppHeaderConnection = {
+      setNavigation: (navigation) => {
+        if (
+          navigation?.open !== this.#navigation?.open || navigation?.scheme !== this.#navigation?.scheme
+          || navigation?.inset !== this.#navigation?.inset
+        ) {
+          this.#navigation = navigation;
+          this.requestUpdate();
+        }
+      },
+    };
+
+    this.#connection = connection;
+    this.dispatchEvent(new CustomEvent(APP_HEADER_CONNECT, { bubbles: true, composed: true, detail: connection }));
+  }
+
   override disconnectedCallback(): void {
     super.disconnectedCallback();
+    this.#connection?.disconnect?.();
+    this.#connection = undefined;
+    this.#navigation = null;
     this.#switcherMenu.close();
     this.#modulesMenu.close();
     this.#hideTip();
@@ -273,15 +302,33 @@ class AppHeaderElementBase extends LitElement implements AppHeaderElement {
     const texts = this.#texts;
 
     // The popups after the header: the header is the container of the container queries, which makes it the
-    // containing block of `position: fixed` inside it.
+    // containing block of `position: fixed` inside it. Its content in a bar (a container query cannot style the
+    // container itself): on a phone, with crumbs, the line and the breadcrumb become one row (`app-header-styles.ts`).
+    // In the cockpit's phone top bar, over the cockpit's padding at the sides (a value of the cockpit: inline).
     return html`<header
       class="header"
+      style=${ifDefined(this.#navigation === null ? undefined : `margin-inline: -${this.#navigation.inset}px`)}
       @pointerover=${this.#onTipEnter}
       @pointerout=${this.#onTipOut}
       @focusin=${this.#onTipEnter}
       @focusout=${this.#onTipOut}
     >
+      <div
+        class="bar"
+        ?data-crumbs=${this.crumbs.length > 0}
+        data-navigation-scheme=${ifDefined(this.#navigation?.scheme)}
+      >
       <div class="line">
+        ${
+      this.#navigation === null
+        ? nothing
+        : html`<button
+            type="button"
+            class="navigation-button"
+            aria-label=${texts.navigation}
+            @click=${() => this.#navigation?.open()}
+          >${hamburgerIcon()}</button>`
+    }
         <span class="app-icon" aria-hidden="true" ?hidden=${!this.#hasIcon}><slot
           name="icon"
           @slotchange=${() => this.requestUpdate()}
@@ -295,6 +342,7 @@ class AppHeaderElementBase extends LitElement implements AppHeaderElement {
         </div>
       </div>
       ${this.#crumbs(texts)}
+      </div>
     </header>
     ${this.#switcherPopup()} ${this.#modulesPopup()}
     ${

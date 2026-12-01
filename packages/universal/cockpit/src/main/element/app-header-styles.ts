@@ -9,7 +9,7 @@ export { appHeaderStyles };
 // The header's CSS, in its shadow root, built from the theme (its values put straight in: no custom properties). Every
 // `font-size` is a multiple of the theme's `fontSize` (`calc(${v.fontSize} * N / 14)`, N the size in px at 14); no rem:
 // a page's root font size must not change it. Narrow (its own width, a container query): the tabs become a menu
-// (below 896px), Back and Forward hide (below 640px).
+// (below 896px), Back and Forward hide (below 640px), one row with "‹ <parent>" and the current page (below 600px).
 function appHeaderStyles(theme: CockpitTheme): string {
   const v = headerValues(theme);
   const size = (px: number) => `calc(${v.fontSize} * ${px} / 14)`;
@@ -78,6 +78,26 @@ a {
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+/* The cockpit's navigation (its phone layout with a top bar: the header and the cockpit's ☰ in one bar). */
+.navigation-button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-inline-start: -10px;
+  padding: 0;
+  border-radius: ${v.borderRadius};
+
+  &:hover {
+    background: ${v.tabHoverBackgroundColor};
+  }
+
+  .icon {
+    font-size: ${size(22)};
+  }
 }
 
 /* The app's icon on its tile (hidden without one). */
@@ -362,6 +382,109 @@ ${
 @container app-header (width < 640px) {
   .history {
     display: none;
+  }
+}
+
+/* A phone (below 600px): one row of 48px. Below the app's start page (\`data-crumbs\`): "‹ <parent>" (the crumb before
+   the current one, a link one level up; "Home" below a module's start) and the current page in place of the icon and
+   the title (the bottom bar names the app), then the modules' menu and the slot \`end\`. On the start page: the icon
+   and the title as before, no breadcrumb (it would only say "Home"). The crumbs are the breadcrumb's own elements
+   (their slots \`crumb-<index>\` too), shown in the line by \`display: contents\`. */
+@container app-header (width < 600px) {
+  .bar:not([data-crumbs]) .crumbs {
+    display: none;
+  }
+
+  .bar[data-crumbs] {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 48px;
+    border-bottom: 1px solid ${v.dividerColor};
+
+    .line {
+      display: contents;
+    }
+
+    .navigation-button {
+      order: -2;
+    }
+
+    .app-icon,
+    .title {
+      display: none;
+    }
+
+    .crumbs {
+      order: -1;
+      flex: 1;
+      min-width: 0;
+      min-height: 0;
+    }
+
+    .crumb-list {
+      flex: 1;
+      gap: 12px;
+    }
+
+    .crumb:not(:nth-last-child(-n + 2)),
+    .crumb-separator {
+      display: none;
+    }
+
+    /* The parent: a link up, "‹" before it, at most 40% of the row. */
+    .crumb:nth-last-child(2) {
+      flex: 0 1 auto;
+      max-width: 40%;
+
+      &::before {
+        margin-inline-end: 2px;
+        color: ${v.linkTextColor};
+        font-size: ${size(20)};
+        line-height: 1;
+        content: '‹';
+      }
+    }
+
+    /* The current page: the row's title. */
+    .crumb:last-child {
+      flex: 1 1 auto;
+      font-size: ${size(15)};
+      font-weight: 600;
+    }
+  }
+
+  /* In the cockpit's phone top bar (\`data-navigation-scheme\`): the cockpit's navigation's colors (its bars'), dark
+     by default (\`color-scheme\`), the page's with \`nav-scheme="page"\` (the accent of the links follows it: lighter on dark,
+     \`accentOf()\`). As wide as the header (over its padding). */
+  .bar[data-navigation-scheme] {
+    margin-inline: -16px;
+    padding-inline: 16px;
+    background: light-dark(#f4f5f7, #272a2f);
+    color: light-dark(#1f2328, #f1f3f5);
+
+    .line,
+    &[data-crumbs] {
+      border-bottom-color: light-dark(#dee2e6, #424242);
+    }
+
+    .modules-trigger {
+      background: color-mix(in srgb, currentColor 10%, transparent);
+      color: inherit;
+    }
+
+    .navigation-button:hover {
+      background: color-mix(in srgb, currentColor 10%, transparent);
+    }
+
+    /* The ☰ stands at the start; the title names the app. */
+    .app-icon {
+      display: none;
+    }
+  }
+
+  .bar[data-navigation-scheme='dark'] {
+    color-scheme: dark;
   }
 }
 `;

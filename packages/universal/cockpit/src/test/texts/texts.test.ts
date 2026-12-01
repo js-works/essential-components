@@ -16,6 +16,7 @@ const SAMPLES: Readonly<Record<string, unknown>> = {
   title: 'Board Manager',
   page: 'Meetings',
   provider: 'Microsoft',
+  menu: 'Accent color',
 };
 
 const english = (key: string) => EN[key as keyof typeof EN] as (values: unknown, locale: string) => string;

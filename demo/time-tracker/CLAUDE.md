@@ -118,7 +118,8 @@ Started 2026-10-06.
   and Employees; the current one, also on an employee's page, in the accent's light ground; below 56rem of the header
   a menu in their place (the package's; 80rem with the app's own header): the current module and a chevron), the user menu (the viewer's avatar and role: "My page", the
   role switch), Back and Forward; below them the breadcrumb (a house icon with "Home", a link to the start page; then
-  module › employee). The role and the history go when the bar is narrow.
+  module › employee). The role and the history go when the bar is narrow (the role below 640px of the window, a media
+  query: the header's container is in its shadow DOM).
 - Routes: `/`, `/clock`, `/timesheet`, `/leave`, `/sick`, `/calendar`, `/approvals`, `/employees`,
   `/employees/$employeeId`; mirrored in the hash after `#time-tracker`, with the browser's Back and Forward
   (`mirrorInHash` of `@local/micro-app`). A page only for team leads (Approvals,

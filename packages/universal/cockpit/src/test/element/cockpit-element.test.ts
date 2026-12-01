@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 
 import type { NavItem, CockpitElement as PublicCockpitElement } from '../../main/index.js';
-import { createCockpitClass, routeByHash } from '../../main/index.js';
+import { createAppHeaderClass, createCockpitClass, routeByHash } from '../../main/index.js';
 
 // The element as Lit has it: its `updateComplete` (not in the public type).
 type CockpitElement = PublicCockpitElement & { readonly updateComplete: Promise<boolean> };
@@ -208,6 +208,171 @@ describe('the cockpit element', () => {
     const railItem = root.querySelector('.item[aria-label="Two, 3 unread"]');
 
     expect(railItem?.querySelector('.tile .badge-dot[data-tone="danger"]')).not.toBeNull();
+  });
+
+  it('on a phone (narrower than 600px) the topbars are the phone\'s top bar, the others the bottom bar; 600 to 768px the rail', async () => {
+    const observers: Array<() => void> = [];
+    const original = globalThis.ResizeObserver;
+    const width = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'offsetWidth')!;
+    let frameWidth = 1024;
+
+    globalThis.ResizeObserver = class {
+      constructor(callback: () => void) {
+        observers.push(callback);
+      }
+
+      observe(): void {}
+      unobserve(): void {}
+      disconnect(): void {}
+    } as unknown as typeof ResizeObserver;
+    Object.defineProperty(HTMLElement.prototype, 'offsetWidth', {
+      configurable: true,
+      get(this: HTMLElement) {
+        return this.classList.contains('frame') ? frameWidth : 0;
+      },
+    });
+
+    try {
+      const cockpit = await mount((element) => {
+        element.items = ITEMS;
+      });
+      const root = cockpit.shadowRoot!;
+      const resize = async (to: number) => {
+        frameWidth = to;
+        observers.forEach((observer) => observer());
+        await cockpit.updateComplete;
+      };
+
+      for (const nav of ['side', 'auto', 'bottom'] as const) {
+        cockpit.nav = nav;
+        await resize(375);
+        expect(root.querySelector('.bottombar'), nav).not.toBeNull();
+      }
+
+      // The topbars: the phone's top bar (no app header in the app: the cockpit's own, with ☰).
+      for (const nav of ['top', 'top-switcher'] as const) {
+        cockpit.nav = nav;
+        await cockpit.updateComplete;
+        expect(root.querySelector('.bottombar'), nav).toBeNull();
+        expect(root.querySelector('.phone-bar .phone-bar-menu'), nav).not.toBeNull();
+        expect(root.querySelector('.mount')!.getAttribute('data-layout')).toBe('phone-top');
+      }
+
+      // An app header in the open app is the bar: it has the ☰ (opening the drawer), the cockpit's own bar is gone.
+      customElements.define('test-phone-app-header', createAppHeaderClass());
+
+      const app = cockpit.querySelector(':scope > :not([hidden])')!;
+      const header = document.createElement('test-phone-app-header') as HTMLElement & {
+        updateComplete: Promise<unknown>;
+      };
+
+      app.append(header);
+      await cockpit.updateComplete;
+      await header.updateComplete;
+      expect(root.querySelector('.phone-bar')).toBeNull();
+
+      const menuButton = header.shadowRoot!.querySelector<HTMLButtonElement>('.navigation-button')!;
+
+      expect(menuButton).not.toBeNull();
+
+      // In the navigation's colors: dark by default, the page's with nav-scheme="page".
+      const bar = () => header.shadowRoot!.querySelector('.bar')!;
+
+      expect(bar().getAttribute('data-navigation-scheme')).toBe('dark');
+      // Over the cockpit's padding: none on top of the app, the header reaching over the sides.
+      expect(root.querySelector('.main')!.hasAttribute('data-app-header')).toBe(true);
+      expect(header.shadowRoot!.querySelector<HTMLElement>('.header')!.style.marginInline).toBe('-12px');
+      cockpit.navScheme = 'page';
+      await cockpit.updateComplete;
+      await header.updateComplete;
+      expect(bar().getAttribute('data-navigation-scheme')).toBe('page');
+      menuButton.click();
+      await cockpit.updateComplete;
+      expect(root.querySelector('.sheet-dialog')?.getAttribute('data-side')).toBe('start');
+
+      // Wider again: the header without ☰; removed: the cockpit's bar is back on a phone.
+      await resize(1024);
+      await header.updateComplete;
+      expect(header.shadowRoot!.querySelector('.navigation-button')).toBeNull();
+      expect(bar().hasAttribute('data-navigation-scheme')).toBe(false);
+      header.remove();
+      await resize(375);
+      expect(root.querySelector('.phone-bar')).not.toBeNull();
+
+      cockpit.nav = 'side';
+      await resize(700);
+      expect(root.querySelector('.bottombar')).toBeNull();
+      expect(root.querySelector('.footer-toggle')).toBeNull();
+
+      cockpit.nav = 'auto';
+      await cockpit.updateComplete;
+      expect(root.querySelector('.bottombar')).not.toBeNull();
+
+      cockpit.nav = 'top';
+      await resize(1024);
+      expect(root.querySelector('.bottombar')).toBeNull();
+      expect(root.querySelector('.top-line')).not.toBeNull();
+    } finally {
+      globalThis.ResizeObserver = original;
+      Object.defineProperty(HTMLElement.prototype, 'offsetWidth', width);
+    }
+  });
+
+  it('with the bottom bar, menus are bottom sheets; a submenu covers its parent, "Back" first', async () => {
+    const chosen: string[] = [];
+    const cockpit = await mount((element) => {
+      element.startPage = true;
+      element.nav = 'bottom';
+      element.items = ITEMS.map((item) =>
+        item.id === 'two'
+          ? {
+            ...item,
+            menu: [[{
+              id: 'scheme',
+              label: 'Color scheme',
+              detail: 'Light',
+              menu: [[{ id: 'dark', label: 'Dark', checked: () => false, onSelect: () => chosen.push('dark') }]],
+            }]],
+          }
+          : item
+      );
+    });
+
+    cockpit.close(cockpit.active);
+    await cockpit.updateComplete;
+
+    const root = cockpit.shadowRoot!;
+    const positionerOf = (selector: string) => root.querySelector(selector)!.closest('[data-placement]')!;
+
+    root.querySelector<HTMLButtonElement>('.start-page-card-menu')!.click();
+    await cockpit.updateComplete;
+
+    const parent = positionerOf('[data-value="scheme"]');
+
+    expect(parent.hasAttribute('data-bottom-sheet')).toBe(true);
+    expect(parent.hasAttribute('data-covered')).toBe(false);
+
+    root.querySelector<HTMLElement>('[data-value="scheme"]')!.click();
+    await cockpit.updateComplete;
+    await cockpit.updateComplete;
+
+    const child = positionerOf('[data-value="dark"]');
+
+    expect(child.hasAttribute('data-bottom-sheet')).toBe(true);
+    expect(parent.hasAttribute('data-covered')).toBe(true);
+    expect(child.querySelector('.menu-item')?.classList.contains('menu-back')).toBe(true);
+    expect(child.querySelector('.menu-back')?.getAttribute('aria-label')).toBe('Back to Color scheme');
+
+    child.querySelector<HTMLElement>('.menu-back')!.click();
+    await cockpit.updateComplete;
+    expect(root.querySelector('[data-value="dark"]')).toBeNull();
+    expect(parent.hasAttribute('data-covered')).toBe(false);
+
+    root.querySelector<HTMLElement>('[data-value="scheme"]')!.click();
+    await cockpit.updateComplete;
+    root.querySelector<HTMLElement>('[data-value="dark"]')!.click();
+    await cockpit.updateComplete;
+    expect(chosen).toEqual(['dark']);
   });
 
   it('the start page: a card with a menu has a ⋯ button; it and the right click open the menu', async () => {

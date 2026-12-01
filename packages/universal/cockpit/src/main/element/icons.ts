@@ -15,6 +15,7 @@ export {
   dotsVerticalIcon,
   gridIcon,
   groupIcon,
+  hamburgerIcon,
   homeIcon,
   initialsIcon,
   initialsOf,
@@ -52,6 +53,10 @@ const homeIcon = () =>
 const checkIcon = () => line('icon--check', svg`<path d="m5 12 5 5L20 7" />`);
 const closeIcon = () => line('icon--close', svg`<path d="M18 6 6 18" /><path d="m6 6 12 12" />`);
 // The bottom bar's "Apps" (the whole navigation): four rounded squares (Tabler's `layout-grid`, MIT).
+// The navigation's button in the phone's top bar (Tabler's `menu-2`, MIT).
+const hamburgerIcon = () =>
+  line('icon--hamburger', svg`<path d="M4 6h16" /><path d="M4 12h16" /><path d="M4 18h16" />`);
+
 const menuIcon = () =>
   line(
     'icon--menu',

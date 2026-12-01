@@ -38,6 +38,7 @@ const GERMAN: Readonly<Record<string, string>> = {
   headerBack: 'Zurück',
   headerForward: 'Vorwärts',
   headerBackTo: 'Zurück zu {page}',
+  menuBackTo: 'Zurück zu {menu}',
   headerForwardTo: 'Weiter zu {page}',
   headerModules: 'Module',
   headerSwitchApp: 'App wechseln',

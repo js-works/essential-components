@@ -35,6 +35,8 @@ import type { NavTreeChoices } from '../nav-tree/nav-tree-element-base.js';
 import { embedNavTree } from '../nav-tree/nav-tree-element-base.js';
 import { navTreeTagFor } from '../nav-tree/nav-tree-tag.js';
 import { addAnchorName, removeAnchorName, TIP_ANCHOR } from './anchors.js';
+import type { AppHeaderConnection, AppHeaderNavigation } from './app-header-connection.js';
+import { APP_HEADER_CONNECT } from './app-header-connection.js';
 import { badge, badgeDot, badgeLabel } from './badge.js';
 import {
   checkIcon,
@@ -44,6 +46,7 @@ import {
   dotsVerticalIcon,
   gridIcon,
   groupIcon,
+  hamburgerIcon,
   initialsIcon,
   initialsOf,
   itemIcon,
@@ -55,7 +58,15 @@ import {
 import type { MenuOptions } from './menu.js';
 import { Menu } from './menu.js';
 import type { SubmenuOf } from './menu-templates.js';
-import { hasMenu, menuPopup, menuSections, sectionsOf, selectMenuItem, submenuPopups } from './menu-templates.js';
+import {
+  hasMenu,
+  menuBack,
+  menuPopup,
+  menuSections,
+  sectionsOf,
+  selectMenuItem,
+  submenuPopups,
+} from './menu-templates.js';
 import { layoutStyles, styles } from './styles.js';
 import type { Task, TaskEventDetail, TaskMoveEventDetail } from './taskbar-element.js';
 import { taskbarTagFor } from './taskbar-element.js';
@@ -82,8 +93,14 @@ const MANY = 30;
 
 // The icons of the sidebar: white strokes in the dark sidebar (`sidebarIcon` of `themeValues()`), for the nav tree.
 const SIDEBAR_ICON_COLOR = 'light-dark(#1f2328, #fff)';
-// Narrower than this (the cockpit's own width), the sidebar is always a rail.
+// Narrower than this (the cockpit's own width), the sidebar is always a rail, the topbar too, and `auto` the bottom bar.
 const NARROW = 768;
+// The padding around the open app in a phone's layout (px): less than beside a sidebar, every pixel counts there; an
+// app header in the phone's top bar reaches over it.
+const PHONE_PADDING = 12;
+// Narrower than this (a phone), every navigation is a phone's: the topbars a top bar with ☰ (the app's header in it),
+// the others the bottom bar; a rail would take a fifth of the width.
+const PHONE = 600;
 // How many items "Recent" shows by default (`recentCount`), and how many it remembers.
 const RECENT = 5;
 const RECENT_STORED = 20;
@@ -186,6 +203,10 @@ class CockpitElementBase extends LitElement implements CockpitElement {
   // The menus, by key (`#menu`).
   readonly #menuByKey = new Map<string, Menu>();
   readonly #elements = new Map<string, HTMLElement>();
+  // The app headers inside the apps (`app-header-connection.ts`), with the app each is in: in the phone's top bar, the
+  // open app's header has the ☰ (the cockpit's own bar is left out).
+  readonly #headers = new Map<AppHeaderConnection, HTMLElement>();
+  #headersNavigation: AppHeaderNavigation | null = null;
   readonly #status = new Map<string, Status>();
   // The tag of the taskbar (`taskbar`): an internal one of this cockpit class, registered on first use.
   #taskbarTag: string | undefined;
@@ -207,6 +228,7 @@ class CockpitElementBase extends LitElement implements CockpitElement {
   #collapsed: boolean;
   #width: number | undefined;
   #narrow = false;
+  #phone = false;
   #resizing = false;
   #paletteOpen = false;
   // The bottom bar's sheet with the whole navigation (the sidebar), open.
@@ -240,6 +262,7 @@ class CockpitElementBase extends LitElement implements CockpitElement {
 
   constructor(config: CockpitClassConfig) {
     super();
+    this.addEventListener(APP_HEADER_CONNECT, this.#onHeaderConnect);
     this.nav = 'side';
     this.navScheme = 'dark';
     this.density = 'normal';
@@ -393,10 +416,13 @@ class CockpitElementBase extends LitElement implements CockpitElement {
 
     if (frame !== null) {
       this.#resizeObserver = new ResizeObserver(() => {
-        const narrow = (frame as HTMLElement).offsetWidth < NARROW;
+        const width = (frame as HTMLElement).offsetWidth;
+        const narrow = width < NARROW;
+        const phone = width < PHONE;
 
-        if (narrow !== this.#narrow) {
+        if (narrow !== this.#narrow || phone !== this.#phone) {
           this.#narrow = narrow;
+          this.#phone = phone;
           this.requestUpdate();
         }
 
@@ -453,12 +479,23 @@ class CockpitElementBase extends LitElement implements CockpitElement {
     // user's choices (the open folders: the sidebar's, the sheet's, "Recent", also a tree made again).
     for (const tree of this.renderRoot.querySelectorAll<HTMLElement>('.nav-tree')) {
       setElementI18nAdapter(tree, this.#i18n.adapter);
-      embedNavTree(tree, this.#treeChoices);
+      embedNavTree(tree, this.#treeChoices, this.#mobile);
+    }
+
+    // The app headers' ☰ and colors: only in the phone's top bar.
+    const navigation = this.#headerNavigation;
+
+    if (this.#headersNavigation?.scheme !== navigation?.scheme) {
+      this.#headersNavigation = navigation;
+
+      for (const connection of this.#headers.keys()) {
+        connection.setNavigation(navigation);
+      }
     }
 
     this.#syncDialog(
       '.sheet-dialog',
-      this.#bottom && this.#sheetOpen,
+      this.#mobile && this.#sheetOpen,
       // The close button, then the open item once the nav tree has rendered (in its shadow root; a tree made with the
       // sheet renders after it).
       () => {
@@ -710,7 +747,7 @@ class CockpitElementBase extends LitElement implements CockpitElement {
     return this.#topbar && this.nav === 'top-switcher';
   }
 
-  // The topbar: by the attribute, unless too narrow (then the sidebar's rail).
+  // The topbar: by the attribute, unless too narrow (then the sidebar's rail; on a phone the bottom bar).
   get #topbar(): boolean {
     return (this.nav === 'top' || this.nav === 'top-switcher') && !this.#narrow;
   }
@@ -721,14 +758,61 @@ class CockpitElementBase extends LitElement implements CockpitElement {
     return this.#topbar && this.nav === 'top';
   }
 
-  // The bottom bar (2026-10-06): `nav="bottom"`, or `nav="auto"` in a narrow cockpit (the sidebar else).
+  // The bottom bar: `nav="bottom"`, `nav="auto"` in a narrow cockpit (the sidebar else), and every navigation on a
+  // phone.
   get #bottom(): boolean {
-    return this.nav === 'bottom' || (this.nav === 'auto' && this.#narrow);
+    return this.nav === 'bottom' || (this.nav === 'auto' && this.#narrow) || (this.#phone && !this.#phoneTop);
   }
+
+  // The phone's top bar: `nav="top"` or `top-switcher` on a phone. A bar on top with ☰ (the sidebar as a drawer from the
+  // left); the open app's header (an app header of this package) is that bar, with the ☰ at its start; an app without
+  // one gets the cockpit's own bar (☰, the app's title, the search).
+  get #phoneTop(): boolean {
+    return this.#phone && (this.nav === 'top' || this.nav === 'top-switcher');
+  }
+
+  // A phone's layout (the bottom bar or the phone's top bar): the sidebar in a sheet, the menus as bottom sheets.
+  get #mobile(): boolean {
+    return this.#bottom || this.#phoneTop;
+  }
+
+  // What the app headers get (`app-header-connection.ts`): in the phone's top bar the ☰ and the navigation's colors.
+  get #headerNavigation(): AppHeaderNavigation | null {
+    return this.#phoneTop ? { open: this.#openSheet, scheme: this.navScheme, inset: PHONE_PADDING } : null;
+  }
+
+  // Whether the open app has an app header (in the phone's top bar it has the ☰).
+  get #activeHeader(): boolean {
+    const app = this.#active === undefined ? undefined : this.#elements.get(this.#active);
+
+    return app !== undefined && [...this.#headers.values()].includes(app);
+  }
+
+  // An app header inside an app: the cockpit takes it (an outer cockpit does not), gives it the ☰ in the phone's top
+  // bar, and forgets it when it is disconnected.
+  readonly #onHeaderConnect = (event: Event) => {
+    const connection = (event as CustomEvent<AppHeaderConnection>).detail;
+    const app = event.composedPath().find((target): target is HTMLElement =>
+      target instanceof HTMLElement && target.parentElement === this
+    );
+
+    if (app === undefined) {
+      return;
+    }
+
+    event.stopPropagation();
+    this.#headers.set(connection, app);
+    connection.disconnect = () => {
+      this.#headers.delete(connection);
+      this.requestUpdate();
+    };
+    connection.setNavigation(this.#headerNavigation);
+    this.requestUpdate();
+  };
 
   // The rail: collapsed by the user, too narrow, or while the search is open (it takes the sidebar's place).
   get #rail(): boolean {
-    return !this.#topbar && !this.#bottom && (this.#collapsed || this.#narrow || this.#paletteOpen);
+    return !this.#topbar && !this.#mobile && (this.#collapsed || this.#narrow || this.#paletteOpen);
   }
 
   get #recentItems(): NavItem[] {
@@ -771,7 +855,7 @@ class CockpitElementBase extends LitElement implements CockpitElement {
       )
       : undefined;
 
-    this.#paletteFromExpanded = !this.#rail && !this.#topbar && !this.#bottom;
+    this.#paletteFromExpanded = !this.#rail && !this.#topbar && !this.#mobile;
     this.#closed();
     this.#closeMenus();
     this.#sheetOpen = false;
@@ -786,7 +870,7 @@ class CockpitElementBase extends LitElement implements CockpitElement {
     this.#paletteOpen = false;
 
     // A fallback, in case its animation does not end (e.g. not running in a hidden tab).
-    if (!this.#topbar && !this.#bottom) {
+    if (!this.#topbar && !this.#mobile) {
       clearTimeout(this.#paletteClosing);
       this.#paletteClosing = setTimeout(this.#closed, 600);
     }
@@ -908,6 +992,7 @@ class CockpitElementBase extends LitElement implements CockpitElement {
     const texts = this.#texts;
     const topbar = this.#topbar;
     const bottom = this.#bottom;
+    const phoneTop = this.#phoneTop;
     const rail = this.#rail;
     const active = this.#itemOf(this.#active);
     const status = active === undefined ? 'ready' : this.#status.get(active.id) ?? 'loading';
@@ -916,7 +1001,7 @@ class CockpitElementBase extends LitElement implements CockpitElement {
       <div class="banners"><slot name="banner"></slot></div>
       <div
         class="mount"
-        data-layout=${topbar ? 'topbar' : bottom ? 'bottom' : 'sidebar'}
+        data-layout=${topbar ? 'topbar' : bottom ? 'bottom' : phoneTop ? 'phone-top' : 'sidebar'}
         data-nav-style=${this.#switcher ? 'switcher' : 'tabs'}
         ?data-palette-from-expanded=${this.#paletteFromExpanded}
         ?data-palette-closing=${this.#paletteClosing !== undefined}
@@ -931,8 +1016,16 @@ class CockpitElementBase extends LitElement implements CockpitElement {
           ?data-rail=${rail}
           ?data-resizing=${this.#resizing}
         >
-          ${topbar ? this.#topbarParts(texts) : bottom ? nothing : this.#sidebar(texts, rail)}
-          <main class="main">
+          ${
+      topbar
+        ? this.#topbarParts(texts)
+        : phoneTop
+        ? this.#activeHeader ? nothing : this.#phoneBar(texts, active)
+        : bottom
+        ? nothing
+        : this.#sidebar(texts, rail)
+    }
+          <main class="main" ?data-app-header=${phoneTop && this.#activeHeader}>
             <slot></slot>
             ${active === undefined && this.startPage ? this.#startPageView(texts) : nothing}
             ${
@@ -951,10 +1044,10 @@ class CockpitElementBase extends LitElement implements CockpitElement {
         : nothing
     }
           </main>
-          ${this.taskbar && !bottom ? this.#taskbar() : nothing}
+          ${this.taskbar && !this.#mobile ? this.#taskbar() : nothing}
           ${bottom ? this.#bottomBar(texts) : nothing}
         </div>
-        ${bottom ? this.#sheet(texts) : nothing}
+        ${this.#mobile ? this.#sheet(texts) : nothing}
         ${this.#searchable ? this.#palette(texts) : nothing}
         ${
       this.#tip === undefined
@@ -1016,7 +1109,7 @@ class CockpitElementBase extends LitElement implements CockpitElement {
               ${this.#brand(texts, sheet ? undefined : rail)}
               ${
       sheet
-        ? html`<button
+        ? html`${this.#searchable && this.#phoneTop ? this.#searchButton(texts, false) : nothing}<button
               type="button"
               class="search-button sheet-close"
               aria-label=${texts.closeSheet}
@@ -1355,12 +1448,30 @@ class CockpitElementBase extends LitElement implements CockpitElement {
   // The sheet of the bottom bar: the whole sidebar (navigation, user, footer) in a panel from the bottom, a modal dialog
   // (`#syncDialog`: focus inside, on the open item; Escape and a pointer down outside close it). Choosing an item
   // closes it.
+  // The phone's top bar of an app without an app header: ☰ (the sidebar as a drawer), the app's title (the headline on
+  // the start page), the search. An app header is that bar itself (`#activeHeader`).
+  #phoneBar(texts: Texts, active: NavItem | undefined): TemplateResult {
+    return html`<div class="phone-bar">
+      <button
+        type="button"
+        class="search-button phone-bar-menu"
+        aria-label=${texts.navigation}
+        aria-haspopup="dialog"
+        aria-expanded=${this.#sheetOpen}
+        @click=${this.#openSheet}
+      >${hamburgerIcon()}</button>
+      <span class="phone-bar-title">${active?.title ?? (this.headline || texts.navigation)}</span>
+      ${this.#searchable ? this.#searchButton(texts, false) : nothing}
+    </div>`;
+  }
+
   #sheet(texts: Texts): TemplateResult {
     const open = this.#sheetOpen;
     const events = this.#dialogEvents('.sheet', () => this.#sheetOpen, this.#closeSheet);
 
     return html`<dialog
       class="dialog sheet-dialog"
+      data-side=${this.#phoneTop ? 'start' : 'bottom'}
       aria-labelledby=${`${this.#id}-sheet-title`}
       @cancel=${events.cancel}
       @close=${events.close}
@@ -2299,9 +2410,14 @@ class CockpitElementBase extends LitElement implements CockpitElement {
     panel: PopupLook,
     content: unknown,
   ): TemplateResult {
-    const looks = LOOKS.filter((look) => panel[look] === true).map((look) => ` menu-popup--${look}`).join('');
+    // With the bottom bar (a phone), every menu is a bottom sheet (not a list to choose from: the group select keeps
+    // its place below its button), with the menus' plain look (the page's for the start page's).
+    const bottomSheet = this.#mobile && panel.listbox !== true;
+    const looks = LOOKS.filter((look) => panel[look] === true && (!bottomSheet || look === 'page'))
+      .map((look) => ` menu-popup--${look}`)
+      .join('');
 
-    return menuPopup(menu, `${panel.class}${looks}`, content, panel.listbox === true);
+    return menuPopup(menu, `${panel.class}${looks}`, content, panel.listbox === true, bottomSheet);
   }
 
   #menuItems(menu: Menu, sections: readonly MenuSection[]): TemplateResult[] {
@@ -2309,7 +2425,8 @@ class CockpitElementBase extends LitElement implements CockpitElement {
   }
 
   // A menu of the host's sections (`#menuPopup`, `content` before its items: e.g. the user's name), then the popups of
-  // its open submenus: on the right of their items, in the navigation's look (`nested`), or the page's.
+  // its open submenus: on the right of their items, in the navigation's look (`nested`), or the page's; in a bottom
+  // sheet over their parent, "Back" first.
   #sectionsPopup(
     menu: Menu,
     panel: PopupLook,
@@ -2323,7 +2440,14 @@ class CockpitElementBase extends LitElement implements CockpitElement {
         menu,
         sections,
         this.#submenuOf,
-        (submenu, items) => this.#menuPopup(submenu, { class: 'menu-popup', ...look }, items),
+        (submenu, items, item) =>
+          this.#menuPopup(
+            submenu,
+            { class: 'menu-popup', ...look },
+            this.#mobile
+              ? html`${menuBack(submenu, item.label, this.#texts.menuBackTo({ menu: item.label }))}${items}`
+              : items,
+          ),
       )
     }`;
   }
@@ -2495,7 +2619,7 @@ class CockpitElementBase extends LitElement implements CockpitElement {
 
     const menu = this.#menu('user', {
       // In the bottom bar's sheet (the sidebar as wide as the screen): above the user row, as wide as it.
-      ...(this.#bottom
+      ...(this.#mobile
         ? { placement: 'top-start' as const, sameWidth: true }
         : { placement: 'right-end' as const, edge: '.sidebar' }),
       onSelect: (value) => this.#select(sections, value),

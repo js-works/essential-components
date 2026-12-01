@@ -32,6 +32,7 @@
   "headerBack": "Back",
   "headerForward": "Forward",
   "headerBackTo": "Back to {page}",
+  "menuBackTo": "Back to {menu}",
   "headerForwardTo": "Forward to {page}",
   "headerModules": "Modules",
   "headerSwitchApp": "Switch app",

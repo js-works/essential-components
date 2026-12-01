@@ -13,6 +13,7 @@ import { Menu } from '../element/menu.js';
 import type { SubmenuOf } from '../element/menu-templates.js';
 import {
   hasMenu,
+  menuBack,
   menuPopup,
   menuSections,
   sectionsOf,
@@ -76,6 +77,8 @@ class NavTreeElementBase extends LitElement implements NavTreeElement {
   // Inside the cockpit (`embedNavTree`): its list no scroll area of its own (the cockpit's sidebar scrolls; a scroll
   // area that cannot scroll, with `overscroll-behavior: none`, would keep the wheel from it).
   #embedded = false;
+  // Its rows' menus as bottom sheets (inside the cockpit's bottom bar).
+  #bottomSheets = false;
   // Whether the slots `top` and `bottom` have content.
   #hasTop = false;
   #hasBottom = false;
@@ -110,11 +113,13 @@ class NavTreeElementBase extends LitElement implements NavTreeElement {
     });
   }
 
-  // Internal (`embedNavTree`): a tree of the cockpit, its choices shared with the cockpit's other trees.
-  [embed](choices: NavTreeChoices): void {
-    if (choices !== this.#choices || !this.#embedded) {
+  // Internal (`embedNavTree`): a tree of the cockpit, its choices shared with the cockpit's other trees; its rows' menus
+  // as bottom sheets (the cockpit's bottom bar).
+  [embed](choices: NavTreeChoices, bottomSheets: boolean): void {
+    if (choices !== this.#choices || !this.#embedded || bottomSheets !== this.#bottomSheets) {
       this.#choices = choices;
       this.#embedded = true;
+      this.#bottomSheets = bottomSheets;
       this.requestUpdate();
     }
   }
@@ -296,8 +301,21 @@ class NavTreeElementBase extends LitElement implements NavTreeElement {
 
     const { menu, sections } = entry;
 
-    return html`${menuPopup(menu, 'menu-popup', menuSections(menu, sections, this.#submenuOf))}${
-      submenuPopups(menu, sections, this.#submenuOf, (submenu, items) => menuPopup(submenu, 'menu-popup', items))
+    const sheets = this.#bottomSheets;
+
+    return html`${menuPopup(menu, 'menu-popup', menuSections(menu, sections, this.#submenuOf), false, sheets)}${
+      submenuPopups(menu, sections, this.#submenuOf, (submenu, items, item) =>
+        menuPopup(
+          submenu,
+          'menu-popup',
+          sheets
+            ? html`${
+              menuBack(submenu, item.label, textsOf(this.#i18n.adapter).menuBackTo({ menu: item.label }))
+            }${items}`
+            : items,
+          false,
+          sheets,
+        ))
     }`;
   }
 
@@ -625,8 +643,8 @@ const chevron = () =>
 // Internal, not part of the public API: a tree inside the cockpit. Its list is no scroll area (the cockpit's sidebar
 // scrolls), and one object of choices for its trees (the sidebar's, its sheet's, "Recent"), so a folder opened in one
 // is open in the others, also in a tree made again (another layout).
-function embedNavTree(tree: Element, choices: NavTreeChoices): void {
+function embedNavTree(tree: Element, choices: NavTreeChoices, bottomSheets = false): void {
   if (tree instanceof NavTreeElementBase) {
-    tree[embed](choices);
+    tree[embed](choices, bottomSheets);
   }
 }

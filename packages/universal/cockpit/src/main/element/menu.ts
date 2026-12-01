@@ -3,7 +3,10 @@ import type { LitElement } from 'lit';
 import { addAnchorName, MENU_ANCHOR, MENU_CHILD_ANCHOR, MENU_EDGE, MENU_TRIGGER, removeAnchorName } from './anchors.js';
 
 export type { MenuOptions, MenuPlacement };
-export { Menu };
+export { MENU_BACK, Menu };
+
+// The value of a submenu's "Back" entry (a bottom sheet): it closes the submenu, back to its parent.
+const MENU_BACK = '#back';
 
 type MenuPlacement = 'right-start' | 'right-end' | 'top-start' | 'bottom-start' | 'bottom-end';
 
@@ -77,6 +80,11 @@ class Menu {
     if (options.parent !== undefined) {
       options.parent.#children.add(this);
     }
+  }
+
+  // Whether one of its child menus is open (in a bottom sheet, its popup is hidden meanwhile: the child covers it).
+  get childOpen(): boolean {
+    return this.#child?.open === true;
   }
 
   // The menu at the top of a chain of child menus (itself without a parent).
@@ -308,8 +316,14 @@ class Menu {
       || (positioner !== null && path.includes(positioner));
   }
 
-  // An item with a submenu opens it (again: closes it), any other is chosen.
+  // An item with a submenu opens it (again: closes it), "Back" closes this one, any other is chosen.
   #chooseOrOpen(value: string, at: 'first' | undefined): void {
+    if (value === MENU_BACK) {
+      this.close(true);
+
+      return;
+    }
+
     const submenu = this.#submenuAt(value);
 
     if (submenu === undefined) {

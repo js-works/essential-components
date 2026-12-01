@@ -54,13 +54,14 @@
   padding: 2px 6px 2px 2px;
   border-radius: var(--mantine-radius-xl);
 
+  /* A tint of the text: on the cockpit's dark phone bar too. */
   &:hover {
-    background: var(--mantine-color-default-hover);
+    background: color-mix(in srgb, currentColor 10%, transparent);
   }
 }
 
-/* The role in the user menu goes when the header is narrow (the header's container, `@local/micro-app`). */
-@container micro-app-header (width < 40rem) {
+/* The role in the user menu goes on a phone (a media query: the app header's container is in its shadow DOM). */
+@media (width < 640px) {
   .time-tracker__user-role {
     display: none;
   }

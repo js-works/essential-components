@@ -33,3 +33,11 @@ HTMLElement.prototype.hidePopover ??= function hidePopover(): void {};
 
 // jsdom has no `scrollIntoView` (a menu's highlighted item is scrolled into view).
 Element.prototype.scrollIntoView ??= function scrollIntoView(): void {};
+
+// jsdom has no modal dialogs (the cockpit's sheet and search): opened and closed by their `open` attribute.
+HTMLDialogElement.prototype.showModal ??= function showModal(this: HTMLDialogElement): void {
+  this.open = true;
+};
+HTMLDialogElement.prototype.close ??= function close(this: HTMLDialogElement): void {
+  this.open = false;
+};

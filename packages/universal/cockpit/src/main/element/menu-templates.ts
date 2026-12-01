@@ -6,9 +6,10 @@ import { unsafeHTML } from 'lit/directives/unsafe-html.js';
 import type { MenuItem, MenuSection } from '../index.js';
 import { checkIcon, chevronIcon } from './icons.js';
 import type { Menu } from './menu.js';
+import { MENU_BACK } from './menu.js';
 
 export type { SubmenuOf };
-export { hasMenu, menuPopup, menuSections, sectionsOf, selectMenuItem, submenuPopups };
+export { hasMenu, menuBack, menuPopup, menuSections, sectionsOf, selectMenuItem, submenuPopups };
 
 // The submenu of an item with a `menu` in the menu `parent`: a child menu (`MenuOptions.parent`), made and kept by the
 // element.
@@ -32,8 +33,15 @@ const hasMenu = (sections: readonly MenuSection[] | undefined): sections is read
 // The popup of a menu, for every element of the package: its positioner (a popover, placed by CSS anchor positioning,
 // `placement-styles.ts`; shown by the menu's `rendered()` while open) and the panel with the items (`content`), its
 // look by `className` (e.g. `menu-popup`, with an element's own modifiers). A list to choose from (a group select):
-// `listbox`, its positioner `select-positioner`.
-function menuPopup(menu: Menu, className: string, content: unknown, listbox = false): TemplateResult {
+// `listbox`, its positioner `select-positioner`. `bottomSheet`: at the bottom of the window, as wide as it (a phone:
+// `placement-styles.ts`), hidden while a submenu covers it.
+function menuPopup(
+  menu: Menu,
+  className: string,
+  content: unknown,
+  listbox = false,
+  bottomSheet = false,
+): TemplateResult {
   return html`<div
     class=${listbox ? 'select-positioner' : 'menu-positioner'}
     id=${menu.positionerId}
@@ -42,6 +50,8 @@ function menuPopup(menu: Menu, className: string, content: unknown, listbox = fa
     ?data-edge=${menu.options.edge !== undefined}
     ?data-same-width=${menu.options.sameWidth === true}
     ?data-child=${menu.options.parent !== undefined}
+    ?data-bottom-sheet=${bottomSheet}
+    ?data-covered=${bottomSheet && menu.childOpen}
   >
     <div
       class=${className}
@@ -135,7 +145,7 @@ function submenuPopups(
   parent: Menu,
   sections: readonly MenuSection[],
   submenuOf: SubmenuOf,
-  popup: (submenu: Menu, content: unknown) => TemplateResult,
+  popup: (submenu: Menu, content: unknown, item: MenuItem) => TemplateResult,
 ): TemplateResult[] {
   return sectionsOf(sections).flatMap((section) =>
     section.items.flatMap((item) => {
@@ -147,12 +157,29 @@ function submenuPopups(
 
       return submenu.open
         ? [
-          popup(submenu, menuSections(submenu, item.menu, submenuOf)),
+          popup(submenu, menuSections(submenu, item.menu, submenuOf), item),
           ...submenuPopups(submenu, item.menu, submenuOf, popup),
         ]
         : [];
     })
   );
+}
+
+// A submenu's first entry in a bottom sheet (it covers its parent there): back to the parent, with the label of the
+// submenu's item (`label`), then a line.
+function menuBack(menu: Menu, label: string, ariaLabel: string): TemplateResult {
+  return html`<div
+      class="menu-item menu-back"
+      role="menuitem"
+      aria-label=${ariaLabel}
+      id=${menu.itemId(MENU_BACK)}
+      data-value=${MENU_BACK}
+      ?data-highlighted=${menu.highlighted === MENU_BACK}
+    >
+      <span class="menu-icon" aria-hidden="true">${chevronIcon()}</span>
+      <span class="menu-label">${label}</span>
+    </div>
+    <div class="menu-separator" role="separator"></div>`;
 }
 
 // The item `value` of a menu was chosen: its `onSelect`.

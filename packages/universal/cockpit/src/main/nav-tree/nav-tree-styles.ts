@@ -689,6 +689,45 @@ ${badgeStyles({ accent: v.accent, muted: v.muted, fontSize: size(11) })}
   }
 }
 
+/* A touch screen (a coarse pointer, whatever the width): the rows at least 44px high, the group toggles and the
+   group select 40px and 44px, a row's buttons 36px (the room kept for them with them); over the density (after it,
+   \`:host([density])\` as specific as its rules). */
+@media (pointer: coarse) {
+  :host,
+  :host([density]) {
+    .item,
+    .subgroup-trigger {
+      min-height: 44px;
+    }
+
+    .group-trigger {
+      height: 40px;
+    }
+
+    .group-select {
+      height: 44px;
+    }
+
+    .row-action,
+    .row-menu {
+      width: 36px;
+      height: 36px;
+    }
+
+    .row > :is(.item, .subgroup-trigger) {
+      padding-inline-end: 44px;
+    }
+
+    .row[data-buttons='2'] > :is(.item, .subgroup-trigger) {
+      padding-inline-end: 82px;
+    }
+
+    .row[data-buttons='3'] > :is(.item, .subgroup-trigger) {
+      padding-inline-end: 120px;
+    }
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .row-action,
   .row-menu,

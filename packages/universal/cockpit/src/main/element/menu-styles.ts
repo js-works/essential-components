@@ -43,7 +43,7 @@ function menuStyles(v: MenuStyleValues): string {
   box-shadow: ${v.shadow};
   ${v.fontFamily === undefined ? '' : `font-family: ${v.fontFamily};`}
   outline: none;
-  transition: opacity 120ms, scale 120ms ${v.ease};
+  transition: opacity 120ms, scale 120ms ${v.ease}, translate 200ms ${v.ease};
 
   @starting-style {
     opacity: 0;
@@ -183,6 +183,45 @@ function menuStyles(v: MenuStyleValues): string {
   height: 1px;
   margin: 4px 6px;
   background: ${v.divider};
+}
+
+/* A menu as a bottom sheet (a phone): rounded on top, room for the home indicator, rows for a finger; it slides up. */
+[data-bottom-sheet] > .menu-popup {
+  min-width: 0;
+  padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
+  border: 0;
+  border-radius: 12px 12px 0 0;
+
+  .menu-item {
+    min-height: 44px;
+  }
+
+  @starting-style {
+    opacity: 1;
+    scale: 1;
+    translate: 0 100%;
+  }
+}
+
+/* A submenu's "Back" (in a bottom sheet): the chevron pointing back. */
+.menu-back .menu-icon svg {
+  scale: -1 1;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+
+  &:dir(rtl) {
+    scale: 1;
+  }
+}
+
+/* A touch screen (a coarse pointer, whatever the width): rows for a finger. */
+@media (pointer: coarse) {
+  .menu-item {
+    min-height: 44px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

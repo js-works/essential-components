@@ -1313,11 +1313,20 @@ ${badgeStyles({ accent: v.accent, muted: v.muted, fontSize: `calc(${v.fontSize} 
   overscroll-behavior: none;
 
   /* Less in the topbars and beside the rail (2026-10-08, the user's wish): the app has more room there. A plain value
-     (not the theme's): the theme's contentPadding counts only beside the expanded sidebar and the bottom
-     bar. */
+     (not the theme's): the theme's contentPadding counts only beside the expanded sidebar. */
   .mount[data-layout='topbar'] &,
   .frame[data-rail] & {
     padding: 12px 16px;
+  }
+
+  /* A phone's layout: \`PHONE_PADDING\` all round; in the phone's top bar none on top when the app's header is the
+     bar (it reaches over the sides itself). */
+  .mount:is([data-layout='bottom'], [data-layout='phone-top']) & {
+    padding: 12px;
+  }
+
+  .mount[data-layout='phone-top'] &[data-app-header] {
+    padding-top: 0;
   }
 }
 
@@ -2121,8 +2130,9 @@ ${badgeStyles({ accent: v.accent, muted: v.muted, fontSize: `calc(${v.fontSize} 
 }
 
 /* The bottom bar (nav="bottom", or "auto" when narrow; 2026-10-06): the open app over the whole height, a bar below it
-   in the sidebar's colors (Apps, the three apps used last, the search), above the device's home indicator. */
-.mount[data-layout='bottom'] {
+   in the sidebar's colors (Apps, the three apps used last, the search), above the device's home indicator. The phone's
+   top bar likewise (a bar above the app, or none: the app's header has the ☰). */
+.mount:is([data-layout='bottom'], [data-layout='phone-top']) {
   .frame {
     display: flex;
     flex-direction: column;
@@ -2269,9 +2279,83 @@ ${badgeStyles({ accent: v.accent, muted: v.muted, fontSize: `calc(${v.fontSize} 
   }
 }
 
-/* Its close button, in place of the search (the bottom bar has it). */
+/* Its close button, in place of the search (the bottom bar has it); in the phone's top bar's drawer after the search. */
 .sheet-close {
   margin-left: auto;
+
+  .search-button + & {
+    margin-left: 0;
+  }
+}
+
+/* The phone's top bar's sheet: a drawer from the start (the left), as high as the window, at most 320px. */
+.sheet-dialog[data-side='start'] {
+  .sheet-layer {
+    align-items: stretch;
+  }
+
+  .sheet {
+    width: min(85%, 320px);
+    height: 100%;
+    border-radius: 0;
+    box-shadow: 8px 0 32px rgb(0 0 0 / 28%);
+
+    @starting-style {
+      translate: -100% 0;
+    }
+
+    &:dir(rtl) {
+      @starting-style {
+        translate: 100% 0;
+      }
+    }
+
+    .sidebar {
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+  }
+}
+
+/* The phone's top bar of an app without an app header: ☰, the app's title, the search; the sidebar's colors. */
+.phone-bar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  height: 48px;
+  padding: env(safe-area-inset-top) 8px 0;
+  box-sizing: content-box;
+  border-bottom: 1px solid ${v.divider};
+  background: ${v.sidebar};
+  color: ${v.text};
+  color-scheme: dark;
+  font-family: ${v.fontFamily};
+  -webkit-user-select: none;
+  user-select: none;
+
+  :host([nav-scheme='page']) & {
+    color-scheme: inherit;
+  }
+
+  .search-button {
+    width: 40px;
+    height: 40px;
+    margin: 0;
+  }
+
+  .search-button .icon {
+    font-size: calc(${v.fontSize} * 20 / 14);
+  }
+}
+
+.phone-bar-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: calc(${v.fontSize} * 15 / 14);
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .top-line {
@@ -2805,6 +2889,60 @@ ${badgeStyles({ accent: v.accent, muted: v.muted, fontSize: `calc(${v.fontSize} 
   .select-item,
   .flyout-item {
     min-height: 34px;
+  }
+}
+
+/* A touch screen (a coarse pointer, whatever the width: a tablet in landscape too): the rows at least 44px high, the
+   icon buttons bigger (the room kept for them with them); over the density (after it, \`:host([density])\` as specific
+   as its rules). The topbar's line, the footer, the bottom bar, the user row and the search's options are big enough
+   already. */
+@media (pointer: coarse) {
+  :host,
+  :host([density]) {
+    .item,
+    .menu-item,
+    .select-item,
+    .flyout-item,
+    .pane-tab {
+      min-height: 44px;
+    }
+
+    .group-select,
+    .retry-button {
+      height: 44px;
+    }
+
+    .search-button,
+    .start-page-search-clear {
+      width: 40px;
+      height: 40px;
+    }
+
+    .start-page-card-menu {
+      top: 6px;
+      inset-inline-end: 6px;
+      width: 36px;
+      height: 36px;
+    }
+
+    .start-page-cell[data-menu] .start-page-card {
+      padding-inline-end: 48px;
+    }
+
+    .tab-menu,
+    .panel-item-menu,
+    .menu-item-menu {
+      width: 32px;
+      height: 32px;
+    }
+
+    .top-line .tab[data-menu] {
+      padding-inline-end: 38px;
+    }
+
+    .panel-row[data-menu] .panel-item {
+      padding-inline-end: 44px;
+    }
   }
 }
 
