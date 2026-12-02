@@ -1,5 +1,7 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
 
+import { RecordPage } from '@local/mantine-kit';
+
 import { PersonTable } from '../../features/members/person-table.js';
 import { WebsiteLink } from '../../features/organizations/organization-components.js';
 import { useOrganization } from '../../features/organizations/organization-data.js';
@@ -8,7 +10,6 @@ import { countryName } from '../../shared/lib/countries.js';
 import { useTranslate } from '../../shared/lib/i18n/index.js';
 import { appIcons } from '../../shared/shared.js';
 import { NotFound } from '../../shared/ui/not-found.js';
-import { RecordPage } from '../../shared/ui/record-page.js';
 
 export const Route = createFileRoute('/organizations/$organizationId')({
   staticData: { crumb: (params) => <OrganizationCrumb id={params['organizationId'] ?? ''} /> },

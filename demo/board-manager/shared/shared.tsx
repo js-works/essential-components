@@ -1,4 +1,3 @@
-import { Group, Stack, Text, Title } from '@mantine/core';
 import type { ReactNode } from 'react';
 import { useSyncExternalStore } from 'react';
 import {
@@ -16,49 +15,21 @@ import {
   TbUsers,
 } from 'react-icons/tb';
 
+import type { LocaleFormatter } from '@local/mantine-kit';
 import { MantineScope } from '@local/mantine-kit';
 
-export {
-  appIcons,
-  formatDate,
-  formatDateTime,
-  formatSize,
-  formatTime,
-  PAGE_SIZE_OPTIONS,
-  PageHeader,
-  SCOPE_CLASS,
-  Scope,
-  setSchemeHost,
-  useScheme,
-};
+export { appIcons, formatSize, PAGE_SIZE_OPTIONS, SCOPE_CLASS, Scope, setSchemeHost, useScheme };
 
-// What the pages share: formatting, icons, the page header, and the scope of Mantine (its variables and its color
+// What the pages share: the size of a file, icons, and the scope of Mantine (its variables and its color
 // scheme, the element's or the page's).
 
 // The page sizes of the paged tables (not the agenda and the sections, which show one page).
 const PAGE_SIZE_OPTIONS: readonly number[] = [10, 25, 50];
 
-const locale = () => document.documentElement.lang || 'en-US';
-
-// A local date and time without a time zone (`2026-09-15T10:00`), or a date (`2026-09-15`).
-function formatDateTime(value: string): string {
-  return value === ''
-    ? ''
-    : new Intl.DateTimeFormat(locale(), { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value));
-}
-
-function formatTime(value: Date): string {
-  return new Intl.DateTimeFormat(locale(), { timeStyle: 'short' }).format(value);
-}
-
-function formatDate(value: string): string {
-  return value === '' ? '' : new Intl.DateTimeFormat(locale(), { dateStyle: 'medium' }).format(new Date(value));
-}
-
 const SIZE_UNITS = ['byte', 'kilobyte', 'megabyte', 'gigabyte'] as const;
 
 // A size with the unit that fits (1 kB = 1024 bytes), like the file upload shows it.
-function formatSize(bytes: number): string {
+function formatSize(format: LocaleFormatter, bytes: number): string {
   let value = bytes;
   let unit = 0;
 
@@ -67,12 +38,12 @@ function formatSize(bytes: number): string {
     unit++;
   }
 
-  return new Intl.NumberFormat(locale(), {
+  return format.number(value, {
     style: 'unit',
     unit: SIZE_UNITS[unit] ?? 'byte',
     unitDisplay: 'short',
     maximumFractionDigits: unit === 0 ? 0 : 1,
-  }).format(value);
+  });
 }
 
 // The `<board-manager>` element: its color scheme is the one of its CSS (`color-scheme`, set on it or inherited).
@@ -132,29 +103,6 @@ function Scope({ children }: { children: ReactNode }) {
     <MantineScope className={SCOPE_CLASS} scheme={useScheme()}>
       {children}
     </MantineScope>
-  );
-}
-
-// The title of a page, with a line below it and its actions on the right.
-function PageHeader(
-  { title, subtitle, badges, actions }: {
-    title: ReactNode;
-    subtitle?: ReactNode;
-    badges?: ReactNode;
-    actions?: ReactNode;
-  },
-) {
-  return (
-    <Group justify="space-between" align="flex-start" wrap="wrap" gap="sm">
-      <Stack gap={4}>
-        <Group gap="xs">
-          <Title order={2} size="h3">{title}</Title>
-          {badges}
-        </Group>
-        {subtitle !== undefined && <Text size="sm" c="dimmed">{subtitle}</Text>}
-      </Stack>
-      {actions !== undefined && <Group gap="xs">{actions}</Group>}
-    </Group>
   );
 }
 

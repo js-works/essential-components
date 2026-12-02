@@ -1,33 +1,11 @@
-import { Avatar, Group, Stack, Text, ThemeIcon, Title } from '@mantine/core';
-import type { ReactNode } from 'react';
+import { Avatar, Group, ThemeIcon } from '@mantine/core';
 
 import { AnchorLink } from '@local/mantine-kit';
 
 import type { AccessData, PrincipalRef } from '../../domain/index.js';
 import { appIcons } from './icons.js';
 
-export { PageHeader, PrincipalLabel, principalName, UserAvatar };
-
-// The title of a page, its subtitle, and its actions on the right.
-function PageHeader({ title, subtitle, badges, actions }: {
-  title: ReactNode;
-  subtitle?: ReactNode;
-  badges?: ReactNode;
-  actions?: ReactNode;
-}) {
-  return (
-    <Group justify="space-between" align="flex-start" wrap="wrap" gap="sm" className="user-manager__page-header">
-      <Stack gap={4}>
-        <Group gap="xs">
-          <Title order={2} size="h3">{title}</Title>
-          {badges}
-        </Group>
-        {subtitle !== undefined && <Text size="sm" c="dimmed">{subtitle}</Text>}
-      </Stack>
-      {actions !== undefined && <Group gap="xs">{actions}</Group>}
-    </Group>
-  );
-}
+export { PrincipalLabel, principalName, UserAvatar };
 
 // A user's initials in a circle, in a color from their name.
 function UserAvatar({ name, size = 26 }: { name: string; size?: number }) {

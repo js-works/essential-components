@@ -39,7 +39,6 @@ const en = {
     create: 'Create',
     add: 'Add',
     remove: 'Remove',
-    overview: 'Overview',
     cannotBeUndone: 'This cannot be undone.',
     yes: 'Yes',
     no: 'No',
@@ -63,12 +62,6 @@ const en = {
     minutesDescription: 'What was presented and discussed. Type @ to mention a member.',
     decisionDescription: 'Leave it empty if nothing was decided.',
     memberSearch: 'Search by name or organization',
-  },
-  asyncSelect: {
-    typeToSearch: 'Type to search',
-    loading: 'Loading…',
-    couldNotLoad: 'Could not load',
-    noResults: 'No results',
   },
   // The messages of the schemas and of the fake server (an `AppError` has the key and its values).
   errors: {

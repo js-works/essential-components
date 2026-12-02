@@ -4,7 +4,7 @@ import { createFileRoute, Link } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
 import { useMemo, useState } from 'react';
 
-import { AnchorLink } from '@local/mantine-kit';
+import { AnchorLink, useFormat } from '@local/mantine-kit';
 
 import type { Meeting } from '../domain/index.js';
 import { localDateTime } from '../domain/index.js';
@@ -13,8 +13,8 @@ import { HomeAttention } from '../features/home/home-attention.js';
 import { useMeetingList } from '../features/meetings/meeting-data.js';
 import { usePersonList } from '../features/members/member-data.js';
 import { useOrganizationList } from '../features/organizations/organization-data.js';
-import { useLanguage, useTranslate } from '../shared/lib/i18n/index.js';
-import { appIcons, formatDateTime } from '../shared/shared.js';
+import { useTranslate } from '../shared/lib/i18n/index.js';
+import { appIcons } from '../shared/shared.js';
 
 export const Route = createFileRoute('/')({ component: HomePage });
 
@@ -125,9 +125,7 @@ function MeetingList(
   { title, meetings, empty }: { title: string; meetings: readonly Meeting[]; empty: string },
 ) {
   const boards = useBoardList();
-  const language = useLanguage();
-  const month = new Intl.DateTimeFormat(language, { month: 'short' });
-  const relative = new Intl.RelativeTimeFormat(language, { numeric: 'auto' });
+  const format = useFormat();
   const today = new Date().setHours(0, 0, 0, 0);
 
   return (
@@ -145,7 +143,7 @@ function MeetingList(
           return (
             <Group key={meeting.id} gap="sm" wrap="nowrap">
               <div className="board-manager-home-date">
-                <span className="board-manager-home-date__month">{month.format(date)}</span>
+                <span className="board-manager-home-date__month">{format.dateTime(date, { month: 'short' })}</span>
                 <span className="board-manager-home-date__day">{date.getDate()}</span>
               </div>
               <Stack gap={0} style={{ flex: 1, minWidth: 0 }}>
@@ -153,10 +151,12 @@ function MeetingList(
                   {meeting.title}
                 </AnchorLink>
                 <Text size="xs" c="dimmed" truncate>
-                  {boards.find((board) => board.id === meeting.boardId)?.name} · {formatDateTime(meeting.start)}
+                  {boards.find((board) => board.id === meeting.boardId)?.name} · {format.dateTime(meeting.start)}
                 </Text>
               </Stack>
-              <Badge variant="light" color="gray" radius="sm">{relative.format(days, 'day')}</Badge>
+              <Badge variant="light" color="gray" radius="sm">
+                {format.relativeTime(days, 'day', { numeric: 'auto' })}
+              </Badge>
             </Group>
           );
         })}

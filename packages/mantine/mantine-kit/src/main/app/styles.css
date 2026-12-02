@@ -3,6 +3,20 @@
   display: contents;
 }
 
+/* The header line of a page (`PageHeader`) and of a record's overview: not selectable, like the toolbars of the
+   tables. */
+.mantine-kit__page-header,
+.mantine-kit__panel-header {
+  user-select: none;
+}
+
+/* A record's overview (`RecordPage`): the labels as wide as the longest one, the values in the rest. */
+.mantine-kit__record-fields {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--mantine-spacing-xs) var(--mantine-spacing-lg);
+}
+
 /* Mantine reserves room under the input for the message; the popover is out of the flow, so that would only push the
    next field down. */
 .mantine-InputWrapper-root:has(> .mantine-InputWrapper-error > .mantine-kit__field-error-text) .mantine-Input-wrapper {

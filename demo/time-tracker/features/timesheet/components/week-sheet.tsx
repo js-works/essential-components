@@ -1,5 +1,7 @@
 import { ActionIcon, Table, Text, Tooltip } from '@mantine/core';
 
+import { useFormat } from '@local/mantine-kit';
+
 import type { DaySheet, Employee, TimeData } from '../../../domain/index.js';
 import { addDays, daySheet } from '../../../domain/index.js';
 import { formatDayShort, formatDuration, formatTime } from '../../../shared/lib/format.js';
@@ -33,6 +35,7 @@ function WeekSheet({ sheets, today, onCorrect }: {
   today: string;
   onCorrect?: (date: string) => void;
 }) {
+  const format = useFormat();
   const t = useTranslate();
   const sum = (pick: (sheet: DaySheet) => number) => sheets.reduce((total, sheet) => total + pick(sheet), 0);
   const balance = sheets.some((sheet) => sheet.balance !== null) ? sum((sheet) => sheet.balance ?? 0) : null;
@@ -61,10 +64,10 @@ function WeekSheet({ sheets, today, onCorrect }: {
 
             return (
               <Table.Tr key={sheet.date} data-off={off || undefined} data-today={sheet.date === today || undefined}>
-                <Table.Td>{formatDayShort(sheet.date)}</Table.Td>
-                <Table.Td>{first === undefined ? '' : formatTime(first.start)}</Table.Td>
+                <Table.Td>{formatDayShort(format, sheet.date)}</Table.Td>
+                <Table.Td>{first === undefined ? '' : formatTime(format, first.start)}</Table.Td>
                 <Table.Td>
-                  {last === undefined ? '' : last.end === null ? t('clock.now') : formatTime(last.end)}
+                  {last === undefined ? '' : last.end === null ? t('clock.now') : formatTime(format, last.end)}
                 </Table.Td>
                 <Table.Td ta="end">{sheet.breaks === 0 ? '' : formatDuration(sheet.breaks)}</Table.Td>
                 <Table.Td ta="end">{sheet.worked === 0 && off ? '' : formatDuration(sheet.worked)}</Table.Td>

@@ -1,9 +1,10 @@
 import { Alert, Grid, Group, Paper, Select, Stack, Text, ThemeIcon } from '@mantine/core';
 import { useState } from 'react';
 
+import { PageHeader } from '@local/mantine-kit';
+
 import { checkAccess, scopeLabel } from '../../../domain/index.js';
 import { appIcons } from '../../../shared/ui/icons.js';
-import { PageHeader } from '../../../shared/ui/parts.js';
 import { useAccessData } from '../../iam/index.js';
 import { ReasonText } from '../components/effective-permissions.js';
 import { ScopePicker } from '../components/scope-picker.js';

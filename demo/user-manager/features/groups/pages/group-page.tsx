@@ -1,10 +1,9 @@
 import { Badge, Button, Stack, Tabs, Text } from '@mantine/core';
 import { useNavigate, useParams } from '@tanstack/react-router';
 
-import { AnchorLink } from '@local/mantine-kit';
+import { AnchorLink, PageHeader } from '@local/mantine-kit';
 
 import { appIcons } from '../../../shared/ui/icons.js';
-import { PageHeader } from '../../../shared/ui/parts.js';
 import { GrantTable } from '../../access/index.js';
 import { useAccessData } from '../../iam/index.js';
 import { MemberTable } from '../components/member-table.js';

@@ -1,11 +1,12 @@
 import { Text } from '@mantine/core';
 
+import { useFormat } from '@local/mantine-kit';
 import type { TableActions, TableColumns } from '@local/mantine-kit/table';
 import { DataTable, multiRowAction } from '@local/mantine-kit/table';
 
 import type { Correction, Employee, TimeData } from '../../../domain/index.js';
 import { minutesOf } from '../../../domain/index.js';
-import { formatDate, formatDuration, formatStamp, formatTime } from '../../../shared/lib/format.js';
+import { formatDuration, formatTime } from '../../../shared/lib/format.js';
 import { useTranslate } from '../../../shared/lib/i18n/index.js';
 import { appIcons } from '../../../shared/ui/icons.js';
 import { EmployeeLabel } from '../../../shared/ui/parts.js';
@@ -17,6 +18,7 @@ export { CorrectionTable };
 type CorrectionRow = Correction & { employee: Employee | undefined; employeeName: string; minutes: number };
 
 function useColumns(): TableColumns<CorrectionRow> {
+  const format = useFormat();
   const t = useTranslate();
 
   return [
@@ -27,14 +29,14 @@ function useColumns(): TableColumns<CorrectionRow> {
       sortable: true,
       render: (row) => row.employee === undefined ? row.employeeName : <EmployeeLabel employee={row.employee} />,
     },
-    { key: 'date', header: t('correction.day'), width: 2, sortable: true, render: (row) => formatDate(row.date) },
+    { key: 'date', header: t('correction.day'), width: 2, sortable: true, render: (row) => format.day(row.date) },
     {
       key: 'start',
       header: t('correction.time'),
       width: 2,
       render: (row) => (
         <Text size="sm" className="time-tracker__figures">
-          {`${formatTime(row.start)} – ${formatTime(row.end)} (${formatDuration(row.minutes)})`}
+          {`${formatTime(format, row.start)} – ${formatTime(format, row.end)} (${formatDuration(row.minutes)})`}
         </Text>
       ),
     },
@@ -45,7 +47,7 @@ function useColumns(): TableColumns<CorrectionRow> {
       width: 2,
       sortable: true,
       hideable: true,
-      render: (row) => formatStamp(row.created),
+      render: (row) => format.dateTime(row.created),
     },
   ];
 }

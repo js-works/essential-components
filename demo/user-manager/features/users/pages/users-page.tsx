@@ -1,6 +1,7 @@
 import { Stack } from '@mantine/core';
 
-import { PageHeader } from '../../../shared/ui/parts.js';
+import { PageHeader } from '@local/mantine-kit';
+
 import { UserTable } from '../components/user-table.js';
 
 export { UsersPage };

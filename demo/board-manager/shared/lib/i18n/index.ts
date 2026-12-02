@@ -10,7 +10,7 @@ import { de } from './locales/de.js';
 import { en } from './locales/en.js';
 
 export type { Translate };
-export { i18n, i18nAdapter, translate, translateKey, useLanguage, useTranslate };
+export { i18n, i18nAdapter, translate, translateKey, useTranslate };
 
 // The app's own translations, with i18next (its own instance, not the global one) and react-i18next: English and
 // German, English is the default and the fallback. The texts are in the bundle (`locales/`), so the first render is
@@ -60,11 +60,6 @@ new MutationObserver(() => void i18n.changeLanguage(pageLanguage())).observe(doc
 // package (dialogs, toasts) or in the shadow root of the element, whatever React context is there.
 function useTranslate() {
   return useTranslation('app', { i18n, useSuspense: false }).t;
-}
-
-// The current language (a component that has to render again, or that passes it on, e.g. `OverlaysProvider`).
-function useLanguage(): string {
-  return useTranslation('app', { i18n, useSuspense: false }).i18n.language;
 }
 
 type Translate = ReturnType<typeof useTranslate>;

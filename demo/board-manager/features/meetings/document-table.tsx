@@ -1,4 +1,5 @@
 import { useFindSource } from '@local/data-table/react-query';
+import { useFormat } from '@local/mantine-kit';
 import type { RowSource, TableActions, TableColumns, TableFilters } from '@local/mantine-kit/table';
 import {
   criteriaOf,
@@ -13,7 +14,7 @@ import {
 import type { DocumentCriteria, Meeting, MeetingDocument } from '../../domain/index.js';
 import { DOCUMENT_SORT_KEYS } from '../../domain/index.js';
 import { useTranslate } from '../../shared/lib/i18n/index.js';
-import { appIcons, formatDateTime, formatSize, PAGE_SIZE_OPTIONS } from '../../shared/shared.js';
+import { appIcons, formatSize, PAGE_SIZE_OPTIONS } from '../../shared/shared.js';
 import {
   useDeleteDocumentsFlow,
   useDownloadDocumentFlow,
@@ -38,6 +39,7 @@ function useSource(meeting: Meeting): RowSource<MeetingDocument> {
 
 function useColumns(): TableColumns<MeetingDocument> {
   const t = useTranslate();
+  const format = useFormat();
 
   return [
     { key: 'name', header: t('meetings.documents.columns.document'), width: 3.5, sortable: true },
@@ -48,7 +50,7 @@ function useColumns(): TableColumns<MeetingDocument> {
       width: 1.2,
       sortable: true,
       align: 'end',
-      render: (row) => formatSize(row.size),
+      render: (row) => formatSize(format, row.size),
     },
     { key: 'user', header: t('meetings.documents.columns.user'), width: 2, sortable: true },
     {
@@ -56,7 +58,7 @@ function useColumns(): TableColumns<MeetingDocument> {
       header: t('meetings.documents.columns.uploaded'),
       width: 2,
       sortable: true,
-      render: (row) => formatDateTime(row.uploaded),
+      render: (row) => format.dateTime(row.uploaded),
     },
   ];
 }

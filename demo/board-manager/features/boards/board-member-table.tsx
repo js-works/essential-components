@@ -1,11 +1,12 @@
 import { useFindSource } from '@local/data-table/react-query';
+import { useFormat } from '@local/mantine-kit';
 import type { RowSource, TableActions, TableColumns, TableFilters } from '@local/mantine-kit/table';
 import { criteriaOf, DataTable, dateRangeFilter, useTableActions } from '@local/mantine-kit/table';
 
 import type { Board, BoardMember, BoardMemberCriteria } from '../../domain/index.js';
 import { BOARD_MEMBER_SORT_KEYS } from '../../domain/index.js';
 import { useTranslate } from '../../shared/lib/i18n/index.js';
-import { formatDate, PAGE_SIZE_OPTIONS } from '../../shared/shared.js';
+import { PAGE_SIZE_OPTIONS } from '../../shared/shared.js';
 import { useMemberService } from '../members/member-data.js';
 import { personFilter, roleFilter } from '../members/member-filters.js';
 import { useOrganizationService } from '../organizations/organization-data.js';
@@ -28,6 +29,7 @@ function useSource(board: Board): RowSource<BoardMember> {
 
 function useColumns(): TableColumns<BoardMember> {
   const t = useTranslate();
+  const format = useFormat();
 
   return [
     { key: 'name', header: t('boards.columns.person'), width: 2.5, sortable: true },
@@ -52,7 +54,7 @@ function useColumns(): TableColumns<BoardMember> {
       width: 1.5,
       sortable: true,
       hideable: true,
-      render: (row) => formatDate(row.since),
+      render: (row) => format.day(row.since),
     },
   ];
 }

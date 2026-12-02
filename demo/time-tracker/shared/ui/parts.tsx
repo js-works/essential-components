@@ -1,4 +1,4 @@
-import { Alert, Avatar, Badge, Group, Paper, Stack, Text, Title } from '@mantine/core';
+import { Alert, Avatar, Badge, Group, Paper, Stack, Text } from '@mantine/core';
 import type { LinkProps } from '@tanstack/react-router';
 import { Link } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
@@ -18,7 +18,6 @@ export {
   EmployeeAvatar,
   EmployeeLabel,
   LeadOnly,
-  PageHeader,
   RequestStatusBadge,
   StatCard,
   TodayBadge,
@@ -26,27 +25,6 @@ export {
 
 // The parts of the pages: the header, an employee's avatar and name, the badges of absences, requests and the clock,
 // and the cards of the overview.
-
-// The title of a page, its subtitle, and its actions on the right.
-function PageHeader({ title, subtitle, badges, actions }: {
-  title: ReactNode;
-  subtitle?: ReactNode;
-  badges?: ReactNode;
-  actions?: ReactNode;
-}) {
-  return (
-    <Group justify="space-between" align="flex-start" wrap="wrap" gap="sm" className="time-tracker__page-header">
-      <Stack gap={4}>
-        <Group gap="xs">
-          <Title order={2} size="h3">{title}</Title>
-          {badges}
-        </Group>
-        {subtitle !== undefined && <Text size="sm" c="dimmed">{subtitle}</Text>}
-      </Stack>
-      {actions !== undefined && <Group gap="xs">{actions}</Group>}
-    </Group>
-  );
-}
 
 // An employee's initials in a circle, in a color from their name.
 function EmployeeAvatar({ name, size = 26 }: { name: string; size?: number }) {

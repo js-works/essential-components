@@ -1,6 +1,6 @@
 import { Badge } from '@mantine/core';
 
-import { AnchorLink } from '@local/mantine-kit';
+import { AnchorLink, useFormat } from '@local/mantine-kit';
 import type { TableActions, TableColumn, TableColumns, TableFilters } from '@local/mantine-kit/table';
 import {
   DataTable,
@@ -13,7 +13,6 @@ import {
 
 import type { AccessData, Grant } from '../../../domain/index.js';
 import { scopeLabel } from '../../../domain/index.js';
-import { formatDateTime } from '../../../shared/lib/format.js';
 import { appIcons } from '../../../shared/ui/icons.js';
 import { PrincipalLabel, principalName } from '../../../shared/ui/parts.js';
 import { useAccessData, useTableSource } from '../../iam/index.js';
@@ -52,6 +51,7 @@ function grantRows(data: AccessData, filter: (grant: Grant) => boolean): GrantRo
 }
 
 function useColumns(hide: readonly HiddenColumn[]): TableColumns<GrantRow> {
+  const format = useFormat();
   const data = useAccessData();
 
   return [
@@ -89,7 +89,7 @@ function useColumns(hide: readonly HiddenColumn[]): TableColumns<GrantRow> {
       width: 2,
       sortable: true,
       hideable: true,
-      render: (row) => formatDateTime(row.created),
+      render: (row) => format.dateTime(row.created),
     },
     { key: 'grantedBy', header: 'By', width: 1.2, hideable: true, hidden: true },
   ];

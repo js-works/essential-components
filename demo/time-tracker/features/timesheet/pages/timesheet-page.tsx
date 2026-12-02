@@ -13,13 +13,15 @@ import {
 } from '@mantine/core';
 import { useState } from 'react';
 
+import { PageHeader, useFormat } from '@local/mantine-kit';
+
 import type { Employee, TimeData } from '../../../domain/index.js';
 import { addDays, membersOf, weekStart } from '../../../domain/index.js';
-import { formatDate, formatDateRange, formatStamp, formatTime } from '../../../shared/lib/format.js';
+import { formatDateRange, formatTime } from '../../../shared/lib/format.js';
 import { useTranslate } from '../../../shared/lib/i18n/index.js';
 import { useNow } from '../../../shared/lib/use-now.js';
 import { appIcons } from '../../../shared/ui/icons.js';
-import { PageHeader, RequestStatusBadge } from '../../../shared/ui/parts.js';
+import { RequestStatusBadge } from '../../../shared/ui/parts.js';
 import { useTimeData } from '../../tracker/index.js';
 import { useViewer } from '../../viewer/index.js';
 import { WeekSheet, weekSheets } from '../components/week-sheet.js';
@@ -86,6 +88,7 @@ function WeekNavigator({ monday, today, onChange }: {
   today: string;
   onChange: (monday: string) => void;
 }) {
+  const format = useFormat();
   const t = useTranslate();
 
   return (
@@ -112,7 +115,7 @@ function WeekNavigator({ monday, today, onChange }: {
       >
         {t('sheet.thisWeek')}
       </Button>
-      <Text fw={500}>{formatDateRange(monday, addDays(monday, 6))}</Text>
+      <Text fw={500}>{formatDateRange(format, monday, addDays(monday, 6))}</Text>
     </Group>
   );
 }
@@ -123,6 +126,7 @@ function WeekCorrections({ data, employee, monday }: {
   employee: Employee;
   monday: string;
 }) {
+  const format = useFormat();
   const t = useTranslate();
   const sunday = addDays(monday, 6);
   const corrections = data.corrections.filter((correction) =>
@@ -149,12 +153,12 @@ function WeekCorrections({ data, employee, monday }: {
         <Table.Tbody>
           {corrections.map((correction) => (
             <Table.Tr key={correction.id}>
-              <Table.Td>{formatDate(correction.date)}</Table.Td>
+              <Table.Td>{format.day(correction.date)}</Table.Td>
               <Table.Td className="time-tracker__figures">
-                {`${formatTime(correction.start)} – ${formatTime(correction.end)}`}
+                {`${formatTime(format, correction.start)} – ${formatTime(format, correction.end)}`}
               </Table.Td>
               <Table.Td>{correction.reason}</Table.Td>
-              <Table.Td>{formatStamp(correction.created)}</Table.Td>
+              <Table.Td>{format.dateTime(correction.created)}</Table.Td>
               <Table.Td>
                 <Stack gap={2}>
                   <RequestStatusBadge status={correction.status} />

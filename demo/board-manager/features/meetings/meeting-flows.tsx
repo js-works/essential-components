@@ -1,11 +1,12 @@
 import { useNavigate } from '@tanstack/react-router';
 
+import { useFormat } from '@local/mantine-kit';
+
 import type { Meeting, MeetingSummary } from '../../domain/index.js';
 import type { MeetingFormValues } from '../../shared/forms.js';
 import { MeetingForm } from '../../shared/forms.js';
 import { useCrudFlows } from '../../shared/lib/crud-flows.js';
 import { useFlowKit } from '../../shared/lib/flows.js';
-import { formatDateTime } from '../../shared/shared.js';
 import { useBoardList } from '../boards/board-data.js';
 import { useMembershipList } from '../members/member-data.js';
 import { useMeetingService } from './meeting-data.js';
@@ -52,6 +53,7 @@ function useMeetingFlows({ boardId, personId }: NewMeetingPlace = {}) {
 // closes, then a toast.
 function useCancelMeetingFlow(): (meeting: Meeting) => Promise<boolean> {
   const { dialogs, confirmFlow, t } = useFlowKit();
+  const format = useFormat();
   const service = useMeetingService();
 
   return async (meeting) => {
@@ -70,7 +72,7 @@ function useCancelMeetingFlow(): (meeting: Meeting) => Promise<boolean> {
     return confirmFlow({
       critical: true,
       title: t('meetings.cancel'),
-      content: t('meetings.cancelContent', { title: meeting.title, date: formatDateTime(meeting.start) }),
+      content: t('meetings.cancelContent', { title: meeting.title, date: format.dateTime(meeting.start) }),
       buttons: { confirm: t('meetings.cancel'), cancel: t('meetings.keep') },
       run: () => service.setStatus(meeting.id, 'Cancelled'),
       success: t('meetings.cancelled', { title: meeting.title }),

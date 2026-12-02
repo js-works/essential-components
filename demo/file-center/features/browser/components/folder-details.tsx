@@ -1,9 +1,10 @@
 import { Group, Stack, Table } from '@mantine/core';
 import type { ReactNode } from 'react';
 
+import { useFormat } from '@local/mantine-kit';
+
 import type { Folder } from '../../../domain/index.js';
 import { ancestorsOf, childrenOf } from '../../../domain/index.js';
-import { formatDateTime } from '../../../shared/lib/format.js';
 
 export { FolderDetails };
 
@@ -14,12 +15,13 @@ function FolderDetails({ folder, folders, items, favorite }: {
   items: number;
   favorite?: ReactNode;
 }) {
+  const format = useFormat();
   const rows: readonly (readonly [string, string])[] = [
     ['Folder', ancestorsOf(folders, folder.id).map((ancestor) => ancestor.name).join(' › ')],
     ['Subfolders', String(childrenOf(folders, folder.id).length)],
     ['Items', String(items)],
     ['Owner', folder.owner],
-    ['Created', formatDateTime(folder.created)],
+    ['Created', format.dateTime(folder.created)],
   ];
 
   return (

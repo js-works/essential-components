@@ -1,10 +1,11 @@
 import { Group } from '@mantine/core';
 
+import { useFormat } from '@local/mantine-kit';
 import type { TableActions, TableColumns, TableFilters } from '@local/mantine-kit/table';
 import { DataTable, dateRangeFilter, generalAction, singleRowAction, useTableActions } from '@local/mantine-kit/table';
 
 import type { Employee, EmployeeDocument } from '../../../domain/index.js';
-import { formatSize, formatStamp } from '../../../shared/lib/format.js';
+import { formatSize } from '../../../shared/lib/format.js';
 import { useTranslate } from '../../../shared/lib/i18n/index.js';
 import { appIcons } from '../../../shared/ui/icons.js';
 import { useTableSource } from '../../hr/index.js';
@@ -14,6 +15,7 @@ import { useDownloadDocumentFlow, useRemoveDocumentsFlow, useUploadDocumentsFlow
 export { DocumentTable };
 
 function useColumns(): TableColumns<EmployeeDocument> {
+  const format = useFormat();
   const t = useTranslate();
 
   return [
@@ -42,14 +44,14 @@ function useColumns(): TableColumns<EmployeeDocument> {
       width: 1,
       align: 'end',
       sortable: true,
-      render: (row) => formatSize(row.size),
+      render: (row) => formatSize(format, row.size),
     },
     {
       key: 'uploaded',
       header: t('documents.uploaded'),
       width: 2,
       sortable: true,
-      render: (row) => formatStamp(row.uploaded),
+      render: (row) => format.dateTime(row.uploaded),
     },
   ];
 }

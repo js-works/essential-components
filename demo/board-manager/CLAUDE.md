@@ -51,8 +51,8 @@ the root's `CLAUDE.md` apply.
     the data table's headers stick only inside its own scroll area, and making them stick to the page would break
     its horizontal scrolling. Pages without a table scroll as a whole. Not in drawers (they set their table's height).
   - The app header is not selectable (`user-select: none`, 2026-10-01), its menu included (no portal).
-  - The header line of an overview tab ("Overview" and its buttons) is not selectable either
-    (`.board-manager__panel-header`, 2026-10-01), like the toolbars of the tables.
+  - The record pages' header and their overview's header line ("Overview" and its buttons) are not selectable either,
+    like the toolbars of the tables (the kit's `RecordPage` and `PageHeader`).
   - No frame (2026-10-08, the user's wish; the same in all five apps; one with rounded corners around both lines
     before): only a line between the two lines, in the gray of the tiles' borders (Mantine's `Paper withBorder`:
     gray-3, dark-4 in the dark scheme; not `default-border`, which the theme makes darker).
@@ -150,6 +150,8 @@ the root's `CLAUDE.md` apply.
     an error of `tsc`. The texts are MessageFormat 2 messages (`i18next-mf2`): a plural is
     `.input {$count :number} .match $count one {{…}} * {{…}}` (`t('home.boards', { count })`); `parseInterpolation: false` in
     `CustomTypeOptions`, else i18next's types read MF2's `{{…}}` as their placeholders.
+  - Dates, times and numbers: the kit's `useFormat()` (`format.dateTime(meeting.start)`, `format.day(member.since)`),
+    in the app's language; a file's size `formatSize(format, bytes)` (`shared.tsx`).
   - In a component: `const t = useTranslate();` (`useTranslation('app', { i18n })`: the instance is given, no provider,
     so it also works in the content of the overlays' dialogs and toasts and in the shadow root). Outside React (flows,
     the fake server's errors): `translate('key')`. Rich text: `<Trans i18n={i18n} t={t} …>`.
@@ -275,30 +277,18 @@ the root's `CLAUDE.md` apply.
     look, fading in. The document upload's error (a slot of the upload, rendered in its shadow DOM part) cannot be a
     popover: there the component is plain text, in the badge of `::part(error)` as before.
 - No native date picker. The date and the time of a meeting are two fields side by side (2026-10-10, the user's wish):
-  the date Mantine's `DatePickerInput` (`DD.MM.YYYY`), the time Mantine's `Select` of the quarter hours from 7:00 to
-  20:45 (and the meeting's own time if it is another one), searchable; both popups in the dialog with a fixed position.
+  the date Mantine's `DatePickerInput` (`DD.MM.YYYY`), the time the kit's `ComboField` of the quarter hours from 7:00 to
+  20:45 (and the meeting's own time if it is another one); both popups in the dialog with a fixed position.
   The form joins them into the fake server's `start` (`date` + `T` + `time`) on submit (`useForm` takes a plain Zod
   object, no `transform`). Before, one `DateTimePicker` (`DD.MM.YYYY HH:mm`): its time's list (`timePickerProps`,
   `withDropdown`) lay on its calendar or beside its popup, and the chosen hour and minute were not highlighted until
   BlockNote's copy of Mantine's styles was dropped (see "Mantine").
-- The person of a new member ("Add member" on a board) is an `AsyncSelect` (`async-select.tsx`, 2026-10-02; a
-  `NativeSelect` of all candidates, "Name (Organization)", before): Mantine's own `Select` (`searchable`, `clearable`),
-  only fed asynchronously, so it looks and behaves like a Mantine select (popup, scroll area, keyboard, clear button and
-  chevron). (A `Combobox` of our own came first, the same day: not Mantine enough, the user's wish.)
-  - Loaded while typing, like the data table's autocomplete filter: `load` 250ms after the last key while the list
-    is open, a newer query aborts the older one; no filtering on the client (`filter` returns all: `load` did it).
-    `minQueryLength: 0`, so all candidates show when the list opens; while the input shows the chosen name (the list
-    opened again), `load('')` too.
-  - While loading, Mantine's `Loader` in the field (in place of the chevron). The list without options says "Type to
-    search", "Loading…", "No results" or "Could not load" (`nothingFoundMessage`).
-  - Each option shows the name, with the organization below it (dimmed, `xs`; `renderOption`, with Mantine's
-    `CheckIcon` at the chosen one, which a `renderOption` has to draw itself). Its popup is in the dialog with a fixed
-    position, like the date picker's.
-  - `suggest(query, among, signal)` of the people's repository (`MemberForm` gets it as `suggest`, `LOADING_TIME`): of the candidates (the people who are not
-    members yet), those whose name or organization contains the query, by name; each option shows the organization
-    as its second line (dimmed, `xs`).
-  - It starts empty (the native select had the first person preselected): the person is required, so "OK" without one
-    shows the field's error. Its field (`AsyncSelectField` in `forms.tsx`, `defineField`) gives it the start value once (`defaultValue`) and takes `onChange(id)`.
+- The person of a new member ("Add member" on a board) is the kit's `AutocompleteField`: loaded while typing
+  (`minQueryLength={0}`: all candidates when the list opens), each option with the organization as its second line.
+  `suggest(query, among, signal)` of the people's repository (`MemberForm` gets it as `suggest`, `LOADING_TIME`): of
+  the candidates (the people who are not members yet), those whose name or organization contains the query, by name.
+  It starts empty: the person is required, so "OK" without one shows the field's error.
+- The time of a meeting is the kit's `ComboField` (typing "14" leaves the afternoon).
 
 ## The entries
 
@@ -443,9 +433,8 @@ the root's `CLAUDE.md` apply.
   inline (`['organizations', …]`), the app gives the repository itself (`withChanges` in `board-manager-app.tsx`).
   The flows are `useCrudFlows` (`shared/lib/crud-flows.tsx`: "New", "Edit", "Delete" from a form, the repository's
   methods and the texts' prefix, `organizations.new`, `.created`, …; those texts by `translateKey`, unchecked), the
-  page is `RecordPage` (`shared/ui/record-page.tsx`: the header, "Overview" with the fields, Edit and Delete, and the
-  record's tabs). Both are candidates for `@local/mantine-kit` once the pattern is decided. The feature went from 494 to
-  about 300 lines; the two helpers add 179, which pay off with the next entities.
+  page is the kit's `RecordPage` (the header, "Overview" with the fields, Edit and Delete, and the record's tabs).
+  `useCrudFlows` is a candidate for `@local/mantine-kit` once the pattern is decided.
 - The list (`OrganizationTable`, `routes/organizations/index.tsx`): Organization (a link), City, Country (a select filter of the countries in use; its value the ISO code since 2026-10-16, the name before: the
   repository knows no language),
   Website, Members (the count); "New organization" (then its page), "Open" (default), "Edit", "Delete".

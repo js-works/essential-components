@@ -1,11 +1,12 @@
 import { Badge, Group, Text } from '@mantine/core';
 
+import { useFormat } from '@local/mantine-kit';
 import type { TableActions, TableColumn, TableColumns, TableFilters } from '@local/mantine-kit/table';
 import { DataTable, generalAction, singleRowAction, useTableActions } from '@local/mantine-kit/table';
 
 import type { Employee, SickNote } from '../../../domain/index.js';
 import { certificateRequired, sickDays, todayDate } from '../../../domain/index.js';
-import { formatDateRange, formatStamp } from '../../../shared/lib/format.js';
+import { formatDateRange } from '../../../shared/lib/format.js';
 import type { Translate } from '../../../shared/lib/i18n/index.js';
 import { useTranslate } from '../../../shared/lib/i18n/index.js';
 import { appIcons } from '../../../shared/ui/icons.js';
@@ -42,6 +43,7 @@ function CertificateBadge({ row, t }: { row: SickRow; t: Translate }) {
 }
 
 function useColumns(mine: boolean): TableColumns<SickRow> {
+  const format = useFormat();
   const t = useTranslate();
 
   return [
@@ -61,7 +63,7 @@ function useColumns(mine: boolean): TableColumns<SickRow> {
       sortable: true,
       render: (row) => (
         <Group gap={6} wrap="nowrap">
-          <Text size="sm">{formatDateRange(row.from, row.to)}</Text>
+          <Text size="sm">{formatDateRange(format, row.from, row.to)}</Text>
           {row.current && <Badge size="xs" variant="filled">{t('sick.now')}</Badge>}
         </Group>
       ),
@@ -87,7 +89,7 @@ function useColumns(mine: boolean): TableColumns<SickRow> {
       width: 2,
       sortable: true,
       hideable: true,
-      render: (row) => formatStamp(row.reported),
+      render: (row) => format.dateTime(row.reported),
     },
   ];
 }

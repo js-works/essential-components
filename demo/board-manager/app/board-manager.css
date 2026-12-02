@@ -58,12 +58,6 @@
   gap: 0.25em;
 }
 
-/* The header line of a tab's panel (an overview: its title and buttons): not selectable, like the toolbars of the
-   tables in the other tabs. */
-.board-manager__panel-header {
-  user-select: none;
-}
-
 /* The upload's error badge, in the look of a field's message (`FieldError` of `@local/mantine-kit`). Not nested (`&` is
    an `:is()`, which cannot hold `::part()`). */
 .board-manager .board-manager__upload::part(error) {

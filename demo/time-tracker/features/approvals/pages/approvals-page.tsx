@@ -1,10 +1,12 @@
 import { Badge, Loader, Stack, Tabs } from '@mantine/core';
 import { useState } from 'react';
 
+import { PageHeader } from '@local/mantine-kit';
+
 import { membersOf } from '../../../domain/index.js';
 import { useTranslate } from '../../../shared/lib/i18n/index.js';
 import { appIcons } from '../../../shared/ui/icons.js';
-import { LeadOnly, PageHeader } from '../../../shared/ui/parts.js';
+import { LeadOnly } from '../../../shared/ui/parts.js';
 import { LeaveTable } from '../../leave/index.js';
 import { CorrectionTable } from '../../timesheet/index.js';
 import { useTimeData } from '../../tracker/index.js';

@@ -2,21 +2,13 @@ import { Anchor, Button, Grid, Group, Loader, Menu, Paper, SimpleGrid, Stack, Ta
 import { useParams } from '@tanstack/react-router';
 import { useState } from 'react';
 
-import { AnchorLink } from '@local/mantine-kit';
+import { AnchorLink, PageHeader, useFormat } from '@local/mantine-kit';
 
 import type { Employee, HrData } from '../../../domain/index.js';
 import { progressOf, reportsOf, statusOf, todayDate, yearsBetween } from '../../../domain/index.js';
-import { formatDate } from '../../../shared/lib/format.js';
 import { useTranslate } from '../../../shared/lib/i18n/index.js';
 import { appIcons } from '../../../shared/ui/icons.js';
-import {
-  Detail,
-  EmployeeAvatar,
-  EmployeeLabel,
-  EmployeeStatusBadge,
-  PageHeader,
-  ProgressCell,
-} from '../../../shared/ui/parts.js';
+import { Detail, EmployeeAvatar, EmployeeLabel, EmployeeStatusBadge, ProgressCell } from '../../../shared/ui/parts.js';
 import { useStartChecklistFlow } from '../../checklists/index.js';
 import { departmentName, employeeOf, useHrData } from '../../hr/index.js';
 import { DocumentTable } from '../components/document-table.js';
@@ -139,6 +131,7 @@ function EmployeePage() {
 
 // The person, the job, the team (manager and direct reports), the checklists.
 function EmployeeOverview({ data, employee }: { data: HrData; employee: Employee }) {
+  const format = useFormat();
   const t = useTranslate();
   const today = todayDate();
   const manager = employeeOf(data, employee.managerId);
@@ -162,7 +155,7 @@ function EmployeeOverview({ data, employee }: { data: HrData; employee: Employee
             <Detail label={t('employeeForm.birthDate')}>
               {employee.birthDate === ''
                 ? ''
-                : `${formatDate(employee.birthDate)} (${
+                : `${format.day(employee.birthDate)} (${
                   t('employees.age', { count: yearsBetween(employee.birthDate, today) })
                 })`}
             </Detail>
@@ -192,11 +185,11 @@ function EmployeeOverview({ data, employee }: { data: HrData; employee: Employee
               {`${t(`employmentType.${employee.employmentType}`)}, ${employee.weeklyHours} ${t('common.hoursUnit')}`}
             </Detail>
             <Detail label={t('employeeForm.startDate')}>
-              {formatDate(employee.startDate)}
+              {format.day(employee.startDate)}
               {years !== null && <Text span size="xs" c="dimmed">{` · ${t('employees.years', { count: years })}`}
               </Text>}
             </Detail>
-            {employee.endDate !== null && <Detail label={t('employees.endDate')}>{formatDate(employee.endDate)}
+            {employee.endDate !== null && <Detail label={t('employees.endDate')}>{format.day(employee.endDate)}
             </Detail>}
           </SimpleGrid>
         </Paper>

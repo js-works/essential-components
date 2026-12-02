@@ -3,8 +3,11 @@ import { useState } from 'react';
 import { z } from 'zod';
 
 import { DateField } from '../main/form/dates/index.js';
+import type { AutocompleteOption } from '../main/form/index.js';
 import {
+  AutocompleteField,
   CheckboxField,
+  ComboField,
   NumberField,
   PasswordField,
   SelectField,
@@ -26,6 +29,10 @@ const SCHEMA = z
     password: z.string().min(8),
     confirm: z.string(),
     country: z.enum(['de', 'at', 'ch']),
+    languages: z.array(z.string()).min(1),
+    city: z.string().optional(),
+    mentor: z.string().optional(),
+    team: z.array(z.string()).optional(),
     birthday: z.date().optional(),
     about: z.string().max(200).optional(),
     newsletter: z.boolean().default(false),
@@ -38,6 +45,27 @@ const COUNTRIES = [
   { value: 'at', label: 'Austria' },
   { value: 'ch', label: 'Switzerland' },
 ];
+
+const LANGUAGES = ['English', 'German', 'French', 'Italian', 'Spanish'];
+
+const CITIES = ['Berlin', 'Hamburg', 'Munich', 'Vienna', 'Zurich', 'Geneva', 'Basel', 'Graz'];
+
+const PEOPLE: readonly AutocompleteOption[] = [
+  { value: 'p1', label: 'Anna Schmidt', description: 'Sales' },
+  { value: 'p2', label: 'Ben Keller', description: 'Engineering' },
+  { value: 'p3', label: 'Clara Weber', description: 'Engineering' },
+  { value: 'p4', label: 'David Huber', description: 'Finance' },
+  { value: 'p5', label: 'Eva Brunner', description: 'Sales' },
+];
+
+// A made-up search on a server: the people whose name or department contains the text, after 500ms.
+async function findPeople(query: string, signal: AbortSignal): Promise<readonly AutocompleteOption[]> {
+  await new Promise((resolve) => setTimeout(resolve, 500));
+  signal.throwIfAborted();
+  const text = query.toLowerCase();
+
+  return PEOPLE.filter((person) => `${person.label} ${person.description}`.toLowerCase().includes(text));
+}
 
 // A made-up server: it knows one email, and fails for one name.
 async function signUp(data: z.output<typeof SCHEMA>): Promise<{ taken: boolean }> {
@@ -82,6 +110,10 @@ function FormDemo() {
           <PasswordField bind={field.password} validateOn="change" autoComplete="new-password" />
           <PasswordField bind={field.confirm} autoComplete="new-password" />
           <SelectField bind={field.country} data={COUNTRIES} />
+          <SelectField multiple bind={field.languages} data={LANGUAGES} />
+          <ComboField bind={field.city} data={CITIES} clearable />
+          <AutocompleteField bind={field.mentor} load={findPeople} clearable />
+          <AutocompleteField multiple bind={field.team} load={findPeople} minQueryLength={0} />
           <DateField bind={field.birthday} valueFormat="YYYY-MM-DD" clearable />
           <TextareaField bind={field.about} autosize minRows={2} />
           <SwitchField bind={field.newsletter} />

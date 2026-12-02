@@ -1,5 +1,7 @@
 import { Group, Table, Text, Tooltip } from '@mantine/core';
 
+import { useFormat } from '@local/mantine-kit';
+
 import type { TimeEntry } from '../../../domain/index.js';
 import { minutesOf } from '../../../domain/index.js';
 import { formatDuration, formatTime } from '../../../shared/lib/format.js';
@@ -15,6 +17,7 @@ const share = (minutes: number) => `${((Math.min(LAST, Math.max(FIRST, minutes))
 
 // A day as a bar: the work in the accent, the breaks in the warning color, the open stretch faded; the hours below.
 function DayTimeline({ entries, now }: { entries: readonly TimeEntry[]; now: string }) {
+  const format = useFormat();
   const t = useTranslate();
 
   return (
@@ -27,8 +30,8 @@ function DayTimeline({ entries, now }: { entries: readonly TimeEntry[]; now: str
           return (
             <Tooltip
               key={entry.id}
-              label={`${t(`entry.${entry.kind}`)}: ${formatTime(entry.start)} – ${
-                entry.end === null ? t('clock.now') : formatTime(entry.end)
+              label={`${t(`entry.${entry.kind}`)}: ${formatTime(format, entry.start)} – ${
+                entry.end === null ? t('clock.now') : formatTime(format, entry.end)
               }`}
               fz="xs"
             >
@@ -43,7 +46,7 @@ function DayTimeline({ entries, now }: { entries: readonly TimeEntry[]; now: str
       </div>
       <Group justify="space-between" mt={4}>
         {['06:00', '10:00', '14:00', '18:00', '22:00'].map((time) => (
-          <Text key={time} size="xs" c="dimmed" className="time-tracker__figures">{formatTime(time)}</Text>
+          <Text key={time} size="xs" c="dimmed" className="time-tracker__figures">{formatTime(format, time)}</Text>
         ))}
       </Group>
     </div>
@@ -52,6 +55,7 @@ function DayTimeline({ entries, now }: { entries: readonly TimeEntry[]; now: str
 
 // The stretches of a day, one per line: work or break, from, to (or "now"), how long.
 function DayEntries({ entries, now }: { entries: readonly TimeEntry[]; now: string }) {
+  const format = useFormat();
   const t = useTranslate();
 
   if (entries.length === 0) {
@@ -75,8 +79,8 @@ function DayEntries({ entries, now }: { entries: readonly TimeEntry[]; now: stri
               {t(`entry.${entry.kind}`)}
               {entry.source === 'correction' && <Text span size="xs" c="dimmed">{` · ${t('entry.corrected')}`}</Text>}
             </Table.Td>
-            <Table.Td>{formatTime(entry.start)}</Table.Td>
-            <Table.Td>{entry.end === null ? t('clock.now') : formatTime(entry.end)}</Table.Td>
+            <Table.Td>{formatTime(format, entry.start)}</Table.Td>
+            <Table.Td>{entry.end === null ? t('clock.now') : formatTime(format, entry.end)}</Table.Td>
             <Table.Td ta="end">{formatDuration(minutesOf(entry.end ?? now) - minutesOf(entry.start))}</Table.Td>
           </Table.Tr>
         ))}

@@ -1,3 +1,4 @@
+import { useFormat } from '@local/mantine-kit';
 import { useDialogs, useToast } from '@local/mantine-kit/dialogs';
 
 import type { Decision, Employee, LeaveRequest, TimeData } from '../../domain/index.js';
@@ -51,6 +52,7 @@ function useRequestLeaveFlow() {
 
 // "Cancel" of the employee's own requests: a confirmation, then a toast.
 function useCancelLeaveFlow() {
+  const format = useFormat();
   const t = useTranslate();
   const service = useTimeService();
   const dialogs = useDialogs();
@@ -61,7 +63,7 @@ function useCancelLeaveFlow() {
     using scope = dialogs.open();
     const result = await scope.confirm({
       title: t('leave.cancelTitle', { count: requests.length }),
-      content: requests.map((request) => formatDateRange(request.from, request.to)).join('\n'),
+      content: requests.map((request) => formatDateRange(format, request.from, request.to)).join('\n'),
       buttons: { confirm: t('leave.cancelConfirm'), cancel: t('common.keep') },
     });
 
@@ -86,6 +88,7 @@ function useCancelLeaveFlow() {
 
 // One or more pending requests: one dialog, one comment for all.
 function useDecideLeaveFlow() {
+  const format = useFormat();
   const t = useTranslate();
   const service = useTimeService();
   const dialogs = useDialogs();
@@ -95,7 +98,7 @@ function useDecideLeaveFlow() {
 
   return async (requests: readonly LeaveRequest[], decision: Decision, nameOf: (id: string) => string) => {
     const summary = requests
-      .map((request) => `${nameOf(request.employeeId)}: ${formatDateRange(request.from, request.to)}`)
+      .map((request) => `${nameOf(request.employeeId)}: ${formatDateRange(format, request.from, request.to)}`)
       .join('\n');
     const result = await dialogs.form({
       title: t(decision === 'approved' ? 'decision.approveTitle' : 'decision.rejectTitle', {

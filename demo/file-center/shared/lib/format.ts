@@ -1,18 +1,12 @@
-export { countText, formatDateTime, formatSize };
+import type { LocaleFormatter } from '@local/mantine-kit';
 
-const locale = () => document.documentElement.lang || 'en-US';
-
-// A local date and time without a time zone (`2026-09-15T10:00`).
-function formatDateTime(value: string): string {
-  return value === ''
-    ? ''
-    : new Intl.DateTimeFormat(locale(), { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value));
-}
+export { countText, formatSize };
 
 const SIZE_UNITS = ['byte', 'kilobyte', 'megabyte', 'gigabyte'] as const;
 
-// A size with the unit that fits (1 kB = 1024 bytes), like the file upload shows it.
-function formatSize(bytes: number): string {
+// A size with the unit that fits (1 kB = 1024 bytes), like the file upload shows it; in the language of `format` (the
+// kit's `useFormat()`).
+function formatSize(format: LocaleFormatter, bytes: number): string {
   let value = bytes;
   let unit = 0;
 
@@ -21,12 +15,12 @@ function formatSize(bytes: number): string {
     unit++;
   }
 
-  return new Intl.NumberFormat(locale(), {
+  return format.number(value, {
     style: 'unit',
     unit: SIZE_UNITS[unit] ?? 'byte',
     unitDisplay: 'short',
     maximumFractionDigits: unit === 0 ? 0 : 1,
-  }).format(value);
+  });
 }
 
 // What a toast or a dialog is about: the name of a single one (`"Logo.svg"`), else the number (`3 items`).

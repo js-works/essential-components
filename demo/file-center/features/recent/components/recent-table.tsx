@@ -4,7 +4,7 @@ import { useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
 
 import { useFindSource } from '@local/data-table/react-query';
-import { AnchorLink } from '@local/mantine-kit';
+import { AnchorLink, useFormat } from '@local/mantine-kit';
 import type { RowSource, TableActions, TableColumns, TableFilters } from '@local/mantine-kit/table';
 import {
   criteriaOf,
@@ -16,7 +16,7 @@ import {
 
 import type { FileCriteria, Folder, MediaFile } from '../../../domain/index.js';
 import { ancestorsOf, FILE_SORT_KEYS } from '../../../domain/index.js';
-import { formatDateTime, formatSize } from '../../../shared/lib/format.js';
+import { formatSize } from '../../../shared/lib/format.js';
 import { appIcons, kindIcon } from '../../../shared/ui/icons.js';
 import {
   browserKeys,
@@ -55,6 +55,7 @@ function useSource(): RowSource<MediaFile> {
 }
 
 function useColumns(folders: readonly Folder[]): TableColumns<MediaFile> {
+  const format = useFormat();
   const setFavorite = useSetFavoriteFlow();
 
   return [
@@ -95,7 +96,7 @@ function useColumns(folders: readonly Folder[]): TableColumns<MediaFile> {
       sortable: true,
       hideable: true,
       align: 'end',
-      render: (file) => formatSize(file.size),
+      render: (file) => formatSize(format, file.size),
     },
     {
       key: 'modified',
@@ -103,7 +104,7 @@ function useColumns(folders: readonly Folder[]): TableColumns<MediaFile> {
       width: 2.2,
       sortable: true,
       hideable: true,
-      render: (file) => formatDateTime(file.modified),
+      render: (file) => format.dateTime(file.modified),
     },
     {
       key: 'owner',

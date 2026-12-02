@@ -1,6 +1,7 @@
 import { Badge, Loader } from '@mantine/core';
 import { useNavigate } from '@tanstack/react-router';
 
+import { useFormat } from '@local/mantine-kit';
 import type { TableActions, TableColumns, TableFilters } from '@local/mantine-kit/table';
 import { DataTable, useSavedTableFilters, useTableActions } from '@local/mantine-kit/table';
 
@@ -43,6 +44,7 @@ function employeeRows(data: TimeData): EmployeeRow[] {
 }
 
 function useColumns(): TableColumns<EmployeeRow> {
+  const format = useFormat();
   const t = useTranslate();
 
   return [
@@ -81,7 +83,7 @@ function useColumns(): TableColumns<EmployeeRow> {
       align: 'end',
       sortable: true,
       hideable: true,
-      render: (row) => formatDays(row.remaining),
+      render: (row) => formatDays(format, row.remaining),
     },
     { key: 'email', header: t('employees.email'), width: 3, sortable: true, hideable: true, hidden: true },
     {

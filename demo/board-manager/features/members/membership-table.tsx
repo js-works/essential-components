@@ -1,14 +1,14 @@
 import { useNavigate } from '@tanstack/react-router';
 
 import { useFindSource } from '@local/data-table/react-query';
-import { AnchorLink } from '@local/mantine-kit';
+import { AnchorLink, useFormat } from '@local/mantine-kit';
 import type { RowSource, TableActions, TableColumns } from '@local/mantine-kit/table';
 import { DataTable, useTableActions } from '@local/mantine-kit/table';
 
 import type { PersonMembership } from '../../domain/index.js';
 import { PERSON_MEMBERSHIP_SORT_KEYS } from '../../domain/index.js';
 import { useTranslate } from '../../shared/lib/i18n/index.js';
-import { formatDate, PAGE_SIZE_OPTIONS } from '../../shared/shared.js';
+import { PAGE_SIZE_OPTIONS } from '../../shared/shared.js';
 import { useMemberService } from './member-data.js';
 
 export { MembershipTable };
@@ -26,6 +26,7 @@ function useSource(personId: string): RowSource<PersonMembership> {
 
 function useColumns(): TableColumns<PersonMembership> {
   const t = useTranslate();
+  const format = useFormat();
 
   return [
     {
@@ -49,7 +50,7 @@ function useColumns(): TableColumns<PersonMembership> {
       header: t('members.columns.since'),
       width: 2,
       sortable: true,
-      render: (row) => formatDate(row.since),
+      render: (row) => format.day(row.since),
     },
   ];
 }

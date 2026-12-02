@@ -15,14 +15,13 @@ import {
 } from '@mantine/core';
 import { Link, useNavigate, useParams } from '@tanstack/react-router';
 
-import { AnchorLink } from '@local/mantine-kit';
+import { AnchorLink, PageHeader, useFormat } from '@local/mantine-kit';
 
 import type { Checklist, ChecklistTask, HrData, TaskOwner } from '../../../domain/index.js';
 import { checklistAnchor, daysBetween, isOverdue, progressOf, TASK_OWNERS, todayDate } from '../../../domain/index.js';
-import { formatDate, formatRelativeDays } from '../../../shared/lib/format.js';
 import { useTranslate } from '../../../shared/lib/i18n/index.js';
 import { appIcons } from '../../../shared/ui/icons.js';
-import { EmployeeAvatar, PageHeader } from '../../../shared/ui/parts.js';
+import { EmployeeAvatar } from '../../../shared/ui/parts.js';
 import { departmentName, employeeOf, useHrData } from '../../hr/index.js';
 import { useAddTaskFlow, useDeleteChecklistsFlow, useRemoveTaskFlow, useSetTaskDoneFlow } from '../checklist-flows.js';
 import { taskTitle } from '../task-title.js';
@@ -32,6 +31,7 @@ export { ChecklistPage };
 // A checklist: whose and how far, then its tasks by who does them (HR, IT, the manager, the employee), each ticked off
 // with a click, in the order they are due; an overdue one says so. Tasks can be added and removed.
 function ChecklistPage() {
+  const format = useFormat();
   const t = useTranslate();
   const { checklistId } = useParams({ from: '/onboarding/$checklistId' });
   const data = useHrData();
@@ -108,7 +108,11 @@ function ChecklistPage() {
               {t(checklist.kind === 'onboarding' ? 'checklists.firstDay' : 'checklists.lastDay')}
             </Text>
             <Text fw={600}>
-              {anchor === null ? '–' : `${formatDate(anchor)} · ${formatRelativeDays(daysBetween(today, anchor))}`}
+              {anchor === null
+                ? '–'
+                : `${format.day(anchor)} · ${
+                  format.relativeTime(daysBetween(today, anchor), 'day', { numeric: 'auto' })
+                }`}
             </Text>
           </Stack>
           <Stack gap={2} align="flex-end">
@@ -184,6 +188,7 @@ function TaskRow({ task, today, onToggle, onRemove }: {
   onToggle: (done: boolean) => void;
   onRemove: () => void;
 }) {
+  const format = useFormat();
   const t = useTranslate();
   const overdue = isOverdue(task, today);
 
@@ -201,7 +206,7 @@ function TaskRow({ task, today, onToggle, onRemove }: {
         className="human-resources__figures"
         style={{ flex: 'none' }}
       >
-        {overdue ? t('checklists.overdueSince', { date: formatDate(task.due) }) : formatDate(task.due)}
+        {overdue ? t('checklists.overdueSince', { date: format.day(task.due) }) : format.day(task.due)}
       </Text>
       <Tooltip label={t('checklists.removeTaskTitle')} openDelay={400} fz="xs">
         <ActionIcon

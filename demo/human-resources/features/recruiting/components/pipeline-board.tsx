@@ -2,11 +2,10 @@ import { ActionIcon, Group, Menu, Stack, Text } from '@mantine/core';
 import type { DragEvent } from 'react';
 import { useState } from 'react';
 
-import { AnchorLink } from '@local/mantine-kit';
+import { AnchorLink, useFormat } from '@local/mantine-kit';
 
 import type { Candidate, HrData, Opening, Stage } from '../../../domain/index.js';
 import { PIPELINE, STAGES } from '../../../domain/index.js';
-import { formatDate } from '../../../shared/lib/format.js';
 import { useTranslate } from '../../../shared/lib/i18n/index.js';
 import { appIcons } from '../../../shared/ui/icons.js';
 import { EmployeeAvatar, Rating } from '../../../shared/ui/parts.js';
@@ -103,6 +102,7 @@ function CandidateCard({ candidate, onMove }: {
   candidate: Candidate;
   onMove: (stage: Stage) => void;
 }) {
+  const format = useFormat();
   const t = useTranslate();
   const editCandidate = useEditCandidateFlow();
   const hired = candidate.stage === 'hired';
@@ -134,7 +134,7 @@ function CandidateCard({ candidate, onMove }: {
             )
             : <Text size="sm" fw={500} truncate>{candidate.name}</Text>}
           <Text size="xs" c="dimmed" truncate>
-            {`${t(`source.${candidate.source}`)} · ${formatDate(candidate.applied)}`}
+            {`${t(`source.${candidate.source}`)} · ${format.day(candidate.applied)}`}
           </Text>
           <Rating value={candidate.rating} />
         </Stack>

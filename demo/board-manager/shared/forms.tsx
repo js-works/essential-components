@@ -5,11 +5,12 @@ import { z } from 'zod';
 
 import type { FileItem, UploadFunction } from '@local/file-upload';
 import {
+  AutocompleteField,
+  ComboField,
   defineField,
   mantineInputProps,
   NativeSelectField,
   NumberField,
-  SelectField,
   TextareaField,
   TextField,
   useForm,
@@ -32,7 +33,6 @@ import { normalizeWebsite, ROLES } from '../domain/index.js';
 import { MinutesEditor } from '../features/meetings/minutes.js';
 import { countryOptions } from './lib/countries.js';
 import { useTranslate } from './lib/i18n/index.js';
-import { AsyncSelect } from './ui/async-select.js';
 
 export type { MeetingFormValues };
 export {
@@ -56,28 +56,15 @@ export {
 // The labels come from the app's i18next (`labels: '<form>'`, `lib/i18n/`; a hook: in a dialog there is no `<form>` of
 // the form's own for a factory), the messages from form-validation's catalogs. Mantine's `error` gets the message, or
 // `true` (red, without a text) for a field that turned invalid while being edited.
-// Selects are native (a Mantine select would open outside the modal dialog), except the person of a new member: an
-// `AsyncSelect` (`async-select.tsx`), its popup in the dialog like the date picker's, and the time of a meeting. The
-// date is Mantine's `DatePickerInput`, no native picker: its popup stays in the dialog (no portal, see the theme), and a
+// Selects are native, except the person of a new member (the kit's `AutocompleteField`: loaded while typing) and the
+// time of a meeting (`ComboField`), their lists in the dialog like the date picker's. The date is Mantine's `DatePickerInput`, no native picker: its popup stays in the dialog (no portal, see the theme), and a
 // fixed position keeps the dialog's scrolling body from clipping it. A field only some dialogs show (the board of a new
 // meeting, the person of a new member) gets a second schema, so it is required only there.
 
 type Save<S extends z.ZodType> = (values: z.output<S>) => Promise<void>;
 
-// The app's own inputs as fields: the person of a new member (loaded while typing) and the minutes (a rich text).
-// Both take their start value once (`defaultValue`): no label is known for a person's id, and the editor keeps its
-// document.
-const AsyncSelectField = defineField<string, Omit<ComponentProps<typeof AsyncSelect>, 'defaultValue' | 'onChange'>>(
-  (f, props) => (
-    <AsyncSelect
-      {...props}
-      {...mantineInputProps(f)}
-      defaultValue={f.value}
-      onChange={f.onChange}
-    />
-  ),
-);
-
+// The app's own input as a field: the minutes (a rich text). It takes its start value once (`defaultValue`): the
+// editor keeps its document.
 const MinutesField = defineField<string, Pick<ComponentProps<typeof MinutesEditor>, 'description' | 'people'>>(
   (f, props) => {
     const { id: _id, name: _name, required: _required, ...input } = mantineInputProps(f);
@@ -226,9 +213,9 @@ function MeetingForm({
         )}
         <TextField autoComplete="off" bind={field.title} />
         {
-          /* The date and the time side by side: Mantine's date picker and a select of the times (searchable: typing
-        "14" leaves the afternoon). Their popups in the dialog (no portal: the dialog is modal), fixed, so its scrolling
-        body does not clip them. */
+          /* The date and the time side by side: Mantine's date picker and a combo of the times (typing "14" leaves the
+        afternoon). Their popups in the dialog (no portal: the dialog is modal), fixed, so its scrolling body does not
+        clip them. */
         }
         <SimpleGrid cols={2} spacing="sm">
           <DatePickerField
@@ -236,12 +223,7 @@ function MeetingForm({
             popoverProps={{ withinPortal: false, floatingStrategy: 'fixed' }}
             bind={field.date}
           />
-          <SelectField
-            data={timeOptions(meeting?.start.slice(11, 16))}
-            searchable
-            comboboxProps={{ withinPortal: false, floatingStrategy: 'fixed' }}
-            bind={field.time}
-          />
+          <ComboField data={timeOptions(meeting?.start.slice(11, 16))} bind={field.time} />
         </SimpleGrid>
         <TextField autoComplete="off" bind={field.location} />
       </Stack>
@@ -534,7 +516,7 @@ function MemberForm({
       <Stack gap="sm">
         {people !== undefined && suggest !== undefined && (
           // Loaded while typing, like the data table's autocomplete filter: all candidates when the list opens.
-          <AsyncSelectField
+          <AutocompleteField
             bind={field.personId}
             minQueryLength={0}
             placeholder={t('forms.memberSearch')}

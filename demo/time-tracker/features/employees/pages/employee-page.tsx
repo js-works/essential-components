@@ -3,13 +3,14 @@ import { useParams } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
 import { useState } from 'react';
 
+import { PageHeader, useFormat } from '@local/mantine-kit';
+
 import type { Employee, TimeData } from '../../../domain/index.js';
 import { todayDate, todayStatus, vacationBalance, weekStart } from '../../../domain/index.js';
-import { formatDate } from '../../../shared/lib/format.js';
 import { useTranslate } from '../../../shared/lib/i18n/index.js';
 import { useNow } from '../../../shared/lib/use-now.js';
 import { appIcons } from '../../../shared/ui/icons.js';
-import { EmployeeAvatar, LeadOnly, PageHeader, TodayBadge } from '../../../shared/ui/parts.js';
+import { EmployeeAvatar, LeadOnly, TodayBadge } from '../../../shared/ui/parts.js';
 import { AbsenceLegend, MonthCalendar } from '../../calendar/index.js';
 import { BalanceCards, LeaveTable } from '../../leave/index.js';
 import { SickTable } from '../../sick/index.js';
@@ -117,6 +118,7 @@ function Detail({ label, children }: { label: string; children: ReactNode }) {
 
 // The details, this year's vacation, and two months of absences.
 function EmployeeOverview({ data, employee }: { data: TimeData; employee: Employee }) {
+  const format = useFormat();
   const t = useTranslate();
   const today = todayDate();
   const year = Number(today.slice(0, 4));
@@ -136,7 +138,7 @@ function EmployeeOverview({ data, employee }: { data: TimeData; employee: Employ
               <Detail label={t('employeeForm.vacationDays')}>
                 {`${employee.vacationDays} ${t('employees.daysUnit')}`}
               </Detail>
-              <Detail label={t('employeeForm.startDate')}>{formatDate(employee.startDate)}</Detail>
+              <Detail label={t('employeeForm.startDate')}>{format.day(employee.startDate)}</Detail>
             </SimpleGrid>
           </Paper>
         </Grid.Col>

@@ -22,7 +22,7 @@ function readValue(arg: unknown): unknown {
 }
 
 function coerce(info: FieldInfo, raw: unknown): unknown {
-  if (raw === null || raw === '') return undefined;
+  if (raw === null || raw === '' || (Array.isArray(raw) && raw.length === 0)) return undefined;
   if (info.kind === 'number' && typeof raw === 'string') {
     const s = raw.trim();
     if (s === '') return undefined;

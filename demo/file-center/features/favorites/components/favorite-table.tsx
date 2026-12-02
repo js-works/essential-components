@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 
 import { useFindSource } from '@local/data-table/react-query';
-import { AnchorLink } from '@local/mantine-kit';
+import { AnchorLink, useFormat } from '@local/mantine-kit';
 import { useToast } from '@local/mantine-kit/dialogs';
 import type { RowSource, TableActions, TableColumns, TableFilters } from '@local/mantine-kit/table';
 import {
@@ -16,7 +16,7 @@ import {
 
 import type { Folder } from '../../../domain/index.js';
 import { ancestorsOf, FILE_SORT_KEYS } from '../../../domain/index.js';
-import { countText, formatDateTime, formatSize } from '../../../shared/lib/format.js';
+import { countText, formatSize } from '../../../shared/lib/format.js';
 import { appIcons } from '../../../shared/ui/icons.js';
 import type { EntryCriteria, EntryRow } from '../../browser/index.js';
 import {
@@ -45,6 +45,7 @@ function useSource(): RowSource<EntryRow> {
 }
 
 function useColumns(folders: readonly Folder[]): TableColumns<EntryRow> {
+  const format = useFormat();
   const setFavorite = useSetFavoriteFlow();
 
   return [
@@ -81,7 +82,7 @@ function useColumns(folders: readonly Folder[]): TableColumns<EntryRow> {
       hideable: true,
       align: 'end',
       render: (row) =>
-        row.entry === 'folder' ? (row.size === 1 ? '1 item' : `${row.size} items`) : formatSize(row.size),
+        row.entry === 'folder' ? (row.size === 1 ? '1 item' : `${row.size} items`) : formatSize(format, row.size),
     },
     {
       key: 'modified',
@@ -89,7 +90,7 @@ function useColumns(folders: readonly Folder[]): TableColumns<EntryRow> {
       width: 2.2,
       sortable: true,
       hideable: true,
-      render: (row) => formatDateTime(row.modified),
+      render: (row) => format.dateTime(row.modified),
     },
     {
       key: 'owner',

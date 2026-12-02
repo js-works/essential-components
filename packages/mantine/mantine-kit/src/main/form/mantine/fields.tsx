@@ -3,26 +3,16 @@ import type {
   NativeSelectProps,
   NumberInputProps,
   PasswordInputProps,
-  SelectProps,
   SwitchProps,
   TextareaProps,
   TextInputProps,
 } from '@mantine/core';
-import { Checkbox, NativeSelect, NumberInput, PasswordInput, Select, Switch, Textarea, TextInput } from '@mantine/core';
+import { Checkbox, NativeSelect, NumberInput, PasswordInput, Switch, Textarea, TextInput } from '@mantine/core';
 
 import { defineField } from '../../core/form-engine/define-field.js';
 import { type ControlledProps, mantineInputProps } from './input-props.js';
 
-export {
-  CheckboxField,
-  NativeSelectField,
-  NumberField,
-  PasswordField,
-  SelectField,
-  SwitchField,
-  TextareaField,
-  TextField,
-};
+export { CheckboxField, NativeSelectField, NumberField, PasswordField, SwitchField, TextareaField, TextField };
 
 // The ready field components of Mantine's inputs: `<TextField bind={form.field.name} />`, with every other prop of the
 // Mantine input (`placeholder`, `description`, …). The label, the required mark and the error from the form, the
@@ -56,16 +46,6 @@ const NumberField = defineField<number, Omit<NumberInputProps, ControlledProps>>
     onChange={f.onChange}
     min={f.min}
     max={f.max}
-  />
-));
-
-// A string field or an enum's (`data`: the options).
-const SelectField = defineField<string, Omit<SelectProps, ControlledProps>>((f, props) => (
-  <Select
-    {...props}
-    {...mantineInputProps(f)}
-    value={f.value ?? null}
-    onChange={(value) => f.onChange(value)}
   />
 ));
 

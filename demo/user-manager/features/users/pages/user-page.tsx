@@ -1,12 +1,11 @@
 import { Badge, Button, Group, Paper, SimpleGrid, Stack, Tabs, Text } from '@mantine/core';
 import { Link, useNavigate, useParams } from '@tanstack/react-router';
 
-import { AnchorLink } from '@local/mantine-kit';
+import { AnchorLink, PageHeader, useFormat } from '@local/mantine-kit';
 
 import { effectivePermissions, groupsOf } from '../../../domain/index.js';
-import { formatDateTime } from '../../../shared/lib/format.js';
 import { appIcons } from '../../../shared/ui/icons.js';
-import { PageHeader, UserAvatar } from '../../../shared/ui/parts.js';
+import { UserAvatar } from '../../../shared/ui/parts.js';
 import { EffectivePermissions, GrantTable } from '../../access/index.js';
 import { useAccessData } from '../../iam/index.js';
 import { useDeleteUsersFlow, useEditUserFlow, useSetUsersActiveFlow } from '../user-flows.js';
@@ -16,6 +15,7 @@ export { UserPage };
 // One user: their data and groups, the access granted to them (directly), and everything they may do (effective,
 // with the reasons).
 function UserPage() {
+  const format = useFormat();
   const { userId } = useParams({ from: '/users/$userId' });
   const data = useAccessData();
   const editUser = useEditUserFlow();
@@ -96,7 +96,7 @@ function UserPage() {
                   ['Email', user.email],
                   ['Title', user.title],
                   ['Department', user.department],
-                  ['Created', formatDateTime(user.created)],
+                  ['Created', format.dateTime(user.created)],
                 ].map(([label, value]) => (
                   <Group key={label} gap="xs" wrap="nowrap">
                     <Text size="sm" c="dimmed" w={96}>{label}</Text>

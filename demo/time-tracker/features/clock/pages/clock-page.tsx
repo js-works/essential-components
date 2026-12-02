@@ -1,13 +1,12 @@
 import { Grid, Group, Loader, Paper, Stack, Text, Title } from '@mantine/core';
 
-import { AnchorLink } from '@local/mantine-kit';
+import { AnchorLink, PageHeader } from '@local/mantine-kit';
 
 import type { Employee, TimeData } from '../../../domain/index.js';
 import { addDays, daySheet, weekStart } from '../../../domain/index.js';
 import { formatDuration } from '../../../shared/lib/format.js';
 import { useTranslate } from '../../../shared/lib/i18n/index.js';
 import { useNow } from '../../../shared/lib/use-now.js';
-import { PageHeader } from '../../../shared/ui/parts.js';
 import { useTimeData } from '../../tracker/index.js';
 import { useViewer } from '../../viewer/index.js';
 import { ClockCard } from '../components/clock-card.js';

@@ -1,13 +1,14 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
 
+import { RecordPage, useFormat } from '@local/mantine-kit';
+
 import { useBoard } from '../../features/boards/board-data.js';
 import { useBoardFlows } from '../../features/boards/board-flows.js';
 import { BoardMemberTable } from '../../features/boards/board-member-table.js';
 import { MeetingTable } from '../../features/meetings/meeting-table.js';
 import { useTranslate } from '../../shared/lib/i18n/index.js';
-import { appIcons, formatDateTime } from '../../shared/shared.js';
+import { appIcons } from '../../shared/shared.js';
 import { NotFound } from '../../shared/ui/not-found.js';
-import { RecordPage } from '../../shared/ui/record-page.js';
 
 export const Route = createFileRoute('/boards/$boardId')({
   staticData: { crumb: (params) => <BoardCrumb id={params['boardId'] ?? ''} /> },
@@ -23,6 +24,7 @@ function BoardCrumb({ id }: { id: string }) {
 // One board: its base information ("Overview"), its meetings and its members.
 function BoardPage() {
   const t = useTranslate();
+  const format = useFormat();
   const navigate = useNavigate();
   const { boardId } = Route.useParams();
   const { board, isPending } = useBoard(boardId);
@@ -41,7 +43,7 @@ function BoardPage() {
         [t('boards.columns.chair'), record.chair],
         [t('boards.columns.members'), String(record.members)],
         [t('boards.columns.meetings'), String(record.meetings)],
-        [t('boards.columns.nextMeeting'), record.nextMeeting === '' ? '' : formatDateTime(record.nextMeeting)],
+        [t('boards.columns.nextMeeting'), format.dateTime(record.nextMeeting)],
       ]}
       onEdit={flows.edit}
       onDelete={async (record) => {

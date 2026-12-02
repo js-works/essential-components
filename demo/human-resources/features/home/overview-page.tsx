@@ -1,7 +1,7 @@
 import { Grid, Group, Loader, Paper, Progress, SimpleGrid, Stack, Text, ThemeIcon, Title } from '@mantine/core';
 import type { ReactElement } from 'react';
 
-import { AnchorLink } from '@local/mantine-kit';
+import { AnchorLink, PageHeader, useFormat } from '@local/mantine-kit';
 
 import type { HrData, UpcomingEvent } from '../../domain/index.js';
 import {
@@ -15,10 +15,10 @@ import {
   todayDate,
   upcomingEvents,
 } from '../../domain/index.js';
-import { formatDayMonth, formatRelativeDays } from '../../shared/lib/format.js';
+import { formatDayMonth } from '../../shared/lib/format.js';
 import { useTranslate } from '../../shared/lib/i18n/index.js';
 import { appIcons } from '../../shared/ui/icons.js';
-import { EmployeeLabel, PageHeader, StatCard } from '../../shared/ui/parts.js';
+import { EmployeeLabel, StatCard } from '../../shared/ui/parts.js';
 import { taskTitle } from '../checklists/index.js';
 import { headcount } from '../departments/index.js';
 import { employeeOf, useHrData } from '../hr/index.js';
@@ -160,6 +160,7 @@ const EVENT_ICONS: Readonly<Record<UpcomingEvent['kind'], ReactElement>> = {
 
 // Birthdays, work anniversaries, first and last days of the next weeks.
 function ComingUp({ data }: { data: HrData }) {
+  const format = useFormat();
   const t = useTranslate();
   const today = todayDate();
   const events = upcomingEvents(data.employees, today, AHEAD).slice(0, 8);
@@ -185,8 +186,10 @@ function ComingUp({ data }: { data: HrData }) {
                   </Stack>
                 </Group>
                 <Stack gap={0} align="flex-end" style={{ flex: 'none' }}>
-                  <Text size="sm">{formatDayMonth(event.date)}</Text>
-                  <Text size="xs" c="dimmed">{formatRelativeDays(daysBetween(today, event.date))}</Text>
+                  <Text size="sm">{formatDayMonth(format, event.date)}</Text>
+                  <Text size="xs" c="dimmed">
+                    {format.relativeTime(daysBetween(today, event.date), 'day', { numeric: 'auto' })}
+                  </Text>
                 </Stack>
               </Group>
             ))}
@@ -231,6 +234,7 @@ function Pipeline({ data }: { data: HrData }) {
 
 // The open tasks of the checklists, the overdue and the next due first.
 function NextTasks({ data }: { data: HrData }) {
+  const format = useFormat();
   const t = useTranslate();
   const today = todayDate();
   const tasks = data.checklists
@@ -265,7 +269,7 @@ function NextTasks({ data }: { data: HrData }) {
                     </Text>
                   </Stack>
                   <Text size="xs" c={overdue ? 'var(--mantine-color-error)' : 'dimmed'} style={{ flex: 'none' }}>
-                    {formatRelativeDays(daysBetween(today, task.due))}
+                    {format.relativeTime(daysBetween(today, task.due), 'day', { numeric: 'auto' })}
                   </Text>
                 </Group>
               );

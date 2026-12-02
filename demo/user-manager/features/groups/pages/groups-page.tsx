@@ -1,6 +1,7 @@
 import { Stack } from '@mantine/core';
 
-import { PageHeader } from '../../../shared/ui/parts.js';
+import { PageHeader } from '@local/mantine-kit';
+
 import { GroupTable } from '../components/group-table.js';
 
 export { GroupsPage };

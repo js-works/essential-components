@@ -2,7 +2,7 @@ import { Badge, Button, Group, Paper, Stack, Text, Title } from '@mantine/core';
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import { Fragment, useMemo } from 'react';
 
-import { AnchorLink } from '@local/mantine-kit';
+import { AnchorLink, RecordPage, useFormat } from '@local/mantine-kit';
 
 import type { MeetingSummary } from '../../domain/index.js';
 import { agendaNumbers } from '../../domain/index.js';
@@ -14,9 +14,8 @@ import { useAgenda, useBoardMembers, useMeeting } from '../../features/meetings/
 import { useApproveMinutesFlow, useMarkHeldFlow, useMeetingFlows } from '../../features/meetings/meeting-flows.js';
 import { MinutesText } from '../../features/meetings/minutes.js';
 import { useTranslate } from '../../shared/lib/i18n/index.js';
-import { appIcons, formatDateTime, formatTime } from '../../shared/shared.js';
+import { appIcons } from '../../shared/shared.js';
 import { NotFound } from '../../shared/ui/not-found.js';
-import { RecordPage } from '../../shared/ui/record-page.js';
 
 export const Route = createFileRoute('/meetings/$meetingId')({
   staticData: { crumb: (params) => <MeetingCrumb id={params['meetingId'] ?? ''} /> },
@@ -33,6 +32,7 @@ function MeetingCrumb({ id }: { id: string }) {
 // (with the minutes per item), the minutes as one document, and its documents. The subtitle links to its board.
 function MeetingPage() {
   const t = useTranslate();
+  const format = useFormat();
   const navigate = useNavigate();
   const { meetingId } = Route.useParams();
   const { meeting, isPending } = useMeeting(meetingId);
@@ -56,7 +56,7 @@ function MeetingPage() {
       subtitle={(record) => (
         <>
           <AnchorLink to="/boards/$boardId" params={{ boardId: record.boardId }} size="sm">{record.board}</AnchorLink>
-          {` · ${formatDateTime(record.start)} · ${record.location} · ${
+          {` · ${format.dateTime(record.start)} · ${record.location} · ${
             t('meetings.durationMin', { count: duration })
           }`}
         </>
@@ -89,7 +89,7 @@ function MeetingPage() {
         [t('meetings.overview.board'), record.board],
         [
           t('meetings.overview.dateTime'),
-          `${formatDateTime(record.start)} – ${formatTime(end(record))} (${
+          `${format.dateTime(record.start)} – ${format.dateTime(end(record), { timeStyle: 'short' })} (${
             t('meetings.durationMin', { count: duration })
           })`,
         ],
@@ -132,6 +132,7 @@ function MeetingPage() {
 // headings, their items indented, and "Other" for the items without a section.
 function MinutesView({ meeting }: { meeting: MeetingSummary }) {
   const t = useTranslate();
+  const format = useFormat();
   const { entries: agenda } = useAgenda(meeting.id);
   const numbers = useMemo(() => agendaNumbers(agenda), [agenda]);
   const attendees = useBoardMembers(meeting.boardId).map((person) => person.name);
@@ -152,7 +153,7 @@ function MinutesView({ meeting }: { meeting: MeetingSummary }) {
       <Stack gap="md">
         <Stack gap={2}>
           <Title order={3} size="h4">{t('meetings.minutesView.title', { title: meeting.title })}</Title>
-          <Text size="sm" c="dimmed">{meeting.board} · {formatDateTime(meeting.start)} · {meeting.location}</Text>
+          <Text size="sm" c="dimmed">{meeting.board} · {format.dateTime(meeting.start)} · {meeting.location}</Text>
           <Text size="sm" c="dimmed">{t('meetings.minutesView.members', { names: attendees.join(', ') })}</Text>
           <Group>
             <Badge size="sm" variant={meeting.minutesApproved ? 'filled' : 'outline'}>

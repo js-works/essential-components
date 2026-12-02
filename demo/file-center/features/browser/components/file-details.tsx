@@ -1,9 +1,11 @@
 import { Badge, Center, Group, Stack, Table, Text } from '@mantine/core';
 import type { ReactNode } from 'react';
 
+import { useFormat } from '@local/mantine-kit';
+
 import type { FileDetails as Details, Folder, MediaFile } from '../../../domain/index.js';
 import { ancestorsOf } from '../../../domain/index.js';
-import { formatDateTime, formatSize } from '../../../shared/lib/format.js';
+import { formatSize } from '../../../shared/lib/format.js';
 import { kindIcon } from '../../../shared/ui/icons.js';
 
 export { FileDetails };
@@ -27,15 +29,16 @@ function FileDetails({ file, details, folders, favorite }: {
   folders: readonly Folder[];
   favorite?: ReactNode;
 }) {
+  const format = useFormat();
   const hue = hueOf(file.id);
   const rows: readonly (readonly [string, string | undefined])[] = [
     ['Type', `${file.type} (${file.kind})`],
-    ['Size', formatSize(file.size)],
+    ['Size', formatSize(format, file.size)],
     ['Dimensions', details.dimensions],
     ['Duration', details.duration],
     ['Folder', ancestorsOf(folders, file.folderId).map((folder) => folder.name).join(' › ')],
     ['Owner', file.owner],
-    ['Modified', formatDateTime(file.modified)],
+    ['Modified', format.dateTime(file.modified)],
     ['Versions', String(details.versions)],
     ['Downloads', String(details.downloads)],
     ['Checksum', details.checksum],

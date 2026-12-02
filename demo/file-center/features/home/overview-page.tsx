@@ -4,10 +4,10 @@ import type { LinkProps } from '@tanstack/react-router';
 import { Link } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
 
-import { AnchorLink } from '@local/mantine-kit';
+import { AnchorLink, useFormat } from '@local/mantine-kit';
 
 import type { Folder } from '../../domain/index.js';
-import { formatDateTime, formatSize } from '../../shared/lib/format.js';
+import { formatSize } from '../../shared/lib/format.js';
 import { appIcons, kindIcon } from '../../shared/ui/icons.js';
 import type { Overview } from '../browser/index.js';
 import { browserKeys, folderLink, KIND_LABELS, useBrowserService } from '../browser/index.js';
@@ -54,6 +54,7 @@ function OverviewPage() {
 }
 
 function Numbers({ overview }: { overview: Overview }) {
+  const format = useFormat();
   return (
     <SimpleGrid cols={{ base: 1, xs: 2, lg: 4 }} spacing="md">
       <StatCard
@@ -63,7 +64,7 @@ function Numbers({ overview }: { overview: Overview }) {
         to="/files"
         toLabel="Files"
       />
-      <StatCard label="Space used" value={formatSize(overview.size)} detail="by all files" />
+      <StatCard label="Space used" value={formatSize(format, overview.size)} detail="by all files" />
       <StatCard
         label="Storages"
         value={overview.storages}
@@ -118,6 +119,7 @@ function StatCard({ label, value, detail, to, toLabel }: {
 
 // The space of each kind of file, as bars (the largest first), with the number of files.
 function ByKind({ overview }: { overview: Overview }) {
+  const format = useFormat();
   const max = Math.max(1, ...overview.byKind.map((entry) => entry.size));
 
   return (
@@ -134,7 +136,7 @@ function ByKind({ overview }: { overview: Overview }) {
                 <Text size="sm">{KIND_LABELS[entry.kind]}</Text>
               </Group>
               <Text size="sm" c="dimmed" className="file-center__figures">
-                {formatSize(entry.size)} · {entry.files}
+                {formatSize(format, entry.size)} · {entry.files}
               </Text>
             </Group>
             <Progress value={(entry.size / max) * 100} size="sm" aria-hidden />
@@ -147,6 +149,7 @@ function ByKind({ overview }: { overview: Overview }) {
 
 // The space of each storage (a link that opens it), as a share of all files.
 function ByStorage({ overview }: { overview: Overview }) {
+  const format = useFormat();
   return (
     <Paper withBorder p="md" radius="sm" h="100%">
       <Title order={3} size="h5" mb="sm">Storages</Title>
@@ -161,7 +164,7 @@ function ByStorage({ overview }: { overview: Overview }) {
                 </AnchorLink>
               </Group>
               <Text size="sm" c="dimmed" className="file-center__figures">
-                {formatSize(entry.size)} · {entry.files} files
+                {formatSize(format, entry.size)} · {entry.files} files
               </Text>
             </Group>
             <Progress value={overview.size === 0 ? 0 : (entry.size / overview.size) * 100} size="sm" aria-hidden />
@@ -174,6 +177,7 @@ function ByStorage({ overview }: { overview: Overview }) {
 
 // The last modified files: each with its folder (a link that opens it) and when.
 function Recent({ overview, folders }: { overview: Overview; folders: readonly Folder[] }) {
+  const format = useFormat();
   return (
     <Paper withBorder p="md" radius="sm" h="100%">
       <Title order={3} size="h5" mb="sm">Recently modified</Title>
@@ -189,7 +193,7 @@ function Recent({ overview, folders }: { overview: Overview; folders: readonly F
                 </AnchorLink>
               </Stack>
             </Group>
-            <Text size="xs" c="dimmed" style={{ flex: 'none' }}>{formatDateTime(file.modified)}</Text>
+            <Text size="xs" c="dimmed" style={{ flex: 'none' }}>{format.dateTime(file.modified)}</Text>
           </Group>
         ))}
       </Stack>

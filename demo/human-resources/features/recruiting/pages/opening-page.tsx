@@ -2,11 +2,12 @@ import { Button, Group, Loader, Paper, SimpleGrid, Stack, Tabs, Text } from '@ma
 import { useParams } from '@tanstack/react-router';
 import { useState } from 'react';
 
+import { PageHeader, useFormat } from '@local/mantine-kit';
+
 import { daysBetween, isInProcess, todayDate } from '../../../domain/index.js';
-import { formatDate } from '../../../shared/lib/format.js';
 import { useTranslate } from '../../../shared/lib/i18n/index.js';
 import { appIcons } from '../../../shared/ui/icons.js';
-import { Detail, EmployeeLabel, OpeningStatusBadge, PageHeader } from '../../../shared/ui/parts.js';
+import { Detail, EmployeeLabel, OpeningStatusBadge } from '../../../shared/ui/parts.js';
 import { departmentName, employeeOf, useHrData } from '../../hr/index.js';
 import { CandidateTable } from '../components/candidate-table.js';
 import { PipelineBoard } from '../components/pipeline-board.js';
@@ -16,6 +17,7 @@ export { OpeningPage };
 
 // An opening: its facts, then its candidates as a board (Pipeline) or a table (Candidates), and its description.
 function OpeningPage() {
+  const format = useFormat();
   const t = useTranslate();
   const { openingId } = useParams({ from: '/recruiting/$openingId' });
   const data = useHrData();
@@ -71,7 +73,7 @@ function OpeningPage() {
             {manager === undefined ? '' : <EmployeeLabel employee={manager} />}
           </Detail>
           <Detail label={t('openings.opened')}>
-            {`${formatDate(opening.opened)} · ${
+            {`${format.day(opening.opened)} · ${
               t('openings.daysOpen', { count: daysBetween(opening.opened, todayDate()) })
             }`}
           </Detail>

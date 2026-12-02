@@ -1,7 +1,7 @@
 import { Badge, Group, Stack, Text } from '@mantine/core';
 import { useNavigate } from '@tanstack/react-router';
 
-import { AnchorLink } from '@local/mantine-kit';
+import { AnchorLink, useFormat } from '@local/mantine-kit';
 import type { TableActions, TableColumns, TableFilters } from '@local/mantine-kit/table';
 import {
   DataTable,
@@ -13,7 +13,6 @@ import {
 
 import type { AccessData, User } from '../../../domain/index.js';
 import { groupsOf } from '../../../domain/index.js';
-import { formatDateTime } from '../../../shared/lib/format.js';
 import { appIcons } from '../../../shared/ui/icons.js';
 import { UserAvatar } from '../../../shared/ui/parts.js';
 import { useGrantAccessFlow } from '../../access/index.js';
@@ -39,54 +38,58 @@ function userRows(data: AccessData): UserRow[] {
   });
 }
 
-const columns: TableColumns<UserRow> = [
-  {
-    key: 'name',
-    header: 'Name',
-    width: 3,
-    sortable: true,
-    render: (row) => (
-      <Group gap={8} wrap="nowrap">
-        <UserAvatar name={row.name} />
-        <Stack gap={0} style={{ minWidth: 0 }}>
-          <AnchorLink to="/users/$userId" params={{ userId: row.id }} size="sm" truncate>{row.name}</AnchorLink>
-          <Text size="xs" c="dimmed" truncate>{row.title}</Text>
-        </Stack>
-      </Group>
-    ),
-  },
-  { key: 'email', header: 'Email', width: 3, sortable: true, hideable: true },
-  {
-    key: 'department',
-    header: 'Department',
-    width: 2,
-    sortable: true,
-    hideable: true,
-  },
-  {
-    key: 'groups',
-    header: 'Groups',
-    width: 3,
-    hideable: true,
-    render: (row) => <Text size="sm" truncate>{row.groups}</Text>,
-  },
-  {
-    key: 'status',
-    header: 'Status',
-    width: 1.4,
-    sortable: true,
-    render: (row) => <Badge variant="light" color={row.active ? undefined : 'gray'}>{row.status}</Badge>,
-  },
-  {
-    key: 'created',
-    header: 'Created',
-    width: 2,
-    sortable: true,
-    hideable: true,
-    hidden: true,
-    render: (row) => formatDateTime(row.created),
-  },
-];
+function useColumns(): TableColumns<UserRow> {
+  const format = useFormat();
+
+  return [
+    {
+      key: 'name',
+      header: 'Name',
+      width: 3,
+      sortable: true,
+      render: (row) => (
+        <Group gap={8} wrap="nowrap">
+          <UserAvatar name={row.name} />
+          <Stack gap={0} style={{ minWidth: 0 }}>
+            <AnchorLink to="/users/$userId" params={{ userId: row.id }} size="sm" truncate>{row.name}</AnchorLink>
+            <Text size="xs" c="dimmed" truncate>{row.title}</Text>
+          </Stack>
+        </Group>
+      ),
+    },
+    { key: 'email', header: 'Email', width: 3, sortable: true, hideable: true },
+    {
+      key: 'department',
+      header: 'Department',
+      width: 2,
+      sortable: true,
+      hideable: true,
+    },
+    {
+      key: 'groups',
+      header: 'Groups',
+      width: 3,
+      hideable: true,
+      render: (row) => <Text size="sm" truncate>{row.groups}</Text>,
+    },
+    {
+      key: 'status',
+      header: 'Status',
+      width: 1.4,
+      sortable: true,
+      render: (row) => <Badge variant="light" color={row.active ? undefined : 'gray'}>{row.status}</Badge>,
+    },
+    {
+      key: 'created',
+      header: 'Created',
+      width: 2,
+      sortable: true,
+      hideable: true,
+      hidden: true,
+      render: (row) => format.dateTime(row.created),
+    },
+  ];
+}
 
 const filters: TableFilters = { department: departmentFilter, status: userStatusFilter };
 
@@ -116,6 +119,7 @@ function useActions(): TableActions<UserRow> {
 
 function UserTable() {
   const actions = useActions();
+  const columns = useColumns();
   const savedFilters = useSavedTableFilters('users');
   const source = useTableSource<UserRow>('users', userRows, {
     search: ['name', 'email', 'title', 'department', 'groups'],

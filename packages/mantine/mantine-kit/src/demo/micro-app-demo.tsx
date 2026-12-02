@@ -1,4 +1,4 @@
-import { Stack, Table, Text, Title } from '@mantine/core';
+import { Badge, Stack, Table, Text } from '@mantine/core';
 import {
   createMemoryHistory,
   createRootRoute,
@@ -6,17 +6,42 @@ import {
   createRouter,
   Outlet,
   RouterProvider,
+  useNavigate,
 } from '@tanstack/react-router';
 import { useState } from 'react';
 
-import { AnchorLink, MicroAppHeader } from '../main/index.js';
+import { AnchorLink, MicroAppHeader, PageHeader, RecordPage, useFormat } from '../main/index.js';
 
 export { MicroAppDemo };
 
 const PROJECTS = [
-  { id: 'p1', name: 'Website relaunch', lead: 'Helena Brandt' },
-  { id: 'p2', name: 'New ERP', lead: 'Jonas Weber' },
-  { id: 'p3', name: 'Office move', lead: 'Maria Keller' },
+  {
+    id: 'p1',
+    name: 'Website relaunch',
+    lead: 'Helena Brandt',
+    status: 'Running',
+    team: ['Anna', 'Ben'],
+    budget: 0,
+    start: '2026-03-01',
+  },
+  {
+    id: 'p2',
+    name: 'New ERP',
+    lead: 'Jonas Weber',
+    status: 'Planned',
+    team: ['Clara'],
+    budget: 250_000,
+    start: '2027-01-15',
+  },
+  {
+    id: 'p3',
+    name: 'Office move',
+    lead: 'Maria Keller',
+    status: 'Running',
+    team: [],
+    budget: 40_000,
+    start: '2026-11-02',
+  },
 ];
 
 const rootRoute = createRootRoute({
@@ -43,8 +68,11 @@ const overviewRoute = createRoute({
   path: '/',
   component: () => (
     <Stack>
-      <Title order={2}>Overview</Title>
-      <Text>A micro-app with the kit's header: the modules, the breadcrumb, Back and Forward.</Text>
+      <PageHeader title="Overview" subtitle="A page header: the title, a subtitle, badges and actions." />
+      <Text>
+        A micro-app with the kit's header: the modules, the breadcrumb, Back and Forward. A project's page is a
+        `RecordPage`.
+      </Text>
     </Stack>
   ),
 });
@@ -80,9 +108,41 @@ const projectRoute = createRoute({
   staticData: { crumb: (params) => PROJECTS.find((project) => project.id === params['projectId'])?.name },
   component: function ProjectPage() {
     const { projectId } = projectRoute.useParams();
-    const project = PROJECTS.find((candidate) => candidate.id === projectId);
+    const navigate = useNavigate();
+    const format = useFormat();
+    const [note, setNote] = useState('');
 
-    return <Title order={2}>{project?.name ?? 'Not found'}</Title>;
+    return (
+      <Stack>
+        <RecordPage
+          record={PROJECTS.find((candidate) => candidate.id === projectId)}
+          isPending={false}
+          notFound={<Text>No such project.</Text>}
+          title={(project) => project.name}
+          subtitle={(project) => `Led by ${project.lead}`}
+          badges={(project) => <Badge variant="light">{project.status}</Badge>}
+          fields={(project) => [
+            ['Lead', project.lead],
+            ['Status', project.status],
+            ['Start', format.day(project.start)],
+            [
+              'Budget',
+              project.budget === 0
+                ? ''
+                : format.number(project.budget, { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }),
+            ],
+          ]}
+          onEdit={() => setNote('Edit: here the app opens its form.')}
+          onDelete={() => void navigate({ to: '/projects' })}
+          tabs={[{
+            key: 'team',
+            label: 'Team',
+            render: (project) => <Text>{project.team.join(', ') || 'Nobody yet.'}</Text>,
+          }]}
+        />
+        {note !== '' && <Text size="sm" c="dimmed">{note}</Text>}
+      </Stack>
+    );
   },
 });
 

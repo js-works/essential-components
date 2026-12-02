@@ -1,7 +1,7 @@
 import { useNavigate } from '@tanstack/react-router';
 
 import { useFindSource } from '@local/data-table/react-query';
-import { AnchorLink } from '@local/mantine-kit';
+import { AnchorLink, useFormat } from '@local/mantine-kit';
 import type { RowSource, TableActions, TableColumn, TableColumns, TableFilters } from '@local/mantine-kit/table';
 import {
   criteriaOf,
@@ -16,7 +16,7 @@ import {
 import type { MeetingCriteria, MeetingSummary } from '../../domain/index.js';
 import { MEETING_SORT_KEYS } from '../../domain/index.js';
 import { useTranslate } from '../../shared/lib/i18n/index.js';
-import { formatDateTime, PAGE_SIZE_OPTIONS } from '../../shared/shared.js';
+import { PAGE_SIZE_OPTIONS } from '../../shared/shared.js';
 import { useBoardList } from '../boards/board-data.js';
 import { boardFilter } from '../boards/board-filters.js';
 import { MinutesBadge, StatusBadge } from './meeting-components.js';
@@ -46,6 +46,7 @@ type MeetingList = {
 
 function useColumns({ boardId }: MeetingList): TableColumns<MeetingSummary> {
   const t = useTranslate();
+  const format = useFormat();
 
   return [
     {
@@ -53,7 +54,7 @@ function useColumns({ boardId }: MeetingList): TableColumns<MeetingSummary> {
       header: t('meetings.columns.date'),
       width: 2,
       sortable: true,
-      render: (row) => formatDateTime(row.start),
+      render: (row) => format.dateTime(row.start),
     },
     {
       key: 'title',

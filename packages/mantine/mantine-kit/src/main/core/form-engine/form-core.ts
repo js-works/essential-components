@@ -258,9 +258,9 @@ function validate(store: Store): void {
 
 const isValid = (s: Store) => s.errors.size === 0 && !s.rootError;
 
-/** Whether two values of a field are the same: empty ones (undefined, null, '') alike, dates by time, the rest by JSON. */
+/** Whether two values of a field are the same: empty ones (undefined, null, '', []) alike, dates by time, the rest by JSON. */
 function sameValue(a: unknown, b: unknown): boolean {
-  const empty = (v: unknown) => v === undefined || v === null || v === '';
+  const empty = (v: unknown) => v === undefined || v === null || v === '' || (Array.isArray(v) && v.length === 0);
   if (empty(a) && empty(b)) return true;
   if (a instanceof Date && b instanceof Date) return a.getTime() === b.getTime();
   if (typeof a === 'object' && a !== null && typeof b === 'object' && b !== null) {

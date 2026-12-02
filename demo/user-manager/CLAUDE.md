@@ -63,9 +63,10 @@ Started 2026-10-03.
 - TanStack Query, like the File Center: one query for the access data (without the query's signal: TanStack cancels a
   request that uses its signal when its last observer goes, e.g. in React's StrictMode, and a table's read that shares
   it would fail; it is a cheap read); every table's page a query; every change invalidates all (`iamKeys.all`).
-
 ## App
 
+- Dates by the kit's `useFormat()` (`format.dateTime`), in the app's language (English: the app's i18next stays
+  English); a file's size `formatSize(format, bytes)` (`shared/lib/format.ts`).
 - Saved filters (2026-10-11, the user's wish) in Users and Access (`GrantTable` with `name="all"` only), with
   colleagues' shared filters: see "Saved filters in the root's apps" in the root's `CLAUDE.md`
   (`useSavedTableFilters` of `@local/mantine-kit`).

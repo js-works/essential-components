@@ -32,11 +32,11 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   `core/`), so another kit (e.g. one for Ant Design) could share it; if one comes, `core/` moves into a package of its own, and both kits depend
   on it:
   - `form-engine/`: the forms (the state, the user-invalid rule, `defineField`, Zod, the texts; `api/` its types);
-  - `micro-app/`: the provider, the i18next adapter, the package's texts (`texts.ts`, `use-texts.ts`), the icons
+  - `micro-app/`: the provider, the i18next adapter, the formatting (`useFormat`), the package's texts (`texts.ts`, `use-texts.ts`), the icons
     (inline SVGs, Tabler's paths);
   - `table-actions/`: the standard actions of a table.
 - The Mantine and router parts, by area: `app/` (the header with its router crumbs and history, the hash history
-  (`mirrorInHash`), the look, the scope, `AnchorLink`,
+  (`mirrorInHash`), the look, the scope, `AnchorLink`, `PageHeader`, `RecordPage`,
   `styles.css`), `form/` (`useForm`, the Mantine fields, `FieldError`; `dates/` the date field), `table/`, `dialogs/`,
   `upload/`, `themes/`, `rich-text/` (with its own `styles.css`).
 - The entries (`package.json`'s `exports`, each with a `source` condition first, its file in `src/main/`, then its built
@@ -66,15 +66,33 @@ This repository's rules for it (see the root's `CLAUDE.md`):
 
 - `mantineKitResources` (`core/micro-app/texts.ts`): the i18next resources (MessageFormat 2) in English and German, which the app
   spreads into its instance's `resources`: the namespace `mantineKit` (the package's own: `headerHome`, `tableOpen`,
-  `tableEdit`, `tableDelete`; a key starts with the part that uses it), and the tier-1 packages' translations as they
+  `tableEdit`, `tableDelete`, `recordOverview`, `recordEdit`, `recordDelete`, `selectTypeToSearch`, `selectLoading`, `selectCouldNotLoad`, `selectNoResults`; a key
+  starts with the part that uses it), and the tier-1 packages' translations as they
   ship them (`cockpit`, `dataTable`, `fileUpload`, `overlays`) and the form engine's (`formValidation`, this package's
   `locales/*.json`).
 - Read through `useTexts()`: the namespace's fixed `t` of the app's instance, typed by the package's own keys, so an
-  app that types its own resources (i18next's `CustomTypeOptions`) need not list the package's.
+  app that types its own resources (i18next's `CustomTypeOptions`) need not list the package's. Without an i18next
+  instance (no `I18nextProvider`), the English texts.
 - `i18nAdapterOf(i18n)` and `useI18nAdapter()`: the `I18nAdapter` of the tier-1 packages (`frontend/i18n.md`) over an
   i18next instance with MessageFormat 2, one per instance: `exists` then `t`, else `null`; the namespace `null` is the instance's
   `defaultNS`; its `onChange` on `languageChanged` and `loaded`. The hook reads the instance of the nearest
   `I18nextProvider` (`MicroAppProvider`). Used by the header, `DataTable`, `FileUpload` and `useForm`.
+
+## Formatting
+
+- `useFormat()` (`core/micro-app/`, its type `LocaleFormatter`): `Intl`'s formatting in the language of the app's
+  i18next (the provider's; the component renders again on a switch; `en-US` without one), never `<html lang>`. Thin
+  wrappers with `Intl`'s own options, the formatters cached per locale and options, the same object
+  per locale.
+  - `number(value, options?)`, `dateTime(value, options?)` (a `Date`, a timestamp or a string `new Date()` reads; by
+    default `dateStyle: 'medium'`, `timeStyle: 'short'`), `relativeTime(value, unit, options?)`, `locale`.
+  - `day('2026-09-15', options?)`: a day without a time zone, formatted in UTC, so the same day everywhere (`new
+    Date('2026-09-15')` is UTC midnight, the day before west of UTC); by default `dateStyle: 'medium'`. The only
+    shortcut beyond `Intl`.
+  - `''` gives `''` (`dateTime`, `day`): the apps keep empty values as `''`.
+  - Nothing of a domain (a file size, money, durations): the app builds those on `number` and `dateTime`.
+  - Weighed: ready formats (`date`, `size`, …: the kit would decide a matter of taste; the apps' sizes already
+    differed), plain functions with the locale as an argument (every call passes it).
 
 ## The micro-app
 
@@ -107,6 +125,16 @@ This repository's rules for it (see the root's `CLAUDE.md`):
 - `mirrorInHash(router, element, prefix)`, `pathFromHash(prefix)`: a router on a memory history mirrored in the URL's
   hash after a prefix, the browser's Back and Forward in step with it.
 - `AnchorLink`: Mantine's `Anchor` as a TanStack Router link.
+- `PageHeader({ title, subtitle?, badges?, actions? })`: the title of a page (`h2` in the size of `h3`), the subtitle
+  below it (dimmed), the badges after it, the actions at the end of the line; not selectable, like the tables'
+  toolbars.
+- `RecordPage<R>` (`app/record-page.tsx`, its types `app/api/page.ts`): the page of one record: its `PageHeader`
+  (`title`, `subtitle`, `badges`, `actions`, each a function of the record), then tabs: "Overview" first (`fields`:
+  `[label, value]` pairs in two columns, the labels as wide as the longest one, an empty string as "–"; "Edit" and
+  "Delete", `onEdit` and `onDelete` with the record; no frame, its header line like a table's toolbar) and the record's
+  own (`tabs`: `{ key, label, icon?, render(record) }`, mounted only while shown). Nothing while `isPending`;
+  `notFound` when `record` is `undefined`. The app reads the record and gives the flows (what Edit and Delete do, and
+  where to go after a delete).
 
 ## Forms
 
@@ -124,8 +152,8 @@ This repository's rules for it (see the root's `CLAUDE.md`):
     `formErrorMessage`. Weighed: a `defineForm(config)` once per app (one line of boilerplate in every app for what the
     provider has anyway).
 - The fields are field components with `bind`: `<TextField bind={form.field.name} />`. Ready: `TextField`,
-  `TextareaField`, `PasswordField`, `NumberField`, `SelectField`, `NativeSelectField` (the browser's select: no popup
-  to place in a dialog), `CheckboxField`, `SwitchField` (`./form`); `DateField` (a `z.date()`, Mantine's `DateInput`),
+  `TextareaField`, `PasswordField`, `NumberField`, `NativeSelectField` (the browser's select: no popup
+  to place in a dialog), `CheckboxField`, `SwitchField`, the choices `SelectField`, `ComboField`, `AutocompleteField` (`./form`, see below); `DateField` (a `z.date()`, Mantine's `DateInput`),
   `DatePickerField` (a day of a `z.string()`, `YYYY-MM-DD` as Mantine keeps it, its `DatePickerInput`), `TimeField`
   (`HH:mm`, its `TimeInput`) (`./form/dates`, `@mantine/dates` and `dayjs` optional peers); `FileUploadField`
   (`./upload`: the file upload, its value the files not rejected, `{ status, result? }[]`, `undefined` without one; its
@@ -136,6 +164,21 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   - `DateField`: `z.date()`; Mantine gives the day as `YYYY-MM-DD`, read as that day in local time.
   - `SelectField` and `TextField` take an enum's field too (`FormField<T>` is covariant: a field component takes the
     fields whose values it can show; `tsc` keeps a string field off a `NumberField` or a `DateField`).
+- The choices (`select-fields.tsx`, their props `api/select.ts`), three kinds by where the options come from, each of
+  one value (Mantine's `Select`, a string field) or, with `multiple`, of several (its `MultiSelect`, the values as
+  pills, a `z.array()` field); the props a union on `multiple`, so `tsc` keeps an array's field off a single one:
+  - `SelectField`: a closed list (`data`);
+  - `ComboField`: the list (`data`) narrowed by typing (`searchable`), "No results" when nothing matches;
+  - `AutocompleteField`: the options loaded while typing, `load(query, signal)` (`AutocompleteOption`: `value`,
+    `label`, `description`, a second line, dimmed); `load` 250ms after the last key while the list is open, once the
+    text has `minQueryLength` characters (default 1; 0: all options when the list opens); a newer text aborts the older
+    load; `load` filters itself. While the input shows the chosen label (the list opened again), `load('')`. A loader
+    in the field once a load takes 300ms (a fast one never flashes it); the empty list says "Type to search",
+    "Loading…", "No results" or "Could not load" (`select…` texts of the package).
+  - Their lists stay inside the app (no portal) with a fixed position, so a dialog's scrolling body does not clip them
+    (`comboboxProps` of the app on top); Escape with the list open closes only the list, not the dialog.
+  - Two components behind each, chosen by `multiple`; not a `MultiSelectField` and the like (six names for three
+    kinds), and not one field over Mantine's `Combobox` (a look-alike).
 - `defineField<T, P>(render)`: a field component of another input, written once: the render function gets
   `FieldRenderProps<T>` (`value: T | undefined`, `onChange(valueOrEvent)`, `onBlur`, `ref`, `id`, `name`, `label`,
   `required`, `error` only while visible, `invalid`, `aria-invalid`, `min`, `max`, `minLength`, `maxLength`) and its own
@@ -161,7 +204,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   - The validity is mirrored to the native element (`setCustomValidity`), so `:invalid` and `:user-invalid` match.
   - Known edge case: typing into a field, restoring the old value and leaving it: the browser fires no `change`, the
     form counts it as changed and shows the message on blur.
-- Values: an event or a bare value (`readValue`: a checkbox's `checked`); empty (`''`, `null`) is `undefined`; a number
+- Values: an event or a bare value (`readValue`: a checkbox's `checked`); empty (`''`, `null`, `[]`) is `undefined`; a number
   field's text a number (`,` as the decimal point too; an invalid one stays a string, which Zod reports); a date
   field's `YYYY-MM-DD` (or with a time) a local `Date`. `isDirty()` compares with the initial values: empty values are
   alike, dates by time, a value changed and changed back does not count.
@@ -255,12 +298,13 @@ This repository's rules for it (see the root's `CLAUDE.md`):
 
 - Tests (Vitest, jsdom; `src/test/`, `setup.ts` stubs what jsdom lacks: `matchMedia`, `ResizeObserver`, the popover
   API): `form/` (`define-field`: the engine, per-field renders, the user-invalid rule, submit, server errors, reset,
-  the language, the handles' types; `mantine-fields`: the ready fields; `use-form`: the provider's texts and error
-  message, `DialogForm`; `more-fields`: the native select, the day and time fields, `useFieldValue`; `texts`: the locales match the master), `app/` (the header, the look, the scope), `table/`,
+  the language, the handles' types; `mantine-fields`: the ready fields; `select-fields`: the choices (`multiple`, the
+  loads while typing, the props' types); `use-form`: the provider's texts and error
+  message, `DialogForm`; `more-fields`: the native select, the day and time fields, `useFieldValue`; `texts`: the locales match the master), `app/` (the header, the look, the scope, `PageHeader` and `RecordPage`), `core/` (`useFormat`), `table/`,
   `rich-text/`.
 - `src/demo/`: `mantine-kit-demo.tsx` (the demo as a light DOM custom element, exported, not registered), `demo.tsx`
-  (the kit's theme and provider, a tab per area: Micro-app, a small micro-app on a memory router; Forms, a sign-up form
-  of the ready fields; Rich text; Themes, Mantine's components in the chosen colors and size, a live accent), `i18n.ts`
+  (the kit's theme and provider, a tab per area: Micro-app, a small micro-app on a memory router (a `PageHeader` on its start page, a project's page a `RecordPage`, its start and budget by `useFormat()`); Forms, a sign-up form
+  of the ready fields (the choices too: languages, a city, a mentor and a team loaded while typing); Rich text; Themes, Mantine's components in the chosen colors and size, a live accent), `i18n.ts`
   (an i18next instance with `mantineKitResources` and the demo's texts, following `<html lang>`), `main.ts` +
   `index.html` (the standalone page), `demo.css`, `ui/` (the design language, a copy). On the root page: Internals ›
   Components › "Mantine kit".
@@ -271,7 +315,9 @@ This repository's rules for it (see the root's `CLAUDE.md`):
 
 - `DialogForm` in a real overlays dialog: invalid on Confirm, the focus on the first invalid field, a server error as
   the dialog's note (only the parts are tested).
-- A whole object as one field; arrays.
+- A whole object as one field; arrays (other than the choices' `multiple`).
+- `AutocompleteField` with a start value: its label is unknown until the value is among the loaded options (a
+  `resolve(values)` once an app needs it).
 - The form engine's texts through i18next directly (it uses the `I18nAdapter` of the tier-1 packages today).
 - Choosing an option of `SelectField` and typing into `DateField` (not tested: Mantine's dropdowns in jsdom).
 - Rich text: a `language` prop, conversion outside React, fewer locales in the bundle, a `blocks` prop, mentions back

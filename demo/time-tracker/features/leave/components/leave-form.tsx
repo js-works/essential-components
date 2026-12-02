@@ -1,6 +1,7 @@
 import { Alert, Group, Stack, Text } from '@mantine/core';
 import { z } from 'zod';
 
+import { useFormat } from '@local/mantine-kit';
 import { NativeSelectField, TextareaField, useFieldValue, useForm } from '@local/mantine-kit/form';
 import { DatePickerField } from '@local/mantine-kit/form/dates';
 
@@ -34,6 +35,7 @@ function LeaveForm({ balance, holidays, initial, save }: {
   initial: { from: string; to: string };
   save: (values: z.output<typeof leaveSchema>) => Promise<void>;
 }) {
+  const format = useFormat();
   const t = useTranslate();
   const { DialogForm, field } = useForm(leaveSchema, {
     labels: 'leaveForm',
@@ -81,9 +83,9 @@ function LeaveForm({ balance, holidays, initial, save }: {
             p="xs"
           >
             <Text size="sm">
-              {t('leave.workingDays', { count: days, days: formatDays(days) })}
+              {t('leave.workingDays', { count: days, days: formatDays(format, days) })}
               {type === 'vacation'
-                && ` · ${t('leave.leftAfter', { days: formatDays(balance.remaining - days) })}`}
+                && ` · ${t('leave.leftAfter', { days: formatDays(format, balance.remaining - days) })}`}
             </Text>
           </Alert>
         )}

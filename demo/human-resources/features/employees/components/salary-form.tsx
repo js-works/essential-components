@@ -1,6 +1,7 @@
 import { Group, Stack, Text } from '@mantine/core';
 import { z } from 'zod';
 
+import { useFormat } from '@local/mantine-kit';
 import { NumberField, TextareaField, useForm } from '@local/mantine-kit/form';
 import { DatePickerField } from '@local/mantine-kit/form/dates';
 
@@ -26,6 +27,7 @@ function SalaryForm({ current, from, save }: {
   from: string;
   save: (values: z.output<typeof salarySchema>) => Promise<void>;
 }) {
+  const format = useFormat();
   const t = useTranslate();
   const { DialogForm, field } = useForm(salarySchema, {
     labels: 'salaryForm',
@@ -37,7 +39,7 @@ function SalaryForm({ current, from, save }: {
     <DialogForm>
       <Stack gap="sm">
         {current !== undefined && (
-          <Text size="sm" c="dimmed">{t('salary.current', { amount: formatMoney(current.amount) })}</Text>
+          <Text size="sm" c="dimmed">{t('salary.current', { amount: formatMoney(format, current.amount) })}</Text>
         )}
         <Group grow align="flex-start">
           <NumberField

@@ -1,11 +1,11 @@
 import { Group, Text } from '@mantine/core';
 import { Fragment } from 'react';
 
-import { AnchorLink } from '@local/mantine-kit';
+import { AnchorLink, useFormat } from '@local/mantine-kit';
 
 import type { Employee, Team, TimeData } from '../../../domain/index.js';
 import { absenceOn, isWeekend, monthDates } from '../../../domain/index.js';
-import { formatDate, formatWeekday } from '../../../shared/lib/format.js';
+import { formatWeekday } from '../../../shared/lib/format.js';
 import { useTranslate } from '../../../shared/lib/i18n/index.js';
 import { absenceColor, absenceText, EmployeeAvatar } from '../../../shared/ui/parts.js';
 
@@ -21,6 +21,7 @@ function TeamGrid({ data, teams, year, month, today }: {
   month: number;
   today: string;
 }) {
+  const format = useFormat();
   const t = useTranslate();
   const dates = monthDates(year, month);
   const rowsOf = (team: Team): Employee[] =>
@@ -44,9 +45,9 @@ function TeamGrid({ data, teams, year, month, today }: {
             data-weekend={isWeekend(date) || undefined}
             data-today={date === today || undefined}
             role="columnheader"
-            aria-label={formatDate(date)}
+            aria-label={format.day(date)}
           >
-            <span>{formatWeekday(date, 'narrow')}</span>
+            <span>{formatWeekday(format, date, 'narrow')}</span>
             <span>{Number(date.slice(8))}</span>
           </div>
         ))}
@@ -83,7 +84,7 @@ function TeamGrid({ data, teams, year, month, today }: {
                           style={{ color: absenceColor(absence.kind) }}
                           title={`${employee.name}: ${absenceText(t, absence)}${
                             absence.pending ? ` (${t('status.pending')})` : ''
-                          }, ${formatDate(date)}`}
+                          }, ${format.day(date)}`}
                         />
                       )}
                     </div>

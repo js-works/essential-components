@@ -115,8 +115,7 @@
   min-height: 0;
 }
 
-/* The header line of a page and the tabs: not selectable, like the toolbars of the tables. */
-.user-manager__page-header,
+/* The tabs: not selectable, like the toolbars of the tables (the page header is the kit's). */
 .user-manager__tabs {
   user-select: none;
 }

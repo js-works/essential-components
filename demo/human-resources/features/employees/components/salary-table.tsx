@@ -1,11 +1,12 @@
 import { Badge, SimpleGrid, Stack, Text } from '@mantine/core';
 
+import { useFormat } from '@local/mantine-kit';
 import type { TableActions, TableColumns } from '@local/mantine-kit/table';
 import { DataTable, useTableActions } from '@local/mantine-kit/table';
 
 import type { Employee, HrData, SalaryChange } from '../../../domain/index.js';
 import { currentSalary, todayDate } from '../../../domain/index.js';
-import { formatDate, formatMoney, formatNumber } from '../../../shared/lib/format.js';
+import { formatMoney } from '../../../shared/lib/format.js';
 import { useTranslate } from '../../../shared/lib/i18n/index.js';
 import { StatCard } from '../../../shared/ui/parts.js';
 import { useTableSource } from '../../hr/index.js';
@@ -38,6 +39,7 @@ function salaryRows(data: HrData, employeeId: string): SalaryRow[] {
 }
 
 function useColumns(): TableColumns<SalaryRow> {
+  const format = useFormat();
   const t = useTranslate();
 
   return [
@@ -46,7 +48,7 @@ function useColumns(): TableColumns<SalaryRow> {
       header: t('salary.from'),
       width: 1.4,
       sortable: true,
-      render: (row) => formatDate(row.from),
+      render: (row) => format.day(row.from),
     },
     {
       key: 'amount',
@@ -54,7 +56,7 @@ function useColumns(): TableColumns<SalaryRow> {
       width: 1.4,
       align: 'end',
       sortable: true,
-      render: (row) => <span className="human-resources__figures">{formatMoney(row.amount)}</span>,
+      render: (row) => <span className="human-resources__figures">{formatMoney(format, row.amount)}</span>,
     },
     {
       key: 'change',
@@ -67,7 +69,7 @@ function useColumns(): TableColumns<SalaryRow> {
           ? ''
           : (
             <span className="human-resources__figures">
-              {`${row.change > 0 ? '+' : ''}${formatNumber(row.change, 1)} %`}
+              {`${row.change > 0 ? '+' : ''}${format.number(row.change, { maximumFractionDigits: 1 })} %`}
             </span>
           ),
     },
@@ -96,6 +98,7 @@ function useActions(employee: Employee, data: HrData): TableActions<SalaryRow> {
 }
 
 function SalaryTable({ data, employee }: { data: HrData; employee: Employee }) {
+  const format = useFormat();
   const t = useTranslate();
   const columns = useColumns();
   const actions = useActions(employee, data);
@@ -118,22 +121,22 @@ function SalaryTable({ data, employee }: { data: HrData; employee: Employee }) {
       <SimpleGrid cols={{ base: 1, sm: 3 }} spacing="md">
         <StatCard
           label={t('salary.currentLabel')}
-          value={current === undefined ? '–' : formatMoney(current.amount)}
+          value={current === undefined ? '–' : formatMoney(format, current.amount)}
           detail={current === undefined
             ? t('salary.notStarted')
-            : t('salary.since', { date: formatDate(current.from) })}
+            : t('salary.since', { date: format.day(current.from) })}
         />
         <StatCard
           label={t('salary.growthLabel')}
-          value={growth === null ? '–' : `+${formatNumber(growth, 1)} %`}
-          detail={first === undefined ? '' : t('salary.growthDetail', { date: formatDate(first.from) })}
+          value={growth === null ? '–' : `+${format.number(growth, { maximumFractionDigits: 1 })} %`}
+          detail={first === undefined ? '' : t('salary.growthDetail', { date: format.day(first.from) })}
         />
         <StatCard
           label={t('salary.comingLabel')}
-          value={coming.length === 0 ? '–' : formatMoney(coming[0]!.amount)}
+          value={coming.length === 0 ? '–' : formatMoney(format, coming[0]!.amount)}
           detail={coming.length === 0
             ? t('salary.noneComing')
-            : t('salary.since', { date: formatDate(coming[0]!.from) })}
+            : t('salary.since', { date: format.day(coming[0]!.from) })}
         />
       </SimpleGrid>
       <DataTable

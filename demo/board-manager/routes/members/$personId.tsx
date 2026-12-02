@@ -1,7 +1,7 @@
 import { Anchor } from '@mantine/core';
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
 
-import { AnchorLink } from '@local/mantine-kit';
+import { AnchorLink, RecordPage } from '@local/mantine-kit';
 
 import { MeetingTable } from '../../features/meetings/meeting-table.js';
 import { usePerson } from '../../features/members/member-data.js';
@@ -10,7 +10,6 @@ import { MembershipTable } from '../../features/members/membership-table.js';
 import { useTranslate } from '../../shared/lib/i18n/index.js';
 import { appIcons } from '../../shared/shared.js';
 import { NotFound } from '../../shared/ui/not-found.js';
-import { RecordPage } from '../../shared/ui/record-page.js';
 
 export const Route = createFileRoute('/members/$personId')({
   staticData: { crumb: (params) => <MemberCrumb id={params['personId'] ?? ''} /> },

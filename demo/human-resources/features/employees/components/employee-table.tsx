@@ -1,12 +1,12 @@
 import { Loader } from '@mantine/core';
 import { useNavigate } from '@tanstack/react-router';
 
+import { useFormat } from '@local/mantine-kit';
 import type { TableActions, TableColumns, TableFilters } from '@local/mantine-kit/table';
 import { DataTable, dateRangeFilter, useSavedTableFilters, useTableActions } from '@local/mantine-kit/table';
 
 import type { Employee, EmployeeStatus, HrData } from '../../../domain/index.js';
 import { statusOf, todayDate } from '../../../domain/index.js';
-import { formatDate } from '../../../shared/lib/format.js';
 import { useTranslate } from '../../../shared/lib/i18n/index.js';
 import { EmployeeLabel, EmployeeStatusBadge } from '../../../shared/ui/parts.js';
 import { departmentFilter } from '../../departments/index.js';
@@ -37,6 +37,7 @@ function employeeRows(data: HrData): EmployeeRow[] {
 const STATUS_ORDER: Readonly<Record<EmployeeStatus, number>> = { upcoming: 0, active: 1, leaving: 2, former: 3 };
 
 function useColumns(): TableColumns<EmployeeRow> {
+  const format = useFormat();
   const t = useTranslate();
 
   return [
@@ -75,7 +76,7 @@ function useColumns(): TableColumns<EmployeeRow> {
       width: 1.4,
       sortable: true,
       hideable: true,
-      render: (row) => formatDate(row.startDate),
+      render: (row) => format.day(row.startDate),
     },
     { key: 'email', header: t('employees.email'), width: 2.6, sortable: true, hideable: true, hidden: true },
     { key: 'phone', header: t('employees.phone'), width: 2, hideable: true, hidden: true },

@@ -104,8 +104,9 @@ Started 2026-10-06.
   (`CustomTypeOptions`): it is global, and the Board Manager's would clash.
 - The labels of the forms: `<form>.<field>` (`useForm`'s `labels`); the server's refusals and the schemas' own
   messages: `errors.<key>`.
-- Dates, times and numbers with `Intl` in the page's language (`shared/lib/format.ts`); Mantine's dates by its
-  `DatesProvider` (`dayjs/locale/de`).
+- Dates, times and numbers by the kit's `useFormat()` (`format.day`, `format.dateTime`, `format.number`), in the app's
+  language; the app's own formats on it (`shared/lib/format.ts`: `formatDays(format, …)`, `formatTime`, `formatMonth`,
+  `formatDateRange`, …; `formatDuration` needs no language); Mantine's dates by its `DatesProvider` (`dayjs/locale/de`).
 
 ## App
 

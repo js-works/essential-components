@@ -1,13 +1,13 @@
 import { Grid, Group, Loader, Paper, SimpleGrid, Stack, Text, Title } from '@mantine/core';
 
-import { AnchorLink } from '@local/mantine-kit';
+import { AnchorLink, PageHeader, useFormat } from '@local/mantine-kit';
 
 import type { Employee, TimeData } from '../../domain/index.js';
 import { absenceOn, addDays, daySheet, membersOf, vacationBalance, weekStart } from '../../domain/index.js';
 import { formatDateRange, formatDays, formatDuration } from '../../shared/lib/format.js';
 import { useTranslate } from '../../shared/lib/i18n/index.js';
 import { useNow } from '../../shared/lib/use-now.js';
-import { AbsenceBadge, EmployeeLabel, PageHeader, StatCard } from '../../shared/ui/parts.js';
+import { AbsenceBadge, EmployeeLabel, StatCard } from '../../shared/ui/parts.js';
 import { AbsenceLegend, MonthCalendar } from '../calendar/index.js';
 import { ClockCard } from '../clock/index.js';
 import { useTimeData } from '../tracker/index.js';
@@ -65,6 +65,7 @@ function Numbers({ data, self, today, time, isLead }: {
   time: string;
   isLead: boolean;
 }) {
+  const format = useFormat();
   const t = useTranslate();
   const balance = vacationBalance(self, data.leave, Number(today.slice(0, 4)), today, data.holidays);
   const monday = weekStart(today);
@@ -84,15 +85,15 @@ function Numbers({ data, self, today, time, isLead }: {
     <SimpleGrid cols={2} spacing="md" h="100%">
       <StatCard
         label={t('overview.vacationLeft')}
-        value={formatDays(balance.remaining)}
-        detail={t('overview.ofDays', { days: formatDays(balance.allowance) })}
+        value={formatDays(format, balance.remaining)}
+        detail={t('overview.ofDays', { days: formatDays(format, balance.allowance) })}
         to="/leave"
         toLabel={t('nav.leave')}
       />
       <StatCard
         label={t('overview.myRequests')}
         value={ownPending.length}
-        detail={t('overview.pendingDays', { days: formatDays(balance.pending) })}
+        detail={t('overview.pendingDays', { days: formatDays(format, balance.pending) })}
         to="/leave"
         toLabel={t('nav.leave')}
       />
@@ -159,6 +160,7 @@ function OffToday({ data, self, today }: { data: TimeData; self: Employee; today
 
 // The viewer's coming leave (approved or pending), the next first.
 function ComingUp({ data, self, today }: { data: TimeData; self: Employee; today: string }) {
+  const format = useFormat();
   const t = useTranslate();
   const coming = data.leave
     .filter((request) =>
@@ -180,7 +182,7 @@ function ComingUp({ data, self, today }: { data: TimeData; self: Employee; today
           <Stack gap="xs">
             {coming.map((request) => (
               <Group key={request.id} justify="space-between" wrap="nowrap">
-                <Text size="sm">{formatDateRange(request.from, request.to)}</Text>
+                <Text size="sm">{formatDateRange(format, request.from, request.to)}</Text>
                 <AbsenceBadge
                   absence={{ kind: request.type, halfDay: request.halfDay, pending: request.status === 'pending' }}
                 />

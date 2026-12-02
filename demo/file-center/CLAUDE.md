@@ -80,9 +80,10 @@ structure completely (`demo/board-manager/STRUCTURE.md`): a reference for its ph
   After every change: `invalidateQueries(browserKeys.all)`.
   - The table's query runs on TanStack's own signal: it is shared, so the table's signal (aborted e.g. by React's
     StrictMode) only stops waiting for it, it never cancels it.
-
 ## App
 
+- Dates by the kit's `useFormat()` (`format.dateTime`), in the app's language (English: the app's i18next stays
+  English); a file's size `formatSize(format, bytes)` (`shared/lib/format.ts`).
 - Saved filters (2026-10-11, the user's wish) in Files (a folder's list), Recent and Favorites, with colleagues' shared
   filters: see "Saved filters in the root's apps" in the root's `CLAUDE.md` (`useSavedTableFilters` of `@local/mantine-kit`).
 - Modules (2026-10-08, the user's wish, built one by one): Overview, Files, Recent, Favorites, Trash. Done so far:

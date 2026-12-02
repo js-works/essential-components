@@ -67,8 +67,7 @@
   }
 }
 
-/* The header line of a page and the tabs: not selectable, like the toolbars of the tables. */
-.time-tracker__page-header,
+/* The tabs: not selectable, like the toolbars of the tables (the page header is the kit's). */
 .time-tracker__tabs {
   user-select: none;
 }

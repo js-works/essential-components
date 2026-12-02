@@ -1,10 +1,11 @@
 import { Alert, Loader, Stack, Tabs } from '@mantine/core';
 import { useState } from 'react';
 
+import { PageHeader } from '@local/mantine-kit';
+
 import { certificateRequired, membersOf } from '../../../domain/index.js';
 import { useTranslate } from '../../../shared/lib/i18n/index.js';
 import { appIcons } from '../../../shared/ui/icons.js';
-import { PageHeader } from '../../../shared/ui/parts.js';
 import { useTimeData } from '../../tracker/index.js';
 import { useViewer } from '../../viewer/index.js';
 import { SickTable } from '../components/sick-table.js';

@@ -100,6 +100,9 @@ Started 2026-10-08.
 - Onboarding: the checklists (progress, next task, overdue); a checklist's page: the first or last day, the progress,
   the tasks by owner (ticked off with a click).
 - English and German (i18next, like the Time Tracker's: flat keys typed by `en.ts`).
+- Dates and numbers by the kit's `useFormat()` (`format.day`, `format.dateTime`, `format.number`,
+  `format.relativeTime`), in the app's language; the app's own formats on it (`shared/lib/format.ts`:
+  `formatMoney(format, …)`, `formatSize`, `formatDayMonth`).
 - Unsaved changes (2026-10-09, the user's wish; the pilot, then the Board Manager, the Time Tracker and the User
   Manager; not the File Center, whose dialogs have one field or a tree): `DialogForm`
   (the kit's `useForm`) passes the form's `isDirty` to the overlays' `<Form dirty>`. Cancel, Escape and the close

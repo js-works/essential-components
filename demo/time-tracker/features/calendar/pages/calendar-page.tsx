@@ -1,11 +1,12 @@
 import { ActionIcon, Button, Group, Loader, NativeSelect, Stack, Text, Tooltip } from '@mantine/core';
 import { useState } from 'react';
 
+import { PageHeader, useFormat } from '@local/mantine-kit';
+
 import { todayDate } from '../../../domain/index.js';
 import { formatMonth } from '../../../shared/lib/format.js';
 import { useTranslate } from '../../../shared/lib/i18n/index.js';
 import { appIcons } from '../../../shared/ui/icons.js';
-import { PageHeader } from '../../../shared/ui/parts.js';
 import { useTimeData } from '../../tracker/index.js';
 import { useViewer } from '../../viewer/index.js';
 import { AbsenceLegend } from '../components/month-calendar.js';
@@ -15,6 +16,7 @@ export { CalendarPage };
 
 // The team calendar: who is off when in a month, for the viewer's team (the default), one other team, or all.
 function CalendarPage() {
+  const format = useFormat();
   const t = useTranslate();
   const data = useTimeData();
   const viewer = useViewer();
@@ -74,7 +76,7 @@ function CalendarPage() {
           >
             {t('calendar.thisMonth')}
           </Button>
-          <Text fw={500}>{formatMonth(month.year, month.month)}</Text>
+          <Text fw={500}>{formatMonth(format, month.year, month.month)}</Text>
         </Group>
         <AbsenceLegend />
       </Group>

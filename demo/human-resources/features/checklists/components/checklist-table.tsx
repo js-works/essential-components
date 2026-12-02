@@ -1,12 +1,12 @@
 import { Badge, Loader, Stack, Text } from '@mantine/core';
 import { useNavigate } from '@tanstack/react-router';
 
+import { useFormat } from '@local/mantine-kit';
 import type { TableActions, TableColumns, TableFilters } from '@local/mantine-kit/table';
 import { DataTable, useSavedTableFilters, useTableActions } from '@local/mantine-kit/table';
 
 import type { Checklist, Employee, HrData } from '../../../domain/index.js';
 import { checklistAnchor, isOverdue, nextTask, progressOf, todayDate } from '../../../domain/index.js';
-import { formatDate } from '../../../shared/lib/format.js';
 import { useTranslate } from '../../../shared/lib/i18n/index.js';
 import { appIcons } from '../../../shared/ui/icons.js';
 import { EmployeeLabel, ProgressCell } from '../../../shared/ui/parts.js';
@@ -49,6 +49,7 @@ function checklistRows(data: HrData): ChecklistRow[] {
 }
 
 function useColumns(): TableColumns<ChecklistRow> {
+  const format = useFormat();
   const t = useTranslate();
 
   return [
@@ -75,7 +76,7 @@ function useColumns(): TableColumns<ChecklistRow> {
       header: t('checklists.day'),
       width: 1.5,
       sortable: true,
-      render: (row) => formatDate(row.anchor),
+      render: (row) => format.day(row.anchor),
     },
     {
       key: 'done',
@@ -99,7 +100,7 @@ function useColumns(): TableColumns<ChecklistRow> {
               <Text size="xs" c={row.overdue > 0 ? 'var(--mantine-color-error)' : 'dimmed'}>
                 {row.overdue > 0
                   ? t('checklists.overdue', { count: row.overdue })
-                  : t('checklists.due', { date: formatDate(task.due) })}
+                  : t('checklists.due', { date: format.day(task.due) })}
               </Text>
             </Stack>
           );

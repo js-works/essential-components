@@ -42,7 +42,6 @@ const de: Catalog<typeof en> = {
     create: 'Erstellen',
     add: 'Hinzufügen',
     remove: 'Entfernen',
-    overview: 'Übersicht',
     cannotBeUndone: 'Das kann nicht rückgängig gemacht werden.',
     yes: 'Ja',
     no: 'Nein',
@@ -63,12 +62,6 @@ const de: Catalog<typeof en> = {
     minutesDescription: 'Was vorgestellt und besprochen wurde. Mit @ lässt sich ein Mitglied erwähnen.',
     decisionDescription: 'Leer lassen, wenn nichts beschlossen wurde.',
     memberSearch: 'Nach Name oder Organisation suchen',
-  },
-  asyncSelect: {
-    typeToSearch: 'Zum Suchen tippen',
-    loading: 'Wird geladen …',
-    couldNotLoad: 'Konnte nicht geladen werden',
-    noResults: 'Keine Ergebnisse',
   },
   errors: {
     organizationNameTaken: 'Es gibt bereits eine Organisation mit diesem Namen',

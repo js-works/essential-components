@@ -1,9 +1,10 @@
 import { Button, Loader, Stack, Tabs } from '@mantine/core';
 import { useState } from 'react';
 
+import { PageHeader } from '@local/mantine-kit';
+
 import { useTranslate } from '../../../shared/lib/i18n/index.js';
 import { appIcons } from '../../../shared/ui/icons.js';
-import { PageHeader } from '../../../shared/ui/parts.js';
 import { useHrData } from '../../hr/index.js';
 import { DepartmentTable } from '../components/department-table.js';
 import { OrgChart } from '../components/org-chart.js';

@@ -1,7 +1,8 @@
+import { useFormat } from '@local/mantine-kit';
 import { useDialogs, useToast } from '@local/mantine-kit/dialogs';
 
 import type { Correction, Decision, Employee } from '../../domain/index.js';
-import { formatDate, formatTime } from '../../shared/lib/format.js';
+import { formatTime } from '../../shared/lib/format.js';
 import { useTranslate } from '../../shared/lib/i18n/index.js';
 import { DecisionForm } from '../../shared/ui/decision-form.js';
 import { useChanged, useTimeService } from '../tracker/index.js';
@@ -44,6 +45,7 @@ function useRequestCorrectionFlow() {
 
 // One or more pending corrections: one dialog, one comment for all.
 function useDecideCorrectionsFlow() {
+  const format = useFormat();
   const t = useTranslate();
   const service = useTimeService();
   const dialogs = useDialogs();
@@ -54,8 +56,8 @@ function useDecideCorrectionsFlow() {
   return async (corrections: readonly Correction[], decision: Decision, nameOf: (id: string) => string) => {
     const summary = corrections
       .map((correction) =>
-        `${nameOf(correction.employeeId)}: ${formatDate(correction.date)}, ${formatTime(correction.start)} – ${
-          formatTime(correction.end)
+        `${nameOf(correction.employeeId)}: ${format.day(correction.date)}, ${formatTime(format, correction.start)} – ${
+          formatTime(format, correction.end)
         }`
       )
       .join('\n');

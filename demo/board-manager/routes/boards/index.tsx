@@ -1,7 +1,7 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
 
 import { useFindSource } from '@local/data-table/react-query';
-import { AnchorLink } from '@local/mantine-kit';
+import { AnchorLink, useFormat } from '@local/mantine-kit';
 import type { RowSource, TableActions, TableColumns, TableFilters } from '@local/mantine-kit/table';
 import {
   criteriaOf,
@@ -19,7 +19,7 @@ import { useBoardFlows } from '../../features/boards/board-flows.js';
 import { useMemberService } from '../../features/members/member-data.js';
 import { personFilter } from '../../features/members/member-filters.js';
 import { useTranslate } from '../../shared/lib/i18n/index.js';
-import { formatDateTime, PAGE_SIZE_OPTIONS } from '../../shared/shared.js';
+import { PAGE_SIZE_OPTIONS } from '../../shared/shared.js';
 
 export const Route = createFileRoute('/boards/')({ component: BoardTable });
 
@@ -36,6 +36,7 @@ function useSource(): RowSource<BoardSummary> {
 
 function useColumns(): TableColumns<BoardSummary> {
   const t = useTranslate();
+  const format = useFormat();
 
   return [
     {
@@ -55,7 +56,7 @@ function useColumns(): TableColumns<BoardSummary> {
       width: 2,
       sortable: true,
       hideable: true,
-      render: (row) => formatDateTime(row.nextMeeting),
+      render: (row) => format.dateTime(row.nextMeeting),
     },
   ];
 }

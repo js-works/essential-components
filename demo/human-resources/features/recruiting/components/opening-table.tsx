@@ -1,13 +1,12 @@
 import { Loader, Text } from '@mantine/core';
 import { useNavigate } from '@tanstack/react-router';
 
-import { AnchorLink } from '@local/mantine-kit';
+import { AnchorLink, useFormat } from '@local/mantine-kit';
 import type { TableActions, TableColumns, TableFilters } from '@local/mantine-kit/table';
 import { DataTable, dateRangeFilter, useSavedTableFilters, useTableActions } from '@local/mantine-kit/table';
 
 import type { HrData, Opening, OpeningStatus } from '../../../domain/index.js';
 import { isInProcess } from '../../../domain/index.js';
-import { formatDate } from '../../../shared/lib/format.js';
 import { useTranslate } from '../../../shared/lib/i18n/index.js';
 import { OpeningStatusBadge } from '../../../shared/ui/parts.js';
 import { departmentFilter } from '../../departments/index.js';
@@ -44,6 +43,7 @@ function openingRows(data: HrData): OpeningRow[] {
 const STATUS_ORDER: Readonly<Record<OpeningStatus, number>> = { open: 0, onHold: 1, closed: 2 };
 
 function useColumns(): TableColumns<OpeningRow> {
+  const format = useFormat();
   const t = useTranslate();
 
   return [
@@ -92,7 +92,7 @@ function useColumns(): TableColumns<OpeningRow> {
       width: 1.4,
       sortable: true,
       hideable: true,
-      render: (row) => formatDate(row.opened),
+      render: (row) => format.day(row.opened),
     },
     {
       key: 'status',

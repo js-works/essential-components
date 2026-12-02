@@ -1,11 +1,11 @@
 import { Text } from '@mantine/core';
 
+import { useFormat } from '@local/mantine-kit';
 import type { TableActions, TableColumns, TableFilters } from '@local/mantine-kit/table';
 import { DataTable, dateRangeFilter, multiRowAction, singleRowAction, useTableActions } from '@local/mantine-kit/table';
 
 import type { Candidate, HrData, Opening, Stage } from '../../../domain/index.js';
 import { STAGES } from '../../../domain/index.js';
-import { formatDate } from '../../../shared/lib/format.js';
 import { useTranslate } from '../../../shared/lib/i18n/index.js';
 import { appIcons } from '../../../shared/ui/icons.js';
 import { Rating, StageBadge } from '../../../shared/ui/parts.js';
@@ -21,6 +21,7 @@ const STAGE_ORDER: Readonly<Record<Stage, number>> = Object.fromEntries(
 ) as Record<Stage, number>;
 
 function useColumns(): TableColumns<Candidate> {
+  const format = useFormat();
   const t = useTranslate();
 
   return [
@@ -63,7 +64,7 @@ function useColumns(): TableColumns<Candidate> {
       header: t('candidates.applied'),
       width: 1.3,
       sortable: true,
-      render: (row) => formatDate(row.applied),
+      render: (row) => format.day(row.applied),
     },
     { key: 'note', header: t('candidates.note'), width: 2.4, hideable: true, hidden: true },
   ];
