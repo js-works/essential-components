@@ -5,10 +5,8 @@ import '@mantine/dates/styles.layer.css';
 import 'dayjs/locale/de';
 import '@local/mantine-kit/styles.css';
 import './time-tracker.css';
-import { MantineProvider } from '@mantine/core';
 import { DatesProvider } from '@mantine/dates';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { RouterProvider } from '@tanstack/react-router';
 import dayjs from 'dayjs';
 import localizedFormat from 'dayjs/plugin/localizedFormat';
 import type { ReactNode } from 'react';
@@ -16,8 +14,7 @@ import { StrictMode } from 'react';
 import type { Root } from 'react-dom/client';
 import { createRoot } from 'react-dom/client';
 
-import { createLook, MantineScope, MicroAppProvider, usePageScheme } from '@local/mantine-kit';
-import { OverlaysProvider } from '@local/mantine-kit/dialogs';
+import { createLook, MicroApp } from '@local/mantine-kit';
 
 import type { SavedFilterRepository } from '../domain/index.js';
 import type { TimeService } from '../features/tracker/index.js';
@@ -25,7 +22,7 @@ import { createTimeService, TimeServiceContext } from '../features/tracker/index
 import { ViewerProvider } from '../features/viewer/index.js';
 import { createInMemoryRepositories, createInMemorySavedFilters, VIEWER_ID } from '../infra/in-memory/index.js';
 import { formErrorMessage } from '../shared/lib/form-error.js';
-import { i18n, i18nAdapter, useLanguage } from '../shared/lib/i18n/index.js';
+import { i18n, useLanguage } from '../shared/lib/i18n/index.js';
 import { createAppRouter } from './app.js';
 
 export { TimeTrackerDemo };
@@ -37,15 +34,10 @@ export { TimeTrackerDemo };
 // the File Center and the User Manager: the domain, the repositories' in-memory implementation, a service, the app
 // that wires them.
 
-// Mantine's variables and color scheme are set on this class, not on `:root`: the app shares its page with other demos.
-const SCOPE_CLASS = 'time-tracker';
-
-function Scope({ children }: { children: ReactNode }) {
-  return <MantineScope className={SCOPE_CLASS}>{children}</MantineScope>;
-}
-
+// The app's look; Mantine's variables and color scheme on its scope's class (`scope`), not on `:root`: the app
+// shares its page with other demos.
 const LOOK = createLook({
-  Scope,
+  scope: 'time-tracker',
   tokens: { accent: '--time-tracker-accent-color', fontSize: '--time-tracker-font-size' },
 });
 
@@ -70,26 +62,17 @@ function App({ router, service, savedFilters, queryClient }: {
   return (
     <QueryClientProvider client={queryClient}>
       <TimeServiceContext.Provider value={service}>
-        <MicroAppProvider i18n={i18n} savedFilters={savedFilters} formErrorMessage={formErrorMessage}>
-          <ViewerProvider employeeId={VIEWER_ID}>
-            <MantineProvider
-              theme={LOOK.theme}
-              cssVariablesResolver={LOOK.cssVariablesResolver}
-              forceColorScheme={usePageScheme()}
-              cssVariablesSelector={`.${SCOPE_CLASS}`}
-              deduplicateCssVariables={false}
-              getRootElement={() => undefined}
-            >
-              <Dates>
-                <OverlaysProvider config={{ ...LOOK.overlaysConfig, i18n: i18nAdapter }}>
-                  <Scope>
-                    <RouterProvider router={router} />
-                  </Scope>
-                </OverlaysProvider>
-              </Dates>
-            </MantineProvider>
-          </ViewerProvider>
-        </MicroAppProvider>
+        <ViewerProvider employeeId={VIEWER_ID}>
+          <Dates>
+            <MicroApp
+              look={LOOK}
+              i18n={i18n}
+              router={router}
+              savedFilters={savedFilters}
+              formErrorMessage={formErrorMessage}
+            />
+          </Dates>
+        </ViewerProvider>
       </TimeServiceContext.Provider>
     </QueryClientProvider>
   );

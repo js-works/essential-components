@@ -1,9 +1,9 @@
 import { createInstance } from 'i18next';
 import MF2 from 'i18next-mf2';
 
-import { i18nAdapterOf, mantineKitResources } from '@local/mantine-kit';
+import { mantineKitResources } from '@local/mantine-kit';
 
-export { i18n, i18nAdapter };
+export { i18n };
 
 // The app's i18next instance (its own, not the global one), for the building blocks' texts (`@local/mantine-kit`). The app
 // is English only: its own texts are in its code, and the instance stays English whatever `<html lang>` says.
@@ -16,6 +16,3 @@ void i18n.use(new MF2({ bidiIsolation: 'none' })).init({
   resources: { en: mantineKitResources.en },
   interpolation: { escapeValue: false },
 });
-
-// The adapter of the tier-1 packages (the overlays): `@local/mantine-kit`'s, over this instance.
-const i18nAdapter = i18nAdapterOf(i18n);

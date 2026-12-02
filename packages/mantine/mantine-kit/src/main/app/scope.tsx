@@ -1,7 +1,11 @@
 import type { ReactElement, ReactNode } from 'react';
-import { useSyncExternalStore } from 'react';
+import { createContext, useContext, useSyncExternalStore } from 'react';
 
-export { MantineScope, usePageScheme };
+export { MantineScope, SchemeContext, usePageScheme };
+
+// The app's own color scheme (`MicroApp`'s `scheme`), for the scopes inside it (also a dialog's content); none: the
+// page's.
+const SchemeContext = /* @__PURE__ */ createContext<'light' | 'dark' | undefined>(undefined);
 
 // The color scheme of the page: the computed CSS `color-scheme` of `<html>`. Only `dark` is dark, only `light` is
 // light; anything else follows the system.
@@ -39,16 +43,17 @@ function usePageScheme(): 'light' | 'dark' {
 // A scope of Mantine: its variables and color scheme are set on the app's class (`className`, given to the
 // `MantineProvider` as `cssVariablesSelector`), not on `:root`, as the app shares its page with others. The app is one
 // scope, the content of each dialog another (the dialogs are not inside the app's element). Its color scheme is the
-// page's, unless the app gives one (`scheme`, e.g. an element's own in a shadow root).
+// page's, unless the app gives one (`scheme`, or `MicroApp`'s around it: e.g. an element's own in a shadow root).
 function MantineScope({ className, scheme, children }: {
   className: string;
   scheme?: 'light' | 'dark';
   children: ReactNode;
 }): ReactElement {
   const pageScheme = usePageScheme();
+  const appScheme = useContext(SchemeContext);
 
   return (
-    <div className={className} data-mantine-color-scheme={scheme ?? pageScheme}>
+    <div className={className} data-mantine-color-scheme={scheme ?? appScheme ?? pageScheme}>
       {children}
     </div>
   );

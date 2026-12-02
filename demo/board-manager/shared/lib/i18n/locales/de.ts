@@ -333,7 +333,6 @@ const de: Catalog<typeof en> = {
   },
 
   notFound: {
-    title: 'Nicht gefunden',
     page: 'Diese Seite existiert nicht oder wurde gelöscht.',
     board: 'Dieses Gremium existiert nicht oder wurde gelöscht.',
     meeting: 'Diese Sitzung existiert nicht oder wurde gelöscht.',

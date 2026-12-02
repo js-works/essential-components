@@ -35,9 +35,11 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   - `micro-app/`: the provider, the i18next adapter, the formatting (`useFormat`), the package's texts (`texts.ts`, `use-texts.ts`), the icons
     (inline SVGs, Tabler's paths);
   - `table-actions/`: the standard actions of a table.
-- The Mantine and router parts, by area: `app/` (the header with its router crumbs and history, the hash history
-  (`mirrorInHash`), the look, the scope, `AnchorLink`, `PageHeader`, `RecordPage`,
-  `styles.css`), `form/` (`useForm`, the Mantine fields, `FieldError`; `dates/` the date field), `table/`, `dialogs/`,
+- The Mantine and router parts, by area (not by kind: a `components/` and a `hooks/` would split what changes together,
+  e.g. `useForm` and its fields, and an entry would gather its files from both): `app/` (the micro-app's frame: the
+  header with its router crumbs and history, the hash history (`mirrorInHash`), the look, the scope, `AnchorLink`,
+  `styles.css`, the package's one stylesheet, also with the rules of `page/`), `page/` (the parts of a page:
+  `PageHeader`, `RecordPage`, `StatusView`; `api/page.ts` their types), `form/` (`useForm`, the Mantine fields, `FieldError`; `dates/` the date field), `table/`, `dialogs/`,
   `upload/`, `themes/`, `rich-text/` (with its own `styles.css`).
 - The entries (`package.json`'s `exports`, each with a `source` condition first, its file in `src/main/`, then its built
   file in `dist/`): `.` (`src/main/index.ts`), `./form`, `./form/dates`, `./table`, `./dialogs`, `./upload`, `./themes`,
@@ -50,15 +52,15 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   '@local/data-table/react'` in `./table`, the overlays' in `./dialogs`, the file upload's in `./upload`); what needs
   wiring as a ready component in the app's look and texts (`DataTable`, `FileUpload`, the header). No renaming, no
   second API.
-- API types in an `api/` folder per area (`core/form-engine/api/`, `app/api/`, `themes/api/`, `rich-text/api/`, …);
+- API types in an `api/` folder per area (`core/form-engine/api/`, `app/api/`, `page/api/`, `themes/api/`, `rich-text/api/`, …);
   each entry exports them flat.
 
 ## The name
 
 - `mantine-kit` in every form: BEM `mantine-kit__…`, the i18n namespace `'mantineKit'`, `mantineKitResources`.
-- The prefix `MicroApp` where the thing is the micro-app's own: `MicroAppHeader`, `MicroAppProvider`, the types
-  `MicroAppLook`, `MicroAppHeaderProps`, …; the others are named for what they are (`DataTable`, `useForm`, `TextField`,
-  `createLook`, `MantineScope`).
+- The prefix `MicroApp` where the thing is the micro-app's own: `MicroApp` (the whole app), `MicroAppHeader`,
+  `MicroAppProvider`, the types `MicroAppLook`, `MicroAppHeaderProps`, …; the others are named for what they are
+  (`DataTable`, `useForm`, `TextField`, `createLook`, `MantineScope`).
 - Weighed: `app-kit` (its generic BEM block and namespace would collide in customers' code), `micro-app` (the kit is
   more than the micro-app's building blocks).
 
@@ -114,21 +116,35 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   - Back and Forward: where they lead is known from the history's index in each entry's state (`__TSR_index`,
     `history.ts`); their pages (the tooltips' "Back to …") are the last crumb of that path's routes (`crumbs.ts`), else
     the module's label.
-- `createLook({ accent?, danger?, success?, warning?, tokens?, Scope })`: a micro-app's whole look: Mantine's theme on
+- `MicroApp({ look, i18n, router, savedFilters?, formErrorMessage?, scheme? })` (`app/micro-app.tsx`, its props
+  `app/api/micro-app.ts`): a whole micro-app around its router: the `MicroAppProvider`, Mantine in the look on the
+  look's scope only (`cssVariablesSelector`, no variables on `:root`, no scheme on `<html>`: the app shares its page),
+  the dialogs and toasts in the look and the app's texts (the adapter of `i18n`, `i18nAdapterOf`), the scope, the
+  router. The color scheme is the page's, or `scheme` (e.g. an element's own in a shadow root), also for the dialogs'
+  content (a context the scopes read). What is the app's own goes around it: TanStack Query (no peer of the kit), the
+  services, providers that need no Mantine (e.g. `DatesProvider`).
+- `createLook({ scope, accent?, danger?, success?, warning?, tokens? })`: a micro-app's whole look: Mantine's theme on
   top of `createMantineTheme()` (the app's colors as Mantine's ten shades), its CSS variables (the links one step
   darker, so every link and the app header follow), and the overlays' config in Mantine's look; the host page's custom
   properties by the names the app gives (`tokens: { accent, fontSize, fontFamily, scale }`: the accent live, the text
-  size, the font, the scale); `Scope` the app's Mantine scope for the dialogs' content. The popups stay inside the app
+  size, the font, the scale); `scope` the class of the app's Mantine scope (`MicroApp`'s, and each dialog's content's
+  and buttons'). The popups stay inside the app
   (no portal to `<body>`). Made once (a module constant): the overlays provider compares its config.
-- `MantineScope({ className, scheme? })`, `usePageScheme()`: the app's Mantine scope with the page's color scheme, or
-  the one the app gives.
+- `MantineScope({ className, scheme? })`, `usePageScheme()`: a Mantine scope with the page's color scheme, or the one
+  given (`scheme`, else `MicroApp`'s around it); for a Mantine part outside a micro-app (the root's login).
 - `mirrorInHash(router, element, prefix)`, `pathFromHash(prefix)`: a router on a memory history mirrored in the URL's
   hash after a prefix, the browser's Back and Forward in step with it.
 - `AnchorLink`: Mantine's `Anchor` as a TanStack Router link.
 - `PageHeader({ title, subtitle?, badges?, actions? })`: the title of a page (`h2` in the size of `h3`), the subtitle
   below it (dimmed), the badges after it, the actions at the end of the line; not selectable, like the tables'
   toolbars.
-- `RecordPage<R>` (`app/record-page.tsx`, its types `app/api/page.ts`): the page of one record: its `PageHeader`
+- `StatusView` (`page/status-view.ts`): the cockpit's status view (`createStatusViewComponent` of `@local/cockpit/react`)
+  in Mantine's look (`createMantineCockpitTheme()`) and the app's texts (`useI18nAdapter`; the kinds' headings and
+  messages are the cockpit's, in `mantineKitResources`); its props as the cockpit has them (`StatusViewProps`,
+  re-exported): `kind` (`empty`, `no-results`, `not-found`, `forbidden`, `expired`, `maintenance`, `error`), `layout`
+  (`inline`, `screen`), `heading`, `message`, `actionLabel` with `onAction`, the slots as nodes. No `NotFound` of its
+  own: an app sets the kind, its message and where the button leads.
+- `RecordPage<R>` (`page/record-page.tsx`, its types `page/api/page.ts`): the page of one record: its `PageHeader`
   (`title`, `subtitle`, `badges`, `actions`, each a function of the record), then tabs: "Overview" first (`fields`:
   `[label, value]` pairs in two columns, the labels as wide as the longest one, an empty string as "–"; "Edit" and
   "Delete", `onEdit` and `onDelete` with the record; no frame, its header line like a table's toolbar) and the record's
@@ -300,10 +316,10 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   API): `form/` (`define-field`: the engine, per-field renders, the user-invalid rule, submit, server errors, reset,
   the language, the handles' types; `mantine-fields`: the ready fields; `select-fields`: the choices (`multiple`, the
   loads while typing, the props' types); `use-form`: the provider's texts and error
-  message, `DialogForm`; `more-fields`: the native select, the day and time fields, `useFieldValue`; `texts`: the locales match the master), `app/` (the header, the look, the scope, `PageHeader` and `RecordPage`), `core/` (`useFormat`), `table/`,
+  message, `DialogForm`; `more-fields`: the native select, the day and time fields, `useFieldValue`; `texts`: the locales match the master), `app/` (`MicroApp`, the header, the look, the scope), `page/` (`PageHeader`, `RecordPage`, `StatusView`), `core/` (`useFormat`), `table/`,
   `rich-text/`.
 - `src/demo/`: `mantine-kit-demo.tsx` (the demo as a light DOM custom element, exported, not registered), `demo.tsx`
-  (the kit's theme and provider, a tab per area: Micro-app, a small micro-app on a memory router (a `PageHeader` on its start page, a project's page a `RecordPage`, its start and budget by `useFormat()`); Forms, a sign-up form
+  (the kit's theme and provider, a tab per area: Micro-app, a small micro-app on a memory router in a `MicroApp` (a `PageHeader` on its start page, a project's page a `RecordPage`, its start and budget by `useFormat()`, an unknown project and the empty People page a `StatusView`); Forms, a sign-up form
   of the ready fields (the choices too: languages, a city, a mentor and a team loaded while typing); Rich text; Themes, Mantine's components in the chosen colors and size, a live accent), `i18n.ts`
   (an i18next instance with `mantineKitResources` and the demo's texts, following `<html lang>`), `main.ts` +
   `index.html` (the standalone page), `demo.css`, `ui/` (the design language, a copy). On the root page: Internals ›

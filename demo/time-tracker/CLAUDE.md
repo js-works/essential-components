@@ -63,7 +63,7 @@ Started 2026-10-06.
 - Built on `@local/mantine-kit` (2026-10-17, like the other apps; the app's own copies before: the app header, the look,
   the Mantine scope, the hash history, the data table's wrapper, the table actions, the saved filters' hook,
   `FieldError` and the form hook): `MicroAppHeader` (with the user menu as its `actions`), `createLook`,
-  `MantineScope`, `mirrorInHash`, `DataTable`, `useTableActions`, `useSavedTableFilters`, `useForm` and its field components,
+  `MicroApp` (the providers, Mantine on the app's scope, the dialogs, the router), `mirrorInHash`, `DataTable`, `useTableActions`, `useSavedTableFilters`, `useForm` and its field components,
   `AnchorLink`, inside a `MicroAppProvider`. Routing with TanStack Router (React Router before), typed:
   `app/router-types.ts` registers the app's router, only in the app's own check (`demo/time-tracker/tsconfig.json`, run by
   `npm run typecheck`).

@@ -5,14 +5,11 @@ import '@mantine/dates/styles.layer.css';
 import '@local/mantine-kit/rich-text/styles.css';
 import '@local/mantine-kit/styles.css';
 import './board-manager.css';
-import { MantineProvider } from '@mantine/core';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { RouterProvider } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
 
 import type { MicroAppLook, MicroAppLookOptions } from '@local/mantine-kit';
-import { createLook, MicroAppProvider } from '@local/mantine-kit';
-import { OverlaysProvider } from '@local/mantine-kit/dialogs';
+import { createLook, MicroApp } from '@local/mantine-kit';
 
 import { BoardServiceContext, createBoardService } from '../features/boards/board-data.js';
 import { createMeetingService, MeetingServiceContext } from '../features/meetings/meeting-data.js';
@@ -20,9 +17,9 @@ import { createMemberService, MemberServiceContext } from '../features/members/m
 import { OrganizationServiceContext } from '../features/organizations/organization-data.js';
 import { createInMemoryRepositories } from '../infra/in-memory/index.js';
 import { formErrorMessage } from '../shared/lib/form-error.js';
-import { i18n, i18nAdapter } from '../shared/lib/i18n/index.js';
+import { i18n } from '../shared/lib/i18n/index.js';
 import { withChanges } from '../shared/lib/with-changes.js';
-import { SCOPE_CLASS, Scope, useScheme } from '../shared/shared.js';
+import { useScheme } from '../shared/shared.js';
 import type { createAppRouter } from './router.js';
 
 export type { Look };
@@ -39,10 +36,10 @@ type Look = MicroAppLook;
 // (ten shades each; without them, Mantine's indigo, the modern theme's red, green and orange), the CSS variables and
 // the overlays' config. The accent, the font, the text size and the scale follow the app's custom properties, live.
 // Made once per element (the `<board-manager>` element's colors): the overlays provider compares its config.
-function createBoardManagerLook(colors: Omit<MicroAppLookOptions, 'Scope' | 'tokens'> = {}): Look {
+function createBoardManagerLook(colors: Omit<MicroAppLookOptions, 'scope' | 'tokens'> = {}): Look {
   return createLook({
     ...colors,
-    Scope,
+    scope: 'board-manager',
     tokens: {
       accent: '--board-manager-accent-color',
       fontSize: '--board-manager-font-size',
@@ -74,13 +71,7 @@ function Services({ children }: { children: ReactNode }) {
         <MemberServiceContext.Provider value={services.members}>
           <OrganizationServiceContext.Provider value={services.organizations}>
             <MeetingServiceContext.Provider value={services.meetings}>
-              <MicroAppProvider
-                i18n={i18n}
-                savedFilters={repositories.savedFilters}
-                formErrorMessage={formErrorMessage}
-              >
-                {children}
-              </MicroAppProvider>
+              {children}
             </MeetingServiceContext.Provider>
           </OrganizationServiceContext.Provider>
         </MemberServiceContext.Provider>
@@ -96,26 +87,19 @@ type AppProps = {
   look?: Look;
 };
 
-// Mantine follows the page's color scheme switch. It does not set the scheme on `<html>` (`getRootElement`): the
-// scopes set it on themselves.
+// The app in the kit's `MicroApp` (Mantine on the app's scope, the dialogs, the router), its color scheme the element's
+// (`useScheme`: its CSS `color-scheme`, else the page's).
 function App({ router, look = DEFAULT_LOOK }: AppProps) {
   return (
     <Services>
-      <MantineProvider
-        theme={look.theme}
-        cssVariablesResolver={look.cssVariablesResolver}
-        forceColorScheme={useScheme()}
-        cssVariablesSelector={`.${SCOPE_CLASS}`}
-        deduplicateCssVariables={false}
-        getRootElement={() => undefined}
-      >
-        {/* The texts of the dialogs and toasts from the app's i18next (a dialog that is open follows a switch). */}
-        <OverlaysProvider config={{ ...look.overlaysConfig, i18n: i18nAdapter }}>
-          <Scope>
-            <RouterProvider router={router} />
-          </Scope>
-        </OverlaysProvider>
-      </MantineProvider>
+      <MicroApp
+        look={look}
+        i18n={i18n}
+        router={router}
+        savedFilters={repositories.savedFilters}
+        formErrorMessage={formErrorMessage}
+        scheme={useScheme()}
+      />
     </Services>
   );
 }

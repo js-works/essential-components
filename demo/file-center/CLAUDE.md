@@ -56,7 +56,7 @@ structure completely (`demo/board-manager/STRUCTURE.md`): a reference for its ph
   i18next instance, English only, for the building blocks' texts).
 - Built on `@local/mantine-kit` (2026-10-17, like the other apps; the app's own copies before: the app header, the look,
   the Mantine scope, the hash history, the data table's wrapper, the table actions, the saved filters' hook):
-  `MicroAppHeader`, `createLook`, `MantineScope`, `mirrorInHash`, `DataTable`, `useTableActions`,
+  `MicroAppHeader`, `createLook`, `MicroApp` (the providers, Mantine on the app's scope, the dialogs, the router), `mirrorInHash`, `DataTable`, `useTableActions`,
   `useSavedTableFilters`, `AnchorLink`, inside a `MicroAppProvider`. Routing with TanStack Router (React Router before),
   typed: `app/router-types.ts` registers the app's router, only in the app's own check (`tsconfig.json` of the app,
   run by `npm run typecheck`).
@@ -80,6 +80,7 @@ structure completely (`demo/board-manager/STRUCTURE.md`): a reference for its ph
   After every change: `invalidateQueries(browserKeys.all)`.
   - The table's query runs on TanStack's own signal: it is shared, so the table's signal (aborted e.g. by React's
     StrictMode) only stops waiting for it, it never cancels it.
+
 ## App
 
 - Dates by the kit's `useFormat()` (`format.dateTime`), in the app's language (English: the app's i18next stays

@@ -772,7 +772,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   560px), the kind, the button, the brand, the host's texts and icon, the extras (an error id, a footer, a hint), a
   log of the events.
 - Tests: `src/test/status-view/status-view-element.test.ts`.
-- Not used by the root's apps yet.
+- In the root's apps through `@local/mantine-kit`'s `StatusView` (the Board Manager's "Not found").
 
 ## The system banner
 

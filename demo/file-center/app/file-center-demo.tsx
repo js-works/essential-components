@@ -3,22 +3,18 @@
 import '@mantine/core/styles.layer.css';
 import '@local/mantine-kit/styles.css';
 import './file-center.css';
-import { MantineProvider } from '@mantine/core';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { RouterProvider } from '@tanstack/react-router';
-import type { ReactNode } from 'react';
 import { StrictMode } from 'react';
 import type { Root } from 'react-dom/client';
 import { createRoot } from 'react-dom/client';
 
-import { createLook, MantineScope, MicroAppProvider, usePageScheme } from '@local/mantine-kit';
-import { OverlaysProvider } from '@local/mantine-kit/dialogs';
+import { createLook, MicroApp } from '@local/mantine-kit';
 
 import type { SavedFilterRepository } from '../domain/index.js';
 import type { BrowserService } from '../features/browser/index.js';
 import { BrowserServiceContext, createBrowserService } from '../features/browser/index.js';
 import { createInMemoryRepositories, createInMemorySavedFilters } from '../infra/in-memory/index.js';
-import { i18n, i18nAdapter } from '../shared/lib/i18n.js';
+import { i18n } from '../shared/lib/i18n.js';
 import { createAppRouter } from './app.js';
 
 export { FileCenterDemo };
@@ -29,15 +25,10 @@ export { FileCenterDemo };
 // like a larger data-driven app: the domain (entities, queries, repository interfaces), the repositories' in-memory
 // implementation (`infra/in-memory/`), a service per feature, and the app that wires them.
 
-// Mantine's variables and color scheme are set on this class, not on `:root`: the app shares its page with other demos.
-const SCOPE_CLASS = 'file-center';
-
-function Scope({ children }: { children: ReactNode }) {
-  return <MantineScope className={SCOPE_CLASS}>{children}</MantineScope>;
-}
-
+// The app's look; Mantine's variables and color scheme on its scope's class (`scope`), not on `:root`: the app
+// shares its page with other demos.
 const LOOK = createLook({
-  Scope,
+  scope: 'file-center',
   tokens: {
     accent: '--file-center-accent-color',
     fontSize: '--file-center-font-size',
@@ -55,22 +46,7 @@ function App({ router, service, savedFilters, queryClient }: {
   return (
     <QueryClientProvider client={queryClient}>
       <BrowserServiceContext.Provider value={service}>
-        <MicroAppProvider i18n={i18n} savedFilters={savedFilters}>
-          <MantineProvider
-            theme={LOOK.theme}
-            cssVariablesResolver={LOOK.cssVariablesResolver}
-            forceColorScheme={usePageScheme()}
-            cssVariablesSelector={`.${SCOPE_CLASS}`}
-            deduplicateCssVariables={false}
-            getRootElement={() => undefined}
-          >
-            <OverlaysProvider config={{ ...LOOK.overlaysConfig, i18n: i18nAdapter }}>
-              <Scope>
-                <RouterProvider router={router} />
-              </Scope>
-            </OverlaysProvider>
-          </MantineProvider>
-        </MicroAppProvider>
+        <MicroApp look={LOOK} i18n={i18n} router={router} savedFilters={savedFilters} />
       </BrowserServiceContext.Provider>
     </QueryClientProvider>
   );

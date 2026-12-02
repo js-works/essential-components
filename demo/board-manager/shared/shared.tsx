@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react';
 import { useSyncExternalStore } from 'react';
 import {
   TbBuilding,
@@ -16,12 +15,10 @@ import {
 } from 'react-icons/tb';
 
 import type { LocaleFormatter } from '@local/mantine-kit';
-import { MantineScope } from '@local/mantine-kit';
 
-export { appIcons, formatSize, PAGE_SIZE_OPTIONS, SCOPE_CLASS, Scope, setSchemeHost, useScheme };
+export { appIcons, formatSize, PAGE_SIZE_OPTIONS, setSchemeHost, useScheme };
 
-// What the pages share: the size of a file, icons, and the scope of Mantine (its variables and its color
-// scheme, the element's or the page's).
+// What the pages share: the size of a file, icons, and the color scheme (the element's or the page's).
 
 // The page sizes of the paged tables (not the agenda and the sections, which show one page).
 const PAGE_SIZE_OPTIONS: readonly number[] = [10, 25, 50];
@@ -91,19 +88,6 @@ function subscribeScheme(onChange: () => void): () => void {
 
 function useScheme(): 'light' | 'dark' {
   return useSyncExternalStore(subscribeScheme, currentScheme);
-}
-
-// Mantine's variables and color scheme are set on this class, not on `:root`: the app shares its page with other demos
-// (and later with the host, e.g. XWiki). The app is one scope, and the content of each dialog another (the dialogs are
-// not inside the app's element).
-const SCOPE_CLASS = 'board-manager';
-
-function Scope({ children }: { children: ReactNode }) {
-  return (
-    <MantineScope className={SCOPE_CLASS} scheme={useScheme()}>
-      {children}
-    </MantineScope>
-  );
 }
 
 // The icons of the app: the Tabler icons of react-icons, in the current text color.

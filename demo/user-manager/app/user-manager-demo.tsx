@@ -3,22 +3,18 @@
 import '@mantine/core/styles.layer.css';
 import '@local/mantine-kit/styles.css';
 import './user-manager.css';
-import { MantineProvider } from '@mantine/core';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { RouterProvider } from '@tanstack/react-router';
-import type { ReactNode } from 'react';
 import { StrictMode } from 'react';
 import type { Root } from 'react-dom/client';
 import { createRoot } from 'react-dom/client';
 
-import { createLook, MantineScope, MicroAppProvider, usePageScheme } from '@local/mantine-kit';
-import { OverlaysProvider } from '@local/mantine-kit/dialogs';
+import { createLook, MicroApp } from '@local/mantine-kit';
 
 import type { SavedFilterRepository } from '../domain/index.js';
 import type { IamService } from '../features/iam/index.js';
 import { createIamService, IamServiceContext } from '../features/iam/index.js';
 import { createInMemoryRepositories, createInMemorySavedFilters } from '../infra/in-memory/index.js';
-import { i18n, i18nAdapter } from '../shared/lib/i18n.js';
+import { i18n } from '../shared/lib/i18n.js';
 import { createAppRouter } from './app.js';
 
 export { UserManagerDemo };
@@ -29,15 +25,10 @@ export { UserManagerDemo };
 // Center: the domain (with the rules of access), the repositories' in-memory implementation, a service, the app that
 // wires them.
 
-// Mantine's variables and color scheme are set on this class, not on `:root`: the app shares its page with other demos.
-const SCOPE_CLASS = 'user-manager';
-
-function Scope({ children }: { children: ReactNode }) {
-  return <MantineScope className={SCOPE_CLASS}>{children}</MantineScope>;
-}
-
+// The app's look; Mantine's variables and color scheme on its scope's class (`scope`), not on `:root`: the app
+// shares its page with other demos.
 const LOOK = createLook({
-  Scope,
+  scope: 'user-manager',
   tokens: {
     accent: '--user-manager-accent-color',
     fontSize: '--user-manager-font-size',
@@ -55,22 +46,7 @@ function App({ router, service, savedFilters, queryClient }: {
   return (
     <QueryClientProvider client={queryClient}>
       <IamServiceContext.Provider value={service}>
-        <MicroAppProvider i18n={i18n} savedFilters={savedFilters}>
-          <MantineProvider
-            theme={LOOK.theme}
-            cssVariablesResolver={LOOK.cssVariablesResolver}
-            forceColorScheme={usePageScheme()}
-            cssVariablesSelector={`.${SCOPE_CLASS}`}
-            deduplicateCssVariables={false}
-            getRootElement={() => undefined}
-          >
-            <OverlaysProvider config={{ ...LOOK.overlaysConfig, i18n: i18nAdapter }}>
-              <Scope>
-                <RouterProvider router={router} />
-              </Scope>
-            </OverlaysProvider>
-          </MantineProvider>
-        </MicroAppProvider>
+        <MicroApp look={LOOK} i18n={i18n} router={router} savedFilters={savedFilters} />
       </IamServiceContext.Provider>
     </QueryClientProvider>
   );

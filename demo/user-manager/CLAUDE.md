@@ -42,7 +42,7 @@ Started 2026-10-03.
     permissions, the check), `home/`. Each with an `index.ts`; they import each other only through it.
 - Built on `@local/mantine-kit` (2026-10-17, the user's wish; the app's own copies before: the app header, the look, the
   Mantine scope, the hash history, the data table's wrapper, the table actions, the saved filters' hook, `FieldError`
-  and the form hook): `MicroAppHeader`, `createLook`, `MantineScope`, `mirrorInHash`, `DataTable`,
+  and the form hook): `MicroAppHeader`, `createLook`, `MicroApp` (the providers, Mantine on the app's scope, the dialogs, the router), `mirrorInHash`, `DataTable`,
   `useTableActions`, `useSavedTableFilters`, `useForm` and its field components, `AnchorLink`, inside a `MicroAppProvider`. Routing
   with TanStack Router (React Router before), its routes typed: `app/router-types.ts` registers the app's router, only
   in the app's own check (`demo/user-manager/tsconfig.json`, `npm run typecheck` runs it), so a misspelled route or a
@@ -63,6 +63,7 @@ Started 2026-10-03.
 - TanStack Query, like the File Center: one query for the access data (without the query's signal: TanStack cancels a
   request that uses its signal when its last observer goes, e.g. in React's StrictMode, and a table's read that shares
   it would fail; it is a cheap read); every table's page a query; every change invalidates all (`iamKeys.all`).
+
 ## App
 
 - Dates by the kit's `useFormat()` (`format.dateTime`), in the app's language (English: the app's i18next stays

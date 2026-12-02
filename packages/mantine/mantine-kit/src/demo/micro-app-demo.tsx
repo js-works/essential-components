@@ -5,12 +5,21 @@ import {
   createRoute,
   createRouter,
   Outlet,
-  RouterProvider,
   useNavigate,
 } from '@tanstack/react-router';
 import { useState } from 'react';
 
-import { AnchorLink, MicroAppHeader, PageHeader, RecordPage, useFormat } from '../main/index.js';
+import {
+  AnchorLink,
+  createLook,
+  MicroApp,
+  MicroAppHeader,
+  PageHeader,
+  RecordPage,
+  StatusView,
+  useFormat,
+} from '../main/index.js';
+import { i18n } from './i18n.js';
 
 export { MicroAppDemo };
 
@@ -117,7 +126,14 @@ const projectRoute = createRoute({
         <RecordPage
           record={PROJECTS.find((candidate) => candidate.id === projectId)}
           isPending={false}
-          notFound={<Text>No such project.</Text>}
+          notFound={
+            <StatusView
+              kind="not-found"
+              message="There is no such project (any more)."
+              actionLabel="All projects"
+              onAction={() => void navigate({ to: '/projects' })}
+            />
+          }
           title={(project) => project.name}
           subtitle={(project) => `Led by ${project.lead}`}
           badges={(project) => <Badge variant="light">{project.status}</Badge>}
@@ -149,7 +165,7 @@ const projectRoute = createRoute({
 const peopleRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/people',
-  component: () => <Text>Everyone in the projects.</Text>,
+  component: () => <StatusView kind="empty" message="Nobody has joined a project yet." />,
 });
 
 const routeTree = rootRoute.addChildren([
@@ -161,9 +177,13 @@ const routeTree = rootRoute.addChildren([
 // One router per demo element (a memory history: the demo shares the page's URL with others).
 const createDemoRouter = () => createRouter({ routeTree, history: createMemoryHistory({ initialEntries: ['/'] }) });
 
-// A small micro-app on its own memory router: the header with its modules, the breadcrumb, Back and Forward.
+// The micro-app's look: Mantine's theme and the dialogs' in the kit's look, on its own scope (made once).
+const LOOK = createLook({ scope: 'mantine-kit-demo-app' });
+
+// A small micro-app on its own memory router (`MicroApp`: Mantine, the dialogs, the scope, the router): the header with
+// its modules, the breadcrumb, Back and Forward.
 function MicroAppDemo() {
   const [router] = useState(createDemoRouter);
 
-  return <RouterProvider router={router} />;
+  return <MicroApp look={LOOK} i18n={i18n} router={router} />;
 }

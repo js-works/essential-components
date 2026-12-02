@@ -13,11 +13,14 @@ import {
   Tooltip,
 } from '@mantine/core';
 
+import type { ReactNode } from 'react';
+
 import { createDialogTheme, createToastTheme } from '@local/overlays';
 import type { OverlaysConfig } from '@local/overlays/react';
 
 import { MaximizeIcon, MinimizeIcon } from '../core/micro-app/icons.js';
 import { combineCssVariables, createMantineTheme } from '../themes/create.js';
+import { MantineScope } from './scope.js';
 import type { MicroAppLook, MicroAppLookOptions } from './api/look.js';
 
 export { createLook };
@@ -83,9 +86,12 @@ function createLook(
     success = DEFAULT_THEME.colors.green,
     warning = DEFAULT_THEME.colors.orange,
     tokens = {},
-    Scope,
+    scope,
   }: MicroAppLookOptions,
 ): MicroAppLook {
+  // The app's Mantine scope, also around each dialog's content and its buttons (the dialogs are not inside the app).
+  const Scope = ({ children }: { children: ReactNode }) => <MantineScope className={scope}>{children}</MantineScope>;
+
   // The app's normal text: its font size property (final, not scaled), else Mantine's `sm` times its scale. Not
   // Mantine's `--mantine-scale`: the dialogs' own text is outside Mantine's scopes.
   const scaled = tokens.scale === undefined ? '0.875rem' : `calc(0.875rem * var(${tokens.scale}, 1))`;
@@ -238,5 +244,5 @@ function createLook(
     toasts: { placement: 'bottom-end', size: 'medium', stacked: true, theme: toastTheme },
   };
 
-  return { theme, cssVariablesResolver, overlaysConfig };
+  return { scope, theme, cssVariablesResolver, overlaysConfig };
 }

@@ -4,13 +4,12 @@ import '@mantine/core/styles.layer.css';
 import '@local/mantine-kit/styles.css';
 import './mantine-login.css';
 import { Alert, Anchor, MantineProvider, SimpleGrid, Stack, Text } from '@mantine/core';
-import type { ReactNode } from 'react';
 import { StrictMode, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { z } from 'zod';
 
 import type { LoginElement } from '@local/cockpit';
-import { createLook, MantineScope, MicroAppProvider, usePageScheme } from '@local/mantine-kit';
+import { createLook, MicroAppProvider, usePageScheme } from '@local/mantine-kit';
 import { PasswordField, TextField, useForm } from '@local/mantine-kit/form';
 
 import type { LoginContent } from '../../packages/universal/cockpit/src/demo/login.js';
@@ -25,10 +24,7 @@ type View = 'login' | 'forgot' | 'register';
 // content, so no element of ours may sit between them.
 const SCOPE_CLASS = 'login-mantine';
 
-const LOOK = createLook({
-  Scope: ({ children }: { children: ReactNode }) => <MantineScope className={SCOPE_CLASS}>{children}</MantineScope>,
-  tokens: { accent: '--app-accent-color' },
-});
+const LOOK = createLook({ scope: SCOPE_CLASS, tokens: { accent: '--app-accent-color' } });
 
 const loginSchema = z.object({ username: z.string().trim().min(1), password: z.string().min(1) });
 

@@ -7,7 +7,8 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   plugins: [react()],
   // The repository's packages (`@local/data-table`) by their sources (the `source` condition of their `exports`).
-  resolve: { conditions: ['source', ...defaultClientConditions] },
+  // One React: a package of the repository may pin its own (the overlays' nested copy in the workspace).
+  resolve: { conditions: ['source', ...defaultClientConditions], dedupe: ['react', 'react-dom'] },
   build: {
     // Only the latest Chrome, Edge, Firefox and Safari: modern CSS stays as it is.
     target: 'es2024',

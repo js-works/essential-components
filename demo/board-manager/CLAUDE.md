@@ -10,8 +10,8 @@ the root's `CLAUDE.md` apply.
 - Built on `@local/mantine-kit` (2026-10-17, like the other four apps; the app's own copies before: the app header with
   its history, the look, the hash history, the data table's wrapper, the table actions, the saved filters' hook,
   `FieldError` and the form hook): `MicroAppHeader` (the cockpit's app header), `createLook` (`createBoardManagerLook()` in `board-manager-app.tsx`
-  passes the element's colors and the app's custom properties), `MantineScope` (with the element's own color scheme,
-  `scheme`), `mirrorInHash`, `DataTable`, `useTableActions`, `useSavedTableFilters`, `useForm` and its field components,
+  passes the element's colors and the app's custom properties), `MicroApp` (the providers, Mantine on the app's scope,
+  the dialogs, the router; with the element's own color scheme, `scheme`), `mirrorInHash`, `DataTable`, `useTableActions`, `useSavedTableFilters`, `useForm` and its field components,
   `AnchorLink`, inside a `MicroAppProvider`. Routing with TanStack Router (React Router before), typed:
   `app/router-types.ts` registers the app's router, only in the app's own check (`demo/board-manager/tsconfig.json`,
   run by `npm run typecheck`); a member's link (`memberLink`) is link options, not a string. The standard actions look like the package's since then (Delete in the danger color;
@@ -97,7 +97,9 @@ the root's `CLAUDE.md` apply.
 - Routes (memory history): `/`, `/boards`, `/boards/$boardId` (tabs Overview, Meetings, Members),
   `/meetings/$meetingId` (tabs Overview, Agenda, Minutes, Documents),
   `/members`, `/members/$personId` (tabs Overview, Boards, Meetings), `/organizations`, `/organizations/$organizationId` (tabs Overview, People);
-  an unknown path shows "Not found" (`notFoundComponent`).
+  an unknown path shows "Not found" (`notFoundComponent`), like a record that does not exist (`NotFound`,
+  `shared/ui/not-found.tsx`: the kit's `StatusView` of the kind `not-found`, the reason per entity, a button to the
+  start page).
   - The route is mirrored in the hash after the tab's segment (`#board-manager/boards/b1`), only while the tab is shown.
 - The fake server answers after `LOADING_TIME` (`infra/in-memory/store.ts`): 500ms since 2026-10-06 (the user's wish;
   1s for a day, to see the data table's loading indicators; 300ms before), for every read, the suggestions and the

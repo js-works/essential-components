@@ -4,13 +4,13 @@ import { useTranslation } from 'react-i18next';
 
 import fileUploadDe from '@local/file-upload/locales/de.json' with { type: 'json' };
 import fileUploadEn from '@local/file-upload/locales/en.json' with { type: 'json' };
-import { i18nAdapterOf, mantineKitResources } from '@local/mantine-kit';
+import { mantineKitResources } from '@local/mantine-kit';
 
 import { de } from './locales/de.js';
 import { en } from './locales/en.js';
 
 export type { Translate };
-export { i18n, i18nAdapter, translate, translateKey, useTranslate };
+export { i18n, translate, translateKey, useTranslate };
 
 // The app's own translations, with i18next (its own instance, not the global one) and react-i18next: English and
 // German, English is the default and the fallback. The texts are in the bundle (`locales/`), so the first render is
@@ -73,7 +73,3 @@ const resolve = i18n.t.bind(i18n) as (key: string, options: object) => string;
 function translateKey(key: string, params?: object): string {
   return resolve(key, { ...params });
 }
-
-// The adapter of the tier-1 packages (the file upload, form-validation, the overlays): `@local/mantine-kit`'s, over this
-// instance.
-const i18nAdapter = i18nAdapterOf(i18n);

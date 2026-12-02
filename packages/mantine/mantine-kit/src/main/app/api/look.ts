@@ -1,5 +1,4 @@
 import type { CSSVariablesResolver, MantineColorsTuple, MantineThemeOverride } from '@mantine/core';
-import type { ComponentType, ReactNode } from 'react';
 
 import type { OverlaysConfig } from '@local/overlays/react';
 
@@ -18,10 +17,15 @@ type MicroAppLookOptions = {
   success?: MantineColorsTuple;
   warning?: MantineColorsTuple;
   tokens?: MicroAppLookTokens;
-  Scope: ComponentType<{ children: ReactNode }>;
+  /**
+   * The class of the app's Mantine scope (its variables and color scheme), e.g. `'user-manager'`: the app's element
+   * and each dialog's content get it.
+   */
+  scope: string;
 };
 
 type MicroAppLook = {
+  scope: string;
   theme: MantineThemeOverride;
   cssVariablesResolver: CSSVariablesResolver;
   overlaysConfig: OverlaysConfig;

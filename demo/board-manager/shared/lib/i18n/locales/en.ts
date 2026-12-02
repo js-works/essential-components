@@ -329,7 +329,6 @@ const en = {
   },
 
   notFound: {
-    title: 'Not found',
     page: 'This page does not exist, or it has been deleted.',
     board: 'This board does not exist, or it has been deleted.',
     meeting: 'This meeting does not exist, or it has been deleted.',
