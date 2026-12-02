@@ -1,7 +1,8 @@
 import type { ReactElement } from 'react';
 
-import { useFlowKit } from './flows.js';
-import { translateKey } from './i18n/index.js';
+import { useFlows } from '@local/mantine-kit/dialogs';
+
+import { translateKey, useTranslate } from './i18n/index.js';
 
 export type { CrudFlows };
 export { useCrudFlows };
@@ -31,7 +32,8 @@ type CrudFlows<R> = {
 // "Delete" (a critical confirmation, then a toast). `edit` and `remove` resolve `true` when done. A record's name (in
 // the toasts) is its `name`, else `nameOf`'s.
 function useCrudFlows<R extends { id: string }, V, C = unknown>(config: CrudFlowConfig<R, V, C>): CrudFlows<R> {
-  const { formFlow, confirmFlow, t } = useFlowKit();
+  const { formFlow, confirmFlow } = useFlows();
+  const t = useTranslate();
   const { texts, form } = config;
   const text = (key: string, params?: object) => translateKey(`${texts}.${key}`, params);
   const nameOf = (record: R) => config.nameOf?.(record) ?? String((record as { name?: unknown }).name ?? '');

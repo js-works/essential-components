@@ -48,7 +48,7 @@ Started 2026-10-03.
   in the app's own check (`demo/user-manager/tsconfig.json`, `npm run typecheck` runs it), so a misspelled route or a
   missing param is a type error.
 - `shared/`: icons, page parts (header, avatar, a user's or group's label), formatting, `lib/i18n.ts` (the app's
-  i18next instance, English only, with the building blocks' texts), the forms by the kit's `useForm`; the
+  i18next instance by the kit's `createMicroAppI18n`, English only, with the building blocks' texts), the forms by the kit's `useForm`; the
   tables' source through `useQuerySource` of `@local/data-table/react-query`.
 - `app/`: `user-manager-demo.tsx` (the element `user-manager-demo`; the wiring, the look), `app.tsx` (the routes, the
   header, the hash), `router-types.ts`, `user-manager.css`.

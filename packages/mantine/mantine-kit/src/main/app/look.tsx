@@ -12,7 +12,6 @@ import {
   Popover,
   Tooltip,
 } from '@mantine/core';
-
 import type { ReactNode } from 'react';
 
 import { createDialogTheme, createToastTheme } from '@local/overlays';
@@ -20,8 +19,8 @@ import type { OverlaysConfig } from '@local/overlays/react';
 
 import { MaximizeIcon, MinimizeIcon } from '../core/micro-app/icons.js';
 import { combineCssVariables, createMantineTheme } from '../themes/create.js';
-import { MantineScope } from './scope.js';
 import type { MicroAppLook, MicroAppLookOptions } from './api/look.js';
+import { MantineScope } from './scope.js';
 
 export { createLook };
 

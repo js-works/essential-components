@@ -1,13 +1,12 @@
 import { Group, Stack, Text } from '@mantine/core';
 import { z } from 'zod';
 
-import { TextField, useForm } from '@local/mantine-kit/form';
+import { ComboField, SelectField, TextField, useForm } from '@local/mantine-kit/form';
 import { DatePickerField } from '@local/mantine-kit/form/dates';
 
 import type { HrData } from '../../../domain/index.js';
 import { CHECKLIST_KINDS, statusOf, TASK_OWNERS, todayDate } from '../../../domain/index.js';
 import { useTranslate } from '../../../shared/lib/i18n/index.js';
-import { FormSelectField } from '../../../shared/ui/form-select.js';
 
 export { ChecklistForm, checklistSchema, TaskForm, taskSchema };
 
@@ -37,13 +36,13 @@ function ChecklistForm({ data, save }: {
     <DialogForm>
       <Stack gap="sm">
         <Text size="sm" c="dimmed">{t('checklists.newExplain')}</Text>
-        <FormSelectField
+        <ComboField
           bind={field.employeeId}
           data={employees.map((employee) => ({ value: employee.id, label: `${employee.name} (${employee.title})` }))}
           placeholder={t('common.choose')}
           data-autofocus
         />
-        <FormSelectField
+        <SelectField
           bind={field.kind}
           data={CHECKLIST_KINDS.map((value) => ({ value, label: t(`checklistKind.${value}`) }))}
         />
@@ -75,7 +74,7 @@ function TaskForm({ due, save }: {
       <Stack gap="sm">
         <TextField autoComplete="off" data-autofocus bind={field.title} />
         <Group grow align="flex-start">
-          <FormSelectField
+          <SelectField
             bind={field.owner}
             data={TASK_OWNERS.map((value) => ({ value, label: t(`taskOwner.${value}`) }))}
           />

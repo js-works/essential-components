@@ -97,8 +97,8 @@ Started 2026-10-06.
 
 ## Texts
 
-- English and German with i18next (its own instance; `shared/lib/i18n/`), following `<html lang>`, like the Board
-  Manager. The keys are flat (`'leave.title'`, `keySeparator: false`) and typed by `en.ts` (`TextKey`); `de.ts` has the
+- English and German with i18next (its own instance by the kit's `createMicroAppI18n`, `shared/lib/i18n/`), following
+  `<html lang>`, like the Board Manager. The keys are flat (`'leave.title'`, `keySeparator: false`) and typed by `en.ts` (`TextKey`); `de.ts` has the
   same keys (its type says so). The texts are MessageFormat 2 messages (`i18next-mf2`; a plural
   `.input {$count :number} .match $count one {{…}} * {{…}}`). No declaration of i18next's types
   (`CustomTypeOptions`): it is global, and the Board Manager's would clash.

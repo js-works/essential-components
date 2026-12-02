@@ -99,7 +99,7 @@ Started 2026-10-08.
   reject, hire), Description.
 - Onboarding: the checklists (progress, next task, overdue); a checklist's page: the first or last day, the progress,
   the tasks by owner (ticked off with a click).
-- English and German (i18next, like the Time Tracker's: flat keys typed by `en.ts`).
+- English and German (i18next by the kit's `createMicroAppI18n`, like the Time Tracker's: flat keys typed by `en.ts`).
 - Dates and numbers by the kit's `useFormat()` (`format.day`, `format.dateTime`, `format.number`,
   `format.relativeTime`), in the app's language; the app's own formats on it (`shared/lib/format.ts`:
   `formatMoney(format, …)`, `formatSize`, `formatDayMonth`).
@@ -110,11 +110,9 @@ Started 2026-10-08.
   own texts, English and German), when a value differs from its initial one; without changes they close at once. Escape there answers Discard (2026-10-09, the user's wish: Escape, Escape leaves a changed form), said in a line below the question ("Press Esc to discard them.", the overlays' text; only with a keyboard).
   (An `openForm` helper with a `guardClose` loop per call was tried first and dropped the same day: the library does
   it now.)
-- The selects of the forms are Mantine's (`FormSelect`, 2026-10-08, the user's wish; native ones before, like the Time
-  Tracker's): the popup in the dialog with a fixed position (no portal), as wide as its longest option and at least as
-  the field, from the field's start (2026-10-10, the user's wish: in the narrow fields of the two columns the options
-  wrapped), searchable from 8 options on; a field that may
-  stay empty (a manager, a head, the department above) is `clearable` with "(none)" as its placeholder, and gives
-  `undefined` (the schemas make it `null`); a required one cannot be deselected. Escape with the list open closes only
-  the list (it closed the dialog). The message of an invalid field (`FieldError`) hides while the list is open
-  (`aria-expanded`), like for a date picker's calendar.
+- The selects of the forms are the kit's: `SelectField` for a short list, `ComboField` (typing narrows it) for the
+  employees and the departments (their list as wide as its longest option, in the dialog, Escape closing only the list:
+  see the kit's `CLAUDE.md`); a field that may stay empty (a manager, a head, the department above) is `clearable`
+  with "(none)" as its placeholder, and gives `undefined` (the schemas make it `null`); a required one cannot be
+  deselected. The message of an invalid field (`FieldError`) hides while the list is open (`aria-expanded`), like for
+  a date picker's calendar.

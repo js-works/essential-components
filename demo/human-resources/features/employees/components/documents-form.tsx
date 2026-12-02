@@ -2,12 +2,11 @@ import { Stack, Text } from '@mantine/core';
 import { z } from 'zod';
 
 import type { UploadFunction } from '@local/file-upload';
-import { useForm } from '@local/mantine-kit/form';
+import { SelectField, useForm } from '@local/mantine-kit/form';
 import { FileUploadField } from '@local/mantine-kit/upload';
 
 import { DOCUMENT_CATEGORIES } from '../../../domain/index.js';
 import { useTranslate } from '../../../shared/lib/i18n/index.js';
-import { FormSelectField } from '../../../shared/ui/form-select.js';
 
 export { DocumentsForm, documentsSchema };
 
@@ -42,7 +41,7 @@ function DocumentsForm({ name, upload, save }: {
     <DialogForm>
       <Stack gap="sm">
         <Text size="sm" c="dimmed">{t('documents.explain', { name })}</Text>
-        <FormSelectField
+        <SelectField
           bind={field.category}
           data={DOCUMENT_CATEGORIES.map((value) => ({ value, label: t(`documentCategory.${value}`) }))}
         />

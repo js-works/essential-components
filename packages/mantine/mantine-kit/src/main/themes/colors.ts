@@ -1,10 +1,10 @@
 import type { MantineColorsTuple } from '@mantine/core';
 
-export { parseHex, shades };
+export { colorShades, parseHex, shades };
 
 // A color as ten shades of Mantine, in OKLCH (no dependency): the given color is shade 6 (Mantine's filled color in
 // light mode), the lighter shades lose chroma towards an almost white tint, the darker ones keep it. Taken from the
-// Board Manager's `colors.ts` of the root (2026-10-04), without the browser: only hex colors.
+// `parseHex` needs no browser (the themes are made anywhere); `colorShades` takes any CSS color, parsed by the browser.
 
 type Oklch = { l: number; c: number; h: number };
 
@@ -24,6 +24,28 @@ function parseHex(value: string): Oklch | undefined {
   const [r = 0, g = 0, b = 0] = [0, 2, 4].map((at) => parseInt(hex.slice(at, at + 2), 16) / 255);
 
   return toOklch(r, g, b);
+}
+
+// Any CSS color (a host page's custom property: `oklch(…)`, `rebeccapurple`, `#4263eb`) as Mantine's ten shades, or
+// `undefined` for none or an invalid one. The browser parses it (a pixel of a canvas, so every syntax works);
+// transparency is ignored.
+function colorShades(value: string | null | undefined): MantineColorsTuple | undefined {
+  if (value === null || value === undefined || value.trim() === '' || !CSS.supports('color', value)) {
+    return undefined;
+  }
+
+  const context = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+
+  if (context === null) {
+    return undefined;
+  }
+
+  context.fillStyle = value;
+  context.fillRect(0, 0, 1, 1);
+
+  const [r = 0, g = 0, b = 0] = context.getImageData(0, 0, 1, 1).data;
+
+  return shades(toOklch(r / 255, g / 255, b / 255));
 }
 
 function shades(color: Oklch): MantineColorsTuple {

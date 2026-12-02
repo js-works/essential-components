@@ -1,6 +1,6 @@
 import { useNavigate } from '@tanstack/react-router';
 
-import { useDialogs, useToast } from '@local/mantine-kit/dialogs';
+import { useDialogs, useFlows, useToast } from '@local/mantine-kit/dialogs';
 
 import type { User } from '../../domain/index.js';
 import { countText } from '../../shared/lib/format.js';
@@ -77,14 +77,14 @@ function useSetUsersActiveFlow() {
 // "Delete" of users: a critical confirmation, then a toast.
 function useDeleteUsersFlow() {
   const service = useIamService();
-  const dialogs = useDialogs();
-  const toasts = useToast();
+  const { confirmFlow } = useFlows();
   const changed = useChanged();
 
   return async (users: readonly User[]): Promise<boolean> => {
-    using scope = dialogs.open();
     const [first] = users;
-    const result = await scope.confirmCritical({
+
+    return confirmFlow({
+      critical: true,
       title: users.length === 1 ? 'Delete user' : 'Delete users',
       content: `${
         users.length === 1 && first !== undefined
@@ -92,17 +92,11 @@ function useDeleteUsersFlow() {
           : `Delete the ${users.length} selected users?`
       }\nTheir memberships and their own grants are deleted too. To keep them, disable the user instead.`,
       buttons: { confirm: 'Delete' },
+      run: async () => {
+        await service.deleteUsers(users.map((user) => user.id));
+        await changed();
+      },
+      success: `${countText(users.map((user) => user.name), 'users')} deleted`,
     });
-
-    if (result.canceled) {
-      return false;
-    }
-
-    await service.deleteUsers(users.map((user) => user.id));
-
-    await changed();
-    toasts.success(`${countText(users.map((user) => user.name), 'users')} deleted`);
-
-    return true;
   };
 }

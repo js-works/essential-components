@@ -2,14 +2,13 @@ import { Group, Stack, Text } from '@mantine/core';
 import { z } from 'zod';
 
 import { useFormat } from '@local/mantine-kit';
-import { NumberField, TextareaField, useForm } from '@local/mantine-kit/form';
+import { NumberField, SelectField, TextareaField, useForm } from '@local/mantine-kit/form';
 import { DatePickerField } from '@local/mantine-kit/form/dates';
 
 import type { SalaryChange } from '../../../domain/index.js';
 import { SALARY_REASONS } from '../../../domain/index.js';
 import { formatMoney } from '../../../shared/lib/format.js';
 import { useTranslate } from '../../../shared/lib/i18n/index.js';
-import { FormSelectField } from '../../../shared/ui/form-select.js';
 
 export { SalaryForm, salarySchema };
 
@@ -53,7 +52,7 @@ function SalaryForm({ current, from, save }: {
           />
           <DatePickerField valueFormat="ll" popoverProps={{ floatingStrategy: 'fixed' }} bind={field.from} />
         </Group>
-        <FormSelectField
+        <SelectField
           bind={field.reason}
           data={SALARY_REASONS.map((value) => ({ value, label: t(`salaryReason.${value}`) }))}
         />

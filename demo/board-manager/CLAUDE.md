@@ -127,12 +127,9 @@ the root's `CLAUDE.md` apply.
     `LOADING_TIME`), by name; the filters are functions of it (`personFilter(members.suggest)`, 2026-10-16).
   - The value is the name, like the column's: the sources compare with `oneOf`. Two people of the same name would
     both match (accepted: the chair column has only the name, not the id).
-- The flows' two shapes are helpers (2026-10-16, the user's choice, proposed at about 65%): `useFlowKit()`
-  (`shared/lib/flows.ts`) gives `dialogs`, `toasts`, `t`, `formFlow` (a form dialog, then a success toast) and
-  `confirmFlow` (a confirmation, `critical` for a delete, that runs the change in a scope, then a success toast); both
-  resolve `true` when done. `success` is a function when the toast needs what was saved. The flows went from 978 to
-  814 lines (`confirmAndRun` and the meetings' `confirmChange` before). Only the Board Manager so far; the other four
-  apps may follow.
+- The flows' two shapes are the kit's `useFlows()` (`@local/mantine-kit/dialogs`): `formFlow` (a form dialog, then a
+  success toast) and `confirmFlow` (a confirmation, `critical` for a delete, that runs the change in a scope, then a
+  success toast); both resolve `true` when done. `success` is a function when the toast needs what was saved.
 - "Delete" in the tables (decided 2026-10-01): a `multiRow` action everywhere (the selection, or a right-click on a
   row, which selects it). Also a row action (an icon in the action column) only where deleting is frequent and cheap:
   the documents of a meeting and the sections in the "Sections" drawer (a draft). Records much depends on (boards,
@@ -353,8 +350,9 @@ the root's `CLAUDE.md` apply.
     (`2 3 6 8 10px` since 2026-10-06, the default radius 3px; `1 2 5 6 8px` before) and a bit more contrast (the borders, the dimmed text and the placeholders one
     step stronger, which this look had partly itself before); the toasts and the dialogs take the radii too. The app's
     own settings win (the Board Manager: the colors, the font and the size by custom properties, the button weight 400). A `var()` in them is resolved by the browser (custom properties are computed with it).
-    `colors.ts` (no dependency; `chroma-js` was rejected after its supply chain attack): the browser parses the color
-    (a canvas pixel), the ten shades are made in OKLCH, the color itself is shade 6.
+    The element's colors become Mantine's ten shades by the kit's `colorShades` (`@local/mantine-kit/themes`: the
+    browser parses the color, the shades are made in OKLCH, the color itself is shade 6; no dependency, `chroma-js` was
+    rejected after its supply chain attack).
     - The accent, live in CSS (2026-10-03): the theme's `cssVariablesResolver` sets Mantine's ten accent shades
       (`--mantine-color-accent-0…9`) as `color-mix()` of `--board-manager-accent-color` with white and black (shade 6 is the
       color itself), else the theme's own shades; Mantine's dark `light`, `light-hover` and the `outline-hover` follow

@@ -1,9 +1,11 @@
 import { useNavigate } from '@tanstack/react-router';
 
+import { useFlows } from '@local/mantine-kit/dialogs';
+
 import type { Board, BoardMember, BoardSummary, BoardValues } from '../../domain/index.js';
 import { BoardForm, MemberForm } from '../../shared/forms.js';
 import { useCrudFlows } from '../../shared/lib/crud-flows.js';
-import { useFlowKit } from '../../shared/lib/flows.js';
+import { useTranslate } from '../../shared/lib/i18n/index.js';
 import { useRead } from '../../shared/lib/queries.js';
 import { useBoardService } from './board-data.js';
 
@@ -12,7 +14,7 @@ export { useAddMemberFlow, useBoardFlows, useChangeRoleFlow, useRemoveMembersFlo
 // "New", "Edit" and "Delete" of boards; deleting says that the meetings (with their agendas, minutes and documents)
 // go with them.
 function useBoardFlows() {
-  const { t } = useFlowKit();
+  const t = useTranslate();
   const navigate = useNavigate();
   const service = useBoardService();
 
@@ -35,7 +37,8 @@ function useBoardFlows() {
 // "Add member": one of the people who are not on the board yet, with a role, in a form dialog (saved before it
 // closes), then a toast. When everyone is a member, a note says so instead.
 function useAddMemberFlow(boardId: string): () => Promise<void> {
-  const { dialogs, formFlow, t } = useFlowKit();
+  const { dialogs, formFlow } = useFlows();
+  const t = useTranslate();
   const service = useBoardService();
   const candidates = useRead(['boards', 'candidates', boardId], (signal) => service.candidates(boardId, signal));
 
@@ -64,7 +67,8 @@ function useAddMemberFlow(boardId: string): () => Promise<void> {
 
 // "Change role" of a board's member, in a form dialog (saved before it closes), then a toast.
 function useChangeRoleFlow(): (member: BoardMember) => Promise<boolean> {
-  const { formFlow, t } = useFlowKit();
+  const { formFlow } = useFlows();
+  const t = useTranslate();
   const service = useBoardService();
 
   return (member) =>
@@ -79,7 +83,8 @@ function useChangeRoleFlow(): (member: BoardMember) => Promise<boolean> {
 // "Remove" of members from a board (`board`: its name): a critical confirmation that removes them before it closes,
 // then a toast.
 function useRemoveMembersFlow(board: string): (members: readonly BoardMember[]) => Promise<boolean> {
-  const { confirmFlow, t } = useFlowKit();
+  const { confirmFlow } = useFlows();
+  const t = useTranslate();
   const service = useBoardService();
 
   return (members) => {

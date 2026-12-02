@@ -1,12 +1,11 @@
 import { SimpleGrid, Stack } from '@mantine/core';
 import { z } from 'zod';
 
-import { TextField, useForm } from '@local/mantine-kit/form';
+import { ComboField, TextField, useForm } from '@local/mantine-kit/form';
 
 import type { Department, HrData } from '../../../domain/index.js';
 import { departmentPath, descendantIds, statusOf, todayDate } from '../../../domain/index.js';
 import { useTranslate } from '../../../shared/lib/i18n/index.js';
-import { FormSelectField } from '../../../shared/ui/form-select.js';
 
 export { DepartmentForm, departmentSchema };
 
@@ -48,9 +47,9 @@ function DepartmentForm({ data, department, parentId, save }: {
     <DialogForm>
       <Stack gap="sm">
         <TextField autoComplete="off" data-autofocus bind={field.name} />
-        <FormSelectField data={parents} clearable placeholder={t('departments.topLevel')} bind={field.parentId} />
+        <ComboField data={parents} clearable placeholder={t('departments.topLevel')} bind={field.parentId} />
         <SimpleGrid cols={2} spacing="sm">
-          <FormSelectField data={heads} clearable placeholder={t('common.none')} bind={field.headId} />
+          <ComboField data={heads} clearable placeholder={t('common.none')} bind={field.headId} />
           <TextField autoComplete="off" bind={field.costCenter} />
         </SimpleGrid>
       </Stack>

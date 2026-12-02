@@ -1,6 +1,8 @@
+import { useFlows } from '@local/mantine-kit/dialogs';
+
 import type { AgendaItem, Meeting, SectionDraft } from '../../domain/index.js';
 import { AgendaItemForm, MinutesForm } from '../../shared/forms.js';
-import { useFlowKit } from '../../shared/lib/flows.js';
+import { useTranslate } from '../../shared/lib/i18n/index.js';
 import type { AgendaRow } from './agenda.js';
 import { numbered } from './agenda.js';
 import { useAgenda, useBoardMembers, useMeetingService } from './meeting-data.js';
@@ -25,7 +27,8 @@ function itemOf({ number: _, presenter: __, recorded: ___, ...item }: AgendaRow)
 
 // "Add item": the item form in a dialog, saved before it closes, then a toast.
 function useAddAgendaItemFlow(meeting: Meeting): () => Promise<boolean> {
-  const { formFlow, t } = useFlowKit();
+  const { formFlow } = useFlows();
+  const t = useTranslate();
   const service = useMeetingService();
   const members = useBoardMembers(meeting.boardId);
   const { sections } = useAgenda(meeting.id);
@@ -47,7 +50,8 @@ function useAddAgendaItemFlow(meeting: Meeting): () => Promise<boolean> {
 
 // "Edit" of an item, in the item form.
 function useEditAgendaItemFlow(meeting: Meeting): (item: AgendaRow) => Promise<boolean> {
-  const { formFlow, t } = useFlowKit();
+  const { formFlow } = useFlows();
+  const t = useTranslate();
   const service = useMeetingService();
   const members = useBoardMembers(meeting.boardId);
   const { sections } = useAgenda(meeting.id);
@@ -70,7 +74,8 @@ function useEditAgendaItemFlow(meeting: Meeting): (item: AgendaRow) => Promise<b
 
 // "Minutes" of an item, in an extra wide dialog: room for the editor's blocks, its side menu and its toolbar.
 function useRecordMinutesFlow(meeting: Meeting): (item: AgendaRow) => Promise<boolean> {
-  const { formFlow, t } = useFlowKit();
+  const { formFlow } = useFlows();
+  const t = useTranslate();
   const service = useMeetingService();
   const members = useBoardMembers(meeting.boardId);
 
@@ -95,7 +100,8 @@ function useRecordMinutesFlow(meeting: Meeting): (item: AgendaRow) => Promise<bo
 
 // "Delete" of items: a critical confirmation that deletes them before it closes, then a toast.
 function useDeleteAgendaItemsFlow(): (items: readonly AgendaRow[]) => Promise<boolean> {
-  const { confirmFlow, t } = useFlowKit();
+  const { confirmFlow } = useFlows();
+  const t = useTranslate();
   const service = useMeetingService();
 
   return (rows) => {
@@ -116,7 +122,8 @@ function useDeleteAgendaItemsFlow(): (items: readonly AgendaRow[]) => Promise<bo
 // "Manage sections": the sections in a form drawer of their own. Everything in it changes a draft: "Apply" saves it
 // at once (the button shows a spinner meanwhile), "Cancel" drops it.
 function useManageSectionsFlow(meeting: Meeting): () => Promise<void> {
-  const { dialogs, toasts, t } = useFlowKit();
+  const { dialogs, toasts } = useFlows();
+  const t = useTranslate();
   const service = useMeetingService();
   const { entries, sections } = useAgenda(meeting.id);
 

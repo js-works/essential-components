@@ -42,7 +42,7 @@ files are moved to match them.
   ├── infra/                  the implementations of the domain's interfaces; replaceable per subfolder
   │   └── in-memory/          store, seed, query engine, one repository per entity, the document upload transport
   │                           (later next to it: http/)
-  └── shared/                 no domain knowledge: ui/ (NotFound), lib/ (useForm, i18n, colors, countries)
+  └── shared/                 no domain knowledge: ui/ (NotFound), lib/ (useForm, i18n, countries)
   ```
 
 ## Rules

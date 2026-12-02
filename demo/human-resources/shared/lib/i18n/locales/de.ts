@@ -28,7 +28,6 @@ const de: Record<keyof typeof en, string> = {
   'common.more': 'Mehr',
   'common.none': '(keine)',
   'common.choose': 'Auswählen …',
-  'common.nothingFound': 'Nichts gefunden',
   'common.hoursUnit': 'Std./Woche',
 
   // Values.

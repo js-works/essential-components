@@ -1,8 +1,9 @@
 import type { FileItem } from '@local/file-upload';
+import { useFlows } from '@local/mantine-kit/dialogs';
 
 import type { Meeting, MeetingDocument } from '../../domain/index.js';
 import { DocumentForm, UploadForm } from '../../shared/forms.js';
-import { useFlowKit } from '../../shared/lib/flows.js';
+import { useTranslate } from '../../shared/lib/i18n/index.js';
 import { useMeetingService } from './meeting-data.js';
 
 export { useDeleteDocumentsFlow, useDownloadDocumentFlow, useRenameDocumentFlow, useUploadDocumentsFlow };
@@ -13,7 +14,8 @@ export { useDeleteDocumentsFlow, useDownloadDocumentFlow, useRenameDocumentFlow,
 // "Upload": a drawer with the file upload. Every file is uploaded (staged) at once, "Apply" adds them, "Cancel"
 // discards them.
 function useUploadDocumentsFlow(meeting: Meeting): () => Promise<void> {
-  const { formFlow, t } = useFlowKit();
+  const { formFlow } = useFlows();
+  const t = useTranslate();
   const service = useMeetingService();
 
   return async () => {
@@ -48,7 +50,8 @@ function useUploadDocumentsFlow(meeting: Meeting): () => Promise<void> {
 
 // "Download": not in the demo, a note says so.
 function useDownloadDocumentFlow(): () => void {
-  const { dialogs, t } = useFlowKit();
+  const { dialogs } = useFlows();
+  const t = useTranslate();
 
   return () => {
     void dialogs.warn({ title: t('meetings.documents.download'), content: t('meetings.documents.notAvailable') });
@@ -58,7 +61,8 @@ function useDownloadDocumentFlow(): () => void {
 // "Rename": the name in a form dialog (the fake server trims it and refuses an empty one; the dialog shows its
 // message), then a toast.
 function useRenameDocumentFlow(): (document: MeetingDocument) => Promise<boolean> {
-  const { formFlow, t } = useFlowKit();
+  const { formFlow } = useFlows();
+  const t = useTranslate();
   const service = useMeetingService();
 
   return (document) => {
@@ -82,7 +86,8 @@ function useRenameDocumentFlow(): (document: MeetingDocument) => Promise<boolean
 
 // "Delete" of documents: a critical confirmation that deletes them before it closes, then a toast.
 function useDeleteDocumentsFlow(): (documents: readonly MeetingDocument[]) => Promise<boolean> {
-  const { confirmFlow, t } = useFlowKit();
+  const { confirmFlow } = useFlows();
+  const t = useTranslate();
   const service = useMeetingService();
 
   return (documents) => {

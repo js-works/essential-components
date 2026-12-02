@@ -1,13 +1,20 @@
 import { SimpleGrid, Stack, Text } from '@mantine/core';
 import { z } from 'zod';
 
-import { NumberField, SwitchField, TextareaField, TextField, useForm } from '@local/mantine-kit/form';
+import {
+  ComboField,
+  NumberField,
+  SelectField,
+  SwitchField,
+  TextareaField,
+  TextField,
+  useForm,
+} from '@local/mantine-kit/form';
 import { DatePickerField } from '@local/mantine-kit/form/dates';
 
 import type { Candidate, HrData, Opening } from '../../../domain/index.js';
 import { addDays, CANDIDATE_SOURCES, EMPLOYMENT_TYPES, OPENING_STATUSES, todayDate } from '../../../domain/index.js';
 import { useTranslate } from '../../../shared/lib/i18n/index.js';
-import { FormSelectField } from '../../../shared/ui/form-select.js';
 import { departmentOptions, managerOptions } from '../../hr/index.js';
 
 export { CandidateForm, candidateSchema, HireForm, hireSchema, OpeningForm, openingSchema };
@@ -47,8 +54,8 @@ function OpeningForm({ data, opening, save }: {
       <Stack gap="sm">
         <TextField autoComplete="off" data-autofocus bind={field.title} />
         <SimpleGrid cols={2} spacing="sm">
-          <FormSelectField data={departmentOptions(data)} bind={field.departmentId} />
-          <FormSelectField
+          <ComboField data={departmentOptions(data)} bind={field.departmentId} />
+          <ComboField
             data={managerOptions(data, todayDate())}
             clearable
             placeholder={t('common.none')}
@@ -57,14 +64,14 @@ function OpeningForm({ data, opening, save }: {
         </SimpleGrid>
         <SimpleGrid cols={2} spacing="sm">
           <TextField autoComplete="off" bind={field.location} />
-          <FormSelectField
+          <SelectField
             bind={field.employmentType}
             data={EMPLOYMENT_TYPES.map((value) => ({ value, label: t(`employmentType.${value}`) }))}
           />
         </SimpleGrid>
         <SimpleGrid cols={2} spacing="sm">
           <NumberField allowDecimal={false} min={1} max={20} bind={field.positions} />
-          <FormSelectField
+          <SelectField
             bind={field.status}
             data={OPENING_STATUSES.map((value) => ({ value, label: t(`openingStatus.${value}`) }))}
           />
@@ -103,11 +110,11 @@ function CandidateForm({ candidate, save }: {
         <TextField autoComplete="off" data-autofocus bind={field.name} />
         <TextField autoComplete="off" type="email" bind={field.email} />
         <SimpleGrid cols={2} spacing="sm">
-          <FormSelectField
+          <SelectField
             bind={field.source}
             data={CANDIDATE_SOURCES.map((value) => ({ value, label: t(`source.${value}`) }))}
           />
-          <FormSelectField
+          <SelectField
             data={[0, 1, 2, 3, 4, 5].map((value) => ({
               value: String(value),
               label: value === 0 ? t('candidates.notRated') : '★'.repeat(value) + '☆'.repeat(5 - value),
@@ -166,8 +173,8 @@ function HireForm({ data, candidate, opening, save }: {
         <Text size="sm">{t('hire.explain', { name: candidate.name })}</Text>
         <TextField autoComplete="off" bind={field.title} />
         <SimpleGrid cols={2} spacing="sm">
-          <FormSelectField data={departmentOptions(data)} bind={field.departmentId} />
-          <FormSelectField
+          <ComboField data={departmentOptions(data)} bind={field.departmentId} />
+          <ComboField
             data={managerOptions(data, today)}
             clearable
             placeholder={t('common.none')}
@@ -175,7 +182,7 @@ function HireForm({ data, candidate, opening, save }: {
           />
         </SimpleGrid>
         <SimpleGrid cols={2} spacing="sm">
-          <FormSelectField
+          <SelectField
             bind={field.employmentType}
             data={EMPLOYMENT_TYPES.map((value) => ({ value, label: t(`employmentType.${value}`) }))}
           />

@@ -1,4 +1,4 @@
-import { useDialogs, useToast } from '@local/mantine-kit/dialogs';
+import { useDialogs, useFlows, useToast } from '@local/mantine-kit/dialogs';
 
 import type { Grant, PrincipalRef } from '../../domain/index.js';
 import { scopeLabel } from '../../domain/index.js';
@@ -59,28 +59,24 @@ function useGrantAccessFlow() {
 // "Revoke": a critical confirmation (in a scope: it stays open while the grants are revoked), then a toast.
 function useRevokeGrantsFlow() {
   const service = useIamService();
-  const dialogs = useDialogs();
-  const toasts = useToast();
+  const { confirmFlow } = useFlows();
   const changed = useChanged();
 
   return async (rows: readonly { id: string; who: string; role: string; scope: string }[]) => {
-    using scope = dialogs.open();
     const [first] = rows;
-    const result = await scope.confirmCritical({
+
+    return confirmFlow({
+      critical: true,
       title: 'Revoke access',
       content: rows.length === 1 && first !== undefined
         ? `Revoke "${first.role}" on ${first.scope} from ${first.who}?`
         : `Revoke the ${rows.length} selected grants?`,
       buttons: { confirm: 'Revoke' },
+      run: async () => {
+        await service.revoke(rows.map((row) => row.id));
+        await changed();
+      },
+      success: rows.length === 1 ? 'Access revoked' : `${rows.length} grants revoked`,
     });
-
-    if (result.canceled) {
-      return;
-    }
-
-    await service.revoke(rows.map((row) => row.id));
-
-    await changed();
-    toasts.success(rows.length === 1 ? 'Access revoked' : `${rows.length} grants revoked`);
   };
 }

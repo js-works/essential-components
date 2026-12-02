@@ -1,13 +1,20 @@
 import { Divider, Group, SimpleGrid, Stack, Text } from '@mantine/core';
 import { z } from 'zod';
 
-import { NumberField, SwitchField, TextareaField, TextField, useForm } from '@local/mantine-kit/form';
+import {
+  ComboField,
+  NumberField,
+  SelectField,
+  SwitchField,
+  TextareaField,
+  TextField,
+  useForm,
+} from '@local/mantine-kit/form';
 import { DatePickerField } from '@local/mantine-kit/form/dates';
 
 import type { Employee, HrData } from '../../../domain/index.js';
 import { EMPLOYMENT_TYPES, todayDate } from '../../../domain/index.js';
 import { useTranslate } from '../../../shared/lib/i18n/index.js';
-import { FormSelectField } from '../../../shared/ui/form-select.js';
 import { departmentOptions, managerOptions } from '../../hr/index.js';
 
 export { EmployeeForm, employeeSchema, newEmployeeSchema };
@@ -87,8 +94,8 @@ function EmployeeForm({ data, employee, save }: {
           <Text size="xs" c="dimmed" tt="uppercase" fw={600}>{t('employees.job')}</Text>
           <TextField autoComplete="off" bind={field.title} />
           <SimpleGrid cols={2} spacing="sm">
-            <FormSelectField data={departmentOptions(data)} bind={field.departmentId} />
-            <FormSelectField
+            <ComboField data={departmentOptions(data)} bind={field.departmentId} />
+            <ComboField
               data={managerOptions(data, today, employee?.id)}
               clearable
               placeholder={t('common.none')}
@@ -96,7 +103,7 @@ function EmployeeForm({ data, employee, save }: {
             />
           </SimpleGrid>
           <SimpleGrid cols={2} spacing="sm">
-            <FormSelectField
+            <SelectField
               bind={field.employmentType}
               data={EMPLOYMENT_TYPES.map((value) => ({ value, label: t(`employmentType.${value}`) }))}
             />

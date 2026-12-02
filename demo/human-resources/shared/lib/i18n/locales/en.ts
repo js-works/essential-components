@@ -28,7 +28,6 @@ const en = {
   'common.more': 'More',
   'common.none': '(none)',
   'common.choose': 'Choose…',
-  'common.nothingFound': 'Nothing found',
   'common.hoursUnit': 'h/week',
 
   // Values.

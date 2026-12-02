@@ -2,7 +2,8 @@ import { StrictMode } from 'react';
 import type { Root } from 'react-dom/client';
 import { createRoot } from 'react-dom/client';
 
-import { parseColor, shades } from '../shared/lib/colors.js';
+import { colorShades } from '@local/mantine-kit/themes';
+
 import { setSchemeHost, useScheme } from '../shared/shared.js';
 import type { Look } from './board-manager-app.js';
 import { BoardManagerApp, createBoardManagerLook } from './board-manager-app.js';
@@ -134,16 +135,13 @@ function createBoardManagerClass({ shadowRoot = true, hash }: BoardManagerClassC
     // property.
     #look(): Look {
       const style = getComputedStyle(this);
-      const accent = parseColor(style.getPropertyValue('--board-manager-accent-color').trim());
-      const danger = parseColor(style.getPropertyValue('--board-manager-danger-color').trim());
-      const success = parseColor(style.getPropertyValue('--board-manager-success-color').trim());
-      const warning = parseColor(style.getPropertyValue('--board-manager-warning-color').trim());
+      const color = (name: string) => colorShades(style.getPropertyValue(`--board-manager-${name}-color`).trim());
 
       return createBoardManagerLook({
-        accent: accent && shades(accent),
-        danger: danger && shades(danger),
-        success: success && shades(success),
-        warning: warning && shades(warning),
+        accent: color('accent'),
+        danger: color('danger'),
+        success: color('success'),
+        warning: color('warning'),
       });
     }
 

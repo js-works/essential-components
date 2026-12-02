@@ -53,7 +53,7 @@ structure completely (`demo/board-manager/STRUCTURE.md`): a reference for its ph
     actions.
   - `index.ts`: the only import path for the app.
 - `shared/`: no domain knowledge except icons per kind: `ui/icons.tsx`, `lib/format.ts`, `lib/i18n.ts` (the app's
-  i18next instance, English only, for the building blocks' texts).
+  i18next instance by the kit's `createMicroAppI18n`, English only, for the building blocks' texts).
 - Built on `@local/mantine-kit` (2026-10-17, like the other apps; the app's own copies before: the app header, the look,
   the Mantine scope, the hash history, the data table's wrapper, the table actions, the saved filters' hook):
   `MicroAppHeader`, `createLook`, `MicroApp` (the providers, Mantine on the app's scope, the dialogs, the router), `mirrorInHash`, `DataTable`, `useTableActions`,

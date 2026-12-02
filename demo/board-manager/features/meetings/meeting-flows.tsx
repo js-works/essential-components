@@ -1,12 +1,13 @@
 import { useNavigate } from '@tanstack/react-router';
 
 import { useFormat } from '@local/mantine-kit';
+import { useFlows } from '@local/mantine-kit/dialogs';
 
 import type { Meeting, MeetingSummary } from '../../domain/index.js';
 import type { MeetingFormValues } from '../../shared/forms.js';
 import { MeetingForm } from '../../shared/forms.js';
 import { useCrudFlows } from '../../shared/lib/crud-flows.js';
-import { useFlowKit } from '../../shared/lib/flows.js';
+import { useTranslate } from '../../shared/lib/i18n/index.js';
 import { useBoardList } from '../boards/board-data.js';
 import { useMembershipList } from '../members/member-data.js';
 import { useMeetingService } from './meeting-data.js';
@@ -21,7 +22,7 @@ type NewMeetingPlace = {
 
 // "New", "Edit" and "Delete" of meetings; deleting says that the agenda, the minutes and the documents go with them.
 function useMeetingFlows({ boardId, personId }: NewMeetingPlace = {}) {
-  const { t } = useFlowKit();
+  const t = useTranslate();
   const navigate = useNavigate();
   const service = useMeetingService();
   const boards = useBoardList();
@@ -52,7 +53,8 @@ function useMeetingFlows({ boardId, personId }: NewMeetingPlace = {}) {
 // "Cancel" of a meeting: only a planned one (else a note says why); a critical confirmation that cancels it before it
 // closes, then a toast.
 function useCancelMeetingFlow(): (meeting: Meeting) => Promise<boolean> {
-  const { dialogs, confirmFlow, t } = useFlowKit();
+  const { dialogs, confirmFlow } = useFlows();
+  const t = useTranslate();
   const format = useFormat();
   const service = useMeetingService();
 
@@ -82,7 +84,8 @@ function useCancelMeetingFlow(): (meeting: Meeting) => Promise<boolean> {
 
 // "Approve minutes" of a held meeting: a confirmation (not critical: nothing is lost), then a toast.
 function useApproveMinutesFlow(): (meeting: Meeting) => Promise<boolean> {
-  const { confirmFlow, t } = useFlowKit();
+  const { confirmFlow } = useFlows();
+  const t = useTranslate();
   const service = useMeetingService();
 
   return (meeting) =>
@@ -97,7 +100,8 @@ function useApproveMinutesFlow(): (meeting: Meeting) => Promise<boolean> {
 
 // "Mark as held" of a planned meeting: a confirmation (not critical), then a toast.
 function useMarkHeldFlow(): (meeting: Meeting) => Promise<boolean> {
-  const { confirmFlow, t } = useFlowKit();
+  const { confirmFlow } = useFlows();
+  const t = useTranslate();
   const service = useMeetingService();
 
   return (meeting) =>

@@ -19,8 +19,7 @@ export { AutocompleteField, ComboField, SelectField };
 
 // The fields of a choice, each of one value (Mantine's `Select`) or, with `multiple`, of several (its `MultiSelect`,
 // the values as pills): `SelectField` a closed list, `ComboField` the list narrowed by typing, `AutocompleteField` the
-// options loaded while typing. Their lists stay inside the app (no portal) with a fixed position, so a dialog's
-// scrolling body does not clip them; Escape with the list open closes only the list, not the dialog.
+// options loaded while typing. Their lists: see `usePopup`.
 
 // How long typing must pause before `load` is called, and how long a load runs before the field shows its loader (a
 // fast one never flashes it), in milliseconds.
@@ -29,11 +28,32 @@ const LOADER_DELAY = 300;
 
 type Kind = 'select' | 'combo';
 
-type InDialogProps = Pick<SelectProps, 'comboboxProps' | 'onKeyDown'>;
+type PopupProps = Pick<SelectProps, 'comboboxProps' | 'onKeyDown' | 'onDropdownOpen'>;
 
-function inDialog(props: InDialogProps): InDialogProps {
+// The list of a field in a dialog: inside the app (no portal), fixed (the dialog's scrolling body does not clip it), as
+// wide as its longest option from the field's start but at least as wide as the field (a narrow field in a column of
+// a dialog would wrap its options); Escape with the list open closes only the list, not the dialog.
+function usePopup(field: FieldRenderProps<unknown>, props: PopupProps) {
+  const input = useRef<HTMLInputElement | null>(null);
+  const [minWidth, setMinWidth] = useState<number | undefined>(undefined);
+
   return {
-    comboboxProps: { withinPortal: false, floatingStrategy: 'fixed', ...props.comboboxProps },
+    ref: (element: HTMLInputElement | null) => {
+      input.current = element;
+      field.ref(element);
+    },
+    comboboxProps: {
+      withinPortal: false,
+      floatingStrategy: 'fixed',
+      width: 'max-content',
+      position: 'bottom-start',
+      styles: { dropdown: { minWidth } },
+      ...props.comboboxProps,
+    },
+    onDropdownOpen: () => {
+      setMinWidth(input.current?.offsetWidth);
+      props.onDropdownOpen?.();
+    },
     onKeyDown: (event: KeyboardEvent<HTMLInputElement>) => {
       if (event.key === 'Escape' && event.currentTarget.getAttribute('aria-expanded') === 'true') {
         event.preventDefault();
@@ -42,20 +62,23 @@ function inDialog(props: InDialogProps): InDialogProps {
 
       props.onKeyDown?.(event);
     },
-  };
+  } satisfies PopupProps & { ref: unknown };
 }
 
 type SingleInputProps = SelectProps & { field: FieldRenderProps<string>; kind: Kind };
 
+// A required value cannot be deselected (Mantine's `allowDeselect`), unless the field is `clearable`.
 function SingleInput({ field: f, kind, ...props }: SingleInputProps) {
   const { text } = useTexts();
+  const popup = usePopup(f as FieldRenderProps<unknown>, props);
 
   return (
     <Select
       {...(kind === 'combo' && { searchable: true, nothingFoundMessage: text('selectNoResults') })}
+      allowDeselect={props.clearable ?? false}
       {...props}
-      {...inDialog(props)}
       {...mantineInputProps(f)}
+      {...popup}
       value={f.value ?? null}
       onChange={(value) => f.onChange(value)}
     />
@@ -66,13 +89,14 @@ type MultiInputProps = MultiSelectProps & { field: FieldRenderProps<string[]>; k
 
 function MultiInput({ field: f, kind, ...props }: MultiInputProps) {
   const { text } = useTexts();
+  const popup = usePopup(f as FieldRenderProps<unknown>, props);
 
   return (
     <MultiSelect
       {...(kind === 'combo' && { searchable: true, nothingFoundMessage: text('selectNoResults') })}
       {...props}
-      {...inDialog(props)}
       {...mantineInputProps(f)}
+      {...popup}
       value={f.value ?? []}
       onChange={(values) => f.onChange(values)}
     />

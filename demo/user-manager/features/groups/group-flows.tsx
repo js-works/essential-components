@@ -1,6 +1,6 @@
 import { useNavigate } from '@tanstack/react-router';
 
-import { useDialogs, useToast } from '@local/mantine-kit/dialogs';
+import { useDialogs, useFlows, useToast } from '@local/mantine-kit/dialogs';
 
 import type { Group, User } from '../../domain/index.js';
 import { countText } from '../../shared/lib/format.js';
@@ -65,14 +65,14 @@ function useEditGroupFlow() {
 // "Delete" of groups: a critical confirmation (their members lose what the groups were granted), then a toast.
 function useDeleteGroupsFlow() {
   const service = useIamService();
-  const dialogs = useDialogs();
-  const toasts = useToast();
+  const { confirmFlow } = useFlows();
   const changed = useChanged();
 
   return async (groups: readonly Group[]): Promise<boolean> => {
-    using scope = dialogs.open();
     const [first] = groups;
-    const result = await scope.confirmCritical({
+
+    return confirmFlow({
+      critical: true,
       title: groups.length === 1 ? 'Delete group' : 'Delete groups',
       content: `${
         groups.length === 1 && first !== undefined
@@ -80,18 +80,12 @@ function useDeleteGroupsFlow() {
           : `Delete the ${groups.length} selected groups?`
       }\nIts members lose the access granted to the group. The users themselves stay.`,
       buttons: { confirm: 'Delete' },
+      run: async () => {
+        await service.deleteGroups(groups.map((group) => group.id));
+        await changed();
+      },
+      success: `${countText(groups.map((group) => group.name), 'groups')} deleted`,
     });
-
-    if (result.canceled) {
-      return false;
-    }
-
-    await service.deleteGroups(groups.map((group) => group.id));
-
-    await changed();
-    toasts.success(`${countText(groups.map((group) => group.name), 'groups')} deleted`);
-
-    return true;
   };
 }
 

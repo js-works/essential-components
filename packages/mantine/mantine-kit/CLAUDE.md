@@ -66,6 +66,15 @@ This repository's rules for it (see the root's `CLAUDE.md`):
 
 ## Texts
 
+- `createMicroAppI18n({ texts?, language? })` (`core/micro-app/create-i18n.ts`, its types `api/i18n.ts`): a micro-app's
+  i18next: its own instance (not the global one), MessageFormat 2 (no isolation marks), `mantineKitResources` and the
+  app's texts (`texts: { en, de }`, the namespace `app`, the default one; flat keys, `keySeparator: false`; `en` the
+  master and the fallback, the others with its keys), in the bundle (`initAsync: false`). The language is `language`
+  (an app in one language) or the page's (`<html lang>`, observed). Gives `{ i18n, translate, translateKey,
+  useTranslate, useLanguage }`, typed by the keys of `en` (`MicroAppTranslate<K>`); `useTranslate` takes the instance
+  itself (no provider needed: it also works where the overlays render) and is a new function per language. No
+  declaration of i18next's types (`CustomTypeOptions`, global). An app with nested keys and i18next's typing (the
+  Board Manager) keeps its own.
 - `mantineKitResources` (`core/micro-app/texts.ts`): the i18next resources (MessageFormat 2) in English and German, which the app
   spreads into its instance's `resources`: the namespace `mantineKit` (the package's own: `headerHome`, `tableOpen`,
   `tableEdit`, `tableDelete`, `recordOverview`, `recordEdit`, `recordDelete`, `selectTypeToSearch`, `selectLoading`, `selectCouldNotLoad`, `selectNoResults`; a key
@@ -191,8 +200,10 @@ This repository's rules for it (see the root's `CLAUDE.md`):
     load; `load` filters itself. While the input shows the chosen label (the list opened again), `load('')`. A loader
     in the field once a load takes 300ms (a fast one never flashes it); the empty list says "Type to search",
     "Loading…", "No results" or "Could not load" (`select…` texts of the package).
-  - Their lists stay inside the app (no portal) with a fixed position, so a dialog's scrolling body does not clip them
-    (`comboboxProps` of the app on top); Escape with the list open closes only the list, not the dialog.
+  - Their lists stay inside the app (no portal) with a fixed position, so a dialog's scrolling body does not clip them,
+    as wide as their longest option from the field's start, at least as wide as the field (a narrow field in a column
+    would wrap its options; `comboboxProps` of the app on top); Escape with the list open closes only the list, not
+    the dialog. A single value cannot be deselected (Mantine's `allowDeselect`) unless the field is `clearable`.
   - Two components behind each, chosen by `multiple`; not a `MultiSelectField` and the like (six names for three
     kinds), and not one field over Mantine's `Combobox` (a look-alike).
 - `defineField<T, P>(render)`: a field component of another input, written once: the render function gets
@@ -243,6 +254,12 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   hook: their texts follow the language). `useSavedTableFilters(table)`: the data table's `useSavedFilters` over the
   provider's store.
 - `./dialogs`: the overlays' React API as it is; their look is `createLook()`'s `overlaysConfig`.
+- `useFlows()` (`./dialogs`, `dialogs/use-flows.ts`, its types `dialogs/api/flows.ts`): the two shapes most flows have,
+  `formFlow({ …form options, success? })` (the form dialog, then the success toast) and `confirmFlow({ …confirm
+  options, critical?, run, success? })` (the confirmation, `critical` for a change that loses something; `run` in its
+  scope, the dialog open with its button spinning until done; then the toast); both resolve `true` when done, `false`
+  when canceled; `success` a function when the toast needs what was saved. With `dialogs` and `toasts` for the rest.
+  A flow with more (a refusal shown in the dialog's scope, a value from the form) uses the dialogs directly.
 - `FileUpload` (`./upload`): the file upload in Mantine's look (`createMantineFileUploadTheme()`), its texts from the
   app's i18next.
 
@@ -258,6 +275,9 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   - `accentProperty` (e.g. `--app-accent-color`): the accent live from this custom property: ten shades as
     `color-mix()` of it with white and black; the theme's own shades where it is not set.
   - Always `autoContrast`, `defaultRadius: 'sm'`.
+- `colorShades(cssColor)` (`./themes`): any CSS color (e.g. a host page's custom property: `oklch(…)`, a name, a hex)
+  as Mantine's ten shades, the same way (shade 6 the color), `undefined` for none or an invalid one; the browser parses
+  it (a canvas pixel), so it needs the DOM. For `createLook`'s colors read from an element.
 - The package's look over Mantine's (`defaults.ts`):
   - smaller corners: `2 3 6 8 10px` instead of `2 4 8 16 32px` (the default radius `sm`: 3px);
   - Inter for text and headings (self-hosted, `@fontsource-variable/inter`, a dependency, pinned; imported by
