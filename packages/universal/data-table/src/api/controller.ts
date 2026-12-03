@@ -14,8 +14,9 @@ type ControllerOptions<Row, C> = {
   saveRow?: SaveRow<Row>;
   createRow?: CreateRow<Row>;
   editFields?: readonly EditField<Row, C>[];
-  rowKey: keyof Row & string;
+  rowKey?: keyof Row & string;
   columns: TableColumns<Row, C>;
+  labels?: string;
   filters?: TableFilters<C>;
   actions?: TableActions<Row, C>;
   renderDetail?: (row: Row) => string | C;

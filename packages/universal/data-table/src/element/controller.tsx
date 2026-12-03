@@ -145,7 +145,7 @@ function propsOf<Row, C>(
 
     return {
       key: column.key,
-      header: content(column.header),
+      header: column.header === undefined ? undefined : content(column.header),
       width: column.width,
       sortable: column.sortable,
       resizable: column.resizable,
@@ -169,6 +169,7 @@ function propsOf<Row, C>(
       return edit === undefined ? [] : [{ key: field.key, label: content(field.label), edit }];
     }),
     rowKey: options.rowKey,
+    labels: options.labels,
     filters: options.filters === undefined
       ? undefined
       : Object.fromEntries(

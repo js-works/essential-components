@@ -5,7 +5,7 @@ import { createDataTableComponent, useSavedFilters } from '@local/data-table/rea
 import { createMantineDataTableTheme } from '@local/data-table/themes';
 
 import { useI18nAdapter } from '../core/micro-app/i18n-adapter.js';
-import { useSavedFilterStore } from '../core/micro-app/provider.js';
+import { useSavedFilterStore, useTableDefaults } from '../core/micro-app/provider.js';
 
 export { DataTable, useSavedTableFilters };
 
@@ -15,13 +15,14 @@ const BaseTable = /* @__PURE__ */ createDataTableComponent({
 });
 
 // The data table of a micro-app: in Mantine's look, compact, the footer only when there is something to page, the
-// number of rows after the title, 50 rows a page, unless a table says otherwise. In a `mantine-kit__table` without a
+// number of rows after the title, 50 rows a page, then the app's defaults (`MicroApp`'s `tableDefaults`), then the
+// table's own props. In a `mantine-kit__table` without a
 // box of its own (`display: contents`): the hook of the layout that lets a page's table fill the height below the
 // header.
 function DataTable<Row>(props: DataTableProps<Row>): ReactElement {
   return (
     <div className="mantine-kit__table">
-      <BaseTable density="compact" footer="auto" showTotal defaultPageSize={50} {...props} />
+      <BaseTable density="compact" footer="auto" showTotal defaultPageSize={50} {...useTableDefaults()} {...props} />
     </div>
   );
 }

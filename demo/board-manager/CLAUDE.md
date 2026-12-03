@@ -114,6 +114,9 @@ the root's `CLAUDE.md` apply.
 - The page sizes of the paged tables are one constant, `PAGE_SIZE_OPTIONS` (`shared.tsx`, 2026-10-05): `10, 25, 50`,
   the first page size 10. (2 and 5 were there for a few hours, to see the pager with many pages.) Not the agenda (50)
   and the sections drawer (100), which show one page.
+- Every table is searchable and reloadable with these page sizes by the app's `tableDefaults` (`TABLE_DEFAULTS` in
+  `board-manager-app.tsx`, given to `MicroApp`); the sections drawer (neither) and a member's boards (no search) say
+  otherwise.
 - The column of an entity's name is headed by the entity: "Board", "Meeting", "Organization", "Document", "Person"
   (2026-10-02; the people tables said "Name" before).
 - Every column of an organization or a person is filtered by an autocomplete (2026-10-02, the data table's

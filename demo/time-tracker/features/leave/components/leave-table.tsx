@@ -2,7 +2,7 @@ import { Badge, Stack, Text } from '@mantine/core';
 
 import { useFormat } from '@local/mantine-kit';
 import { useToast } from '@local/mantine-kit/dialogs';
-import type { SavedFilters, TableActions, TableColumn, TableColumns, TableFilters } from '@local/mantine-kit/table';
+import type { SavedFilters, TableActions, TableColumn, TableColumns } from '@local/mantine-kit/table';
 import { DataTable, multiRowAction, useTableActions } from '@local/mantine-kit/table';
 
 import type { Employee, LeaveRequest, TimeData } from '../../../domain/index.js';
@@ -37,7 +37,6 @@ function useColumns(mine: boolean): TableColumns<LeaveRow> {
     ...(mine ? [] : [employeeColumn(t('leave.employee'))]),
     {
       key: 'type',
-      header: t('leave.type'),
       width: 2,
       sortable: true,
       render: (row) => (
@@ -55,7 +54,6 @@ function useColumns(mine: boolean): TableColumns<LeaveRow> {
     },
     {
       key: 'days',
-      header: t('leave.days'),
       width: 1,
       align: 'end',
       sortable: true,
@@ -63,14 +61,12 @@ function useColumns(mine: boolean): TableColumns<LeaveRow> {
     },
     {
       key: 'status',
-      header: t('leave.status'),
       width: 2,
       sortable: true,
       render: (row) => <RequestStatusBadge status={row.status} />,
     },
     {
       key: 'note',
-      header: t('leave.note'),
       width: 3,
       hideable: true,
       render: (row) => (
@@ -92,12 +88,6 @@ function useColumns(mine: boolean): TableColumns<LeaveRow> {
   ];
 }
 
-function useFilters(): TableFilters {
-  const t = useTranslate();
-
-  return { type: leaveTypeFilter(t), status: requestStatusFilter(t) };
-}
-
 const pending = (row: LeaveRow) => row.status === 'pending';
 const cancellable = (row: LeaveRow) => pending(row) || (row.status === 'approved' && row.from > todayDate());
 
@@ -109,6 +99,7 @@ function useActions(data: TimeData, mine: boolean, self: Employee | undefined): 
   const cancelLeave = useCancelLeaveFlow();
   const decideLeave = useDecideLeaveFlow();
   const nameOf = (id: string) => data.employees.find((employee) => employee.id === id)?.name ?? '';
+
   const only = (rows: readonly LeaveRow[], fits: (row: LeaveRow) => boolean, act: (rows: LeaveRow[]) => unknown) => {
     const fitting = rows.filter(fits);
 
@@ -146,7 +137,7 @@ function LeaveTable({ data, employees, mine, pendingOnly = false, title, subtitl
   savedFilters?: SavedFilters;
 }) {
   const columns = useColumns(mine);
-  const filters = useFilters();
+  const t = useTranslate();
   const actions = useActions(data, mine, employees[0]);
   const ids = employees.map((employee) => employee.id);
 
@@ -168,15 +159,14 @@ function LeaveTable({ data, employees, mine, pendingOnly = false, title, subtitl
 
   return (
     <DataTable
+      labels="leave"
       title={title}
       subtitle={subtitle}
       source={source}
-      rowKey="id"
       columns={columns}
-      filters={filters}
+      filters={{ type: leaveTypeFilter(t), status: requestStatusFilter(t) }}
       actions={actions}
       searchable={!mine}
-      pageSizeOptions={[25, 50, 100]}
       savedFilters={savedFilters}
       defaultSort={{ key: 'from', direction: pendingOnly ? 'asc' : 'desc' }}
     />

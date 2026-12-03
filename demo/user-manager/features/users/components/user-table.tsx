@@ -2,7 +2,7 @@ import { Badge, Group, Stack, Text } from '@mantine/core';
 import { useNavigate } from '@tanstack/react-router';
 
 import { AnchorLink, useFormat } from '@local/mantine-kit';
-import type { TableActions, TableColumns, TableFilters } from '@local/mantine-kit/table';
+import type { TableColumns, TableFilters } from '@local/mantine-kit/table';
 import {
   DataTable,
   multiRowAction,
@@ -93,7 +93,7 @@ function useColumns(): TableColumns<UserRow> {
 
 const filters: TableFilters = { department: departmentFilter, status: userStatusFilter };
 
-function useActions(): TableActions<UserRow> {
+function UserTable() {
   const { deleteAction, editAction, newAction, openAction } = useTableActions();
   const navigate = useNavigate();
   const createUser = useCreateUserFlow();
@@ -101,26 +101,9 @@ function useActions(): TableActions<UserRow> {
   const grantAccess = useGrantAccessFlow();
   const setActive = useSetUsersActiveFlow();
   const deleteUsers = useDeleteUsersFlow();
-
-  return [
-    newAction('New user', createUser),
-    openAction((row) => navigate({ to: '/users/$userId', params: { userId: row.id } })),
-    editAction(editUser),
-    singleRowAction('grant', (row) => grantAccess({ principal: { type: 'user', id: row.id } }), {
-      label: 'Grant access',
-      icon: appIcons.access,
-      show: 'toolbar',
-    }),
-    multiRowAction('enable', (rows) => setActive(rows, true), { label: 'Enable', icon: appIcons.enable }),
-    multiRowAction('disable', (rows) => setActive(rows, false), { label: 'Disable', icon: appIcons.disable }),
-    deleteAction(deleteUsers),
-  ];
-}
-
-function UserTable() {
-  const actions = useActions();
   const columns = useColumns();
   const savedFilters = useSavedTableFilters('users');
+
   const source = useTableSource<UserRow>('users', userRows, {
     search: ['name', 'email', 'title', 'department', 'groups'],
   });
@@ -128,11 +111,27 @@ function UserTable() {
   return (
     <DataTable
       source={source}
-      rowKey="id"
       columns={columns}
       filters={filters}
-      actions={actions}
-      searchable
+      actions={[
+        newAction('New user', createUser),
+        openAction((row: UserRow) => navigate({ to: '/users/$userId', params: { userId: row.id } })),
+        editAction(editUser),
+        singleRowAction('grant', (row: UserRow) => grantAccess({ principal: { type: 'user', id: row.id } }), {
+          label: 'Grant access',
+          icon: appIcons.access,
+          show: 'toolbar',
+        }),
+        multiRowAction('enable', (rows: readonly UserRow[]) => setActive(rows, true), {
+          label: 'Enable',
+          icon: appIcons.enable,
+        }),
+        multiRowAction('disable', (rows: readonly UserRow[]) => setActive(rows, false), {
+          label: 'Disable',
+          icon: appIcons.disable,
+        }),
+        deleteAction(deleteUsers),
+      ]}
       reloadable
       pageSizeOptions={[25, 50, 100]}
       savedFilters={savedFilters}

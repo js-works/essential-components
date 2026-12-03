@@ -1,7 +1,7 @@
 import { Badge, Group as MantineGroup } from '@mantine/core';
 
 import { AnchorLink } from '@local/mantine-kit';
-import type { TableActions, TableColumns } from '@local/mantine-kit/table';
+import type { TableColumns } from '@local/mantine-kit/table';
 import { DataTable, multiRowAction, singleRowAction, useTableActions } from '@local/mantine-kit/table';
 
 import type { Group, User } from '../../../domain/index.js';
@@ -31,25 +31,11 @@ const columns: TableColumns<User> = [
   { key: 'department', header: 'Department', width: 2, sortable: true, hideable: true },
 ];
 
-function useActions(group: Group): TableActions<User> {
+function MemberTable({ group }: { group: Group }) {
   const { newAction } = useTableActions();
   const addMembers = useAddMembersFlow();
   const removeMembers = useRemoveMembersFlow();
 
-  return [
-    newAction('Add members', () => addMembers(group), { key: 'add' }),
-    singleRowAction('remove-row', (row) => removeMembers(group, [row]), {
-      icon: appIcons.removeUser,
-      tip: 'Remove from group',
-      show: 'column',
-      contextMenu: false,
-    }),
-    multiRowAction('remove', (rows) => removeMembers(group, rows), { label: 'Remove', icon: appIcons.removeUser }),
-  ];
-}
-
-function MemberTable({ group }: { group: Group }) {
-  const actions = useActions(group);
   const source = useTableSource<User>(
     `members:${group.id}`,
     (all) => {
@@ -63,10 +49,20 @@ function MemberTable({ group }: { group: Group }) {
   return (
     <DataTable
       source={source}
-      rowKey="id"
       columns={columns}
-      actions={actions}
-      searchable
+      actions={[
+        newAction('Add members', () => addMembers(group), { key: 'add' }),
+        singleRowAction('remove-row', (row: User) => removeMembers(group, [row]), {
+          icon: appIcons.removeUser,
+          tip: 'Remove from group',
+          show: 'column',
+          contextMenu: false,
+        }),
+        multiRowAction('remove', (rows: readonly User[]) => removeMembers(group, rows), {
+          label: 'Remove',
+          icon: appIcons.removeUser,
+        }),
+      ]}
       pageSizeOptions={[10, 25, 50]}
       defaultSort={{ key: 'name', direction: 'asc' }}
       empty="No members yet."

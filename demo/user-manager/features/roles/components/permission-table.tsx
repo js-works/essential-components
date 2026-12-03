@@ -1,6 +1,6 @@
 import { Text } from '@mantine/core';
 
-import type { TableColumns, TableFilters } from '@local/mantine-kit/table';
+import type { TableColumns } from '@local/mantine-kit/table';
 import { DataTable } from '@local/mantine-kit/table';
 
 import type { AccessData } from '../../../domain/index.js';
@@ -46,14 +46,9 @@ const columns: TableColumns<PermissionRow> = [
   },
 ];
 
-function useFilters(): TableFilters {
+function PermissionTable() {
   const data = useAccessData();
 
-  return { app: appFilter(data) };
-}
-
-function PermissionTable() {
-  const filters = useFilters();
   const source = useTableSource<PermissionRow>(
     'permissions',
     permissionRows,
@@ -63,10 +58,8 @@ function PermissionTable() {
   return (
     <DataTable
       source={source}
-      rowKey="id"
       columns={columns}
-      filters={filters}
-      searchable
+      filters={{ app: appFilter(data) }}
       pageSizeOptions={[25, 50, 100]}
       defaultSort={{ key: 'id', direction: 'asc' }}
     />

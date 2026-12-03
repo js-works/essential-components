@@ -16,12 +16,19 @@ export { MicroApp };
 // failed form), Mantine in the app's look on the app's scope only (its variables and color scheme on the scope's
 // class, not on `:root` or `<html>`: the app shares its page with others), the dialogs and toasts in the app's look and
 // texts, the scope, the router. What is the app's own (TanStack Query, its services) goes around it.
-function MicroApp({ look, router, i18n, savedFilters, formErrorMessage, scheme }: MicroAppProps): ReactElement {
+function MicroApp(
+  { look, router, i18n, savedFilters, formErrorMessage, tableDefaults, scheme }: MicroAppProps,
+): ReactElement {
   const pageScheme = usePageScheme();
   const overlaysConfig = useMemo(() => ({ ...look.overlaysConfig, i18n: i18nAdapterOf(i18n) }), [look, i18n]);
 
   return (
-    <MicroAppProvider i18n={i18n} savedFilters={savedFilters} formErrorMessage={formErrorMessage}>
+    <MicroAppProvider
+      i18n={i18n}
+      savedFilters={savedFilters}
+      formErrorMessage={formErrorMessage}
+      tableDefaults={tableDefaults}
+    >
       <SchemeContext.Provider value={scheme}>
         <MantineProvider
           theme={look.theme}

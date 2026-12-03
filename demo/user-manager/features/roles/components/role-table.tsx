@@ -2,7 +2,7 @@ import { Badge, Group, Text } from '@mantine/core';
 import { useNavigate } from '@tanstack/react-router';
 
 import { AnchorLink } from '@local/mantine-kit';
-import type { TableActions, TableColumns } from '@local/mantine-kit/table';
+import type { TableColumns } from '@local/mantine-kit/table';
 import { DataTable, singleRowAction, useTableActions } from '@local/mantine-kit/table';
 
 import type { AccessData, Role } from '../../../domain/index.js';
@@ -47,31 +47,23 @@ const columns: TableColumns<RoleRow> = [
   { key: 'grants', header: 'Granted', width: 1.2, sortable: true, align: 'end', hideable: true },
 ];
 
-function useActions(): TableActions<RoleRow> {
+function RoleTable() {
   const { deleteAction, newAction, openAction } = useTableActions();
   const navigate = useNavigate();
   const createRole = useCreateRoleFlow();
   const deleteRoles = useDeleteRolesFlow();
-
-  return [
-    newAction('New role', () => createRole()),
-    openAction((row) => navigate({ to: '/roles/$roleId', params: { roleId: row.id } })),
-    singleRowAction('duplicate', createRole, { icon: appIcons.copy, tip: 'Duplicate', show: 'both' }),
-    deleteAction(deleteRoles),
-  ];
-}
-
-function RoleTable() {
-  const actions = useActions();
   const source = useTableSource<RoleRow>('roles', roleRows, { search: ['name', 'description'] });
 
   return (
     <DataTable
       source={source}
-      rowKey="id"
       columns={columns}
-      actions={actions}
-      searchable
+      actions={[
+        newAction('New role', () => createRole()),
+        openAction((row: RoleRow) => navigate({ to: '/roles/$roleId', params: { roleId: row.id } })),
+        singleRowAction('duplicate', createRole, { icon: appIcons.copy, tip: 'Duplicate', show: 'both' }),
+        deleteAction(deleteRoles),
+      ]}
       defaultSort={{ key: 'name', direction: 'asc' }}
     />
   );

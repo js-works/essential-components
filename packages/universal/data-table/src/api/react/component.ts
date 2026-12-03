@@ -18,8 +18,9 @@ type DataTableProps<Row> = {
   saveRow?: SaveRow<Row>;
   createRow?: CreateRow<Row>;
   editFields?: readonly EditField<Row>[];
-  rowKey: keyof Row & string;
+  rowKey?: keyof Row & string;
   columns: TableColumns<Row>;
+  labels?: string;
   filters?: TableFilters;
   title?: ReactNode;
   subtitle?: ReactNode;

@@ -1,7 +1,7 @@
 import { Text } from '@mantine/core';
 
 import { useFormat } from '@local/mantine-kit';
-import type { TableActions, TableColumns } from '@local/mantine-kit/table';
+import type { TableColumns } from '@local/mantine-kit/table';
 import { DataTable, multiRowAction } from '@local/mantine-kit/table';
 
 import type { Correction, Employee, TimeData } from '../../../domain/index.js';
@@ -40,7 +40,7 @@ function useColumns(): TableColumns<CorrectionRow> {
         </Text>
       ),
     },
-    { key: 'reason', header: t('correction.reason'), width: 4 },
+    { key: 'reason', width: 4 },
     {
       key: 'created',
       header: t('correction.requested'),
@@ -52,24 +52,6 @@ function useColumns(): TableColumns<CorrectionRow> {
   ];
 }
 
-function useActions(data: TimeData): TableActions<CorrectionRow> {
-  const t = useTranslate();
-  const decideCorrections = useDecideCorrectionsFlow();
-  const nameOf = (id: string) => data.employees.find((employee) => employee.id === id)?.name ?? '';
-
-  return [
-    multiRowAction('approve', (rows) => decideCorrections(rows, 'approved', nameOf), {
-      label: t('decision.approve'),
-      icon: appIcons.approve,
-    }),
-    multiRowAction('reject', (rows) => decideCorrections(rows, 'rejected', nameOf), {
-      label: t('decision.reject'),
-      icon: appIcons.reject,
-      variant: 'danger',
-    }),
-  ];
-}
-
 function CorrectionTable({ data, employees, title, subtitle }: {
   data: TimeData;
   employees: readonly Employee[];
@@ -77,7 +59,9 @@ function CorrectionTable({ data, employees, title, subtitle }: {
   subtitle?: string;
 }) {
   const columns = useColumns();
-  const actions = useActions(data);
+  const t = useTranslate();
+  const decideCorrections = useDecideCorrectionsFlow();
+  const nameOf = (id: string) => data.employees.find((employee) => employee.id === id)?.name ?? '';
   const ids = employees.map((employee) => employee.id);
 
   const source = useTableSource<CorrectionRow>(
@@ -100,14 +84,23 @@ function CorrectionTable({ data, employees, title, subtitle }: {
 
   return (
     <DataTable
+      labels="correction"
       title={title}
       subtitle={subtitle}
       source={source}
-      rowKey="id"
       columns={columns}
-      actions={actions}
+      actions={[
+        multiRowAction('approve', (rows: readonly CorrectionRow[]) => decideCorrections(rows, 'approved', nameOf), {
+          label: t('decision.approve'),
+          icon: appIcons.approve,
+        }),
+        multiRowAction('reject', (rows: readonly CorrectionRow[]) => decideCorrections(rows, 'rejected', nameOf), {
+          label: t('decision.reject'),
+          icon: appIcons.reject,
+          variant: 'danger',
+        }),
+      ]}
       searchable
-      pageSizeOptions={[25, 50, 100]}
       defaultSort={{ key: 'date', direction: 'asc' }}
     />
   );

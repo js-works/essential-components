@@ -2,7 +2,7 @@ import { Stack, Text } from '@mantine/core';
 import { useMemo } from 'react';
 
 import { useQuerySource } from '@local/data-table/react-query';
-import type { RowGroup, RowMove, RowSource, TableActions, TableColumns } from '@local/mantine-kit/table';
+import type { RowGroup, RowMove, RowSource, TableColumns } from '@local/mantine-kit/table';
 import { DataTable, generalAction, singleRowAction, useTableActions } from '@local/mantine-kit/table';
 
 import type { Meeting } from '../../domain/index.js';
@@ -46,10 +46,9 @@ function useColumns(): TableColumns<AgendaRow> {
   return [
     { key: 'number', header: '#', width: 0.5, align: 'end' },
     { key: 'title', header: t('meetings.agenda.columns.item'), width: 4, wrap: true },
-    { key: 'presenter', header: t('meetings.agenda.columns.presenter'), width: 2 },
+    { key: 'presenter', width: 2 },
     {
       key: 'duration',
-      header: t('meetings.agenda.columns.duration'),
       width: 1,
       align: 'end',
       render: (row) => t('meetings.durationMin', { count: row.duration }),
@@ -81,33 +80,15 @@ function useSource(meetingId: string): RowSource<AgendaRow> {
   );
 }
 
-function useActions(meeting: Meeting): TableActions<AgendaRow> {
-  const { deleteAction, editAction, newAction } = useTableActions();
+function AgendaTable({ meeting }: { meeting: Meeting }) {
   const t = useTranslate();
+  const columns = useColumns();
+  const { deleteAction, editAction, newAction } = useTableActions();
   const addItem = useAddAgendaItemFlow(meeting);
   const manageSections = useManageSectionsFlow(meeting);
   const recordMinutes = useRecordMinutesFlow(meeting);
   const editItem = useEditAgendaItemFlow(meeting);
   const deleteItems = useDeleteAgendaItemsFlow();
-
-  return [
-    newAction(t('meetings.agenda.addItem'), addItem),
-    generalAction('sections', manageSections, { label: t('meetings.sections.manage'), icon: appIcons.section }),
-    singleRowAction('minutes', recordMinutes, {
-      icon: appIcons.minutes,
-      label: t('meetings.agenda.columns.minutes'),
-      show: 'both',
-      default: true,
-    }),
-    editAction(editItem),
-    deleteAction(deleteItems),
-  ];
-}
-
-function AgendaTable({ meeting }: { meeting: Meeting }) {
-  const t = useTranslate();
-  const columns = useColumns();
-  const actions = useActions(meeting);
   const service = useMeetingService();
   const source = useSource(meeting.id);
   const { entries, sections } = useAgenda(meeting.id);
@@ -137,6 +118,7 @@ function AgendaTable({ meeting }: { meeting: Meeting }) {
 
   return (
     <DataTable
+      labels="meetings.agenda.columns"
       // A new table when the first section comes or the last one goes: no group state is carried over.
       key={grouped ? 'grouped' : 'flat'}
       title={t('meetings.agenda.title')}
@@ -150,9 +132,19 @@ function AgendaTable({ meeting }: { meeting: Meeting }) {
       reorder={reorder}
       groupBy={grouped ? 'sectionId' : undefined}
       renderGroup={grouped ? renderGroup : undefined}
-      rowKey="id"
       columns={columns}
-      actions={actions}
+      actions={[
+        newAction(t('meetings.agenda.addItem'), addItem),
+        generalAction('sections', manageSections, { label: t('meetings.sections.manage'), icon: appIcons.section }),
+        singleRowAction('minutes', recordMinutes, {
+          icon: appIcons.minutes,
+          label: t('meetings.agenda.columns.minutes'),
+          show: 'both',
+          default: true,
+        }),
+        editAction(editItem),
+        deleteAction(deleteItems),
+      ]}
       renderDetail={(row) => <AgendaDetail row={row} />}
       // One page for the whole agenda: with `footer="auto"`, the footer comes only for more than 50 items.
       defaultPageSize={50}

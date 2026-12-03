@@ -1,7 +1,7 @@
 import { Text } from '@mantine/core';
 
 import { useFormat } from '@local/mantine-kit';
-import type { TableActions, TableColumns, TableFilters } from '@local/mantine-kit/table';
+import type { TableColumns } from '@local/mantine-kit/table';
 import { DataTable, dateRangeFilter, multiRowAction, singleRowAction, useTableActions } from '@local/mantine-kit/table';
 
 import type { Candidate, HrData, Opening, Stage } from '../../../domain/index.js';
@@ -27,7 +27,6 @@ function useColumns(): TableColumns<Candidate> {
   return [
     {
       key: 'name',
-      header: t('candidates.name'),
       width: 2.4,
       sortable: true,
       render: (row) => (
@@ -39,21 +38,18 @@ function useColumns(): TableColumns<Candidate> {
     },
     {
       key: 'stage',
-      header: t('candidates.stage'),
       width: 1.4,
       sortable: true,
       render: (row) => <StageBadge stage={row.stage} />,
     },
     {
       key: 'rating',
-      header: t('candidates.rating'),
       width: 1.2,
       sortable: true,
       render: (row) => <Rating value={row.rating} />,
     },
     {
       key: 'source',
-      header: t('candidates.source'),
       width: 1.3,
       sortable: true,
       hideable: true,
@@ -61,60 +57,23 @@ function useColumns(): TableColumns<Candidate> {
     },
     {
       key: 'applied',
-      header: t('candidates.applied'),
       width: 1.3,
       sortable: true,
       render: (row) => format.day(row.applied),
     },
-    { key: 'note', header: t('candidates.note'), width: 2.4, hideable: true, hidden: true },
-  ];
-}
-
-function useFilters(): TableFilters {
-  const t = useTranslate();
-
-  return { stage: stageFilter(t), source: candidateSourceFilter(t), applied: dateRangeFilter() };
-}
-
-function useActions(opening: Opening, data: HrData): TableActions<Candidate> {
-  const { editAction, newAction } = useTableActions();
-  const t = useTranslate();
-  const addCandidate = useAddCandidateFlow();
-  const editCandidate = useEditCandidateFlow();
-  const moveCandidates = useMoveCandidatesFlow();
-  const hire = useHireFlow();
-
-  return [
-    newAction(t('candidates.new'), () => addCandidate(opening)),
-    editAction((row) => editCandidate(row), { default: true }),
-    singleRowAction('hire', (row) => row.stage !== 'hired' && hire(row, opening, data), {
-      label: t('hire.action'),
-      icon: appIcons.hire,
-      show: 'toolbar',
-    }),
-    {
-      type: 'menu',
-      key: 'move',
-      label: t('candidates.moveTo'),
-      icon: appIcons.move,
-      actions: (['applied', 'screening', 'interview', 'offer'] as const).map((stage) =>
-        multiRowAction(`move-${stage}`, (rows: readonly Candidate[]) => moveCandidates(rows, stage), {
-          label: t(`stage.${stage}`),
-        })
-      ),
-    },
-    multiRowAction('reject', (rows) => moveCandidates(rows, 'rejected'), {
-      label: t('candidates.reject'),
-      icon: appIcons.reject,
-      variant: 'danger',
-    }),
+    { key: 'note', width: 2.4, hideable: true, hidden: true },
   ];
 }
 
 function CandidateTable({ data, opening }: { data: HrData; opening: Opening }) {
   const columns = useColumns();
-  const filters = useFilters();
-  const actions = useActions(opening, data);
+  const t = useTranslate();
+  const { editAction, newAction } = useTableActions();
+  const addCandidate = useAddCandidateFlow();
+  const editCandidate = useEditCandidateFlow();
+  const moveCandidates = useMoveCandidatesFlow();
+  const hire = useHireFlow();
+
   const source = useTableSource<Candidate>(
     `candidates:${opening.id}`,
     (all) => all.candidates.filter((candidate) => candidate.openingId === opening.id),
@@ -126,13 +85,35 @@ function CandidateTable({ data, opening }: { data: HrData; opening: Opening }) {
 
   return (
     <DataTable
+      labels="candidates"
       source={source}
-      rowKey="id"
       columns={columns}
-      filters={filters}
-      actions={actions}
-      searchable
-      pageSizeOptions={[25, 50, 100]}
+      filters={{ stage: stageFilter(t), source: candidateSourceFilter(t), applied: dateRangeFilter() }}
+      actions={[
+        newAction(t('candidates.new'), () => addCandidate(opening)),
+        editAction((row: Candidate) => editCandidate(row), { default: true }),
+        singleRowAction('hire', (row: Candidate) => row.stage !== 'hired' && hire(row, opening, data), {
+          label: t('hire.action'),
+          icon: appIcons.hire,
+          show: 'toolbar',
+        }),
+        {
+          type: 'menu',
+          key: 'move',
+          label: t('candidates.moveTo'),
+          icon: appIcons.move,
+          actions: (['applied', 'screening', 'interview', 'offer'] as const).map((stage) =>
+            multiRowAction(`move-${stage}`, (rows: readonly Candidate[]) => moveCandidates(rows, stage), {
+              label: t(`stage.${stage}`),
+            })
+          ),
+        },
+        multiRowAction('reject', (rows: readonly Candidate[]) => moveCandidates(rows, 'rejected'), {
+          label: t('candidates.reject'),
+          icon: appIcons.reject,
+          variant: 'danger',
+        }),
+      ]}
       defaultSort={{ key: 'stage', direction: 'asc' }}
     />
   );

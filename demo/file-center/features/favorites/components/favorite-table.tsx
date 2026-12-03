@@ -4,7 +4,7 @@ import { useNavigate } from '@tanstack/react-router';
 import { useFindSource } from '@local/data-table/react-query';
 import { AnchorLink, useFormat } from '@local/mantine-kit';
 import { useToast } from '@local/mantine-kit/dialogs';
-import type { RowSource, TableActions, TableColumns, TableFilters } from '@local/mantine-kit/table';
+import type { TableColumns } from '@local/mantine-kit/table';
 import {
   criteriaOf,
   DataTable,
@@ -32,17 +32,6 @@ import {
 } from '../../browser/index.js';
 
 export { FavoriteTable };
-
-function useSource(): RowSource<EntryRow> {
-  const service = useBrowserService();
-
-  return useFindSource(
-    browserKeys.favorites(),
-    FILE_SORT_KEYS,
-    criteriaOf<EntryCriteria>('text'),
-    service.favorites,
-  );
-}
 
 function useColumns(folders: readonly Folder[]): TableColumns<EntryRow> {
   const format = useFormat();
@@ -102,46 +91,32 @@ function useColumns(folders: readonly Folder[]): TableColumns<EntryRow> {
   ];
 }
 
-function useFilters(owners: readonly string[]): TableFilters {
-  return { kinds: { label: 'Kind', filter: fileKindFilter }, owners: { label: 'Owner', filter: ownerFilter(owners) } };
-}
+function FavoriteTable() {
+  const service = useBrowserService();
+  const savedFilters = useSavedTableFilters('favorites');
 
-function useActions(folders: readonly Folder[]): TableActions<EntryRow> {
+  const { data: folders = [] } = useQuery({
+    queryKey: browserKeys.folders(),
+    queryFn: ({ signal }) => service.folders(signal),
+  });
+
+  const { data: owners = [] } = useQuery({
+    queryKey: browserKeys.owners(),
+    queryFn: ({ signal }) => service.owners(signal),
+  });
+  const columns = useColumns(folders);
   const { openAction } = useTableActions();
   const navigate = useNavigate();
   const toasts = useToast();
   const showDetails = useShowDetailsFlow(folders);
   const setFavorite = useSetFavoriteFlow();
 
-  return [
-    openAction((row) => (row.entry === 'folder' ? navigate(folderLink(row.id)) : showDetails(row))),
-    singleRowAction('info', showDetails, { icon: appIcons.info, tip: 'Details', show: 'both' }),
-    multiRowAction(
-      'favorite-remove',
-      (rows) =>
-        setFavorite(rows, false).then(() =>
-          toasts.success(`${countText(rows.map((row) => row.name), 'items')} removed from favorites`)
-        ),
-      { label: 'Remove from favorites', icon: appIcons.star },
-    ),
-  ];
-}
-
-function FavoriteTable() {
-  const source = useSource();
-  const service = useBrowserService();
-  const savedFilters = useSavedTableFilters('favorites');
-  const { data: folders = [] } = useQuery({
-    queryKey: browserKeys.folders(),
-    queryFn: ({ signal }) => service.folders(signal),
-  });
-  const { data: owners = [] } = useQuery({
-    queryKey: browserKeys.owners(),
-    queryFn: ({ signal }) => service.owners(signal),
-  });
-  const columns = useColumns(folders);
-  const filters = useFilters(owners);
-  const actions = useActions(folders);
+  const source = useFindSource(
+    browserKeys.favorites(),
+    FILE_SORT_KEYS,
+    criteriaOf<EntryCriteria>('text'),
+    service.favorites,
+  );
 
   return (
     <DataTable
@@ -150,11 +125,22 @@ function FavoriteTable() {
       source={source}
       rowKey="key"
       columns={columns}
-      filters={filters}
-      actions={actions}
-      searchable
-      reloadable
-      pageSizeOptions={[25, 50, 100]}
+      filters={{
+        kinds: { label: 'Kind', filter: fileKindFilter },
+        owners: { label: 'Owner', filter: ownerFilter(owners) },
+      }}
+      actions={[
+        openAction((row: EntryRow) => (row.entry === 'folder' ? navigate(folderLink(row.id)) : showDetails(row))),
+        singleRowAction('info', showDetails, { icon: appIcons.info, tip: 'Details', show: 'both' }),
+        multiRowAction(
+          'favorite-remove',
+          (rows: readonly EntryRow[]) =>
+            setFavorite(rows, false).then(() =>
+              toasts.success(`${countText(rows.map((row: EntryRow) => row.name), 'items')} removed from favorites`)
+            ),
+          { label: 'Remove from favorites', icon: appIcons.star },
+        ),
+      ]}
       savedFilters={savedFilters}
       defaultSort={{ key: 'name', direction: 'asc' }}
       empty="No favorites yet. Mark folders and files with their star."

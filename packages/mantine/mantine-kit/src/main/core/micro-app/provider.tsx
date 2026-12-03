@@ -6,17 +6,22 @@ import type { SavedFilterStore } from '@local/data-table/react';
 
 import type { MicroAppProviderProps } from './api/provider.js';
 
-export { MicroAppProvider, useFormErrorMessage, useSavedFilterStore };
+export { MicroAppProvider, useFormErrorMessage, useSavedFilterStore, useTableDefaults };
 
-type MicroAppContextValue = Pick<MicroAppProviderProps, 'savedFilters' | 'formErrorMessage'>;
+type MicroAppContextValue = Pick<MicroAppProviderProps, 'savedFilters' | 'formErrorMessage' | 'tableDefaults'>;
 
 const MicroAppContext = /* @__PURE__ */ createContext<MicroAppContextValue>({});
 
 // What the building blocks get from the app, around the whole app: its i18next instance (for the texts, `mantineKit`,
 // `dataTable`, `formValidation`, …, and the app's own: the forms' labels), the store of the tables' saved filters, the
 // message of a failed form.
-function MicroAppProvider({ i18n, savedFilters, formErrorMessage, children }: MicroAppProviderProps): ReactElement {
-  const value = useMemo(() => ({ savedFilters, formErrorMessage }), [savedFilters, formErrorMessage]);
+function MicroAppProvider(
+  { i18n, savedFilters, formErrorMessage, tableDefaults, children }: MicroAppProviderProps,
+): ReactElement {
+  const value = useMemo(
+    () => ({ savedFilters, formErrorMessage, tableDefaults }),
+    [savedFilters, formErrorMessage, tableDefaults],
+  );
 
   return (
     <I18nextProvider i18n={i18n}>
@@ -33,6 +38,11 @@ function useSavedFilterStore(): SavedFilterStore {
   }
 
   return store;
+}
+
+// The settings of every table of the app (none: the kit's own).
+function useTableDefaults(): MicroAppProviderProps['tableDefaults'] {
+  return useContext(MicroAppContext).tableDefaults;
 }
 
 // The message of a failed form: the app's, else the `Error`'s.

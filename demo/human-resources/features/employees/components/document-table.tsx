@@ -1,7 +1,7 @@
 import { Group } from '@mantine/core';
 
 import { useFormat } from '@local/mantine-kit';
-import type { TableActions, TableColumns, TableFilters } from '@local/mantine-kit/table';
+import type { TableColumns } from '@local/mantine-kit/table';
 import { DataTable, dateRangeFilter, generalAction, singleRowAction, useTableActions } from '@local/mantine-kit/table';
 
 import type { Employee, EmployeeDocument } from '../../../domain/index.js';
@@ -21,7 +21,6 @@ function useColumns(): TableColumns<EmployeeDocument> {
   return [
     {
       key: 'name',
-      header: t('documents.name'),
       width: 4,
       sortable: true,
       render: (row) => (
@@ -33,14 +32,12 @@ function useColumns(): TableColumns<EmployeeDocument> {
     },
     {
       key: 'category',
-      header: t('documents.category'),
       width: 1.6,
       sortable: true,
       render: (row) => t(`documentCategory.${row.category}`),
     },
     {
       key: 'size',
-      header: t('documents.size'),
       width: 1,
       align: 'end',
       sortable: true,
@@ -48,7 +45,6 @@ function useColumns(): TableColumns<EmployeeDocument> {
     },
     {
       key: 'uploaded',
-      header: t('documents.uploaded'),
       width: 2,
       sortable: true,
       render: (row) => format.dateTime(row.uploaded),
@@ -56,45 +52,14 @@ function useColumns(): TableColumns<EmployeeDocument> {
   ];
 }
 
-function useFilters(): TableFilters {
+function DocumentTable({ employee }: { employee: Employee }) {
   const t = useTranslate();
-
-  return { category: documentCategoryFilter(t), uploaded: dateRangeFilter() };
-}
-
-function useActions(employee: Employee): TableActions<EmployeeDocument> {
+  const columns = useColumns();
   const { deleteAction } = useTableActions();
-  const t = useTranslate();
   const uploadDocuments = useUploadDocumentsFlow();
   const removeDocuments = useRemoveDocumentsFlow();
   const downloadDocument = useDownloadDocumentFlow();
 
-  return [
-    generalAction('upload', () => uploadDocuments(employee), {
-      label: t('documents.upload'),
-      icon: appIcons.upload,
-      variant: 'primary',
-    }),
-    singleRowAction('download', downloadDocument, {
-      icon: appIcons.download,
-      tip: t('documents.download'),
-      show: 'column',
-      default: true,
-    }),
-    singleRowAction('delete', (row) => removeDocuments([row]), {
-      icon: appIcons.remove,
-      tip: t('common.delete'),
-      show: 'column',
-    }),
-    deleteAction((rows) => removeDocuments(rows), { key: 'deleteMany' }),
-  ];
-}
-
-function DocumentTable({ employee }: { employee: Employee }) {
-  const t = useTranslate();
-  const columns = useColumns();
-  const filters = useFilters();
-  const actions = useActions(employee);
   const source = useTableSource<EmployeeDocument>(
     `documents:${employee.id}`,
     (data) => data.documents.filter((document) => document.employeeId === employee.id),
@@ -105,14 +70,30 @@ function DocumentTable({ employee }: { employee: Employee }) {
 
   return (
     <DataTable
+      labels="documents"
       title={t('documents.title')}
       source={source}
-      rowKey="id"
       columns={columns}
-      filters={filters}
-      actions={actions}
-      searchable
-      pageSizeOptions={[25, 50, 100]}
+      filters={{ category: documentCategoryFilter(t), uploaded: dateRangeFilter() }}
+      actions={[
+        generalAction('upload', () => uploadDocuments(employee), {
+          label: t('documents.upload'),
+          icon: appIcons.upload,
+          variant: 'primary',
+        }),
+        singleRowAction('download', downloadDocument, {
+          icon: appIcons.download,
+          tip: t('documents.download'),
+          show: 'column',
+          default: true,
+        }),
+        singleRowAction('delete', (row: EmployeeDocument) => removeDocuments([row]), {
+          icon: appIcons.remove,
+          tip: t('common.delete'),
+          show: 'column',
+        }),
+        deleteAction((rows: readonly EmployeeDocument[]) => removeDocuments(rows), { key: 'deleteMany' }),
+      ]}
       defaultSort={{ key: 'uploaded', direction: 'desc' }}
     />
   );

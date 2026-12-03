@@ -2,7 +2,7 @@ import { Badge, Loader } from '@mantine/core';
 import { useNavigate } from '@tanstack/react-router';
 
 import { useFormat } from '@local/mantine-kit';
-import type { TableActions, TableColumns, TableFilters } from '@local/mantine-kit/table';
+import type { TableColumns } from '@local/mantine-kit/table';
 import { DataTable, useSavedTableFilters, useTableActions } from '@local/mantine-kit/table';
 
 import type { Employee, TimeData, TodayStatus } from '../../../domain/index.js';
@@ -50,14 +50,12 @@ function useColumns(): TableColumns<EmployeeRow> {
   return [
     {
       key: 'name',
-      header: t('employees.name'),
       width: 3,
       sortable: true,
       render: (row) => <EmployeeLabel employee={row} title />,
     },
     {
       key: 'team',
-      header: t('employees.team'),
       width: 2,
       sortable: true,
     },
@@ -70,7 +68,6 @@ function useColumns(): TableColumns<EmployeeRow> {
     },
     {
       key: 'weeklyHours',
-      header: t('employees.weeklyHours'),
       width: 1.4,
       align: 'end',
       sortable: true,
@@ -85,10 +82,9 @@ function useColumns(): TableColumns<EmployeeRow> {
       hideable: true,
       render: (row) => formatDays(format, row.remaining),
     },
-    { key: 'email', header: t('employees.email'), width: 3, sortable: true, hideable: true, hidden: true },
+    { key: 'email', width: 3, sortable: true, hideable: true, hidden: true },
     {
       key: 'status',
-      header: t('employees.status'),
       width: 1.4,
       sortable: true,
       hideable: true,
@@ -99,36 +95,18 @@ function useColumns(): TableColumns<EmployeeRow> {
   ];
 }
 
-function useFilters(): TableFilters {
-  const t = useTranslate();
-  const teams = useTimeData()?.teams ?? [];
-
-  return { team: teamFilter(teams), todayKey: todayFilter(t), status: employeeStatusFilter(t) };
-}
-
-function useActions(): TableActions<EmployeeRow> {
-  const { editAction, newAction, openAction } = useTableActions();
-  const t = useTranslate();
-  const navigate = useNavigate();
-  const teams = useTimeData()?.teams ?? [];
-  const createEmployee = useCreateEmployeeFlow();
-  const editEmployee = useEditEmployeeFlow();
-
-  return [
-    newAction(t('employees.new'), () => createEmployee(teams)),
-    openAction((row) => navigate({ to: '/employees/$employeeId', params: { employeeId: row.id } })),
-    editAction((row) => editEmployee(row, teams)),
-  ];
-}
-
 function EmployeeTable() {
   const t = useTranslate();
   const data = useTimeData();
   const viewer = useViewer();
   const columns = useColumns();
-  const filters = useFilters();
-  const actions = useActions();
+  const teams = useTimeData()?.teams ?? [];
+  const { editAction, newAction, openAction } = useTableActions();
+  const navigate = useNavigate();
+  const createEmployee = useCreateEmployeeFlow();
+  const editEmployee = useEditEmployeeFlow();
   const savedFilters = useSavedTableFilters('employees');
+
   const source = useTableSource<EmployeeRow>('employees', employeeRows, {
     search: ['name', 'email', 'title', 'team'],
   });
@@ -143,16 +121,19 @@ function EmployeeTable() {
 
   return (
     <DataTable
+      labels="employees"
       title={t('employees.title')}
       subtitle={t('employees.subtitle')}
       source={source}
-      rowKey="id"
       columns={columns}
-      filters={filters}
-      actions={actions}
+      filters={{ team: teamFilter(teams), todayKey: todayFilter(t), status: employeeStatusFilter(t) }}
+      actions={[
+        newAction(t('employees.new'), () => createEmployee(teams)),
+        openAction((row: EmployeeRow) => navigate({ to: '/employees/$employeeId', params: { employeeId: row.id } })),
+        editAction((row: EmployeeRow) => editEmployee(row, teams)),
+      ]}
       searchable
       reloadable
-      pageSizeOptions={[25, 50, 100]}
       savedFilters={savedFilters}
       defaultSort={{ key: 'name', direction: 'asc' }}
     />

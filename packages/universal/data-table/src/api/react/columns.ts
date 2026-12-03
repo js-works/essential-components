@@ -31,7 +31,7 @@ type EditField<Row> = {
 
 type TableColumn<Row> = {
   key: keyof Row & string;
-  header: ReactNode;
+  header?: ReactNode;
   width?: number | string;
   sortable?: boolean;
   resizable?: boolean;

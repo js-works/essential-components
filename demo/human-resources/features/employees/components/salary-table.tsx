@@ -1,7 +1,7 @@
 import { Badge, SimpleGrid, Stack, Text } from '@mantine/core';
 
 import { useFormat } from '@local/mantine-kit';
-import type { TableActions, TableColumns } from '@local/mantine-kit/table';
+import type { TableColumns } from '@local/mantine-kit/table';
 import { DataTable, useTableActions } from '@local/mantine-kit/table';
 
 import type { Employee, HrData, SalaryChange } from '../../../domain/index.js';
@@ -23,6 +23,7 @@ type SalaryRow = SalaryChange & {
 function salaryRows(data: HrData, employeeId: string): SalaryRow[] {
   const today = todayDate();
   const current = currentSalary(data.salaries, employeeId, today);
+
   const changes = data.salaries
     .filter((change) => change.employeeId === employeeId)
     .sort((a, b) => a.from.localeCompare(b.from));
@@ -45,14 +46,12 @@ function useColumns(): TableColumns<SalaryRow> {
   return [
     {
       key: 'from',
-      header: t('salary.from'),
       width: 1.4,
       sortable: true,
       render: (row) => format.day(row.from),
     },
     {
       key: 'amount',
-      header: t('salary.amount'),
       width: 1.4,
       align: 'end',
       sortable: true,
@@ -60,7 +59,6 @@ function useColumns(): TableColumns<SalaryRow> {
     },
     {
       key: 'change',
-      header: t('salary.change'),
       width: 1,
       align: 'end',
       sortable: true,
@@ -75,7 +73,6 @@ function useColumns(): TableColumns<SalaryRow> {
     },
     {
       key: 'reason',
-      header: t('salary.reason'),
       width: 1.6,
       sortable: true,
       render: (row) => (
@@ -85,23 +82,17 @@ function useColumns(): TableColumns<SalaryRow> {
         </>
       ),
     },
-    { key: 'note', header: t('salary.note'), width: 3 },
+    { key: 'note', width: 3 },
   ];
-}
-
-function useActions(employee: Employee, data: HrData): TableActions<SalaryRow> {
-  const { newAction } = useTableActions();
-  const t = useTranslate();
-  const changeSalary = useChangeSalaryFlow();
-
-  return [newAction(t('salary.new'), () => changeSalary(employee, data))];
 }
 
 function SalaryTable({ data, employee }: { data: HrData; employee: Employee }) {
   const format = useFormat();
   const t = useTranslate();
   const columns = useColumns();
-  const actions = useActions(employee, data);
+  const { newAction } = useTableActions();
+  const changeSalary = useChangeSalaryFlow();
+
   const source = useTableSource<SalaryRow>(
     `salaries:${employee.id}`,
     (all) => salaryRows(all, employee.id),
@@ -140,11 +131,12 @@ function SalaryTable({ data, employee }: { data: HrData; employee: Employee }) {
         />
       </SimpleGrid>
       <DataTable
+        searchable={false}
+        labels="salary"
         title={t('salary.history')}
         source={source}
-        rowKey="id"
         columns={columns}
-        actions={actions}
+        actions={[newAction(t('salary.new'), () => changeSalary(employee, data))]}
         defaultSort={{ key: 'from', direction: 'desc' }}
       />
       <Text size="xs" c="dimmed">{t('salary.footnote')}</Text>

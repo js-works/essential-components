@@ -2,7 +2,7 @@ import { Group as MantineGroup, Text, ThemeIcon } from '@mantine/core';
 import { useNavigate } from '@tanstack/react-router';
 
 import { AnchorLink } from '@local/mantine-kit';
-import type { TableActions, TableColumns } from '@local/mantine-kit/table';
+import type { TableColumns } from '@local/mantine-kit/table';
 import { DataTable, singleRowAction, useTableActions } from '@local/mantine-kit/table';
 
 import type { AccessData, Group } from '../../../domain/index.js';
@@ -47,38 +47,30 @@ const columns: TableColumns<GroupRow> = [
   { key: 'grants', header: 'Grants', width: 1.2, sortable: true, align: 'end', hideable: true },
 ];
 
-function useActions(): TableActions<GroupRow> {
+function GroupTable() {
   const { deleteAction, editAction, newAction, openAction } = useTableActions();
   const navigate = useNavigate();
   const createGroup = useCreateGroupFlow();
   const editGroup = useEditGroupFlow();
   const grantAccess = useGrantAccessFlow();
   const deleteGroups = useDeleteGroupsFlow();
-
-  return [
-    newAction('New group', createGroup),
-    openAction((row) => navigate({ to: '/groups/$groupId', params: { groupId: row.id } })),
-    editAction(editGroup),
-    singleRowAction('grant', (row) => grantAccess({ principal: { type: 'group', id: row.id } }), {
-      label: 'Grant access',
-      icon: appIcons.access,
-      show: 'toolbar',
-    }),
-    deleteAction(deleteGroups),
-  ];
-}
-
-function GroupTable() {
-  const actions = useActions();
   const source = useTableSource<GroupRow>('groups', groupRows, { search: ['name', 'description'] });
 
   return (
     <DataTable
       source={source}
-      rowKey="id"
       columns={columns}
-      actions={actions}
-      searchable
+      actions={[
+        newAction('New group', createGroup),
+        openAction((row: GroupRow) => navigate({ to: '/groups/$groupId', params: { groupId: row.id } })),
+        editAction(editGroup),
+        singleRowAction('grant', (row: GroupRow) => grantAccess({ principal: { type: 'group', id: row.id } }), {
+          label: 'Grant access',
+          icon: appIcons.access,
+          show: 'toolbar',
+        }),
+        deleteAction(deleteGroups),
+      ]}
       defaultSort={{ key: 'name', direction: 'asc' }}
     />
   );

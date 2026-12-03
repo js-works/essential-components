@@ -995,6 +995,13 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   - Demo: `demo/data.ts` (`pagingOf`; `localSource` for the empty table, `fetchNothing`, without a loading time), `demo/query-demo.tsx` (`criteriaOf`), `demo/tasks.ts` (`localPage`). The Board
     Manager's `useFindSource` uses `sortOf` and `pagingOf`, its `MemberTable` `criteriaOf`.
 - Naming: `header` is the heading of a column or column group. `label` is the text of a control (action, menu item).
+- A column's `header` is optional (a group's is not): without one, the app's text of `<labels>.<key>` (`labels`, a
+  prop of the table, the element's controller option: an i18n key prefix, `labels="people.columns"`; asked of the
+  adapter in the app's default namespace, `translate(null, …)`), else the key made readable (`firstName`: "First
+  name", `humanize` in `core/headers.ts`). Again on a change of the language. Like the forms' `labels` of the
+  repository's kit. Tests: "takes a column's header from the app's texts" (`data-table.test.tsx`),
+  `core/headers.test.ts`.
+- `rowKey` is optional: `'id'` by default (the key of most rows).
 - Paging: `defaultPageSize` is the initial page size (React's naming of an initial value the component then owns,
   like `defaultValue`: a later change of the prop does nothing), `pageSizeOptions` fills the page size dropdown.
   - `defaultPageSize` is the only way to set the initial size (or `defaults.pageSize` of the factory). Not controlled

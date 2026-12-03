@@ -1,7 +1,7 @@
 import { Badge } from '@mantine/core';
 
 import { AnchorLink, useFormat } from '@local/mantine-kit';
-import type { TableActions, TableColumn, TableColumns, TableFilters } from '@local/mantine-kit/table';
+import type { TableColumn, TableColumns } from '@local/mantine-kit/table';
 import {
   DataTable,
   dateRangeFilter,
@@ -95,33 +95,6 @@ function useColumns(hide: readonly HiddenColumn[]): TableColumns<GrantRow> {
   ];
 }
 
-function useFilters(hide: readonly HiddenColumn[]): TableFilters {
-  const data = useAccessData();
-
-  return {
-    ...(hide.includes('who') ? {} : { type: principalTypeFilter }),
-    ...(hide.includes('role') ? {} : { role: roleFilter(data?.roles ?? []) }),
-    created: dateRangeFilter(),
-  };
-}
-
-function useActions(preset: GrantPreset | undefined): TableActions<GrantRow> {
-  const { newAction } = useTableActions();
-  const grantAccess = useGrantAccessFlow();
-  const revokeGrants = useRevokeGrantsFlow();
-
-  return [
-    newAction('Grant access', () => grantAccess(preset), { key: 'grant' }),
-    singleRowAction('revoke-row', (row) => revokeGrants([row]), {
-      icon: appIcons.remove,
-      tip: 'Revoke',
-      show: 'column',
-      contextMenu: false,
-    }),
-    multiRowAction('revoke', revokeGrants, { label: 'Revoke', icon: appIcons.remove, variant: 'danger' }),
-  ];
-}
-
 function GrantTable({ name, filter = () => true, preset, hide = [], title, subtitle }: {
   name: string;
   filter?: (grant: Grant) => boolean;
@@ -131,9 +104,12 @@ function GrantTable({ name, filter = () => true, preset, hide = [], title, subti
   subtitle?: string;
 }) {
   const columns = useColumns(hide);
-  const filters = useFilters(hide);
-  const actions = useActions(preset);
+  const data = useAccessData();
+  const { newAction } = useTableActions();
+  const grantAccess = useGrantAccessFlow();
+  const revokeGrants = useRevokeGrantsFlow();
   const savedFilters = useSavedTableFilters('access');
+
   const source = useTableSource<GrantRow>(
     name,
     (all) => grantRows(all, filter),
@@ -147,11 +123,22 @@ function GrantTable({ name, filter = () => true, preset, hide = [], title, subti
       {...(title === undefined ? {} : { title })}
       {...(subtitle === undefined ? {} : { subtitle })}
       source={source}
-      rowKey="id"
       columns={columns}
-      filters={filters}
-      actions={actions}
-      searchable
+      filters={{
+        ...(hide.includes('who') ? {} : { type: principalTypeFilter }),
+        ...(hide.includes('role') ? {} : { role: roleFilter(data?.roles ?? []) }),
+        created: dateRangeFilter(),
+      }}
+      actions={[
+        newAction('Grant access', () => grantAccess(preset), { key: 'grant' }),
+        singleRowAction('revoke-row', (row: GrantRow) => revokeGrants([row]), {
+          icon: appIcons.remove,
+          tip: 'Revoke',
+          show: 'column',
+          contextMenu: false,
+        }),
+        multiRowAction('revoke', revokeGrants, { label: 'Revoke', icon: appIcons.remove, variant: 'danger' }),
+      ]}
       pageSizeOptions={[10, 25, 50]}
       savedFilters={name === 'all' ? savedFilters : undefined}
       defaultSort={{ key: hide.includes('who') ? 'scope' : 'who', direction: 'asc' }}

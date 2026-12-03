@@ -40,7 +40,7 @@ type EditField<Row, C> = {
 
 type TableColumn<Row, C> = {
   key: keyof Row & string;
-  header: TextContent<C>;
+  header?: TextContent<C>;
   width?: number | string;
   sortable?: boolean;
   resizable?: boolean;

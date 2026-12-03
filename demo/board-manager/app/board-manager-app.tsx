@@ -19,7 +19,7 @@ import { createInMemoryRepositories } from '../infra/in-memory/index.js';
 import { formErrorMessage } from '../shared/lib/form-error.js';
 import { i18n } from '../shared/lib/i18n/index.js';
 import { withChanges } from '../shared/lib/with-changes.js';
-import { useScheme } from '../shared/shared.js';
+import { PAGE_SIZE_OPTIONS, useScheme } from '../shared/shared.js';
 import type { createAppRouter } from './router.js';
 
 export type { Look };
@@ -82,6 +82,9 @@ function Services({ children }: { children: ReactNode }) {
 
 const DEFAULT_LOOK = createBoardManagerLook();
 
+// Every table searchable and reloadable, with the app's page sizes, unless it says otherwise.
+const TABLE_DEFAULTS = { searchable: true, reloadable: true, pageSizeOptions: PAGE_SIZE_OPTIONS };
+
 type AppProps = {
   router: ReturnType<typeof createAppRouter>['router'];
   look?: Look;
@@ -98,6 +101,7 @@ function App({ router, look = DEFAULT_LOOK }: AppProps) {
         router={router}
         savedFilters={repositories.savedFilters}
         formErrorMessage={formErrorMessage}
+        tableDefaults={TABLE_DEFAULTS}
         scheme={useScheme()}
       />
     </Services>

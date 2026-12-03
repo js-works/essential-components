@@ -2,7 +2,7 @@ import { Group, Text } from '@mantine/core';
 
 import { useFindSource } from '@local/data-table/react-query';
 import { useFormat } from '@local/mantine-kit';
-import type { RowSource, TableActions, TableColumns } from '@local/mantine-kit/table';
+import type { TableColumns } from '@local/mantine-kit/table';
 import { DataTable, generalAction, multiRowAction } from '@local/mantine-kit/table';
 
 import { formatSize } from '../../../shared/lib/format.js';
@@ -12,12 +12,6 @@ import { browserKeys, KIND_LABELS, TRASH_SORT_KEYS, useBrowserService } from '..
 import { useEmptyTrashFlow, usePurgeFlow, useRestoreFlow } from '../trash-flows.js';
 
 export { TrashTable };
-
-function useSource(): RowSource<TrashRow> {
-  const service = useBrowserService();
-
-  return useFindSource(browserKeys.trash(), TRASH_SORT_KEYS, (query) => query.search, service.trash);
-}
 
 function useColumns(): TableColumns<TrashRow> {
   const format = useFormat();
@@ -71,22 +65,13 @@ function useColumns(): TableColumns<TrashRow> {
   ];
 }
 
-function useActions(): TableActions<TrashRow> {
+function TrashTable() {
+  const service = useBrowserService();
+  const source = useFindSource(browserKeys.trash(), TRASH_SORT_KEYS, (query) => query.search, service.trash);
+  const columns = useColumns();
   const emptyTrash = useEmptyTrashFlow();
   const restore = useRestoreFlow();
   const purge = usePurgeFlow();
-
-  return [
-    generalAction('empty', emptyTrash, { label: 'Empty trash', icon: appIcons.remove, variant: 'danger' }),
-    multiRowAction('restore', restore, { label: 'Restore', icon: appIcons.restore }),
-    multiRowAction('purge', purge, { label: 'Delete permanently', icon: appIcons.remove, variant: 'danger' }),
-  ];
-}
-
-function TrashTable() {
-  const source = useSource();
-  const columns = useColumns();
-  const actions = useActions();
 
   return (
     <DataTable
@@ -95,10 +80,11 @@ function TrashTable() {
       source={source}
       rowKey="key"
       columns={columns}
-      actions={actions}
-      searchable
-      reloadable
-      pageSizeOptions={[25, 50, 100]}
+      actions={[
+        generalAction('empty', emptyTrash, { label: 'Empty trash', icon: appIcons.remove, variant: 'danger' }),
+        multiRowAction('restore', restore, { label: 'Restore', icon: appIcons.restore }),
+        multiRowAction('purge', purge, { label: 'Delete permanently', icon: appIcons.remove, variant: 'danger' }),
+      ]}
       defaultSort={{ key: 'deletedAt', direction: 'desc' }}
       empty="The trash is empty."
     />

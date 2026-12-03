@@ -67,6 +67,17 @@
   - constant lookup data: `constant(…)` (see Constants above)
   - not needed for props or local variables (`const` is enough there); SonarQube's rule for it (`typescript:S6759`,
     "Mark the props of the component readonly") does not apply.
+- Empty lines in a block separate its groups of statements, and a statement that spans several lines starts a group of
+  its own: an empty line before it, unless it opens the block. So a long declaration does not hide in a run of short
+  ones.
+  ```ts
+  const user = useUser();
+  const orders = useOrders(user.id);
+
+  const total = orders
+    .filter((order) => order.status === 'open')
+    .reduce((sum, order) => sum + order.amount, 0);
+  ```
 - Named exports only, never `export default`.
   - Per file, exports are declared in exactly two places, directly after the imports: at most one `export { … }` for
     values and at most one `export type { … }` for types.

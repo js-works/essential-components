@@ -1,6 +1,6 @@
 import { useFindSource } from '@local/data-table/react-query';
 import { useFormat } from '@local/mantine-kit';
-import type { RowSource, TableActions, TableColumns, TableFilters } from '@local/mantine-kit/table';
+import type { TableColumns } from '@local/mantine-kit/table';
 import { criteriaOf, DataTable, dateRangeFilter, useTableActions } from '@local/mantine-kit/table';
 
 import type { Board, BoardMember, BoardMemberCriteria } from '../../domain/index.js';
@@ -16,17 +16,6 @@ import { useAddMemberFlow, useChangeRoleFlow, useRemoveMembersFlow } from './boa
 
 export { BoardMemberTable };
 
-function useSource(board: Board): RowSource<BoardMember> {
-  const service = useBoardService();
-
-  return useFindSource(
-    ['boards', 'members', board.id],
-    BOARD_MEMBER_SORT_KEYS,
-    criteriaOf<BoardMemberCriteria>('text'),
-    (...args) => service.findMembers(board.id, ...args),
-  );
-}
-
 function useColumns(): TableColumns<BoardMember> {
   const t = useTranslate();
   const format = useFormat();
@@ -35,19 +24,17 @@ function useColumns(): TableColumns<BoardMember> {
     { key: 'name', header: t('boards.columns.person'), width: 2.5, sortable: true },
     {
       key: 'role',
-      header: t('boards.columns.role'),
       width: 1.5,
       sortable: true,
       render: (row) => t(`roles.${row.role}`),
     },
     {
       key: 'organization',
-      header: t('boards.columns.organization'),
       width: 2.5,
       sortable: true,
       hideable: true,
     },
-    { key: 'email', header: t('boards.columns.email'), width: 3, hideable: true, hidden: true },
+    { key: 'email', width: 3, hideable: true, hidden: true },
     {
       key: 'since',
       header: t('boards.columns.memberSince'),
@@ -59,51 +46,44 @@ function useColumns(): TableColumns<BoardMember> {
   ];
 }
 
-function useFilters(): TableFilters {
+function BoardMemberTable({ board }: { board: Board }) {
   const t = useTranslate();
+  const service = useBoardService();
+
+  const source = useFindSource(
+    ['boards', 'members', board.id],
+    BOARD_MEMBER_SORT_KEYS,
+    criteriaOf<BoardMemberCriteria>('text'),
+    (...args) => service.findMembers(board.id, ...args),
+  );
+  const columns = useColumns();
   const members = useMemberService();
   const organizations = useOrganizationService();
-
-  return {
-    names: { label: t('boards.columns.person'), filter: personFilter(members.suggest) },
-    roles: { label: t('boards.columns.role'), filter: roleFilter(t) },
-    organizations: { label: t('boards.columns.organization'), filter: organizationFilter(organizations.suggest) },
-    since: dateRangeFilter(),
-  };
-}
-
-function useActions(board: Board): TableActions<BoardMember> {
   const { deleteAction, editAction, newAction } = useTableActions();
-  const t = useTranslate();
   const addMember = useAddMemberFlow(board.id);
   const changeRole = useChangeRoleFlow();
   const removeMembers = useRemoveMembersFlow(board.name);
 
-  return [
-    newAction(t('boards.addMember'), addMember, { key: 'add' }),
-    editAction(changeRole, { label: t('boards.changeRole'), default: true }),
-    deleteAction(removeMembers, { key: 'remove', label: t('common.remove') }),
-  ];
-}
-
-function BoardMemberTable({ board }: { board: Board }) {
-  const t = useTranslate();
-  const source = useSource(board);
-  const columns = useColumns();
-  const filters = useFilters();
-  const actions = useActions(board);
-
   return (
     <DataTable
+      labels="boards.columns"
       title={t('modules.members')}
       density="compact"
       searchable
       reloadable
       source={source}
-      rowKey="id"
       columns={columns}
-      filters={filters}
-      actions={actions}
+      filters={{
+        names: { label: t('boards.columns.person'), filter: personFilter(members.suggest) },
+        roles: { label: t('boards.columns.role'), filter: roleFilter(t) },
+        organizations: { label: t('boards.columns.organization'), filter: organizationFilter(organizations.suggest) },
+        since: dateRangeFilter(),
+      }}
+      actions={[
+        newAction(t('boards.addMember'), addMember, { key: 'add' }),
+        editAction(changeRole, { label: t('boards.changeRole'), default: true }),
+        deleteAction(removeMembers, { key: 'remove', label: t('common.remove') }),
+      ]}
       pageSizeOptions={PAGE_SIZE_OPTIONS}
     />
   );

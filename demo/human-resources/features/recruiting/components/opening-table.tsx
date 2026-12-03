@@ -2,7 +2,7 @@ import { Loader, Text } from '@mantine/core';
 import { useNavigate } from '@tanstack/react-router';
 
 import { AnchorLink, useFormat } from '@local/mantine-kit';
-import type { TableActions, TableColumns, TableFilters } from '@local/mantine-kit/table';
+import type { TableColumns } from '@local/mantine-kit/table';
 import { DataTable, dateRangeFilter, useSavedTableFilters, useTableActions } from '@local/mantine-kit/table';
 
 import type { HrData, Opening, OpeningStatus } from '../../../domain/index.js';
@@ -65,14 +65,12 @@ function useColumns(): TableColumns<OpeningRow> {
     },
     {
       key: 'department',
-      header: t('openings.department'),
       width: 2,
       sortable: true,
     },
     { key: 'manager', header: t('openings.hiringManager'), width: 2, sortable: true, hideable: true },
     {
       key: 'inProcess',
-      header: t('openings.inProcess'),
       width: 1.2,
       align: 'end',
       sortable: true,
@@ -88,7 +86,6 @@ function useColumns(): TableColumns<OpeningRow> {
     },
     {
       key: 'opened',
-      header: t('openings.opened'),
       width: 1.4,
       sortable: true,
       hideable: true,
@@ -96,7 +93,6 @@ function useColumns(): TableColumns<OpeningRow> {
     },
     {
       key: 'status',
-      header: t('openings.status'),
       width: 1.3,
       sortable: true,
       render: (row) => <OpeningStatusBadge status={row.status} />,
@@ -104,38 +100,16 @@ function useColumns(): TableColumns<OpeningRow> {
   ];
 }
 
-function useFilters(): TableFilters {
-  const t = useTranslate();
-  const data = useHrData();
-
-  return {
-    department: departmentFilter(data?.departments ?? []),
-    opened: dateRangeFilter(),
-    status: openingStatusFilter(t),
-  };
-}
-
-function useActions(data: HrData | undefined): TableActions<OpeningRow> {
-  const { editAction, newAction, openAction } = useTableActions();
-  const t = useTranslate();
-  const navigate = useNavigate();
-  const createOpening = useCreateOpeningFlow();
-  const editOpening = useEditOpeningFlow();
-
-  return [
-    newAction(t('openings.new'), () => data !== undefined && createOpening(data)),
-    openAction((row) => navigate({ to: '/recruiting/$openingId', params: { openingId: row.id } })),
-    editAction((row) => data !== undefined && editOpening(row, data)),
-  ];
-}
-
 function OpeningTable() {
   const t = useTranslate();
   const data = useHrData();
   const columns = useColumns();
-  const filters = useFilters();
-  const actions = useActions(data);
+  const { editAction, newAction, openAction } = useTableActions();
+  const navigate = useNavigate();
+  const createOpening = useCreateOpeningFlow();
+  const editOpening = useEditOpeningFlow();
   const savedFilters = useSavedTableFilters('openings');
+
   const source = useTableSource<OpeningRow>('openings', openingRows, {
     search: ['title', 'department', 'manager', 'location'],
     sortValue: { status: (row) => STATUS_ORDER[row.status] },
@@ -147,16 +121,22 @@ function OpeningTable() {
 
   return (
     <DataTable
+      labels="openings"
       title={t('openings.title')}
       subtitle={t('openings.subtitle')}
       source={source}
-      rowKey="id"
       columns={columns}
-      filters={filters}
-      actions={actions}
-      searchable
+      filters={{
+        department: departmentFilter(data?.departments ?? []),
+        opened: dateRangeFilter(),
+        status: openingStatusFilter(t),
+      }}
+      actions={[
+        newAction(t('openings.new'), () => data !== undefined && createOpening(data)),
+        openAction((row: OpeningRow) => navigate({ to: '/recruiting/$openingId', params: { openingId: row.id } })),
+        editAction((row: OpeningRow) => data !== undefined && editOpening(row, data)),
+      ]}
       reloadable
-      pageSizeOptions={[25, 50, 100]}
       savedFilters={savedFilters}
       defaultSort={{ key: 'status', direction: 'asc' }}
     />

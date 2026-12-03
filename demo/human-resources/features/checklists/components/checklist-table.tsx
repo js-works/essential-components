@@ -2,7 +2,7 @@ import { Badge, Loader, Stack, Text } from '@mantine/core';
 import { useNavigate } from '@tanstack/react-router';
 
 import { useFormat } from '@local/mantine-kit';
-import type { TableActions, TableColumns, TableFilters } from '@local/mantine-kit/table';
+import type { TableColumns } from '@local/mantine-kit/table';
 import { DataTable, useSavedTableFilters, useTableActions } from '@local/mantine-kit/table';
 
 import type { Checklist, Employee, HrData } from '../../../domain/index.js';
@@ -62,7 +62,6 @@ function useColumns(): TableColumns<ChecklistRow> {
     },
     {
       key: 'kind',
-      header: t('checklists.kind'),
       width: 1.9,
       sortable: true,
       render: (row) => (
@@ -108,7 +107,6 @@ function useColumns(): TableColumns<ChecklistRow> {
     },
     {
       key: 'state',
-      header: t('checklists.state'),
       width: 1.7,
       sortable: true,
       hideable: true,
@@ -120,33 +118,16 @@ function useColumns(): TableColumns<ChecklistRow> {
   ];
 }
 
-function useFilters(): TableFilters {
-  const t = useTranslate();
-
-  return { kind: checklistKindFilter(t), state: checklistStateFilter(t) };
-}
-
-function useActions(data: HrData | undefined): TableActions<ChecklistRow> {
-  const { deleteAction, newAction, openAction } = useTableActions();
-  const t = useTranslate();
-  const navigate = useNavigate();
-  const createChecklist = useCreateChecklistFlow();
-  const deleteChecklists = useDeleteChecklistsFlow();
-
-  return [
-    newAction(t('checklists.new'), () => data !== undefined && createChecklist(data)),
-    openAction((row) => navigate({ to: '/onboarding/$checklistId', params: { checklistId: row.id } })),
-    deleteAction((rows) => data !== undefined && deleteChecklists(rows, data)),
-  ];
-}
-
 function ChecklistTable() {
   const t = useTranslate();
   const data = useHrData();
   const columns = useColumns();
-  const filters = useFilters();
-  const actions = useActions(data);
+  const { deleteAction, newAction, openAction } = useTableActions();
+  const navigate = useNavigate();
+  const createChecklist = useCreateChecklistFlow();
+  const deleteChecklists = useDeleteChecklistsFlow();
   const savedFilters = useSavedTableFilters('checklists');
+
   const source = useTableSource<ChecklistRow>('checklists', checklistRows, {
     search: ['name'],
     sortValue: { done: (row) => (row.total === 0 ? 0 : row.done / row.total) },
@@ -158,16 +139,20 @@ function ChecklistTable() {
 
   return (
     <DataTable
+      labels="checklists"
       title={t('checklists.title')}
       subtitle={t('checklists.subtitle')}
       source={source}
-      rowKey="id"
       columns={columns}
-      filters={filters}
-      actions={actions}
-      searchable
+      filters={{ kind: checklistKindFilter(t), state: checklistStateFilter(t) }}
+      actions={[
+        newAction(t('checklists.new'), () => data !== undefined && createChecklist(data)),
+        openAction((row: ChecklistRow) =>
+          navigate({ to: '/onboarding/$checklistId', params: { checklistId: row.id } })
+        ),
+        deleteAction((rows: readonly ChecklistRow[]) => data !== undefined && deleteChecklists(rows, data)),
+      ]}
       reloadable
-      pageSizeOptions={[25, 50, 100]}
       savedFilters={savedFilters}
       defaultSort={{ key: 'anchor', direction: 'asc' }}
     />

@@ -1,7 +1,7 @@
 import { Badge, Group, Text } from '@mantine/core';
 
 import { useFormat } from '@local/mantine-kit';
-import type { TableActions, TableColumn, TableColumns, TableFilters } from '@local/mantine-kit/table';
+import type { TableColumn, TableColumns } from '@local/mantine-kit/table';
 import { DataTable, generalAction, singleRowAction, useTableActions } from '@local/mantine-kit/table';
 
 import type { Employee, SickNote } from '../../../domain/index.js';
@@ -70,7 +70,6 @@ function useColumns(mine: boolean): TableColumns<SickRow> {
     },
     {
       key: 'days',
-      header: t('sick.days'),
       width: 1,
       align: 'end',
       sortable: true,
@@ -82,7 +81,7 @@ function useColumns(mine: boolean): TableColumns<SickRow> {
       sortable: true,
       render: (row) => <CertificateBadge row={row} t={t} />,
     },
-    { key: 'note', header: t('sick.note'), width: 3, hideable: true },
+    { key: 'note', width: 3, hideable: true },
     {
       key: 'reported',
       header: t('sick.reportedAt'),
@@ -94,36 +93,6 @@ function useColumns(mine: boolean): TableColumns<SickRow> {
   ];
 }
 
-function useFilters(): TableFilters {
-  const t = useTranslate();
-
-  return { certificateState: certificateFilter(t) };
-}
-
-function useActions(mine: boolean, self: Employee | undefined): TableActions<SickRow> {
-  const { editAction } = useTableActions();
-  const t = useTranslate();
-  const reportSick = useReportSickFlow();
-  const editSickNote = useEditSickNoteFlow();
-  const uploadCertificate = useUploadCertificateFlow();
-
-  return mine
-    ? [
-      generalAction('report', () => self !== undefined && reportSick(self), {
-        label: t('sick.report'),
-        icon: appIcons.sick,
-        variant: 'primary',
-      }),
-      editAction(editSickNote, { default: true }),
-      singleRowAction('certificate', uploadCertificate, {
-        icon: appIcons.upload,
-        label: t('sick.uploadCertificate'),
-        show: 'both',
-      }),
-    ]
-    : [];
-}
-
 function SickTable({ employees, mine, title, subtitle }: {
   employees: readonly Employee[];
   mine: boolean;
@@ -131,8 +100,12 @@ function SickTable({ employees, mine, title, subtitle }: {
   subtitle?: string;
 }) {
   const columns = useColumns(mine);
-  const filters = useFilters();
-  const actions = useActions(mine, employees[0]);
+  const t = useTranslate();
+  const self = employees[0];
+  const { editAction } = useTableActions();
+  const reportSick = useReportSickFlow();
+  const editSickNote = useEditSickNoteFlow();
+  const uploadCertificate = useUploadCertificateFlow();
   const ids = employees.map((employee) => employee.id);
 
   const source = useTableSource<SickRow>(`sick:${ids.join(',')}`, (data) => {
@@ -162,16 +135,29 @@ function SickTable({ employees, mine, title, subtitle }: {
 
   return (
     <DataTable
+      labels="sick"
       title={title}
       subtitle={subtitle}
       source={source}
-      rowKey="id"
       columns={columns}
-      filters={filters}
-      actions={actions}
+      filters={{ certificateState: certificateFilter(t) }}
+      actions={mine
+        ? [
+          generalAction('report', () => self !== undefined && reportSick(self), {
+            label: t('sick.report'),
+            icon: appIcons.sick,
+            variant: 'primary',
+          }),
+          editAction(editSickNote, { default: true }),
+          singleRowAction('certificate', uploadCertificate, {
+            icon: appIcons.upload,
+            label: t('sick.uploadCertificate'),
+            show: 'both',
+          }),
+        ]
+        : []}
       rowActionLook="icon"
       searchable={!mine}
-      pageSizeOptions={[25, 50, 100]}
       defaultSort={{ key: 'from', direction: 'desc' }}
     />
   );

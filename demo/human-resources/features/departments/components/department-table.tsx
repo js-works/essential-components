@@ -1,4 +1,4 @@
-import type { TableActions, TableColumns } from '@local/mantine-kit/table';
+import type { TableColumns } from '@local/mantine-kit/table';
 import { DataTable, singleRowAction, useTableActions } from '@local/mantine-kit/table';
 
 import type { Department, Employee, HrData } from '../../../domain/index.js';
@@ -43,8 +43,8 @@ function useColumns(): TableColumns<DepartmentRow> {
   const t = useTranslate();
 
   return [
-    { key: 'name', header: t('departments.name'), width: 2, sortable: true },
-    { key: 'parent', header: t('departments.parent'), width: 2, sortable: true },
+    { key: 'name', width: 2, sortable: true },
+    { key: 'parent', width: 2, sortable: true },
     {
       key: 'headName',
       header: t('departments.head'),
@@ -54,41 +54,35 @@ function useColumns(): TableColumns<DepartmentRow> {
     },
     { key: 'people', header: t('departments.peopleColumn'), width: 1, align: 'end', sortable: true },
     { key: 'total', header: t('departments.totalColumn'), width: 1.2, align: 'end', sortable: true, hideable: true },
-    { key: 'costCenter', header: t('departments.costCenter'), width: 1.2, sortable: true, hideable: true },
-  ];
-}
-
-function useActions(data: HrData): TableActions<DepartmentRow> {
-  const { editAction } = useTableActions();
-  const t = useTranslate();
-  const editDepartment = useEditDepartmentFlow();
-  const deleteDepartment = useDeleteDepartmentFlow();
-
-  return [
-    editAction((row) => editDepartment(row, data), { default: true }),
-    singleRowAction('delete', (row) => deleteDepartment(row), {
-      label: t('common.delete'),
-      icon: appIcons.remove,
-      variant: 'danger',
-      show: 'toolbar',
-    }),
+    { key: 'costCenter', width: 1.2, sortable: true, hideable: true },
   ];
 }
 
 function DepartmentTable({ data }: { data: HrData }) {
   const columns = useColumns();
-  const actions = useActions(data);
+  const { editAction } = useTableActions();
+  const t = useTranslate();
+  const editDepartment = useEditDepartmentFlow();
+  const deleteDepartment = useDeleteDepartmentFlow();
+
   const source = useTableSource<DepartmentRow>('departments', departmentRows, {
     search: ['name', 'path', 'headName', 'costCenter'],
   });
 
   return (
     <DataTable
+      labels="departments"
       source={source}
-      rowKey="id"
       columns={columns}
-      actions={actions}
-      searchable
+      actions={[
+        editAction((row: DepartmentRow) => editDepartment(row, data), { default: true }),
+        singleRowAction('delete', (row: DepartmentRow) => deleteDepartment(row), {
+          label: t('common.delete'),
+          icon: appIcons.remove,
+          variant: 'danger',
+          show: 'toolbar',
+        }),
+      ]}
       defaultSort={{ key: 'name', direction: 'asc' }}
     />
   );

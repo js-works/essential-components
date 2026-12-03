@@ -1,5 +1,5 @@
 import type { KeyboardEvent, MouseEvent } from 'react';
-import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import type * as Spec from '../api/react/index.js';
 import {
@@ -26,6 +26,8 @@ import { connectController, notifySelection } from './controller.js';
 import { sameValue, withoutKey } from './filters.js';
 import type { Line, Segment } from './grouping.js';
 import { flatRows, groupKeyOf, linesOf, moveInSegments, segmentsOf } from './grouping.js';
+import { ConfigContext } from './config.js';
+import { withHeaders } from './headers.js';
 import { useDelayedFlag, useElementHeight, useScrollbarWidth } from './hooks.js';
 import { createLayout, withoutHidden } from './layout.js';
 import { useTexts } from './texts.js';
@@ -136,8 +138,9 @@ function loaderOf<Row>(source: Spec.RowSource<Row>): Spec.RowLoader<Row> {
 function useDataTable<Row>(props: Spec.DataTableProps<Row>) {
   const {
     source,
-    rowKey,
-    columns,
+    rowKey = 'id' as keyof Row & string,
+    columns: givenColumns,
+    labels,
     selectionAppearance = 'accent',
     density = 'normal',
     striped = false,
@@ -147,6 +150,10 @@ function useDataTable<Row>(props: Spec.DataTableProps<Row>) {
   // There is no selection prop: the mode follows from the action definitions.
   const selection = selectionModeOf(actions);
   const texts = useTexts();
+  const { i18n } = useContext(ConfigContext);
+  // A column without a header gets the app's text (`labels`) or its key made readable; again with the language
+  // (`texts` is new then).
+  const columns = useMemo(() => withHeaders(givenColumns, labels, i18n), [givenColumns, labels, i18n, texts]);
 
   // A table whose rows can be moved (`reorder`) has no column sorting: the moved order is the order. With `groupBy`,
   // a row may be moved into another group (or out of every group).

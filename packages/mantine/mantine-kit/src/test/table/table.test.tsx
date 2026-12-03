@@ -8,6 +8,7 @@ import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 
 import type { SavedFilterStore } from '@local/data-table/react';
 
+import type { MicroAppTableDefaults } from '../../main/core/micro-app/api/provider.js';
 import { MicroAppProvider } from '../../main/core/micro-app/provider.js';
 import { mantineKitResources } from '../../main/core/micro-app/texts.js';
 import { useTableActions } from '../../main/core/table-actions/table-actions.js';
@@ -40,7 +41,7 @@ const store: SavedFilterStore = {
   setShared: async () => {},
 };
 
-function wrapper(language: string) {
+function wrapper(language: string, tableDefaults?: MicroAppTableDefaults) {
   const i18n = createInstance();
 
   void i18n.use(new MF2({ bidiIsolation: 'none' })).use(initReactI18next).init({
@@ -50,7 +51,7 @@ function wrapper(language: string) {
   });
 
   return ({ children }: { children: ReactNode }) => (
-    <MicroAppProvider i18n={i18n} savedFilters={store}>
+    <MicroAppProvider i18n={i18n} savedFilters={store} tableDefaults={tableDefaults}>
       <MantineProvider>{children}</MantineProvider>
     </MicroAppProvider>
   );
@@ -74,6 +75,25 @@ describe('DataTable', () => {
 
     expect(screen.getByRole('textbox', { name: 'Suchen' })).toBeTruthy();
     expect(document.querySelector('.mantine-kit__table')).toBeTruthy();
+  });
+});
+
+describe('DataTable with the app\'s table defaults', () => {
+  it('takes the app\'s defaults where the table has no prop of its own', async () => {
+    render(
+      <DataTable<Person>
+        source={async () => ({ rows: [{ id: 1, name: 'Ann' }], total: 1 })}
+        columns={[{ key: 'name' }]}
+        reloadable={false}
+      />,
+      { wrapper: wrapper('en', { searchable: true, reloadable: true }) },
+    );
+
+    await waitFor(() => expect(screen.getByText('Ann')).toBeTruthy());
+
+    expect(screen.getByRole('textbox', { name: 'Search' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Reload' })).toBeNull();
+    expect(screen.getByRole('columnheader', { name: /Name/ })).toBeTruthy();
   });
 });
 

@@ -5,7 +5,7 @@ import { useState } from 'react';
 
 import { useFindSource } from '@local/data-table/react-query';
 import { AnchorLink, useFormat } from '@local/mantine-kit';
-import type { RowSource, TableActions, TableColumns, TableFilters } from '@local/mantine-kit/table';
+import type { TableColumns } from '@local/mantine-kit/table';
 import {
   criteriaOf,
   DataTable,
@@ -41,17 +41,6 @@ function daysAgo(days: number): string {
 
   return [date.getFullYear(), date.getMonth() + 1, date.getDate()].map((part) => String(part).padStart(2, '0'))
     .join('-');
-}
-
-function useSource(): RowSource<MediaFile> {
-  const service = useBrowserService();
-
-  return useFindSource(
-    browserKeys.files(),
-    FILE_SORT_KEYS,
-    criteriaOf<FileCriteria>('text'),
-    service.findFiles,
-  );
 }
 
 function useColumns(folders: readonly Folder[]): TableColumns<MediaFile> {
@@ -116,58 +105,51 @@ function useColumns(folders: readonly Folder[]): TableColumns<MediaFile> {
   ];
 }
 
-function useFilters(owners: readonly string[]): TableFilters {
-  return {
-    kinds: { label: 'Kind', filter: fileKindFilter },
-    modified: dateRangeFilter(),
-    owners: { label: 'Owner', filter: ownerFilter(owners) },
-  };
-}
-
-function useActions(folders: readonly Folder[]): TableActions<MediaFile> {
-  const navigate = useNavigate();
-  const showFileDetails = useShowFileDetailsFlow(folders);
-
-  return [
-    singleRowAction('info', showFileDetails, { icon: appIcons.info, tip: 'Details', show: 'both', default: true }),
-    singleRowAction('open-folder', (file) => navigate(folderLink(file.folderId)), {
-      icon: appIcons.openFolder,
-      tip: 'Open folder',
-      show: 'both',
-    }),
-  ];
-}
-
 function RecentTable() {
-  const source = useSource();
   const service = useBrowserService();
   const savedFilters = useSavedTableFilters('recent');
+
   const { data: folders = [] } = useQuery({
     queryKey: browserKeys.folders(),
     queryFn: ({ signal }) => service.folders(signal),
   });
+
   const { data: owners = [] } = useQuery({
     queryKey: browserKeys.owners(),
     queryFn: ({ signal }) => service.owners(signal),
   });
   const columns = useColumns(folders);
-  const filters = useFilters(owners);
-  const actions = useActions(folders);
+  const navigate = useNavigate();
+  const showFileDetails = useShowFileDetailsFlow(folders);
   // The start of the table, fixed while it is shown (`defaultFilters` counts only at the start).
   const [defaultFilters] = useState(() => ({ modified: { from: daysAgo(RECENT_DAYS), to: daysAgo(0) } }));
+
+  const source = useFindSource(
+    browserKeys.files(),
+    FILE_SORT_KEYS,
+    criteriaOf<FileCriteria>('text'),
+    service.findFiles,
+  );
 
   return (
     <DataTable
       title="Recent"
       subtitle="The files of all folders, the last modified first. A double click shows a file's details."
       source={source}
-      rowKey="id"
       columns={columns}
-      filters={filters}
-      actions={actions}
-      searchable
-      reloadable
-      pageSizeOptions={[25, 50, 100]}
+      filters={{
+        kinds: { label: 'Kind', filter: fileKindFilter },
+        modified: dateRangeFilter(),
+        owners: { label: 'Owner', filter: ownerFilter(owners) },
+      }}
+      actions={[
+        singleRowAction('info', showFileDetails, { icon: appIcons.info, tip: 'Details', show: 'both', default: true }),
+        singleRowAction('open-folder', (file: MediaFile) => navigate(folderLink(file.folderId)), {
+          icon: appIcons.openFolder,
+          tip: 'Open folder',
+          show: 'both',
+        }),
+      ]}
       savedFilters={savedFilters}
       defaultSort={{ key: 'modified', direction: 'desc' }}
       defaultFilters={defaultFilters}

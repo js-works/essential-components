@@ -35,6 +35,9 @@ export { HumanResourcesDemo };
 
 // The app's look; Mantine's variables and color scheme on its scope's class (`scope`), not on `:root`: the app
 // shares its page with other demos.
+// What every table of the app shares (`MicroApp`); a table says only what differs.
+const TABLE_DEFAULTS = { searchable: true, pageSizeOptions: [25, 50, 100] };
+
 const LOOK = createLook({
   scope: 'human-resources',
   tokens: { accent: '--human-resources-accent-color', fontSize: '--human-resources-font-size' },
@@ -64,6 +67,7 @@ function App({ router, service, savedFilters, queryClient }: {
         <ViewerProvider employeeId={VIEWER_ID}>
           <Dates>
             <MicroApp
+              tableDefaults={TABLE_DEFAULTS}
               look={LOOK}
               i18n={i18n}
               router={router}

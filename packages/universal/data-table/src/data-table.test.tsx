@@ -4524,6 +4524,24 @@ describe('DataTable', () => {
       expect(translate).toHaveBeenCalledWith('dataTable', 'itemRange', { from: 1, to: 10, total: 60 });
     });
 
+    it('takes a column\'s header from the app\'s texts (`labels`), else its key made readable; `id` the default row key', async () => {
+      const German = createDataTableComponent({ useI18n: shared(adapterOf({ 'people.columns.name': 'Nachname' })) });
+
+      render(
+        <German
+          source={createSource()}
+          labels="people.columns"
+          columns={[{ key: 'name' }, { key: 'id', header: 'Nr.' }, { key: 'city' }]}
+          defaultPageSize={10}
+        />,
+      );
+      await loaded();
+
+      expect(screen.getByRole('columnheader', { name: /Nachname/ })).toBeTruthy();
+      expect(screen.getByRole('columnheader', { name: /Nr\./ })).toBeTruthy();
+      expect(screen.getByRole('columnheader', { name: /City/ })).toBeTruthy();
+    });
+
     it('translates the default placeholder of a text filter', async () => {
       const German = createDataTableComponent({ useI18n: shared(adapterOf({ filterPlaceholder: 'Filtern' })) });
       const filtered: readonly Spec.TableColumn<Person>[] = [

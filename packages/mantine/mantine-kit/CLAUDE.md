@@ -245,11 +245,34 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   no date picker's calendar of it is open; below the field, above it when there is no room, inside the window,
   following scrolling and resizing. Outside a Mantine field it is plain text.
 
+## A table in an app
+
+How an app writes a table with the kit (the shape of `PersonTable` of the root's Board Manager):
+
+- One file per table, `<subject>-table.tsx`, its component `<Subject>Table` with a named `<Subject>TableProps`.
+- The columns are a hook of the file, `useColumns(…): TableColumns<Row>`, above the component: the largest part, and
+  mostly content, so a named block of its own. Without `header` where the app's text `<labels>.<key>` fits (the table's
+  `labels`, e.g. `members.columns`); an own `header` where it differs (a name column headed by its entity).
+- Everything else is in the component: its hooks at the top (`t`, the services, the flows, `useTableActions()`,
+  `useSavedTableFilters(…)`, the source by `useFindSource` or `useQuerySource`), never inside the JSX; then the
+  `DataTable` with the filters and the actions inline. A part that grows large (many actions, many filters) moves into
+  a hook of its own in the same file (`useActions(…)`, `useFilters(…)`), like the columns.
+- An inline action whose callback takes the row names its type (`openAction((row: Person) => …)`): the generic
+  builders cannot take it from the table.
+- What every table of the app shares is the app's `tableDefaults` (`MicroApp`), not a prop of each table; a table
+  sets only what differs (`searchable={false}`).
+- Weighed: four hooks per table (`useSource`, `useColumns`, `useFilters`, `useActions`: their frames, calls and the
+  props passed on were a quarter of a table), one component with everything (one function of about 70 lines), a hook
+  returning all props, a `defineTable` factory (a second way to write a component, for 5 lines).
+
 ## Tables, dialogs, upload
 
 - `DataTable` (`./table`): the data table in Mantine's look (`createMantineDataTableTheme()`), compact,
-  `footer="auto"`, `showTotal`, 50 rows a page, in a `mantine-kit__table` (`display: contents`, so a page's layout
-  reaches the table); its texts from the app's i18next.
+  `footer="auto"`, `showTotal`, 50 rows a page, then the app's `tableDefaults` (`MicroApp`, `MicroAppProvider`:
+  `MicroAppTableDefaults`, the density, the footer, the total, the page size and its options, `searchable`,
+  `reloadable`), then the table's own props; in a `mantine-kit__table` (`display: contents`, so a page's layout
+  reaches the table); its texts from the app's i18next. The data table's `labels` (an i18n prefix) gives a column
+  without `header` the app's text `<labels>.<key>`; `rowKey` is `'id'` by default.
 - `useTableActions()`: `newAction`, `openAction`, `editAction`, `deleteAction`, with the package's texts and icons (a
   hook: their texts follow the language). `useSavedTableFilters(table)`: the data table's `useSavedFilters` over the
   provider's store.

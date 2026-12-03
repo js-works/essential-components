@@ -149,6 +149,8 @@ function SectionTable({ meetingId, agenda, initial, onChange }: {
     <Box h="calc(100dvh - 11rem)">
       <DataTable
         controller={tableCtrl}
+        searchable={false}
+        reloadable={false}
         density="compact"
         footer="auto"
         layout="table"
@@ -156,7 +158,6 @@ function SectionTable({ meetingId, agenda, initial, onChange }: {
         reorder={reorder}
         saveRow={saveRow}
         createRow={createRow}
-        rowKey="id"
         columns={columns}
         actions={actions}
         empty={t('meetings.sections.none')}

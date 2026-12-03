@@ -284,44 +284,13 @@ The rules of this repository on top of them:
     `FavoriteTable`, `TrashTable` (File Center, in a `components/` of their feature), `EmployeeTable`, `OpeningTable`,
     `ChecklistTable` (Human Resources), `EmployeeTable` (Time Tracker), `UserTable`, `GroupTable`, `RoleTable`,
     `PermissionTable` (User Manager).
-  - Its columns, filters and actions are hooks of its file, outside the component (2026-10-15, the user's choice,
-    proposed at about 70%, like MUI: React does the wiring, nothing is passed by hand): `useColumns()`, `useFilters()`,
-    `useActions(boardId)` (function declarations; the same names in every table file, a convention), each taking what
-    it needs itself (`t`, a service, the flow hooks), called at the top of the component (`const columns =
-    useColumns();`, not inside the JSX: the rules of hooks, the linters). The way there, the same day: `columnsOf(t)`,
-    `filtersOf(t)`, `actionsOf(t, ctx)` (then `createColumns(t)` and `createFilters(t)`, the actions in the component);
-    a context of the package (`context` in the config, `columns={createColumns}`, AG Grid's way) was weighed and dropped
-    (a second mechanism for little: `(t)` per table). A plain constant when the columns depend on nothing (the apps
-    without texts).
-  - Its rows likewise (2026-10-17, the user's choice, proposed at about 75%; inline in the component before):
-    `useSource(board): RowSource<Row>`, named after the prop like the others (not `useQuery`: TanStack's hook of that
-    name is used beneath it). The first of the hooks, in the file and in the calls (2026-10-17, the user's choice,
-    proposed at about 65%): the data first. The sort keys are the domain's (2026-10-17, the user's choice, proposed at
-    about 65%; a `SORT_KEYS` of the table before): a constant beside the type, which comes from it, like `ROLES` and
-    `Role` (`BOARD_MEMBER_SORT_KEYS`, `BoardMemberSortKey`). The table's query as the domain's criteria:
-    `criteriaOf<C>('text', { name: 'names' })` of the data table (2026-10-17, the user's choice, proposed at about 65%;
-    of the Board Manager's `shared/lib/table-query.ts` for a few hours, with the search always as `text`; then `{
-    search, filters }` for a few hours): the search under the key given first, each filter under its key or the one the
-    renames give it (checked against the criteria's keys; the values unchecked, like the cast before); `useFindSource`
-    uses the data table's `sortOf` and `pagingOf`. The way there, the same day: a function `toCriteria` beside the hook,
-    then inline in it, both with a cast of `query.filters`; weighed: the domain's keys like the filter keys (the UI
-    would shape the domain), the filter keys like the domain's (needs a filter label of its own, a todo of the data
-    table); the filters take the criteria's keys, with a label of their own where the key is not their column's (the
-    data table's `{ label, filter }`), so no renames are needed: `names: { label: t('boards.columns.person'), filter:
-    personFilter(…) }` and `criteriaOf<BoardMemberCriteria>('text')` (2026-10-17, the user's wish, worked out on
-    `MemberTable`, then rolled out to every table of the Board Manager and the File Center; the label repeats the
-    column's header, which is fine, the user said; the colleagues' saved filters took the new keys, a filter saved in
-    `localStorage` with an old key no longer applies); the find passes its arguments on (`(...args) =>
-    service.findMembers(board.id, ...args)`, 2026-10-17). Worked out on the Board Manager's `MemberTable`, rolled out
-    the same day to every table of the Board Manager and the File Center, which have a repository's `find`:
-    `useFindSource` of `@local/data-table/react-query` (the same file in both apps, `shared/lib/table-query.ts`, until
-    the same day); a criterion the filters do not give is added to the mapped ones (`(query) => ({ ...toCriteria(query),
-    organizationId })`). The User Manager, Human Resources and the Time Tracker filter on the client (the data table's
-    `localPage`), so they have no `criteriaOf`. No `tableCtrl` (2026-10-17): the source reports a change itself (the
-    data table's `onChange` of a source, `useQuerySource` of `@local/data-table/react-query` gives `{ load, onChange }`;
-    the same file in each of the five apps, `shared/lib/use-query-source.ts`, until the same day), so a table needs a
-    controller only for what else it does (e.g. the Board Manager's sections, `addRow`). Rolled out to every table of
-    the five apps the same day.
+  - The shape of a table's file (one component; its columns a hook `useColumns()`; the source, the filters and the
+    actions in the component; headers from `labels`; the app's `tableDefaults`): see "A table in an app" in
+    `packages/mantine/mantine-kit/CLAUDE.md`, the rules of using the kit. Every table of the five apps has it; a
+    part kept as a hook of its own: the agenda's source, the sections drawer's actions (Board Manager), the leave
+    table's actions (Time Tracker). Each app's shared table settings are its `tableDefaults` (`TABLE_DEFAULTS` beside
+    its `MicroApp`). The sort keys are the domain's (`BOARD_MEMBER_SORT_KEYS`), the table's query the domain's criteria
+    (`criteriaOf<C>('text')`); a filter whose key is not its column's has a label of its own (`{ label, filter }`).
   - What the actions do lives outside the component, in flows. The target (2026-10-15, the user's decisions, worked out
     on the Board Manager's `MemberTable`, the rollout to the other tables later):
     - One hook per flow, a use case each (separation of concerns; a hook per subject, `useMemberFlows`, was proposed and

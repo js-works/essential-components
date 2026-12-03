@@ -2,7 +2,7 @@ import { Loader } from '@mantine/core';
 import { useNavigate } from '@tanstack/react-router';
 
 import { useFormat } from '@local/mantine-kit';
-import type { TableActions, TableColumns, TableFilters } from '@local/mantine-kit/table';
+import type { TableColumns } from '@local/mantine-kit/table';
 import { DataTable, dateRangeFilter, useSavedTableFilters, useTableActions } from '@local/mantine-kit/table';
 
 import type { Employee, EmployeeStatus, HrData } from '../../../domain/index.js';
@@ -43,28 +43,24 @@ function useColumns(): TableColumns<EmployeeRow> {
   return [
     {
       key: 'name',
-      header: t('employees.name'),
       width: 3,
       sortable: true,
       render: (row) => <EmployeeLabel employee={row} title />,
     },
     {
       key: 'department',
-      header: t('employees.department'),
       width: 2,
       sortable: true,
     },
-    { key: 'manager', header: t('employees.manager'), width: 2, sortable: true, hideable: true },
+    { key: 'manager', width: 2, sortable: true, hideable: true },
     {
       key: 'location',
-      header: t('employees.location'),
       width: 1.4,
       sortable: true,
       hideable: true,
     },
     {
       key: 'employmentType',
-      header: t('employees.employmentType'),
       width: 1.4,
       sortable: true,
       hideable: true,
@@ -72,17 +68,15 @@ function useColumns(): TableColumns<EmployeeRow> {
     },
     {
       key: 'startDate',
-      header: t('employees.startDate'),
       width: 1.4,
       sortable: true,
       hideable: true,
       render: (row) => format.day(row.startDate),
     },
-    { key: 'email', header: t('employees.email'), width: 2.6, sortable: true, hideable: true, hidden: true },
-    { key: 'phone', header: t('employees.phone'), width: 2, hideable: true, hidden: true },
+    { key: 'email', width: 2.6, sortable: true, hideable: true, hidden: true },
+    { key: 'phone', width: 2, hideable: true, hidden: true },
     {
       key: 'status',
-      header: t('employees.status'),
       width: 1.3,
       sortable: true,
       hideable: true,
@@ -91,40 +85,16 @@ function useColumns(): TableColumns<EmployeeRow> {
   ];
 }
 
-function useFilters(): TableFilters {
-  const t = useTranslate();
-  const data = useHrData();
-
-  return {
-    department: departmentFilter(data?.departments ?? []),
-    location: locationFilter(data?.employees ?? []),
-    employmentType: employmentTypeFilter(t),
-    startDate: dateRangeFilter(),
-    status: employeeStatusFilter(t),
-  };
-}
-
-function useActions(data: HrData | undefined): TableActions<EmployeeRow> {
-  const { editAction, newAction, openAction } = useTableActions();
-  const t = useTranslate();
-  const navigate = useNavigate();
-  const createEmployee = useCreateEmployeeFlow();
-  const editEmployee = useEditEmployeeFlow();
-
-  return [
-    newAction(t('employees.new'), () => data !== undefined && createEmployee(data)),
-    openAction((row) => navigate({ to: '/employees/$employeeId', params: { employeeId: row.id } })),
-    editAction((row) => data !== undefined && editEmployee(row, data)),
-  ];
-}
-
 function EmployeeTable() {
   const t = useTranslate();
   const data = useHrData();
   const columns = useColumns();
-  const filters = useFilters();
-  const actions = useActions(data);
+  const { editAction, newAction, openAction } = useTableActions();
+  const navigate = useNavigate();
+  const createEmployee = useCreateEmployeeFlow();
+  const editEmployee = useEditEmployeeFlow();
   const savedFilters = useSavedTableFilters('employees');
+
   const source = useTableSource<EmployeeRow>('employees', employeeRows, {
     search: ['name', 'email', 'title', 'department', 'manager', 'location'],
     sortValue: { status: (row) => STATUS_ORDER[row.status] },
@@ -136,16 +106,24 @@ function EmployeeTable() {
 
   return (
     <DataTable
+      labels="employees"
       title={t('employees.title')}
       subtitle={t('employees.subtitle')}
       source={source}
-      rowKey="id"
       columns={columns}
-      filters={filters}
-      actions={actions}
-      searchable
+      filters={{
+        department: departmentFilter(data?.departments ?? []),
+        location: locationFilter(data?.employees ?? []),
+        employmentType: employmentTypeFilter(t),
+        startDate: dateRangeFilter(),
+        status: employeeStatusFilter(t),
+      }}
+      actions={[
+        newAction(t('employees.new'), () => data !== undefined && createEmployee(data)),
+        openAction((row: EmployeeRow) => navigate({ to: '/employees/$employeeId', params: { employeeId: row.id } })),
+        editAction((row: EmployeeRow) => data !== undefined && editEmployee(row, data)),
+      ]}
       reloadable
-      pageSizeOptions={[25, 50, 100]}
       savedFilters={savedFilters}
       defaultSort={{ key: 'name', direction: 'asc' }}
     />

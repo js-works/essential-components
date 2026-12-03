@@ -2,7 +2,7 @@ import { useNavigate } from '@tanstack/react-router';
 
 import { useFindSource } from '@local/data-table/react-query';
 import { useFormat } from '@local/mantine-kit';
-import type { RowSource, TableActions, TableColumns, TableFilters } from '@local/mantine-kit/table';
+import type { TableActions, TableColumns } from '@local/mantine-kit/table';
 import {
   criteriaOf,
   DataTable,
@@ -36,17 +36,6 @@ import type { EntryCriteria, EntryRow } from '../service.js';
 import { EntryName } from './entry-name.js';
 
 export { FolderTable };
-
-function useSource(folder: Folder): RowSource<EntryRow> {
-  const service = useBrowserService();
-
-  return useFindSource(
-    [...browserKeys.entries(), folder.id],
-    FILE_SORT_KEYS,
-    criteriaOf<EntryCriteria>('text'),
-    (...args) => service.entries(folder.id, ...args),
-  );
-}
 
 function useColumns(): TableColumns<EntryRow> {
   const format = useFormat();
@@ -104,15 +93,20 @@ function useColumns(): TableColumns<EntryRow> {
   ];
 }
 
-function useFilters(owners: readonly string[]): TableFilters {
-  return {
-    kinds: { label: 'Kind', filter: fileKindFilter },
-    modified: dateRangeFilter(),
-    owners: { label: 'Owner', filter: ownerFilter(owners) },
-  };
-}
+function FolderTable({ folder, folders, owners }: {
+  folder: Folder;
+  folders: readonly Folder[];
+  owners: readonly string[];
+}) {
+  const service = useBrowserService();
 
-function useActions(folder: Folder, folders: readonly Folder[]): TableActions<EntryRow> {
+  const source = useFindSource(
+    [...browserKeys.entries(), folder.id],
+    FILE_SORT_KEYS,
+    criteriaOf<EntryCriteria>('text'),
+    (...args) => service.entries(folder.id, ...args),
+  );
+  const columns = useColumns();
   const { deleteAction, newAction, openAction } = useTableActions();
   const navigate = useNavigate();
   const showDetails = useShowDetailsFlow(folders);
@@ -124,6 +118,7 @@ function useActions(folder: Folder, folders: readonly Folder[]): TableActions<En
   const uploadFiles = useUploadFilesFlow(folder);
   const download = useDownloadFlow();
   const parent = folders.find((candidate) => candidate.id === folder.parentId);
+
   const list: TableActions<EntryRow> = [
     // To the parent folder: not in the root; pinned, so it stays while files are selected.
     ...(parent === undefined ? [] : [
@@ -171,21 +166,6 @@ function useActions(folder: Folder, folders: readonly Folder[]): TableActions<En
       ],
     },
   ];
-
-  return folder.id === ROOT_ID
-    ? list.filter((action) => !['new-folder', 'upload', 'rename', 'move', 'delete'].includes(action.key))
-    : list;
-}
-
-function FolderTable({ folder, folders, owners }: {
-  folder: Folder;
-  folders: readonly Folder[];
-  owners: readonly string[];
-}) {
-  const source = useSource(folder);
-  const columns = useColumns();
-  const filters = useFilters(owners);
-  const actions = useActions(folder, folders);
   const savedFilters = useSavedTableFilters('files');
 
   return (
@@ -197,11 +177,14 @@ function FolderTable({ folder, folders, owners }: {
       source={source}
       rowKey="key"
       columns={columns}
-      filters={filters}
-      actions={actions}
-      searchable
-      reloadable
-      pageSizeOptions={[25, 50, 100]}
+      filters={{
+        kinds: { label: 'Kind', filter: fileKindFilter },
+        modified: dateRangeFilter(),
+        owners: { label: 'Owner', filter: ownerFilter(owners) },
+      }}
+      actions={folder.id === ROOT_ID
+        ? list.filter((action) => !['new-folder', 'upload', 'rename', 'move', 'delete'].includes(action.key))
+        : list}
       savedFilters={savedFilters}
       defaultSort={{ key: 'name', direction: 'asc' }}
       empty="This folder is empty. Create a folder or upload files."
