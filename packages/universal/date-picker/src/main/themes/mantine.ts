@@ -1,4 +1,4 @@
-import { constant } from '../core/utils.js';
+import { constant, withoutUndefined } from '../core/utils.js';
 import type { DatePickerTheme } from '../index.js';
 
 export { createMantineDatePickerTheme };
@@ -47,7 +47,5 @@ const MANTINE_THEME = constant<DatePickerTheme>({
 
 // The Mantine theme with the given keys on top (an `undefined` key hides nothing): a new object each call.
 function createMantineDatePickerTheme(theme: Partial<DatePickerTheme> = {}): DatePickerTheme {
-  const given = Object.entries(theme).filter(([, value]) => value !== undefined);
-
-  return { ...MANTINE_THEME, ...Object.fromEntries(given) };
+  return { ...MANTINE_THEME, ...withoutUndefined(theme) };
 }

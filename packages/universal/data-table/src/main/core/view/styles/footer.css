@@ -1,0 +1,36 @@
+.data-table__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--param-spacing-md);
+  padding: var(--param-spacing-sm);
+  /* A little more room between the table and the footer. */
+  padding-top: var(--param-spacing-md);
+  /* For the narrow pager (see `.data-table__pager-compact`). */
+  container: data-table-footer / inline-size;
+
+  /* Compact: a flatter footer, less room around it. The text size of the table. */
+  :where([data-density='compact']) & {
+    padding: var(--param-spacing-sm) var(--param-spacing-sm) var(--param-spacing-xs);
+  }
+}
+
+.data-table__footer-side {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--param-spacing-sm);
+}
+
+/* The right side: the pager, the divider and the page size, close to the divider. */
+.data-table__footer-side + .data-table__footer-side {
+  gap: var(--param-spacing-xs);
+}
+
+/* The divider of the footer: the toolbar's, without its side margin (the gap of the side is enough) and a little lower
+   (0.4 × the control height; half of it in the toolbar). */
+.data-table__footer .data-table__toolbar-divider {
+  height: calc(0.4 * var(--param-control-height));
+  margin-inline: 0;
+}

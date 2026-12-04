@@ -1,9 +1,9 @@
 import type { TemplateResult } from 'lit';
 import { render } from 'lit';
 
-import type { DataTable } from '../../../../../packages/universal/data-table/src';
-import { setupDataTable } from '../../../../../packages/universal/data-table/src';
-import { createDataTableTheme } from '../../../../../packages/universal/data-table/src/themes';
+import type { DataTable } from '../../../../../packages/universal/data-table/src/main';
+import { setupDataTable } from '../../../../../packages/universal/data-table/src/main';
+import { createDataTableTheme } from '../../../../../packages/universal/data-table/src/main/themes';
 import { createFileUploadClass } from '../../../../../packages/universal/file-upload/src/main';
 import {
   litDialogAdapter,

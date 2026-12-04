@@ -1,0 +1,755 @@
+.data-table__table {
+  display: grid;
+
+  /* Text is selectable in one cell at a time: the one where the mouse went down (`data-selecting`, set in the view). */
+  user-select: none;
+
+  & .data-table__cell:is([data-selecting], :has(input, textarea)) {
+    user-select: text;
+  }
+}
+
+.data-table__row {
+  display: contents;
+}
+
+.data-table__data-row {
+}
+
+.data-table__cell {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  padding: var(--param-spacing-xs) var(--param-spacing-sm);
+  /* The line between two rows: the lighter divider; the header's line and the frame of a hovered or
+     selected row keep the stronger border color. */
+  border-bottom: 1px solid var(--param-color-divider);
+  /* Long words are hyphenated at syllable boundaries (by the language of the page, its `lang` attribute), and only a
+     word that does not fit on a line at all (an email address) is broken at any place. */
+  hyphens: auto;
+  overflow-wrap: break-word;
+  /* Selecting and hovering a row fade its background. */
+  transition: background-color 120ms ease;
+
+  /* selectionAppearance="neutral" (the default): a gray selection. */
+  &[data-selected] {
+    background-color: var(--param-color-surface-strong);
+  }
+
+  /* selectionAppearance="accent": a light tint of the primary color instead. */
+  :where([data-selection-appearance='accent']) &[data-selected] {
+    background-color: var(--param-color-selected);
+  }
+
+  /* Density: only the vertical padding changes. The rules use :where(), so they do not win over the padding of
+     more specific cell classes (like the group header). */
+  /* Compact: a third of xs (a tiny bit less). */
+  :where([data-density='compact']) & {
+    padding-block: calc(var(--param-spacing-xs) / 3);
+  }
+
+  :where([data-density='comfortable']) & {
+    padding-block: var(--param-spacing-md);
+  }
+
+  &[data-align='center'] {
+    justify-content: center;
+    text-align: center;
+  }
+
+  &[data-align='end'] {
+    justify-content: flex-end;
+    text-align: end;
+  }
+
+  /* The line before the action column (only this one, not the one after the meta columns): through the data and the detail rows, in the light color of the row lines. Not in the header. */
+  &[data-divider='start'] {
+    border-inline-start: 1px solid var(--param-color-divider);
+  }
+
+  /* The outer sides of a row: a transparent line of 1px, on the first and the last cell. On
+     hover and with a selection it takes the color of the row's lines on top and at the bottom, so they frame the row
+     (the rules below). Only its color changes, never its width, so nothing shifts. The header and the group rows are
+     cells too, so everything keeps lined up. */
+  &:first-child {
+    border-inline-start: 1px solid transparent;
+  }
+
+  &:last-child {
+    border-inline-end: 1px solid transparent;
+  }
+}
+
+.data-table__header-row {
+  position: sticky;
+  top: 0;
+  /* Above a dragged row (`z-index: 2`) too. */
+  z-index: 3;
+  display: grid;
+  grid-column: 1 / -1;
+  grid-row: 1;
+  grid-template-columns: subgrid;
+}
+
+/* Selected cells (of a selected row and of its detail row) get a line on top and at the bottom: gray with the neutral
+   appearance, a slightly darker shade of the selection color with the accent one. The cell borders are collapsed: the
+   top line overlaps the bottom line of the row above (negative margin), so there is one line between two rows, and
+   the row does not grow. */
+.data-table__cell[data-selected] {
+  margin-top: -1px;
+  border-top: 1px solid var(--param-color-border);
+  border-bottom-color: var(--param-color-border);
+}
+
+:where([data-selection-appearance='accent']) .data-table__cell[data-selected] {
+  border-top-color: var(--param-color-selected-border);
+  border-bottom-color: var(--param-color-selected-border);
+}
+
+/* A selected row shows no divider before the action column: it loses its color (never its width, so nothing shifts). */
+.data-table__cell[data-selected][data-divider='start'] {
+  border-inline-start-color: transparent;
+}
+
+/* The outer sides of a selected row take the color of its lines on top and at the bottom (the row is framed). */
+.data-table__cell[data-selected]:first-child {
+  border-inline-start-color: var(--param-color-border);
+}
+
+.data-table__cell[data-selected]:last-child {
+  border-inline-end-color: var(--param-color-border);
+}
+
+:where([data-selection-appearance='accent']) .data-table__cell[data-selected]:first-child {
+  border-inline-start-color: var(--param-color-selected-border);
+}
+
+:where([data-selection-appearance='accent']) .data-table__cell[data-selected]:last-child {
+  border-inline-end-color: var(--param-color-selected-border);
+}
+
+/* The first row needs no top line: the line below the header is right above it. A line of its own could not overlap
+   it (the sticky header paints above), so it would be a second line and make the row grow. */
+.data-table__header-row + .data-table__row > .data-table__cell[data-selected] {
+  margin-top: 0;
+  border-top: none;
+}
+
+/* The header has no band of its own: it shows the plain surface color. It is opaque all the same, so scrolled rows
+   never shine through the sticky header. The hover color of a sortable header is laid over it, so it may be
+   translucent. */
+.data-table__header {
+  align-items: flex-end;
+  /* The line under the header: the light color of the row lines (`.data-table__cell`: one gray for all
+     horizontal lines; the border color looks heavy at a display scaling of 125%). */
+  font-weight: var(--param-font-weight-bold);
+  background-color: var(--param-color-surface);
+  /* Muted: the sorted column stands out in the full text color (below). */
+  color: var(--param-color-text-dimmed);
+
+  /* Compact: a little more room than the data cells (3/4 of xs instead of half of it), so a header, often a click
+     target, does not look squeezed. The group headers and the lower header row keep their own padding (later rules). */
+  :where([data-density='compact']) & {
+    padding-block: calc(0.75 * var(--param-spacing-xs));
+  }
+
+  /* The hover of a sortable header is a rounded shape a little inside the cell, behind the text, drawn by ::before.
+     The whole cell stays the click target, and the line below the header stays straight. */
+  &[data-sortable] {
+    position: relative;
+    isolation: isolate;
+    cursor: pointer;
+
+    &::before {
+      content: '';
+      position: absolute;
+      /* A little more room at the sides: neighboring shapes are 10px apart, where the resize line sits. */
+      inset: 3px 5px;
+      z-index: -1;
+      border-radius: var(--param-radius);
+    }
+  }
+
+  @media (hover: hover) {
+    &[data-sortable]:hover::before {
+      background-color: var(--param-color-surface-strong);
+    }
+
+    &[data-sortable]:hover .data-table__unsorted-icon {
+      opacity: 1;
+    }
+  }
+
+  /* Pressed: the shape with a little of the text color. */
+  &[data-sortable]:active::before {
+    background-color: color-mix(in srgb, var(--param-color-surface-strong), var(--param-color-text) 10%);
+  }
+
+  /* selectionAppearance="accent": the hover and the pressed shape are accent tints too, light
+     ones: the hover the tint of the selected rows (`colorSelected`), the pressed shape the tint of the hovered rows
+     (`colorHoverAccent`; a darker mix with the text color, then a bit too dark). They come after the gray ones, so they
+     win at equal weight. */
+  @media (hover: hover) {
+    :where([data-selection-appearance='accent']) &[data-sortable]:hover::before {
+      background-color: var(--param-color-selected);
+    }
+  }
+
+  :where([data-selection-appearance='accent']) &[data-sortable]:active::before {
+    background-color: var(--param-color-hover-accent);
+  }
+
+  /* No hover shape while the resize line is there (the pointer is on the handle, or it is dragged): the line is the
+     only feedback. It comes after the other shapes and is more specific, so it also beats the pressed ones. */
+  &[data-sortable]:has(.data-table__resizer:hover, .data-table__resizer[data-dragging])::before {
+    background-color: transparent;
+  }
+
+  &[data-sortable]:focus-within .data-table__unsorted-icon {
+    opacity: 1;
+  }
+
+  /* The sorted column is the only one in the full text color. */
+  &[data-sorted] {
+    color: var(--param-color-text);
+  }
+}
+
+/* Fills the upper header row above a column without a group, so the header looks like one band. Like the group
+   headers, it has the bottom line, so the line runs over all data columns. */
+.data-table__header-filler {
+  grid-row: 1;
+}
+
+.data-table__header-tall {
+}
+
+/* Without column groups, the select-all checkbox sits in the middle of the header, on the center line of the column
+   headers (whose text sits at the bottom of their cells). With groups, it stays at the bottom, like the lower row. */
+.data-table__header-row:not([data-groups]) > .data-table__header-tall:has(> .data-table__check) {
+  align-items: center;
+}
+
+.data-table__header-sub {
+  grid-row: 2;
+  /* A little more room below the group headers: the density's top padding plus half the xs spacing. Padding, not a
+     margin: a gap in the sticky header would let scrolled rows shine through. */
+  padding-top: calc(1.5 * var(--param-spacing-xs));
+
+  :where([data-density='compact']) & {
+    padding-top: var(--param-spacing-xs);
+  }
+
+  :where([data-density='comfortable']) & {
+    padding-top: calc(var(--param-spacing-md) + var(--param-spacing-xs) / 2);
+  }
+}
+
+.data-table__group-header {
+  grid-row: 1;
+  padding-bottom: calc(var(--param-spacing-xs) / 2);
+}
+
+/* The line below the upper header row (group headers and fillers): one short line per cell, inset by the radius on
+   each side, so neighbors are 2 × the radius apart. The cell keeps its 1px border (transparent), so its height does
+   not change; the line is drawn over it. */
+.data-table__group-header,
+.data-table__header-filler {
+  position: relative;
+  border-bottom: 1px solid transparent;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset-inline: var(--param-radius);
+    bottom: -1px;
+    height: 1px;
+    background-color: var(--param-color-border);
+  }
+}
+
+.data-table__group-title {
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: center;
+}
+
+.data-table__header-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The fixed columns: the control columns (handle, selection, details) stay at the start while the table is scrolled
+   sideways, the action column at the end (`data-sticky`; the start ones have their offset inline, see
+   `useStickyOffsets`). They are opaque, or the scrolled cells would shine through (`:where()`: the colors of the stripes,
+   the hover and the selection win, so those must be opaque too). While content is scrolled away behind them, the
+   innermost one casts a soft shadow. Group rows, detail rows, edit forms and the empty row span the columns and scroll
+   along. */
+[data-sticky] {
+  position: sticky;
+  z-index: 1;
+}
+
+[data-sticky='start'] {
+  inset-inline-start: 0;
+}
+
+[data-sticky='end'] {
+  inset-inline-end: 0;
+}
+
+:where([data-sticky]) {
+  background-color: var(--param-color-surface);
+}
+
+.data-table__scroller[data-overflow-start] [data-sticky='start'][data-sticky-edge] {
+  box-shadow: 6px 0 6px -6px var(--param-color-border);
+}
+
+.data-table__scroller[data-overflow-end] [data-sticky='end'] {
+  box-shadow: -6px 0 6px -6px var(--param-color-border);
+}
+
+/* The handle at the end edge of a column header (`ColumnResizer`): a thin line, shown only while the pointer is on the
+   handle itself (not on the whole header) and while dragging. The cell is its positioned parent. */
+.data-table__header[data-resizable] {
+  position: relative;
+}
+
+/* A sortable header is a stacking context of its own (`isolation`), so its handle's `z-index` does not lift it above the
+   next header, which comes later: the half of the line over that header would be hidden. So the header whose handle
+   is hovered or dragged goes above its neighbors (and above the fixed columns, `z-index: 1`). */
+.data-table__header[data-resizable]:has(.data-table__resizer:hover, .data-table__resizer[data-dragging]) {
+  z-index: 2;
+}
+
+.data-table__resizer {
+  position: absolute;
+  inset-block: 0;
+  /* Centered on the edge between two columns: half of it lies over the next header cell, above it. */
+  inset-inline-end: -5px;
+  z-index: 1;
+  width: 10px;
+  cursor: col-resize;
+  touch-action: none;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset-block: 10%;
+    /* Thinner than the handle (10px, the grab area): only the line is 3px, centered on the edge (half a pixel either
+       side: a little soft on a screen without a high pixel density). */
+    inset-inline-end: 3.5px;
+    width: 3px;
+    border-radius: 1.5px;
+    background-color: var(--param-color-border);
+    opacity: 0;
+    transition: opacity 100ms ease, background-color 100ms ease;
+  }
+
+  /* A light accent (the line color of the selection) while the pointer is on the handle, the full primary color while
+     it is dragged. */
+  &:hover::after,
+  &[data-dragging]::after {
+    opacity: 0.7;
+    background-color: var(--param-color-selected-border);
+  }
+
+  &[data-dragging]::after {
+    opacity: 0.8;
+    background-color: var(--param-color-primary);
+  }
+}
+
+/* The up/down icon of a sortable column that is not sorted: always there, but faint; clear on hover or focus. */
+.data-table__unsorted-icon {
+  opacity: 0.45;
+}
+.data-table__sort-button {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--param-spacing-xs) / 2);
+  min-width: 0;
+  max-width: 100%;
+  padding: 0;
+  border: none;
+  border-radius: var(--param-radius);
+  background-color: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: var(--param-font-weight-bold);
+  cursor: pointer;
+
+  & > svg {
+    flex: none;
+  }
+}
+
+.data-table__detail-row {
+}
+
+/* striped: a zebra tint on every other data row, starting with the first, and on its detail row (the two are one
+   unit, as they are for hover and selection). `:where()` keeps the specificity at one class, so selection and hover
+   still win over it. */
+:where(.data-table__data-row[data-stripe], .data-table__data-row[data-stripe] + .data-table__detail-row) > .data-table__cell {
+  background-color: var(--param-color-hover);
+}
+
+/* A data row and its detail row are one block, so there is never a line between the two: the detail row has no top
+   border, and the data row above it gives up its bottom line. Only the color goes, never the width, so nothing
+   shifts. The bottom border of the detail row closes the block. These come after the selection rules, which they
+   override at equal weight. */
+.data-table__detail-row > .data-table__cell {
+  margin-top: 0;
+  border-top: none;
+}
+
+/* Row click selects on all of a data cell but its controls (see `isRowTarget`), and on the free space and the plain
+   text (`.data-table__cell-text`) of a detail cell. So the pointer sits on the cell and what counts, and the rest keeps the normal
+   cursor (cursor inherits, and a value set on the content itself beats what it would inherit). */
+:where([data-selection='single'], [data-selection='multi']) :where(.data-table__data-row, .data-table__detail-row) > .data-table__cell:not([data-control]) {
+  cursor: pointer;
+}
+
+.data-table__detail-row > .data-table__cell > *,
+.data-table__data-row > .data-table__cell :is(
+    a, button, input, select, textarea, label, summary, [role='button'], [role='link'], [role='checkbox'],
+    [role='switch'], [role='menuitem'], [role='tab'], [tabindex], [contenteditable]
+  ) {
+  cursor: auto;
+}
+
+.data-table__detail-row > .data-table__cell > .data-table__cell-text {
+  cursor: inherit;
+}
+
+/* A link in a cell keeps the pointer: `auto` above would replace the browser's own `cursor: pointer` of a link (a
+   custom `render` returning an anchor, or an element with the link role). Weighs more than the rule above (with
+   `:where()` and a plain `a`, links would get the text cursor). */
+:is(.data-table__data-row, .data-table__detail-row) > .data-table__cell :is(a:any-link, [role='link']) {
+  cursor: pointer;
+}
+
+/* The meta cells (drag handle, selection, details toggle; in every row, the header and the group rows included) sit
+   closer together: half of xs on the sides that face another meta cell. The outer sides keep the normal padding: the
+   start of the first one (the table's edge) and the end of the last one (before the divider). */
+.data-table__cell[data-meta] {
+  padding-inline: calc(var(--param-spacing-xs) / 2);
+}
+
+.data-table__cell[data-meta~='first'] {
+  padding-inline-start: var(--param-spacing-sm);
+}
+
+.data-table__cell[data-meta~='last'] {
+  padding-inline-end: var(--param-spacing-sm);
+}
+
+/* The free space of the select-all cell is a click on its checkbox (while there are rows). */
+.data-table__header-tall[data-select] {
+  cursor: pointer;
+}
+
+.data-table__data-row:has(+ .data-table__detail-row) > .data-table__cell {
+  border-bottom-color: transparent;
+}
+
+/* The last row (a data row, a detail row, a group row or an edit form) has no line of its own: the line
+   at the bottom of the rows area (`.data-table__scroll-area::after`) ends the rows, also where the table is taller than its rows
+   (then a line under the last row and one at the bottom were two). Only the plain divider: a selected row keeps its
+   line, and the hover and drag rules (more weight, or the same and later) set theirs. Only the color goes, never the
+   width, so nothing shifts. */
+.data-table__table > :last-child > .data-table__cell:not([data-selected]) {
+  border-bottom-color: transparent;
+}
+
+/* A data row and its detail row are one unit for the hover: hovering either of the two gives both the same color.
+   The rules are separate, so a browser without :has() still gets the others. Selected cells keep their color. */
+@media (hover: hover) {
+  /* The row hover (striped or not): one shade over the stripes, and it wins over the selection color, so a hovered
+     selected row shows the hover color too. */
+  .data-table__data-row:hover > .data-table__cell,
+  .data-table__data-row:hover + .data-table__detail-row > .data-table__cell,
+  .data-table__detail-row:hover > .data-table__cell,
+  .data-table__data-row:has(+ .data-table__detail-row:hover) > .data-table__cell {
+    background-color: var(--param-color-surface-strong);
+  }
+
+  /* selectionAppearance="accent": the hover is a light tint of the accent color, striped or not. It comes last, so it
+     wins over the gray hovers above at equal weight. */
+  :where([data-selection-appearance='accent']) .data-table__data-row:hover > .data-table__cell,
+  :where([data-selection-appearance='accent']) .data-table__data-row:hover + .data-table__detail-row > .data-table__cell,
+  :where([data-selection-appearance='accent']) .data-table__detail-row:hover > .data-table__cell,
+  :where([data-selection-appearance='accent']) .data-table__data-row:has(+ .data-table__detail-row:hover) > .data-table__cell {
+    background-color: var(--param-color-hover-accent);
+  }
+
+  /* A hovered row gets a line on top and at the bottom, around the data row and its detail row together. The top line
+     overlaps the line of the row above (negative margin, like the selection border), so nothing shifts. Selected rows
+     keep their own lines. */
+  .data-table__data-row:hover > .data-table__cell:not([data-selected]),
+  .data-table__data-row:has(+ .data-table__detail-row:hover) > .data-table__cell:not([data-selected]) {
+    margin-top: -1px;
+    border-top: 1px solid var(--param-color-border);
+  }
+
+  .data-table__data-row:hover:not(:has(+ .data-table__detail-row)) > .data-table__cell:not([data-selected]),
+  .data-table__data-row:hover + .data-table__detail-row > .data-table__cell:not([data-selected]),
+  .data-table__detail-row:hover > .data-table__cell:not([data-selected]) {
+    border-bottom-color: var(--param-color-border);
+  }
+
+  /* selectionAppearance="accent": the lines of a hovered row are in the line color of the accent selection, to go
+     with the accent hover (the same selectors, so they win at equal weight). */
+  :where([data-selection-appearance='accent']) .data-table__data-row:hover > .data-table__cell:not([data-selected]),
+  :where([data-selection-appearance='accent']) .data-table__data-row:has(+ .data-table__detail-row:hover) > .data-table__cell:not([data-selected]) {
+    border-top-color: var(--param-color-selected-border);
+  }
+
+  :where([data-selection-appearance='accent']) .data-table__data-row:hover:not(:has(+ .data-table__detail-row)) > .data-table__cell:not([data-selected]),
+  :where([data-selection-appearance='accent']) .data-table__data-row:hover + .data-table__detail-row > .data-table__cell:not([data-selected]),
+  :where([data-selection-appearance='accent']) .data-table__detail-row:hover > .data-table__cell:not([data-selected]) {
+    border-bottom-color: var(--param-color-selected-border);
+  }
+
+  /* The outer sides of a hovered row (the first and the last cell of the data row and of its detail row): the color of its
+     lines on top and at the bottom, so the row is framed; the line color of the accent selection with the accent hover.
+     Selected rows keep their own (above). */
+  .data-table__data-row:hover > .data-table__cell:not([data-selected]):first-child,
+  .data-table__data-row:has(+ .data-table__detail-row:hover) > .data-table__cell:not([data-selected]):first-child,
+  .data-table__data-row:hover + .data-table__detail-row > .data-table__cell:not([data-selected]):first-child,
+  .data-table__detail-row:hover > .data-table__cell:not([data-selected]):first-child {
+    border-inline-start-color: var(--param-color-border);
+  }
+
+  .data-table__data-row:hover > .data-table__cell:not([data-selected]):last-child,
+  .data-table__data-row:has(+ .data-table__detail-row:hover) > .data-table__cell:not([data-selected]):last-child,
+  .data-table__data-row:hover + .data-table__detail-row > .data-table__cell:not([data-selected]):last-child,
+  .data-table__detail-row:hover > .data-table__cell:not([data-selected]):last-child {
+    border-inline-end-color: var(--param-color-border);
+  }
+
+  :where([data-selection-appearance='accent']) .data-table__data-row:hover > .data-table__cell:not([data-selected]):first-child,
+  :where([data-selection-appearance='accent']) .data-table__data-row:has(+ .data-table__detail-row:hover) > .data-table__cell:not([data-selected]):first-child,
+  :where([data-selection-appearance='accent']) .data-table__data-row:hover + .data-table__detail-row > .data-table__cell:not([data-selected]):first-child,
+  :where([data-selection-appearance='accent']) .data-table__detail-row:hover > .data-table__cell:not([data-selected]):first-child {
+    border-inline-start-color: var(--param-color-selected-border);
+  }
+
+  :where([data-selection-appearance='accent']) .data-table__data-row:hover > .data-table__cell:not([data-selected]):last-child,
+  :where([data-selection-appearance='accent']) .data-table__data-row:has(+ .data-table__detail-row:hover) > .data-table__cell:not([data-selected]):last-child,
+  :where([data-selection-appearance='accent']) .data-table__data-row:hover + .data-table__detail-row > .data-table__cell:not([data-selected]):last-child,
+  :where([data-selection-appearance='accent']) .data-table__detail-row:hover > .data-table__cell:not([data-selected]):last-child {
+    border-inline-end-color: var(--param-color-selected-border);
+  }
+
+  /* The border of an unchecked checkbox of a hovered row is the one of a selected checkbox, the checkbox's own color
+     (`currentColor`: the primary color, or the gray of the neutral appearance), in both appearances. A selected one has it anyway. The same on a hovered card. */
+  .data-table__data-row:hover .data-table__check:not(:checked):not(:indeterminate),
+  .data-table__data-row:has(+ .data-table__detail-row:hover) .data-table__check:not(:checked):not(:indeterminate),
+  .data-table__card:hover .data-table__check:not(:checked):not(:indeterminate) {
+    border-color: currentColor;
+  }
+
+  /* A hovered row (with its detail row) shows no divider before the action column either (only its color goes). */
+  .data-table__data-row:hover > .data-table__cell[data-divider='start'],
+  .data-table__data-row:hover + .data-table__detail-row > .data-table__cell[data-divider='start'],
+  .data-table__detail-row:hover > .data-table__cell[data-divider='start'],
+  .data-table__data-row:has(+ .data-table__detail-row:hover) > .data-table__cell[data-divider='start'] {
+    border-inline-start-color: transparent;
+  }
+
+  /* The first row needs no top line: the line of the header is right above it. A line of its own could not overlap the
+     line of the header (the sticky header paints above it), so it would make the row grow on hover. */
+  .data-table__header-row + .data-table__data-row:hover > .data-table__cell:not([data-selected]),
+  .data-table__header-row + .data-table__data-row:has(+ .data-table__detail-row:hover) > .data-table__cell:not([data-selected]) {
+    margin-top: 0;
+    border-top: none;
+  }
+}
+
+/* Plain text of a cell: one line, with an ellipsis when it does not fit. With `wrap` on its column it wraps instead
+   (hyphenated, see .data-table__cell), and so does the text of a detail row. Custom `render` content is left alone. */
+.data-table__cell-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  :where(.data-table__cell[data-wrap], .data-table__detail-cell) > & {
+    overflow: visible;
+    white-space: normal;
+  }
+}
+
+.data-table__detail-cell {
+  display: block;
+}
+
+/* Row groups (`groupBy`): the header row of a group, over the whole width, with bold text and no background of its own
+   (a gray band looked heavy, a light one too; the gap above and the weight set it apart),
+   of the normal height of a row (no hover and no row click: only its checkbox, its toggle button and its actions act).
+   The line below is the cell's own. */
+.data-table__group-row {
+}
+
+.data-table__group-cell {
+  font-weight: var(--param-font-weight-bold);
+}
+
+/* A gap above every group header, the first one too (the one right below the column headers: without a band, a bold
+   label tight under the header line would look like a part of the header): a transparent top border. It is part of the
+   cell, so the height the row drag measures includes it, and the rows slide by the right amount (a margin would not be
+   in it). */
+.data-table__group-row > .data-table__group-cell {
+  border-top: var(--param-spacing-sm) solid transparent;
+}
+
+/* The toggle: the whole rest of the band, a caret (right while collapsed, down while expanded) and the content. */
+.data-table__group-toggle {
+  display: flex;
+  flex: 1 1 auto;
+  gap: var(--param-spacing-xs);
+  align-items: center;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  border-radius: var(--param-button-radius);
+  background-color: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: var(--param-focus-ring-width) solid var(--param-color-focus);
+    outline-offset: var(--param-focus-ring-offset);
+  }
+}
+
+.data-table__group-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The group actions at the end of the band: in the normal weight, like the row actions. */
+.data-table__group-cell > .data-table__row-actions {
+  font-weight: normal;
+}
+
+.data-table__group-count {
+  flex: none;
+  color: var(--param-color-text-dimmed);
+  font-size: var(--param-font-size-sm);
+  font-weight: normal;
+}
+
+/* Moving rows (`reorder`): the drag handle at the start of a row, a dimmed grip that takes the text color on hover.
+   Without search and filters only: otherwise it is hidden, with its room kept (`data-inactive`). No scrolling and no
+   text selection start on it (touch, mouse). */
+.data-table__drag-handle {
+  color: var(--param-color-text-dimmed);
+  cursor: grab;
+  touch-action: none;
+
+  @media (hover: hover) {
+    &:hover {
+      color: var(--param-color-text);
+    }
+
+    /* On the accent hover of its row: a darker shade of the accent tint instead of the gray (the selection's line
+       color, one step over the row). */
+    :where([data-selection-appearance='accent']) &:hover:not(:disabled) {
+      background-color: var(--param-color-selected-border);
+    }
+  }
+
+  /* The same weight as the gray hover and press of `.data-table__icon-button` (and later in the file), so these win. */
+  :where([data-selection-appearance='accent']) &:active:not(:disabled) {
+    background-color: color-mix(in srgb, var(--param-color-selected-border), var(--param-color-text) 10%);
+  }
+
+  &:focus-visible {
+    outline: var(--param-focus-ring-width) solid var(--param-color-focus);
+    outline-offset: calc(-1 * var(--param-focus-ring-width));
+  }
+
+  &[data-inactive] {
+    visibility: hidden;
+  }
+}
+
+/* During a drag: the grabbing hand everywhere, and no text selection. */
+.data-table[data-dragging] {
+  cursor: grabbing;
+  user-select: none;
+
+  & * {
+    cursor: grabbing;
+  }
+}
+
+/* The dragged row (its cells and those of its detail row, `data-drag`, moved by an inline transform) is lifted above
+   the other rows: opaque (the surface, unless the selection or the hover color it has anyway). It is above the fixed
+   columns of the other rows too (`z-index: 1`, they come later and would cover it), and the header stays above it. */
+.data-table__row > [data-drag='dragged'] {
+  z-index: 2;
+}
+
+:where(.data-table__row > [data-drag='dragged']) {
+  background-color: var(--param-color-surface);
+}
+
+/* A line on top and at the bottom of the dragged row (with its detail row), of the normal width: the normal line
+   color, and with the accent appearance the line color of the accent selection. The top line overlaps the line above
+   (like the selection border), so nothing shifts. These rules weigh more than the hover and the first-row rules and
+   come after them, so the lines are the same whether the row is hovered or not (touch), and also on the first row
+   (which moves away from the header). */
+.data-table .data-table__table .data-table__data-row > .data-table__cell[data-drag='dragged'] {
+  margin-top: -1px;
+  border-top: 1px solid var(--param-color-border);
+}
+
+.data-table .data-table__table .data-table__data-row:not(:has(+ .data-table__detail-row)) > .data-table__cell[data-drag='dragged'],
+.data-table .data-table__table .data-table__detail-row > .data-table__cell[data-drag='dragged'] {
+  border-bottom-color: var(--param-color-border);
+}
+
+/* The same selectors (the attribute on the root in `:where()`, weightless), so they win at equal weight. */
+.data-table:where([data-selection-appearance='accent']) .data-table__table .data-table__data-row > .data-table__cell[data-drag='dragged'] {
+  border-top-color: var(--param-color-selected-border);
+}
+
+.data-table:where([data-selection-appearance='accent']) .data-table__table .data-table__data-row:not(:has(+ .data-table__detail-row)) > .data-table__cell[data-drag='dragged'],
+.data-table:where([data-selection-appearance='accent']) .data-table__table .data-table__detail-row > .data-table__cell[data-drag='dragged'] {
+  border-bottom-color: var(--param-color-selected-border);
+}
+
+/* The rows it passes slide aside to make room (their transform, set inline); the dragged row follows the pointer
+   without delay. Without animation with reduced motion (the rule at the end of the file weighs less than this one). */
+@media (prefers-reduced-motion: no-preference) {
+  .data-table[data-dragging] .data-table__row > :not([data-drag='dragged']) {
+    transition: transform 150ms ease, background-color 120ms ease;
+  }
+}
+
+/* The announcement of a move, for screen readers only. */
+.data-table__live-region {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Row editing (`saveRow`, `createRow`): the edited row (blocked, not faded) shows its draft, and its edit form follows
+   it over the whole width. */
+.data-table__data-row[data-editing] > .data-table__cell {
+  cursor: auto;
+}

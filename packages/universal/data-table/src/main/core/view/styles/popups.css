@@ -1,0 +1,383 @@
+/* Tooltips (Base UI). The tooltip turns the colors around: text color as background. */
+.data-table__tooltip-positioner {
+  z-index: 4;
+}
+
+.data-table__tooltip {
+  box-sizing: border-box;
+  /* As wide as its text (up to a limit): the layer it is rendered into has no width of its own. */
+  width: max-content;
+  max-width: 20rem;
+  padding: calc(var(--param-spacing-xs) / 2) var(--param-spacing-xs);
+  border-radius: var(--param-radius);
+  background-color: var(--param-color-text);
+  color: var(--param-color-surface);
+  box-shadow: var(--param-shadow);
+  font-size: var(--param-font-size-sm);
+  pointer-events: none;
+}
+
+.data-table__menu-item {
+  display: flex;
+  align-items: center;
+  gap: var(--param-spacing-xs);
+  box-sizing: border-box;
+  width: 100%;
+  padding: calc(var(--param-spacing-xs) / 2) var(--param-spacing-xs);
+  border: none;
+  border-radius: var(--param-radius);
+  background-color: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  white-space: nowrap;
+  cursor: pointer;
+  /* No focus outline (the exception to our rule, see the CSS guidelines): the highlight below marks the item of the
+     keyboard, like in a native menu. Base UI moves the focus to the item under the pointer too, and after a key press
+     the browser counts that as keyboard focus, so an outline would come and go on hover. */
+  outline: none;
+
+  /* Base UI marks the item under the pointer or the keyboard focus, and the item of an open submenu. The header color:
+     darker than the hover color of the rows, so the item stands out on the popup (it is also the keyboard's mark). */
+  &[data-highlighted],
+  &[data-popup-open] {
+    background-color: var(--param-color-surface-strong);
+  }
+
+  &[data-variant='danger'] {
+    color: var(--param-color-danger);
+  }
+
+  /* An item that cannot be used now (the last shown column in the column toggle menu). */
+  &[data-disabled] {
+    opacity: 0.5;
+    cursor: default;
+  }
+
+  /* The checkbox of a checkbox item is only a picture: the item handles the click. Gray, like in a multiple select. */
+  & .data-table__check {
+    color: var(--param-color-text-dimmed);
+    pointer-events: none;
+  }
+}
+
+/* The arrow of an item that opens a submenu (in the context menu of the rows), at its end. */
+.data-table__submenu-chevron {
+  margin-inline-start: auto;
+}
+
+/* Lighter than the frame of the menu: the lighter line color of the theme. */
+/* A group of a menu (a choice of radio items, under its label): no box of its own, so its items line up with the
+   others (the grid of `.data-table__menu-with-icons`). */
+.data-table__menu-group {
+  display: contents;
+}
+
+/* The label of a group: small and dimmed, like a heading of the menu. */
+.data-table__menu-group-label {
+  padding: calc(var(--param-spacing-xs) / 2) var(--param-spacing-xs);
+  color: var(--param-color-text-dimmed);
+  font-size: var(--param-font-size-sm);
+  user-select: none;
+}
+
+.data-table__menu-separator {
+  height: 1px;
+  margin: calc(var(--param-spacing-xs) / 2) 0;
+  background-color: var(--param-color-surface-strong);
+}
+
+/* The popup of a select or a menu (Base UI): at least as wide as its trigger, and never higher than the room below or
+   above it. Base UI sets --anchor-width and --available-height on the positioner. */
+.data-table__popup-positioner {
+  z-index: 3;
+  outline: none;
+}
+
+/* Every popup fades in with a tiny downward move. */
+.data-table__popup {
+  animation: data-table-popup-in 120ms ease;
+  box-sizing: border-box;
+  min-width: var(--anchor-width);
+  max-height: var(--available-height);
+  overflow-y: auto;
+  overscroll-behavior: none;
+  padding: calc(var(--param-spacing-xs) / 2);
+  border: 1px solid var(--param-color-border);
+  border-radius: var(--param-radius);
+  background-color: var(--param-color-surface);
+  color: var(--param-color-text);
+  box-shadow: var(--param-shadow);
+  outline: none;
+}
+
+/* A menu whose entries have icons (at least one): three columns (icon, text, the arrow of a submenu), and every entry
+   takes them over (subgrid), so all texts start at the same place, also next to an entry without icon. Without any
+   icon, the entries keep their plain layout. */
+.data-table__menu-with-icons {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  column-gap: var(--param-spacing-xs);
+
+  & > .data-table__menu-item,
+  & > .data-table__menu-group > .data-table__menu-item,
+  & > .data-table__menu-group > .data-table__menu-group > .data-table__menu-item {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+  }
+
+  & > .data-table__menu-separator,
+  & > .data-table__menu-group > .data-table__menu-group-label {
+    grid-column: 1 / -1;
+  }
+
+  & .data-table__menu-icon {
+    grid-column: 1;
+  }
+
+  & .data-table__menu-text {
+    grid-column: 2;
+  }
+
+  & .data-table__submenu-chevron {
+    grid-column: 3;
+  }
+}
+
+.data-table__menu-icon {
+  display: inline-flex;
+  align-items: center;
+}
+
+/* The popover of a date range filter: the date picker, with a little room around it. Not as wide as its trigger at
+   least (like a select's list): the picker has its own size. */
+.data-table__date-popup {
+  min-width: 0;
+  padding: calc(var(--param-spacing-xs) / 2) var(--param-spacing-xs);
+}
+
+/* The calendar of a date filter or editor: the date picker (`@local/date-picker`) in its own shadow root, its look the
+   theme's (see calendar.tsx). Two sheets side by side in a range filter, one where they do not fit. */
+.data-table__date-range {
+  display: block;
+}
+
+/* Below the calendars: what is picked so far (left) and the clear button (right). Always as high as a control, so the
+   calendars do not move when the button comes. */
+.data-table__date-range-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--param-spacing-sm);
+  min-height: var(--param-control-height);
+  margin-top: var(--param-spacing-xs);
+
+  /* The clear button: a little smaller than a normal button, like the calendars' own buttons. */
+  & > button {
+    height: calc(var(--param-control-height) * 0.8);
+    padding: 0 var(--param-spacing-xs);
+    font-size: calc((var(--param-font-size-sm) + var(--param-font-size)) / 2);
+  }
+}
+
+.data-table__select-item {
+  display: flex;
+  align-items: center;
+  gap: var(--param-spacing-xs);
+  padding: calc(var(--param-spacing-xs) / 2) var(--param-spacing-xs);
+  border-radius: var(--param-radius);
+  white-space: nowrap;
+  cursor: pointer;
+  outline: none;
+  user-select: none;
+
+  /* Like the items of the menus (see `.data-table__menu-item`). */
+  &[data-highlighted] {
+    background-color: var(--param-color-surface-strong);
+  }
+
+  &[data-selected] {
+    font-weight: var(--param-font-weight-bold);
+  }
+}
+
+/* A multiple autocomplete: its values as chips, then the input, all inside one field that looks like an input. It
+   grows in height when the chips wrap. */
+.data-table__chips-field {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--param-spacing-xs) / 2);
+  height: auto;
+  min-height: var(--param-control-height);
+  padding-block: calc(var(--param-spacing-xs) / 2);
+  cursor: text;
+
+  &:focus-within {
+    /* The focus ring of the buttons. */
+    outline: var(--param-focus-ring-width) solid var(--param-color-focus);
+    outline-offset: var(--param-focus-ring-offset);
+  }
+}
+
+.data-table__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  max-width: 100%;
+  padding-inline: var(--param-spacing-xs) 2px;
+  border-radius: var(--param-radius);
+  background-color: var(--param-color-surface-strong);
+  font-size: var(--param-font-size-sm);
+  line-height: 1.6;
+  outline: none;
+
+  &:focus-visible {
+    outline: 1px solid var(--param-color-focus);
+  }
+}
+
+.data-table__chip-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.data-table__chip-remove {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  padding: 1px;
+  border: none;
+  border-radius: var(--param-button-radius);
+  background-color: transparent;
+  color: var(--param-color-text-dimmed);
+  cursor: pointer;
+
+  @media (hover: hover) {
+    &:hover {
+      color: var(--param-color-text);
+    }
+  }
+}
+
+/* A field with a list (the select filters, the autocomplete) ends with the clear button (while something is chosen, or
+   typed), then always the chevron. The chevron turns while the list is open. In a select it is only a picture (the
+   whole field is the trigger); in an autocomplete it is a button of its own (`.data-table__field-toggle`), since a click on the
+   input does not close the list. */
+.data-table__list-field {
+  & .data-table__input {
+    padding-inline-end: calc(var(--param-spacing-xs) + 2.5rem);
+  }
+
+  & .data-table__select {
+    padding-inline-end: calc(var(--param-spacing-xs) + 2.5rem + 1px);
+  }
+
+  & > .data-table__clear-button:not(.data-table__field-toggle) {
+    inset-inline-end: calc(var(--param-spacing-xs) / 2 + 1.25rem);
+  }
+
+  /* Only with motion: this rule weighs more than the reduced motion rule at the end of the file. */
+  @media (prefers-reduced-motion: no-preference) {
+    & > :is(.data-table__field-end, .data-table__field-toggle) svg {
+      transition: rotate 150ms ease;
+    }
+  }
+
+  &:has(> [data-popup-open]) > :is(.data-table__field-end, .data-table__field-toggle) svg {
+    rotate: 180deg;
+  }
+}
+
+/* The values as comma-separated text (`maxChips` 0): one line, cut off with an ellipsis, so the input keeps its room. */
+.data-table__chips-field[data-text] {
+  flex-wrap: nowrap;
+}
+
+.data-table__chips-text {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The `+N` of the values without a chip: like a chip, without a remove button. */
+.data-table__chip-more {
+  padding-inline-end: var(--param-spacing-xs);
+  cursor: pointer;
+}
+
+/* The input after the chips: no frame of its own (the field has it), the rest of the line, at least 4rem. */
+.data-table__chips-input {
+  flex: 1 1 4rem;
+  min-width: 4rem;
+  height: calc(var(--param-control-height) - 2 * var(--param-spacing-xs) / 2 - 2px);
+  padding: 0;
+  border: none;
+  background-color: transparent;
+  color: var(--param-color-text);
+  font: inherit;
+  outline: none;
+
+  &::placeholder {
+    color: var(--param-color-text-dimmed);
+    opacity: 1;
+  }
+}
+
+/* The list of an autocomplete: no wider than 24rem, its options cut off with an ellipsis. While a newer query loads,
+   the previous options stay, faded. */
+.data-table__autocomplete-popup {
+  max-width: min(24rem, var(--available-width));
+
+  & .data-table__select-item {
+    overflow: hidden;
+  }
+
+  &[data-loading] .data-table__autocomplete-list {
+    opacity: 0.5;
+  }
+}
+
+/* The state of the list (type to search, loading, no results, failed). It stays in the DOM, so screen readers hear
+   its changes: empty, it takes no room. */
+.data-table__autocomplete-status {
+  padding: calc(var(--param-spacing-xs) / 2) var(--param-spacing-xs);
+  color: var(--param-color-text-dimmed);
+
+  &:empty {
+    padding: 0;
+  }
+}
+
+/* The room of the checkmark of a single select, kept on every option. */
+.data-table__select-check {
+  display: inline-flex;
+  flex: none;
+  width: 14px;
+  color: var(--param-color-primary);
+}
+
+/* The checkbox of a multiple select option is only a picture: the option handles the click. It is gray, calmer than
+   the selection checkboxes of the rows. */
+.data-table__select-item .data-table__check {
+  flex: none;
+  color: var(--param-color-text-dimmed);
+  pointer-events: none;
+}
+
+/* Where the popups of the widgets are rendered: inside the root, so they get the tokens, and out of the flow. */
+.data-table__layer {
+  position: absolute;
+  /* Above everything of the table, also the filter drawer (`z-index: 4`): the popups of its filters (selects, the date
+     popover, the autocomplete) open over it. A stacking context of its own, so the popups and tooltips keep their order
+     inside it. */
+  z-index: 5;
+  inset: 0 auto auto 0;
+  width: 0;
+  height: 0;
+}

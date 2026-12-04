@@ -1,5 +1,5 @@
 // Writes static snapshots of the CSS variables of Mantine and Ant Design that our theme files read, light and dark, to
-// `demo/variables/`. The demo runs no library code: these files stand in for what the libraries set at runtime in a
+// `src/demo/variables/`. The demo runs no library code: these files stand in for what the libraries set at runtime in a
 // real app. Run it with `npm run library-variables` after a library update.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -83,13 +83,13 @@ ${block(':root[data-scheme=\'dark\']', dark)}
   const base = declarations(css, ':root,');
   const light = declarations(css, ':root[data-mantine-color-scheme=\'light\']');
   const dark = declarations(css, ':root[data-mantine-color-scheme=\'dark\']');
-  const needed = neededBy('src/themes/mantine.ts', 'mantine');
+  const needed = neededBy('src/main/themes/mantine.ts', 'mantine');
   const lightVariables = closure(needed, [light, base]);
   const darkVariables = new Map(
     [...closure(needed, [dark, base])].filter(([name, value]) => lightVariables.get(name) !== value),
   );
 
-  write('demo/variables/mantine.css', 'Mantine', lightVariables, darkVariables);
+  write('src/demo/variables/mantine.css', 'Mantine', lightVariables, darkVariables);
 }
 
 // Ant Design: its variables come from its design tokens, computed at runtime. The same tokens, in the same form as
@@ -113,10 +113,10 @@ ${block(':root[data-scheme=\'dark\']', dark)}
           typeof value === 'number' && !unitless.has(token) ? `${value}px` : String(value).replace(/\s+/g, ' ').trim(),
         ]),
     );
-  const needed = neededBy('src/themes/antd.ts', 'ant');
+  const needed = neededBy('src/main/themes/antd.ts', 'ant');
   const light = closure(needed, [variables(theme.getDesignToken())]);
   const darkAll = closure(needed, [variables(theme.getDesignToken({ algorithm: theme.darkAlgorithm }))]);
   const dark = new Map([...darkAll].filter(([name, value]) => light.get(name) !== value));
 
-  write('demo/variables/antd.css', 'Ant Design', light, dark);
+  write('src/demo/variables/antd.css', 'Ant Design', light, dark);
 }

@@ -6,8 +6,9 @@ import type { DatePickerCalendarSize, DatePickerSelectionMode, DatePickerTextKey
 import { restoreFocus, saveFocus } from './focus.js';
 import type { HtmlText } from './html.js';
 import { html } from './html.js';
+import { keyMove } from './keyboard.js';
 import type { Position } from './positions.js';
-import { itemsOf, positionId, shiftItem, shiftSheet } from './positions.js';
+import { itemsOf, positionId } from './positions.js';
 import { isInRange, Selection } from './selection.js';
 import type { CellState } from './sheets.js';
 import { renderSheets } from './sheets.js';
@@ -43,9 +44,6 @@ type DatePickerViewParams = {
   // A change by the user (not by `setValue`).
   onChange: () => void;
 };
-
-// How far a key looks for an enabled item (a year of days, for Shift+Page Down past the max. date).
-const MAX_KEY_STEPS = 400;
 
 // The picker: what is shown (the view, its position, the sheets) and how the user moves in it. What is chosen is the
 // `Selection`, the times are rendered by the `TimeInput`, the sheets by `renderSheets`. Rendered as HTML (the same for
@@ -407,11 +405,8 @@ class DatePickerView {
     }
   }
 
-  // --- The keyboard (WAI-ARIA's date picker)
+  // --- The keyboard (WAI-ARIA's date picker, `keyMove`); Enter and Space select.
 
-  // The arrows by one item (left and right flipped right to left), Home and End to the row's ends, Page Up and Page Down
-  // by a sheet (with Shift a year in the month view); Enter and Space select. Never to a disabled item: an arrow skips
-  // them, a page goes back towards the start from one (to the max. date, to the Friday); none found, no move.
   #onCellKey(event: KeyboardEvent, cell: HTMLElement): void {
     const sheet = this.#sheets[Number(cell.dataset['sheet'])];
     const index = Number(cell.dataset['index']);
@@ -421,30 +416,11 @@ class DatePickerView {
       return;
     }
 
-    const columns = sheet.columnCount;
-    const forward = getComputedStyle(cell).direction === 'rtl' ? -1 : 1;
-    const rowStart = index - (index % columns);
-    const quarters = SELECTION_MODES[this.#selection.mode].unit === 'quarter';
-
-    const enabledInRow = sheet.items.slice(rowStart, rowStart + columns)
-      .filter((each) => this.#isShown(each) && !each.disabled);
-
-    const step = (units: number) => this.#nextEnabled(shiftItem(item, units, quarters), units, quarters);
-    const page = (direction: 1 | -1) =>
-      this.#nextEnabled(shiftSheet(item, direction, event.shiftKey), -direction, quarters);
-
-    const moves: Readonly<Record<string, () => Position | undefined>> = {
-      ArrowLeft: () => step(-forward),
-      ArrowRight: () => step(forward),
-      ArrowUp: () => step(-columns),
-      ArrowDown: () => step(columns),
-      Home: () => enabledInRow[0],
-      End: () => enabledInRow.at(-1),
-      PageUp: () => page(-1),
-      PageDown: () => page(1),
-    };
-
-    const target = moves[event.key]?.();
+    const target = keyMove(event, sheet, index, getComputedStyle(cell).direction === 'rtl', {
+      isShown: (each) => this.#isShown(each),
+      sheetAt: (year, month) => this.#sheetAt(year, month),
+      quarters: SELECTION_MODES[this.#selection.mode].unit === 'quarter',
+    });
 
     if (target !== undefined) {
       event.preventDefault();
@@ -453,33 +429,6 @@ class DatePickerView {
       event.preventDefault();
       this.#onItemClick(item);
     }
-  }
-
-  // The first enabled item from `from` on, `units` at a time; none within `MAX_KEY_STEPS` (past the min. or max., a
-  // column of disabled weekends): `undefined`. Whether an item off the shown sheets is enabled, its sheet says, built
-  // once for the question.
-  #nextEnabled(from: Position, units: number, quarters: boolean): Position | undefined {
-    const sheets = new Map<string, CalendarSheet | null>();
-    let position = from;
-
-    for (let count = 0; count < MAX_KEY_STEPS; count++) {
-      const sheetKey = `${position.year}:${position.month ?? 1}`;
-
-      if (!sheets.has(sheetKey)) {
-        sheets.set(sheetKey, this.#sheetAt(position.year, position.month ?? 1));
-      }
-
-      const id = positionId(position);
-      const item = sheets.get(sheetKey)?.items.find((each) => !each.adjacent && positionId(each) === id);
-
-      if (item !== undefined && !item.disabled) {
-        return position;
-      }
-
-      position = shiftItem(position, units, quarters);
-    }
-
-    return undefined;
   }
 
   // Off the sheets, they follow by as few sheets as needed: the target is then on the first sheet (going back) or the

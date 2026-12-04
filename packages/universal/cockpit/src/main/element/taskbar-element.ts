@@ -39,14 +39,14 @@ type Drag = {
   gap: number;
 };
 
-// The taskbar (2026-10-07; private since 2026-10-11, see `taskbarTagFor`): the open apps in a row, to switch between
-// them and close them. It keeps no state: the host sets `tasks` (in the order to show) and `active`, and gets `task-select` and `task-close` (a
+// The taskbar (private, see `taskbarTagFor`): the open apps in a row, to switch between them and close them. It keeps
+// no state: the host sets `tasks` (in the order to show) and `active`, and gets `task-select` and `task-close` (a
 // `CustomEvent<{ id }>`, bubbling, not composed). The cockpit uses it below the open item (`taskbar: true`).
 //
 // - A toolbar: one tab stop (the active task), Left and Right (Home, End) move between its buttons; Delete closes the
 //   focused task, so does a middle click.
-// - Reordering (2026-10-07): a task is dragged sideways (pointer events: mouse, touch, pen; after 4px, so a click still
-//   selects; the others slide aside; Escape cancels), or moved by Ctrl+Shift+Left/Right; then `task-move`.
+// - Reordering: a task is dragged sideways (pointer events: mouse, touch, pen; after 4px, so a click still   selects;
+// the others slide aside; Escape cancels), or moved by Ctrl+Shift+Left/Right; then `task-move`.
 // - Its look: its `theme` (the cockpit passes its own), else the defaults (the design language's values; its `--ui-*`
 //   tokens are for demos only).
 class TaskbarElement extends LitElement {
@@ -59,7 +59,7 @@ class TaskbarElement extends LitElement {
 
   declare tasks: readonly Task[];
   declare active: string | undefined;
-  // The look (2026-10-10): the cockpit passes its own; alone, the defaults. Its stylesheet is built from it.
+  // The look: the cockpit passes its own; alone, the defaults. Its stylesheet is built from it.
   declare theme: CockpitTheme;
   // The cockpit's texts (through its adapter).
   declare texts: Texts;
@@ -399,8 +399,7 @@ class TaskbarElement extends LitElement {
 // The tags of the taskbars, by the cockpit class (one `createCockpitClass()` call) that uses it.
 const taskbarTags = new WeakMap<object, string>();
 
-// The tag of the taskbar of a cockpit class (2026-10-11, the user's rule: a package never takes a tag name of its own;
-// `<app-taskbar>` and an exported `createAppTaskbarClass()` before): registered on first use as
+// The tag of the taskbar of a cockpit class (a package never takes a tag name of its own): registered on first use as
 // `internal-cockpit-taskbar-<n>`, `n` the first number not registered yet, with a class of its own (a registry takes
 // each class once). The same tag for every cockpit of that class.
 function taskbarTagFor(owner: object): string {

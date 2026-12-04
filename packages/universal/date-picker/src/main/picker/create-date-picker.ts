@@ -1,7 +1,7 @@
 import { GregorianCalendar } from '../core/gregorian-calendar.js';
 import { SELECTION_MODES } from '../core/selection-modes.js';
 import { createLocalizer } from '../core/texts.js';
-import { constant } from '../core/utils.js';
+import { constant, withoutUndefined } from '../core/utils.js';
 import type { DatePicker, DatePickerCalendarSize, DatePickerConfig, DatePickerProperties } from '../index.js';
 import { DEFAULT_THEME } from '../themes/default.js';
 import type { DatePickerViewProps } from '../view/date-picker-view.js';
@@ -41,7 +41,7 @@ function createDatePicker(config: DatePickerConfig = {}): DatePicker {
   const { i18n, onChange } = config;
   const styles = config.styles ?? '';
   const theme = config.theme ?? DEFAULT_THEME;
-  let properties = checkedProperties({ ...DEFAULT_PROPERTIES, ...withoutUndefined(config) });
+  let properties = checkedProperties({ ...DEFAULT_PROPERTIES, ...propertiesOf(config) });
   let localizer = createLocalizer(i18n);
   // The value's text as last set or changed: a new selection mode reads it again.
   let valueText = config.value ?? '';
@@ -126,7 +126,7 @@ function createDatePicker(config: DatePickerConfig = {}): DatePicker {
     update: (changes) => {
       const old = properties;
 
-      properties = checkedProperties({ ...properties, ...withoutUndefined(changes) });
+      properties = checkedProperties({ ...properties, ...propertiesOf(changes) });
       viewProps = toViewProps();
 
       if (properties.selectionMode !== old.selectionMode) {
@@ -200,9 +200,9 @@ function checkedProperties(properties: DatePickerProperties): DatePickerProperti
   return properties;
 }
 
-// The keys of the properties that are set: an `undefined` changes nothing. The config's other keys are left out.
-function withoutUndefined(changes: Partial<DatePickerProperties>): Partial<DatePickerProperties> {
-  return Object.fromEntries(
-    Object.entries(changes).filter(([key, value]) => value !== undefined && Object.hasOwn(DEFAULT_PROPERTIES, key)),
-  );
+// The properties that are set: an `undefined` changes nothing. The config's other keys are left out.
+function propertiesOf(changes: Partial<DatePickerProperties>): Partial<DatePickerProperties> {
+  const given = withoutUndefined(changes);
+
+  return Object.fromEntries(Object.entries(given).filter(([key]) => Object.hasOwn(DEFAULT_PROPERTIES, key)));
 }

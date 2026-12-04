@@ -1,0 +1,144 @@
+/* Cards: a narrow data table shows its rows as cards instead of a table (see `renderCard` in the
+   view). The list has as many columns of cards as fit, each card at least 20rem wide: one in a narrow
+   table, more with "Cards" chosen in a wide one. The cards fill a line from left to right, and the cards of a line are
+   equally high. */
+.data-table__cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  gap: var(--param-spacing-sm);
+  padding: var(--param-spacing-xs) var(--param-spacing-sm) var(--param-spacing-sm);
+}
+
+/* A card: a framed block in the line color of the rows, a little rounder than the controls; hover and selection like a
+   row (the same colors, and the frame in the selection's line color). Two columns of its own: the labels (as wide as its
+   widest) and the values. */
+.data-table__card {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-content: start;
+  align-items: baseline;
+  gap: var(--param-spacing-xs) var(--param-spacing-md);
+  padding: var(--param-spacing-sm) var(--param-spacing-md);
+  border: 1px solid var(--param-color-divider);
+  border-radius: calc(2 * var(--param-radius));
+  background-color: var(--param-color-surface);
+  transition: background-color 120ms ease, border-color 120ms ease;
+
+  :where([data-selection='single'], [data-selection='multi']) & {
+    cursor: pointer;
+  }
+
+  /* The bar's content and the controls of a value keep the normal cursor (like the cells of a row); links keep
+     theirs. The rest of a value is part of the card's click, like the free space. */
+  & > :not(.data-table__card-value) > *,
+  & > .data-table__card-value :is(
+      a, button, input, select, textarea, label, summary, [role='button'], [role='link'], [role='checkbox'],
+    [role='switch'], [role='menuitem'], [role='tab'], [tabindex], [contenteditable]
+    ) {
+    cursor: auto;
+  }
+
+  & a:any-link {
+    cursor: pointer;
+  }
+
+  &[data-selected] {
+    border-color: var(--param-color-border);
+    background-color: var(--param-color-surface-strong);
+  }
+
+  :where([data-selection-appearance='accent']) &[data-selected] {
+    border-color: var(--param-color-selected-border);
+    background-color: var(--param-color-selected);
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      border-color: var(--param-color-border);
+      background-color: var(--param-color-surface-strong);
+    }
+
+    :where([data-selection-appearance='accent']) &:hover {
+      border-color: var(--param-color-selected-border);
+      background-color: var(--param-color-hover-accent);
+    }
+  }
+
+  /* Faded while another row is edited (like the rows of the grid), in grayscale. */
+  &[data-blocked] {
+    opacity: 0.15;
+    filter: grayscale(1);
+  }
+}
+
+/* The bar on top of a card: the selection and the details toggle at the start, the row actions at the end. */
+.data-table__card-bar {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: var(--param-spacing-xs);
+  min-height: calc(0.75 * var(--param-control-height));
+}
+
+/* The selection of a card: its free space is a click on its checkbox (like the selection cell). */
+.data-table__card-select {
+  display: inline-flex;
+  align-items: center;
+  padding: calc(var(--param-spacing-xs) / 2);
+  margin: calc(var(--param-spacing-xs) / -2);
+}
+
+.data-table__card-actions {
+  margin-inline-start: auto;
+}
+
+.data-table__card-label {
+  grid-column: 1;
+  color: var(--param-color-text-dimmed);
+  user-select: none;
+}
+
+/* The value: like a cell's content, but its text wraps (a card has the room below, not beside it). */
+.data-table__card-value {
+  grid-column: 2;
+  min-width: 0;
+  overflow-wrap: break-word;
+  hyphens: auto;
+
+  & > .data-table__cell-text {
+    overflow: visible;
+    white-space: normal;
+  }
+}
+
+.data-table__card-detail {
+  grid-column: 1 / -1;
+  padding-top: var(--param-spacing-xs);
+  border-top: 1px solid var(--param-color-divider);
+  overflow-wrap: break-word;
+}
+
+/* A group header between the cards: its checkbox, the toggle and its actions on one line, set apart by room above. */
+.data-table__card-group {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: var(--param-spacing-xs);
+  padding-top: var(--param-spacing-sm);
+  font-weight: var(--param-font-weight-bold);
+  user-select: none;
+
+  &:first-child {
+    padding-top: 0;
+  }
+}
+
+.data-table__cards-empty {
+  display: flex;
+  grid-column: 1 / -1;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--param-spacing-xs);
+  padding: calc(2 * var(--param-spacing-md));
+  user-select: none;
+}

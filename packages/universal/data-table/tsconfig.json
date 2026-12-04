@@ -20,5 +20,5 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["src", "locales", "demo", "vite.config.ts", "vitest.setup.ts"]
+  "include": ["src", "locales", "vite.config.ts"]
 }

@@ -258,7 +258,7 @@ Object.assign(
         load: async () => {
           define(
             'data-table-demo',
-            (await import('../packages/universal/data-table/demo/data-table-demo.js')).DataTableDemo,
+            (await import('../packages/universal/data-table/src/demo/data-table-demo.js')).DataTableDemo,
           );
         },
       },

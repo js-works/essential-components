@@ -1,12 +1,11 @@
 import type { CockpitTheme } from '../index.js';
-import { themeValues } from './styles.js';
+import { themeValues } from './styles/index.js';
 
 export { taskbarStyles };
 
-// The CSS of the taskbar (`internal-cockpit-taskbar-<n>`), in its shadow root, built from its theme (2026-10-10; the
-// cockpit's `--app-cockpit-*` custom properties, inherited, before): inside a cockpit the cockpit's theme, else the defaults (the design language's
-// values; never its `--ui-*` tokens: those are for demos only). No `rem` (like the cockpit: a page's root font size must
-// not change it).
+// The CSS of the taskbar (`internal-cockpit-taskbar-<n>`), in its shadow root, built from its theme: inside a cockpit
+// the cockpit's theme, else the defaults (the design language's values; never its `--ui-*` tokens: those are for demos
+// only). No `rem` (like the cockpit: a page's root font size must not change it).
 function taskbarStyles(theme: CockpitTheme): string {
   const v = themeValues(theme);
 
@@ -39,7 +38,7 @@ function taskbarStyles(theme: CockpitTheme): string {
   padding-inline: 6px;
   overflow-x: auto;
   overflow-y: hidden;
-  /* No bounce at its ends (Firefox's elastic overscroll), and no back or forward swipe of the browser (2026-10-08). */
+  /* No bounce at its ends (Firefox's elastic overscroll), and no back or forward swipe of the browser. */
   overscroll-behavior-x: none;
   scrollbar-width: none;
   border-top: 1px solid ${v.divider};
@@ -73,7 +72,7 @@ function taskbarStyles(theme: CockpitTheme): string {
   }
 }
 
-/* A thin line between two tasks (2026-10-07, the user's wish): half as high as the bar, in the divider color; not next
+/* A thin line between two tasks: half as high as the bar, in the divider color; not next
    to the active or a hovered task (their background separates them), nor while dragging. */
 .task + .task::before {
   content: '';
@@ -92,7 +91,7 @@ function taskbarStyles(theme: CockpitTheme): string {
   opacity: 0;
 }
 
-/* Dragging (2026-10-07): the touch moves the task, it does not scroll the bar. While a task is dragged, the others
+/* Dragging: the touch moves the task, it does not scroll the bar. While a task is dragged, the others
    slide aside; it is on top of them, lifted by a shadow. */
 .task {
   touch-action: none;

@@ -6,19 +6,19 @@
   "type": "module",
   "exports": {
     ".": {
-      "source": "./src/index.ts",
+      "source": "./src/main/index.ts",
       "default": "./dist/index.js"
     },
     "./react": {
-      "source": "./src/react/index.ts",
+      "source": "./src/main/react/index.ts",
       "default": "./dist/react.js"
     },
     "./themes": {
-      "source": "./src/themes/index.ts",
+      "source": "./src/main/themes/index.ts",
       "default": "./dist/themes.js"
     },
     "./react-query": {
-      "source": "./src/react-query/index.ts",
+      "source": "./src/main/react-query/index.ts",
       "default": "./dist/react-query.js"
     },
     "./locales/*.json": "./locales/*.json"

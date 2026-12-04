@@ -1,0 +1,159 @@
+/* Text inputs and selects. A field is an input with a clear button or an arrow at its end. */
+.data-table__field,
+.data-table__search-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.data-table__search-field {
+  width: 16rem;
+}
+
+
+.data-table__input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: var(--param-control-height);
+  padding: 0 calc(0.75 * var(--param-spacing-sm));
+  border: 1px solid var(--param-color-border);
+  border-radius: var(--param-radius);
+  background-color: var(--param-color-surface);
+  color: var(--param-color-text);
+  font: inherit;
+
+  &::placeholder {
+    color: var(--param-color-text-dimmed);
+    opacity: 1;
+  }
+
+  &:focus-visible {
+    /* The focus ring of the buttons. */
+    outline: var(--param-focus-ring-width) solid var(--param-color-focus);
+    outline-offset: var(--param-focus-ring-offset);
+  }
+}
+
+/* Room for the clear button or the arrow at the end, and for the icon at the start of the search box. */
+.data-table__field .data-table__input,
+.data-table__search-field .data-table__input {
+  padding-inline-end: calc(var(--param-spacing-xs) + 1.25rem);
+}
+
+.data-table__search-field .data-table__input {
+  padding-inline-start: calc(var(--param-spacing-xs) + 1.25rem);
+}
+
+.data-table__select {
+  display: flex;
+  align-items: center;
+  appearance: none;
+  text-align: start;
+  cursor: pointer;
+
+  &[data-empty] {
+    color: var(--param-color-text-dimmed);
+  }
+}
+
+/* Selects get 1px more padding on every side than the text inputs. */
+.data-table__field .data-table__select {
+  padding: 1px calc(var(--param-spacing-xs) + 1.25rem + 1px) 1px calc(0.75 * var(--param-spacing-sm) + 1px);
+}
+
+/* The page size of the footer: a ghost button ("10 per page" and a chevron; `.data-table__button[data-placement='tool']`), with
+   the figures of the pager. The chevron turns while the list is open. */
+.data-table__page-size-button {
+  font-variant-numeric: tabular-nums;
+
+  & > svg {
+    transition: transform 150ms ease;
+  }
+
+  &[data-popup-open] > svg {
+    transform: rotate(180deg);
+  }
+}
+
+/* The spinner of the page size while a new one is loaded, in place of
+   its chevron and as large: a thin turning ring, open at the top, in the primary color. */
+.data-table__pending-spinner {
+  flex: none;
+  box-sizing: border-box;
+  width: calc(0.4 * var(--param-control-height));
+  height: calc(0.4 * var(--param-control-height));
+  border: 1.5px solid var(--param-color-primary);
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: data-table-spin 800ms linear infinite;
+}
+
+/* A size in its menu (the look of the other menus, `.data-table__menu-item`): the figures of the pager. */
+.data-table__page-size-item {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Compact: the bar and the search box of the toolbar and the controls of the footer are 0.875 × controlHeight (the
+   rest of the flatter toolbar and footer is in .data-table__toolbar and .data-table__footer). The actions follow; the ghost view controls are small enough already. */
+:where([data-density='compact']) .data-table__toolbar {
+  & .data-table__toolbar-bar,
+  & .data-table__button[data-placement='toolbar'] {
+    height: calc(0.875 * var(--param-control-height));
+  }
+
+  & .data-table__button[data-placement='toolbar'][data-icon-only]:not([data-chevron]) {
+    width: calc(0.875 * var(--param-control-height));
+  }
+
+  & .data-table__search-field .data-table__input {
+    height: calc(0.875 * var(--param-control-height));
+  }
+}
+
+.data-table__select-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.data-table__field-icon,
+.data-table__field-end,
+.data-table__clear-button {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  color: var(--param-color-text-dimmed);
+}
+
+.data-table__field-icon {
+  inset-inline-start: calc(var(--param-spacing-xs) / 2);
+  pointer-events: none;
+}
+
+.data-table__field-end,
+.data-table__clear-button {
+  inset-inline-end: calc(var(--param-spacing-xs) / 2);
+}
+
+.data-table__field-end {
+  pointer-events: none;
+}
+
+.data-table__clear-button {
+  padding: 0;
+  border: none;
+  border-radius: var(--param-button-radius);
+  background-color: transparent;
+  cursor: pointer;
+
+  @media (hover: hover) {
+    &:hover {
+      color: var(--param-color-text);
+    }
+  }
+}

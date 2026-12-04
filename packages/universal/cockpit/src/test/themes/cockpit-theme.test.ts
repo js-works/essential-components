@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { appHeaderStyles } from '../../main/element/app-header-styles.js';
-import { styles } from '../../main/element/styles.js';
+import { styles } from '../../main/element/styles/index.js';
 import { createCockpitTheme, createMantineCockpitTheme } from '../../main/index.js';
 import { loginStyles } from '../../main/login/login-styles.js';
 import { navTreeStyles } from '../../main/nav-tree/nav-tree-styles.js';

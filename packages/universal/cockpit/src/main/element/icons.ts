@@ -30,7 +30,7 @@ export {
 const line = (className: string, paths: TemplateResult<2>) =>
   html`<svg class="icon ${className}" viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true">${paths}</svg>`;
 
-// The search (and item switcher) button: a bolt, "go to an item, fast" (Tabler's `bolt`, MIT; a magnifier before, 2026-10-04).
+// The search (and item switcher) button: a bolt, "go to an item, fast" (Tabler's `bolt`, MIT).
 const searchIcon = () => line('icon--bolt', svg`<path d="M13 3l0 7l6 0l-8 11l0 -7l-6 0l8 -11" />`);
 const chevronIcon = () => line('icon--chevron', svg`<path d="m9 6 6 6-6 6" />`);
 const panelIcon = () =>
@@ -91,8 +91,8 @@ function initialsOf(title: string): string {
   return second === undefined ? first.slice(0, 2) : `${first.charAt(0)}${second.charAt(0)}`.toUpperCase();
 }
 
-// An icon made of the first letters of a title (2026-10-07, the taskbar's tasks without an icon): a rounded square in
-// the stroke of the line icons, the letters inside it.
+// An icon made of the first letters of a title (the taskbar's tasks without an icon): a rounded square in the stroke of
+// the line icons, the letters inside it.
 const initialsIcon = (title: string) =>
   line(
     'icon--initials',
@@ -102,9 +102,8 @@ const initialsIcon = (title: string) =>
   );
 
 // The icon of an item: its SVG markup from the config. Without one, none (made-up icons for hundreds of items help
-// nobody), except where the icon is all there is (the rail): the first letters of its title; `'framed'`: in the
-// rounded square of initialsIcon() (the rail's flyouts, 2026-10-07).
-// `extra`: drawn on the tile (the dot of an open item, on its corner).
+// nobody), except where the icon is all there is (the rail): the first letters of its title; `'framed'`: in the rounded
+// square of initialsIcon() (the rail's flyouts). `extra`: drawn on the tile (the dot of an open item, on its corner).
 function itemIcon(item: NavItem, initials: boolean | 'framed' = false, extra: unknown = ''): TemplateResult | '' {
   if (item.icon !== undefined) {
     return html`<span class="tile" aria-hidden="true">${unsafeHTML(item.icon)}${extra}</span>`;

@@ -65,7 +65,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   (e.g. into `document.head`), which would not reach into a shadow root. The cockpit replaces that child itself on
   navigation (`load()`, then the element from `NavItem.element`). Named slots for the host's parts (`logo`,
   `sidebar-end`, `banner`). The popups are rendered inside the shadow root; the menus' are popovers (the top layer).
-- The menus: `Menu` (`src/main/element/menu.ts`), one per key (`#menu(key, options)` of the element, made on first use and
+- The menus: `Menu` (`src/main/element/menu.ts`), one per key (`menu(key, options)` of `CockpitMenus`, `element/cockpit-menus.ts`, made on first use and
   kept), with the options of the latest render (`placement`, `anchor`, `sameWidth`, `gutter`, `selected`,
   `onSelect`). The menu keeps its state (`open`, `highlighted`); the templates write its parts out, no spreading: the
   trigger (`id=${menu.triggerId}`, `aria-haspopup`, `aria-expanded`, `aria-controls`, `data-state`,
@@ -74,7 +74,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   - One menu for every element of the package (the cockpit, the nav tree, the app header): the behavior `Menu`, the
     popup `menuPopup()` and the items of `MenuSection`s `menuSections()` (`element/menu-templates.ts`), the look
     `menuStyles(values)` (`element/menu-styles.ts`, each element's values from its theme; its own variants after it:
-    the cockpit's `menu-popup--drop`, `--flush`, `--sheet`, `--page`, by `#menuPopup()`'s flags). The positioner is a
+    the cockpit's `menu-popup--drop`, `--flush`, `--sheet`, `--page`, by the flags of `CockpitMenus.popup()`). The positioner is a
     popover (`popover="manual"`, the top layer: above a frame that cuts its content, a sticky header, the banner),
     shown and hidden by the menu itself after each render (`rendered()`); `placement-styles.ts` takes the browser's
     popover look off. The app header draws its own items (links with descriptions, the check at the end) in the same
@@ -101,10 +101,10 @@ This repository's rules for it (see the root's `CLAUDE.md`):
     the app header's menus (4px): the positioner's padding. `transform-origin` from the asked placement. No custom
     properties (anchor names are none).
   - A menu whose trigger is gone after a render (another layout) closes; opening the search closes every menu.
-- The dialogs: the search and the bottom bar's sheet are `<dialog>`s, opened with `showModal()` (`#syncDialog` after
+- The dialogs: the search and the bottom bar's sheet are `<dialog>`s, opened with `showModal()` (`syncDialog()` of `element/dialogs.ts` after
   each render): the browser keeps the focus inside, makes the rest of the page inert (also the open app; no `inert` of
   our own) and gives the focus back when it closes. A modal dialog lies in the top layer, placed against the window:
-  the cockpit sets it to its own rectangle (`#fitDialogs`, again on a resize or a scroll), so its parts (backdrop,
+  the cockpit sets it to its own rectangle (`fitDialogs()`, again on a resize or a scroll), so its parts (backdrop,
   layer, panel) lie in the cockpit; its own `::backdrop` is transparent. Escape (`cancel`, prevented: the cockpit
   closes it itself, e.g. after the slide out) and a pointer down outside its panel close it. The first focus: the
   search's field, the sheet's open item (else its close button).
@@ -132,7 +132,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   (`group-display`), `actions`, `menu`, `user` (`null`: none), `userMenu`, `defaultItem` (`default-item`), `search`
   (`auto`, `always`, `never`), `collapsibleGroups` (`collapsible-groups`: `auto`, `never`), `recentCount`
   (`recent-count`, 5; 0: no "Recent"), `taskbar` (boolean), `startPage` (`start-page`), `nav`, `navScheme`,
-  `density`, `theme`. The routing waits for the first `items` (`#route()`: on connect, else in `willUpdate` when they
+  `density`, `theme`. The routing waits for the first `items` (`#sync()`: on connect, else in `willUpdate` when they
   come); an open item no longer in `items` is closed (its element removed; the open one: the one used before it,
   else the default). The taskbar's tag is registered on first use. Weighed: the data in the class config (a class per
   set of data; nothing changeable at run time; a host's callback had to look the element up, and the theme and the
@@ -206,14 +206,14 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   the attribute, so the root page sets no `startPage` itself: a stored "Off" must win). Shown while no app is open
   (`active` empty after the start, and when the last one is closed; opening it is a `navigate` with the id `''`). In the
   main area (the page's scheme), centered, at most 1080px: the title (large) and the subtitle, a filter (36rem; only
-  with the search on), then the apps as cards, the pinned ones first (no heading), then by folder (`#folders`: the
+  with the search on), then the apps as cards, the pinned ones first (no heading), then by folder (`StartPage`'s `#folders`: the
   subgroups of all groups, a group's apps without a subgroup as "General"; a folder's name small and uppercase with its
   icon), in a grid (at least 240px a card): the icon on a light accent ground (initials in a frame without one), the
   title (the running dot with the taskbar), the description (two lines at most); hovered: an accent border and the
   shadow. A card of an item with a `menu`: a ⋯ button in its top right corner (`actionsFor` its label, no tooltip), over
   room the card keeps for it, shown like a tree row's (hover, focus, open; always without hover), no tab stop; the right
   click, the ContextMenu key and Shift+F10 on the card open it too, from the keyboard at its first item, the focus back
-  on the card. Its popup in the page's scheme (`#menuPopup(…, { page: true })`, `menu-popup--page`), not the navigation's. No greeting. The logo (all layouts) is a button that opens it (only a pointer, no tooltip); it does not toggle
+  on the card. Its popup in the page's scheme (`popup(…, { page: true })`, `menu-popup--page`), not the navigation's. No greeting. The logo (all layouts) is a button that opens it (only a pointer, no tooltip); it does not toggle
   the sidebar then (the footer's toggle does).
   - The filter hides the cards that do not match (the search panel's matching, `search()`: every word in the title,
     description, group or subgroup; the cards keep their order, no ranking), and the folders without a match;
@@ -225,7 +225,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   "Try again"), then kept: the others get `hidden`, so each keeps its state. Its element gets `data-hash-segment` (its
   id): `ui.ts` counts it as a level of the hash, so tabs inside it write `#app/tab`, and restore that when it is shown
   again.
-- The sidebar adapts to the number of apps (`FEW` = 8, `MANY` = 30 in `cockpit-element-base.ts`):
+- The sidebar adapts to the number of apps (`FEW` = 8 in `cockpit-element-base.ts`, `MANY` = 30 in `cockpit-sidebar.ts`):
   - Up to 8: every app listed, the groups as plain headings; no search, no "Recent".
   - More: a search button (an icon-only button with the tooltip "Search (Ctrl K)", in the title row, at its right end,
     vertically centered on title and subtitle; in the rail below the logo; also Ctrl+K / ⌘K: a command palette, a
@@ -312,13 +312,13 @@ This repository's rules for it (see the root's `CLAUDE.md`):
 - Up and Down (Home, End) move between the buttons of the sidebar.
 - An item's `menu` (sections of `MenuItem`s), where it is shown: in the trees (the expanded sidebar, the bottom bar's
   sheet; the nav tree's row menus, the folders' too), on the start page's cards and in the topbar (below), through
-  `#itemMenu(place, item, …)` (a `Menu` by `<place>:<id>`), `#itemMenuButton()` (the ⋯ button, `item-menu-button`:
+  `itemMenu(place, item, …)` of `CockpitMenus` (a `Menu` by `<place>:<id>`), `itemMenuButton()` (the ⋯ button, `item-menu-button`:
   `actionsFor` its label, no tooltip (the ⋯ says enough); no tab stop; shown on hover, with the focus in the item and while open, always
-  without hover), `#onItemMenuKey()` and `#onItemContextMenu()` (the ContextMenu key, Shift+F10, from the keyboard at
+  without hover), `onItemMenuKey()` and `onItemContextMenu()` (the ContextMenu key, Shift+F10, from the keyboard at
   its first item; the right click). Closed from the keyboard, the focus goes back to the item. Not in the search.
-  - Inside a menu (the line's dropdowns, "More", the rail's flyouts): a child menu (`#childMenu`, `MenuOptions.parent`)
+  - Inside a menu (the line's dropdowns, "More", the rail's flyouts): a child menu (`childMenu`, `MenuOptions.parent`)
     at the item, on its right (else its left; its own anchor name, `--menu-child-anchor`, `data-child`). Its trigger
-    the ⋯ at the item's end (`#childMenuButton`, `menu-item-menu`: a `span`, no button inside a menu item; shown on
+    the ⋯ at the item's end (`childMenuButton`, `menu-item-menu`: a `span`, no button inside a menu item; shown on
     hover, on the highlighted item and while open; its click does not choose the item, which still opens the app);
     Right (the ContextMenu key, Shift+F10) on the highlighted item opens it at its first item (the parent's
     `openChild`), Left and Escape close it, the focus back on the parent. While it is open the parent stays open (a
@@ -374,7 +374,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
       one in the accent. Their icon (else the first letters) and title (with an ellipsis).
     - "Search" (`texts.searchShort`), when the search is on: the search panel over the whole cockpit, sliding up.
     - Not taken: "Recent" and "More" as menus, pinned apps, a top line with the app's title.
-  - The phone's top bar (`data-layout="phone-top"`, `#phoneTop`): a bar above the open app with ☰ (Tabler's `menu-2`,
+  - The phone's top bar (`data-layout="phone-top"`, `layout.phoneTop`): a bar above the open app with ☰ (Tabler's `menu-2`,
     `hamburgerIcon()`), which opens the sheet as a drawer from the start (`data-side="start"` on the sheet's dialog: as
     high as the window, at most 320px or 85%, sliding in; its brand with the search button before the close button),
     the whole sidebar in it, like the bottom bar's. No bottom bar, no taskbar; the menus are bottom sheets (below).
@@ -394,7 +394,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
       48px and the top safe area): ☰, the app's title (the headline on the start page), the search button.
     - Weighed: the cockpit drawing the app's header (each app handing over its modules and crumbs), two bars stacked
       (about 96px of a 667px screen), the ☰ laid over the app's header (its padding and stickiness are the app's).
-  - Menus as bottom sheets: in a phone's layout (`#mobile`: the bottom bar, `auto` when narrow, the phone's top bar), every
+  - Menus as bottom sheets: in a phone's layout (`layout.mobile`: the bottom bar, `auto` when narrow, the phone's top bar), every
     menu of the cockpit (the footer's, the kebab's, the choices, the user's, the start page cards', the settings) and
     of its nav trees (the rows' menus, `embedNavTree(…, bottomSheets)`) is a sheet at the bottom of the window, as wide
     as it (`data-bottom-sheet` on the positioner, `menuPopup(…, bottomSheet)`; `placement-styles.ts` and
@@ -470,7 +470,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   - Not built: a menubar (each group a dropdown of its apps, subgroups as labeled sections).
 - All icons are 1em wide and high: `width="1em" height="1em"` on the cockpit's own SVGs (`icons.ts`), and the CSS gives
   the same to the SVG markup of the host (the icons of apps, groups, subgroups, actions and menu items: they need no
-  size of their own). The size is the `font-size` of the icon (the rules of `styles.css`: 18px at 14 by default,
+  size of their own). The size is the `font-size` of the icon (the cockpit's stylesheet: 18px at 14 by default,
   smaller or bigger where it is used, e.g. 14 for the chevrons, 20 in the panel's field and the app tiles, 22 for the
   default logo). The boxes around the icons (tiles, group icons) keep their sizes.
 - The search button's icon is a bolt (Tabler's `bolt`, MIT; copied as paths into `icons.ts`, the cockpit has no
@@ -490,8 +490,8 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   sidebar's light gray. Discussed, not decided: a third value with an accent-colored topbar. The demos: the section
   "Colors" of the footer's "Navigation" button (Dark, Match page).
 - `density`: an attribute (and property `density`, reflected; `NavDensity`), `compact`, `normal` (the default) or
-  `comfortable`: the same names as the data table's `density`. CSS only (`:host([density=…])`, at the end of
-  `styles.ts`), and subtle: mostly the sidebar's vertical rhythm.
+  `comfortable`: the same names as the data table's `density`. CSS only (`:host([density=…])`,
+  `element/styles/density.ts`), and subtle: mostly the sidebar's vertical rhythm.
   - `compact`: the app entries 32px (36px), the subgroup headers 30px (32px), the group headers 26px (28px), the gaps
     between sections and groups 8px (12px); the rows of the popups (menus, the group select's list, the rail's flyouts)
     30px (32px).
@@ -503,7 +503,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   44px, the nav tree's group toggles 40px; the icon buttons bigger (the search button and the start page's clear
   button 40px, a card's ⋯ 36px, a row's ⋯ and inline buttons 36px, a tab's, a two-pane item's and a menu item's ⋯
   32px), the room kept for them with them. Over the density (`:host([density])`, after its rules): a finger needs
-  the room whatever the density. CSS only, at the end of `styles.ts`, `nav-tree-styles.ts`, `menu-styles.ts`. Big
+  the room whatever the density. CSS only, at the end of `styles/density.ts`, `nav-tree-styles.ts`, `menu-styles.ts`. Big
   enough already: the topbar's line, the footer, the bottom bar, the user row, the search's options, the start page's
   filter. Not yet: the app header (its tabs, Back and Forward).
 - `search`: the search button and Ctrl+K also with few apps (`always`), or never (`never`); `auto` (the default):
@@ -573,7 +573,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   - Its values: its `theme` (the cockpit passes its own), else the defaults; no custom properties. Texts: `taskbarLabel`,
     `taskbarClose` in `core/texts.ts`.
   - The open items are marked in the navigation: a dot in the accent, like the open one in the search panel
-    (`running-dot`, `#iconAndTitle()`), only with `taskbar`. Right after the title, with or without an icon (also
+    (`running-dot`), only with `taskbar`. Right after the title, with or without an icon (also
     in the flyouts; the corner of the icon was tried), 5px, raised by 4px like a superscript. In the rail, which has no
     titles, on the bottom right corner of the icon (a ring in the sidebar's color; also on the initials). Not at the end
     of the row: that is the badge's place.
@@ -583,7 +583,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
     shadow; its new place: an edge of it has passed the middle of another; Escape cancels. `touch-action: none` on the
     tasks (a touch on a task drags it, it does not scroll the bar). Ctrl+Shift+Left/Right moves the focused task one
     place (its focus kept). Then `task-move` (`{ id, index }`, the index in the new order); the cockpit reorders its
-    open items (`#moveTask()`). Not remembered across reloads; no scrolling of a full bar while dragging.
+    open items (`#moveTask()` of the element). Not remembered across reloads; no scrolling of a full bar while dragging.
   - Not built (later topics): a context menu (close others), remembering the open items across reloads.
   - The demos: the root page and the package's demo set `taskbar`.
 - No overscroll: every scroll area (the navigation, the open app's area, the search list, the group select's list, the
@@ -628,7 +628,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   - Weighed: a theme type per element (five types, the shared keys given to each class apart, the app header without
     an accent), a shared base extended per element (still five types).
   - No custom properties (they would inherit into the mini-apps): the stylesheet is built from the theme
-    (`styles(theme)` in `styles.ts`, its values in `themeValues()`: the theme's and the fixed ones of the design
+    (`styles(theme)` in `element/styles/index.ts`, a file per area joined in a fixed order, its values in `themeValues()`: the theme's and the fixed ones of the design
     language), a `CSSStyleSheet` adopted in the shadow root, rewritten in `willUpdate` when the theme changes. The
     names `--app-cockpit-…` in this file are the keys of `themeValues()`, e.g. `--app-cockpit-divider` is
     `v.divider`.
@@ -957,8 +957,15 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   customer's copy too, the condition is ignored and `dist/` counts.
 - Three trees in `src/` (`general.md`): `main/`, `demo/`, `test/`.
 - `src/main/api/`: the types (by topic); `src/main/element/`: the custom element (`cockpit-element-base.ts`, `CockpitElementBase`, Lit: shadow root,
-  light-DOM apps, routing, the whole UI; `create-cockpit-class.ts`), `menu.ts` (the menus; `menu-templates.ts`, `menu-styles.ts`: their popup, items and look, for every element), `icons.ts`, its CSS
-  (`styles.ts`); the taskbar (`taskbar-element.ts`, `taskbar-styles.ts`); `src/main/nav-tree/`: the nav tree (`create-nav-tree-class.ts`, `nav-tree-element-base.ts`,
+  light-DOM apps, routing, the layout, the frame; `create-cockpit-class.ts`), its parts, a class each with its own
+  state, given the element and a `CockpitContext` (`cockpit-context.ts`: what they share, read when used; the element
+  builds it): `cockpit-sidebar.ts` (the brand, the navigation, the rail's flyouts, the group select, the resize handle),
+  `cockpit-footer.ts` (the footer, the user row), `cockpit-topbar.ts` (the line, its dropdowns and "More"),
+  `cockpit-pane-menu.ts` (the two-pane menus), `cockpit-bottom-bar.ts` (the bottom bar, the phone's top bar, the
+  sheet), `cockpit-palette.ts` (the search), `cockpit-start-page.ts`, `cockpit-menus.ts` (the `Menu`s by key, their
+  popups, the items' menus), `cockpit-tooltip.ts`; `dialogs.ts` (the modal dialogs: opened after a render, fitted to
+  the cockpit, their events), `menu.ts` (the menus; `menu-templates.ts`, `menu-styles.ts`: their popup, items and look, for every element), `icons.ts`, its CSS
+  (`styles/`, a file per area, joined in order by `styles/index.ts`); the taskbar (`taskbar-element.ts`, `taskbar-styles.ts`); `src/main/nav-tree/`: the nav tree (`create-nav-tree-class.ts`, `nav-tree-element-base.ts`,
   `nav-tree-styles.ts`, `nav-tree-tag.ts`); `src/main/login/`: the login (`create-login-class.ts`, `login-element-base.ts`, `login-styles.ts`);
   `src/main/status-view/`: the status view (`create-status-view-class.ts`, `status-view-element-base.ts`,
   `status-view-styles.ts`); `src/main/system-banner/`: the system banner; `src/main/settings-menu/`: the
@@ -981,6 +988,9 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   in it would share the URL's hash).
 - `npm run typecheck`, `npm run build` (library mode; Lit stays outside), `npm run format`.
 - `npm test` (Vitest, in jsdom; `src/test/setup.ts` adds what jsdom lacks: `adoptedStyleSheets`).
+  - The cockpit's tests: `src/test/element/`, `cockpit-element.test.ts` (routing, layouts, items' menus) and a file per
+    part (`sidebar`, `footer`, `topbar`, `palette`, `bottom-bar`, `start-page`, `tooltip`), with `fixture.ts`
+    (`mount()`, made-up items, keys).
 - `npm run loc` (`src/main`), `npm run loc:all` (all of `src`): the lines (all, code, comments, blank) by kind and by folder,
   with each one's share of the code as a bar (`scripts/loc.mjs`). sloc counts each file; the kind comes from its name,
   as the CSS and the icons live in TypeScript: `*styles.ts` is "CSS (in TS)", `icons.ts` "SVG (in TS)", other `.ts`

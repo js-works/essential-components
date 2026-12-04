@@ -1,0 +1,60 @@
+/* The stylesheet has no values of its own: every color, size and font is an internal --param-* custom property. The
+   component sets them on its root, from the theme of its configuration (createDataTableComponent, see core/config.ts). */
+.data-table {
+  /* No color-scheme of its own: the inherited one of the page decides which value of the theme colors' `light-dark()`
+     applies (`light dark` here would follow the system's scheme instead, also on a page switched to the other one). */
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  max-height: 100%;
+  color: var(--param-color-text);
+  font-family: var(--param-font-family);
+  font-size: var(--param-font-size);
+  line-height: 1.5;
+}
+
+.data-table__content {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+
+  & > :not(.data-table__stack) {
+    flex: none;
+  }
+}
+
+/* While the filters are open, the filter view or the drawer: only the contents of the cells (the header's too), of the cards and the
+   footer have `opacity: 0.5`, in grayscale, so links, badges and avatars of the app's
+   content turn gray as well (a dimmed text color would reach only plain text); the lines and backgrounds of the rows
+   stay as they are. Faded in the time the filter view unrolls, back in the time it rolls up (`FILTER_VIEW_OPEN_TIME`,
+   `FILTER_VIEW_CLOSE_TIME` in `filter-panel.tsx`). Weighed and dropped: a black veil over them, an opacity of the whole
+   area, a blur. The toolbar's controls are
+   disabled (see `.data-table__toolbar-group`), the title stays. */
+.data-table__table-area {
+  & :is(.data-table__row, .data-table__header-row) > * > *,
+  & .data-table__card > *,
+  & .data-table__footer {
+    transition: opacity 250ms ease-in, filter 250ms ease-in;
+  }
+
+  .data-table__stack[data-filtering] > & {
+    & :is(.data-table__row, .data-table__header-row) > * > *,
+    & .data-table__card > *,
+    & .data-table__footer {
+      /* 40% (the toolbar's blocked parts too). No blur (weighed: even 1px blurs the text too much). */
+      opacity: 0.4;
+      filter: grayscale(1);
+      transition: opacity 250ms ease-in-out, filter 250ms ease-in-out;
+    }
+  }
+}
+
+/* While the filter drawer is open (a prototype): the action area of the bar is hidden,
+   everything after its free space (the filter button with its ×, the dividers, the actions, the column menu); its room
+   is kept, so nothing moves. The drawer's header takes its place (in a table whose filter button is further left, it
+   was still seen beside the drawer). */
+.data-table[data-filter-drawer] .data-table__toolbar-bar > .data-table__toolbar-spacer ~ * {
+  visibility: hidden;
+}

@@ -1,0 +1,9 @@
+/* Reduced motion (a setting of the system): no animations and no transitions (the loading bar stands still). Last in
+   the file, so it wins over the rules above at equal weight. */
+@media (prefers-reduced-motion: reduce) {
+  .data-table *,
+  .data-table *::before {
+    animation: none;
+    transition: none;
+  }
+}

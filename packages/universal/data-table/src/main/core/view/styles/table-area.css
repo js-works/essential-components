@@ -1,0 +1,130 @@
+/* The grid with the footer (`.data-table__table-area`) and the filter view in one grid cell, on top of each other: the height is
+   the larger of the two, so opening and closing the filter view does not change the height of the table (unless the
+   filters need more room than the rows). While the view is shown, the table area stays visible below it, faded (like
+   the inert parts of the toolbar). */
+.data-table__stack {
+  display: grid;
+  flex: 1 1 auto;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  min-height: 0;
+
+  & > * {
+    grid-area: 1 / 1;
+    min-height: 0;
+  }
+
+  /* The table area under the open filters: its contents faded and gray (see `.data-table__table-area` above). */
+}
+
+/* The rows area (the only part that scrolls) and the footer below it. A stacking context of its own: the
+   `z-index` of the sticky header (3) and of the fixed columns stay inside it, so the filter view (`z-index: 1`) and the
+   drawer, its siblings in the stack, lie above all of it. (An `opacity` under the filter view would do this only
+   while the view is open, not while it rolls up.) */
+.data-table__table-area {
+  display: flex;
+  flex-direction: column;
+  isolation: isolate;
+
+  & > :not(.data-table__scroll-area) {
+    flex: none;
+  }
+}
+
+/* The container of content rendered by a content adapter of the custom element: no box of its own. */
+.data-table__adapter-content {
+  display: contents;
+}
+
+/* A minimum height, so the table never collapses to the header alone while the first load runs. */
+.data-table__scroll-area {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: calc(6 * var(--param-spacing-md));
+}
+
+/* A line at the bottom of the rows area: like the line under the header, in the color of
+   the row lines; also where the rows scroll (a table with a limited height), so they never end open. Laid over the
+   bottom edge of the area (`::after`, above the rows and their fixed cells): where the rows do not scroll it covers the
+   last row's own line exactly, so there is never a double line, and it adds nothing to scroll (a border of the scroller
+   with a negative margin of the table would make every table scroll by 1px). Not below the empty state (it
+   has no line) and not below cards (they have frames). */
+.data-table__scroll-area::after {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 2;
+  height: 1px;
+  background-color: var(--param-color-divider);
+  content: '';
+  pointer-events: none;
+}
+
+.data-table__scroll-area:has(.data-table__empty-cell)::after,
+:where([data-cards]) .data-table__scroll-area::after {
+  display: none;
+}
+
+.data-table__scroller {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  /* No bounce at its ends (Firefox's elastic overscroll), and the page does not scroll on (the same for
+     every scroll area, see the CSS conventions). */
+  overscroll-behavior: none;
+  scrollbar-gutter: stable;
+}
+
+/* Loading: a thin gray bar at the top of the visible rows area, right below the header (the overlay starts there, its
+   `top` is the measured height of the header), and only the rows are dimmed. The overlay is out of flow, so it never
+   changes the height of the table. */
+.data-table__overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.data-table[data-dimmed] .data-table__row > * {
+  opacity: 0.3;
+}
+
+/* In the accent color: the track in its light tint (the selection color), and a segment in the primary color that
+   slides from left to right. With reduced motion (see the end of the file) the segment stands still. */
+.data-table__loading-bar {
+  position: absolute;
+  inset: 0 0 auto;
+  display: block;
+  height: 1px;
+  overflow: hidden;
+  background-color: var(--param-color-selected);
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    left: 0;
+    width: 30%;
+    background-color: var(--param-color-primary);
+    animation: data-table-loading-slide 2400ms ease-in-out infinite;
+  }
+}
+
+/* From just left of the track to just right of it: the segment is 30% wide, so 100% / 30% = 333%. */
+@keyframes data-table-loading-slide {
+  from {
+    transform: translateX(-100%);
+  }
+
+  to {
+    transform: translateX(333%);
+  }
+}
+
+@keyframes data-table-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

@@ -1,0 +1,396 @@
+/* Toolbar: the title and the description, then a bar with the actions on the left and the search box (of a fixed
+   width) on the right. */
+.data-table__toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--param-spacing-sm);
+  padding: var(--param-spacing-sm);
+
+  /* Compact: a flatter toolbar, like the footer. Less room and smaller controls (after the rules of the controls). The
+     text size of the table, and the title's own (density changes spacing only). */
+  :where([data-density='compact']) & {
+    gap: var(--param-spacing-xs);
+    padding-block: var(--param-spacing-xs);
+  }
+}
+
+/* Everything around the data (the toolbar, the header, the header bands of the row groups, the footer, the filter
+   view and its drawer) is not text to select: a click or a drag there never starts a text selection. Text inputs
+   inside stay selectable. The rows stay selectable too. */
+.data-table__toolbar,
+.data-table__header-row,
+.data-table__group-row,
+.data-table__footer,
+.data-table__filter-view,
+.data-table__filter-sidebar {
+  user-select: none;
+
+  & :is(input, textarea) {
+    user-select: text;
+  }
+}
+
+.data-table__toolbar-heading {
+  min-width: 0;
+}
+
+/* The same size in every density (density changes spacing only). */
+.data-table__title {
+  font-size: calc(1.25 * var(--param-font-size));
+  font-weight: var(--param-font-weight-bold);
+  line-height: 1.3;
+}
+
+/* The total after the title (`showTotal`): dimmed, in the normal size and weight, like the counts of tabs. */
+.data-table__title-total {
+  margin-inline-start: var(--param-spacing-sm);
+  color: var(--param-color-text-dimmed);
+  font-size: var(--param-font-size);
+  font-weight: normal;
+  font-variant-numeric: tabular-nums;
+}
+
+.data-table__subtitle {
+  color: var(--param-color-text-dimmed);
+  font-size: var(--param-font-size-sm);
+  line-height: 1.3;
+}
+
+/* The bar, and the selection bar that takes its place while rows are selected: the same fixed height, so nothing below
+   moves when one replaces the other. No animation when one comes. */
+.data-table__toolbar-bar {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--param-spacing-xs) / 4);
+  height: max(var(--param-control-height), var(--param-button-height));
+  min-width: 0;
+  /* A bit of room above and below it, outside its fixed height. */
+  padding-block: calc(var(--param-spacing-xs) / 2);
+  /* The text size of the table (a larger one looks too big next to the rows). */
+  font-size: var(--param-font-size);
+
+  /* The search box grows with the table, up to a maximum width; the free space goes between it and the buttons. */
+  & .data-table__search-field {
+    flex: 0 1 22.5rem;
+    width: auto;
+    min-width: 8rem;
+    margin-inline-end: var(--param-spacing-xs);
+  }
+
+  /* While the filter view is shown: everything but the filter button is disabled (inert), and faded like the table's
+     contents: 50% in grayscale, like the drawer, the dividers between them too; faded in the same times as the table's contents. */
+  & > *,
+  & > .data-table__toolbar-group > * {
+    transition: opacity 250ms ease-in, filter 250ms ease-in;
+  }
+
+  &[data-filtering] > .data-table__toolbar-group > [inert],
+  &[data-filtering] > .data-table__toolbar-divider {
+    opacity: 0.4;
+    filter: grayscale(1);
+    transition: opacity 250ms ease-in-out, filter 250ms ease-in-out;
+  }
+}
+
+/* A part of the bar that the filter drawer blocks (a prototype): a `<fieldset>` without a box of its own.
+   The actions after the free space: `disabled` (natively: no focus, no clicks, no tooltips), and hidden anyway while
+   the drawer is open (see `[data-filter-drawer]`). Reload and the search before it: `inert` (`data-inert`), faded
+   like the table's contents, `opacity: 0.5` in grayscale. */
+.data-table__toolbar-group {
+  display: contents;
+
+  &:disabled > * {
+    opacity: 0.4;
+    pointer-events: none;
+  }
+
+  &[data-inert] > * {
+    opacity: 0.4;
+    filter: grayscale(1);
+  }
+}
+
+.data-table__toolbar-spacer {
+  flex: 1 1 auto;
+}
+
+/* Outlined buttons need a little more room between them than ghost buttons. */
+.data-table__toolbar-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: calc(var(--param-spacing-xs) / 2);
+}
+
+/* The Reload button, at the start of the bar (before the search box, or alone on the left without one). */
+.data-table__toolbar-reload {
+  display: flex;
+  flex: none;
+  margin-inline-end: calc(var(--param-spacing-xs) / 2);
+}
+
+/* Between the filter button and the actions, before "Cancel" in the selection bar, and after the pinned actions. */
+.data-table__toolbar-divider {
+  flex: none;
+  width: 1px;
+  height: calc(var(--param-control-height) / 2);
+  margin-inline: calc(var(--param-spacing-xs) / 2);
+  background-color: var(--param-color-border);
+}
+
+/* The number of selected rows in the selection bar ("2 selected ×"): the pill (`.data-table__pill`, the one the footer had),
+   inside a button that clears the selection. Hovered, the pill gets a background and its × gets darker, so the whole
+   pill reads as clickable. It scales in when it appears, and its text bumps when the number changes. */
+.data-table__selection-pill {
+  display: inline-flex;
+  flex: none;
+  margin-inline-end: var(--param-spacing-xs);
+  padding: 0;
+  border: none;
+  border-radius: calc(var(--param-control-height) / 2);
+  background-color: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transform-origin: left center;
+  animation: data-table-pill-in 160ms ease;
+
+  /* The × sits in the middle of the room between the text and the right edge: as much space after it as before it. */
+  & > .data-table__pill {
+    padding-inline-end: calc(var(--param-spacing-xs) / 2);
+    transition: background-color 100ms ease;
+  }
+
+  @media (hover: hover) {
+    &:hover > .data-table__pill {
+      background-color: var(--param-color-surface-strong);
+    }
+
+    &:hover .data-table__pill-icon {
+      color: var(--param-color-text);
+    }
+  }
+
+  &:active > .data-table__pill {
+    background-color: color-mix(in srgb, var(--param-color-surface-strong), var(--param-color-text) 10%);
+  }
+
+  &:focus-visible {
+    outline: var(--param-focus-ring-width) solid var(--param-color-focus);
+    outline-offset: var(--param-focus-ring-offset);
+  }
+}
+
+.data-table__selection-count {
+  display: inline-block;
+  animation: data-table-count-bump 150ms ease;
+}
+
+@keyframes data-table-pill-in {
+  from {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+}
+
+@keyframes data-table-count-bump {
+  50% {
+    /* Less wide than high (the text is wide): 1.15 horizontally, 1.25 vertically. */
+    transform: scale(1.15, 1.25);
+  }
+}
+
+/* A quiet button that looks like a link (Reset, Clear all, Cancel, Clear filters). Muted: in the dimmed text color. */
+.data-table__text-button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  box-sizing: border-box;
+  height: calc(0.75 * var(--param-control-height));
+  padding: 0 calc(var(--param-spacing-xs) / 2);
+  border: none;
+  border-radius: var(--param-button-radius);
+  background-color: transparent;
+  color: var(--param-color-primary);
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 100ms ease;
+
+  &[data-muted] {
+    color: var(--param-color-text-dimmed);
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      background-color: var(--param-color-surface-strong);
+    }
+  }
+
+  &:active {
+    background-color: color-mix(in srgb, var(--param-color-surface-strong), var(--param-color-text) 10%);
+  }
+
+  &:focus-visible {
+    outline: var(--param-focus-ring-width) solid var(--param-color-focus);
+    outline-offset: var(--param-focus-ring-offset);
+  }
+}
+
+/* The filter button and its × (while filters are active), right next to each other, without a line between them (a
+   line of its own looked like a second kind of divider in the bar): each part has its own hover, which shows that they
+   are two buttons. */
+.data-table__filter-button-group {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+}
+
+/* The count of active filters on the filter button: a small round badge in the accent color. */
+.data-table__filter-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: calc(0.55 * var(--param-control-height));
+  height: calc(0.55 * var(--param-control-height));
+  padding-inline: calc(var(--param-spacing-xs) / 4);
+  border-radius: calc(0.275 * var(--param-control-height));
+  background-color: var(--param-color-primary);
+  color: var(--param-color-on-primary);
+  font-size: calc(0.9 * var(--param-font-size-sm));
+  font-weight: var(--param-font-weight-bold);
+  line-height: 1;
+}
+
+/* The pills of the active filters, below the bar. They wrap; "Clear all" sits at the end. */
+/* A line above and below the row, edge to edge (over the side padding of the toolbar). As the last part of the
+   toolbar, the toolbar gives up its bottom padding, so the line below sits right on the column headers. */
+.data-table__filter-pills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--param-spacing-xs) / 2);
+  /* A `<fieldset>` (the filter drawer disables it, a prototype): none of its own margin, side lines and minimum width. */
+  min-width: 0;
+  margin: 0 calc(-1 * var(--param-spacing-sm));
+  padding: var(--param-spacing-xs) var(--param-spacing-sm);
+  border: none;
+  border-block: 1px solid var(--param-color-border);
+  /* Faded back in the time the filter view rolls up (`[data-inactive]` below: the time it unrolls). */
+  transition: opacity 250ms ease-in;
+
+  & > .data-table__text-button {
+    margin-inline-start: auto;
+    font-size: var(--param-font-size-sm);
+  }
+}
+
+/* While the filter view is shown (it is disabled, like the bar's other parts). */
+.data-table__filter-pills:disabled {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+.data-table__filter-pills[data-inactive] {
+  opacity: 0.2;
+  transition: opacity 250ms ease-in-out;
+}
+
+.data-table__toolbar:has(> .data-table__filter-pills:last-child) {
+  padding-bottom: 0;
+}
+
+/* Outlined: a gray border on a transparent background, in the text color. Only the value is cut off
+   when the pill gets too wide: the label, the `⋯` and the × always stay. */
+.data-table__filter-pill {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  max-width: min(100%, 13.75rem);
+  height: calc(0.75 * var(--param-control-height));
+  border: 1px solid var(--param-color-border);
+  border-radius: calc(0.375 * var(--param-control-height));
+  background-color: transparent;
+  color: var(--param-color-text);
+  font-size: var(--param-font-size-sm);
+  animation: data-table-pill-in 160ms ease;
+}
+
+.data-table__filter-pill-main {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  min-width: 0;
+  height: 100%;
+  padding: 0 0 0 calc(0.75 * var(--param-spacing-xs));
+  border: none;
+  border-radius: calc(0.375 * var(--param-control-height)) 0 0 calc(0.375 * var(--param-control-height));
+  background-color: transparent;
+  color: inherit;
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.data-table__filter-pill-label,
+.data-table__filter-pill-more {
+  flex: none;
+}
+
+.data-table__filter-pill-value {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.data-table__filter-pill-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+
+  /* The text of a text filter: in a small outlined box, so the `⋯` around it read as "other text". */
+  &[data-boxed] {
+    padding: 0 calc(var(--param-spacing-xs) / 4);
+    border: 1px solid var(--param-color-border);
+    border-radius: var(--param-radius);
+    line-height: 1.3;
+  }
+}
+
+/* The `⋯` of a text filter and the `+2` of a long list: display only, fainter. */
+.data-table__filter-pill-dots,
+.data-table__filter-pill-more {
+  opacity: 0.6;
+}
+
+.data-table__filter-pill-remove {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: calc(0.625 * var(--param-control-height));
+  height: calc(0.625 * var(--param-control-height));
+  margin-inline: calc(var(--param-spacing-xs) / 4);
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background-color: transparent;
+  color: inherit;
+  cursor: pointer;
+  transition: background-color 100ms ease;
+
+  @media (hover: hover) {
+    &:hover {
+      background-color: var(--param-color-surface-strong);
+    }
+  }
+}
+
+.data-table__filter-pill-main,
+.data-table__filter-pill-remove {
+  &:focus-visible {
+    outline: var(--param-focus-ring-width) solid var(--param-color-focus);
+    outline-offset: calc(-1 * var(--param-focus-ring-width));
+  }
+}

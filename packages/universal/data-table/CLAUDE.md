@@ -26,7 +26,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
 
 ## Working rules
 
-- `src/api/` holds the draft API types we are discussing. Types only, no comments for now (comments come later).
+- `src/main/api/` holds the draft API types we are discussing. Types only, no comments for now (comments come later).
   - Shared by both entries: `query.ts` (`RowQuery`, `RowPage`, `RowSource`, `ColumnSort`, `GroupTotal`,
     `FilterValue`, `GroupBy`, `RowGroup`), `rows.ts` (`RowMove`, `ReorderRows`, `SaveRow`, `CreateRow`), `filters.ts`,
     `editors.ts`, `saved-filters.ts`, `settings.ts` (`TableDensity`, `TableLayout`, `FooterMode`, `ColumnAlign`,
@@ -35,17 +35,17 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   - The element's own: `columns.ts` (`TableColumn`, …), `actions.ts` (`TableAction`, …), `autocomplete.ts` (content
     `string | C`, `string | Node`), `content.ts`, `controller.ts`, `element.ts` (`DataTableSetupConfig`,
     `DataTableElement`, `DataTableClass`, `DataTableDefaults`, `SetupDataTable`).
-  - The React entry's own (`src/api/react/`): `columns.ts`, `actions.ts`, `autocomplete.ts` (content `ReactNode`),
+  - The React entry's own (`src/main/api/react/`): `columns.ts`, `actions.ts`, `autocomplete.ts` (content `ReactNode`),
     `component.ts` (`DataTableProps`, `DataTableComponentConfig`, `TableController`, `DataTableComponent`).
-    Still to be moved into the add-on's folder (`src/react/api/`): an add-on keeps its own API types there
+    Still to be moved into the add-on's folder (`src/main/react/api/`): an add-on keeps its own API types there
     (`common/typescript.md`).
-  - `src/api/index.ts` re-exports the shared and the element's files, `src/api/react/index.ts` the shared and the
+  - `src/main/api/index.ts` re-exports the shared and the element's files, `src/main/api/react/index.ts` the shared and the
     React ones; both entries export them flat (`typescript.md`): `import type { TableColumn } from
     '@local/data-table/react'` (`TableColumn<User>`; from `@local/data-table`, `TableColumn<User, Node>`).
   - Both use the same names (`TableColumn`, `TableAction`, ...) with their own meaning (unique within one entry,
     `typescript.md`).
-  - Inside the package: `import type * as Spec from '../api/react/index.js'` (the React code), `import type * as
-    DataTable from '../api/index.js'` (the element's).
+  - Inside the package: named type imports from `../api/react/index.js` (the React code) or `../api/index.js` (the
+    element's); a file with both names the React ones `React…` (`TableFilter as ReactTableFilter`).
   - Exception: `i18n.ts`, a verbatim copy with its comments.
   - Each API decision changes only these files.
   - No namespaces in the public API.
@@ -125,8 +125,8 @@ This repository's rules for it (see the root's `CLAUDE.md`):
 - Themes are objects in the configuration, not CSS files (see Configuration). The ready ones are functions (`css.md`):
   `createDataTableTheme`, `createSoftDataTableTheme`, `createMantineDataTableTheme`, `createAntdDataTableTheme`, each `(theme?: DataTableTheme)`: the variant's values with the given keys on top (an `undefined`
   key hides nothing), a new object each call (`createMantineDataTableTheme({ radius: '0px' })`). Their values are
-  internal constants (`DEFAULT_THEME`, … in `src/themes/`).
-- The soft theme (`src/themes/soft.ts`): the look of the design spec of the filter popup and the
+  internal constants (`DEFAULT_THEME`, … in `src/main/themes/`).
+- The soft theme (`src/main/themes/soft.ts`): the look of the design spec of the filter popup and the
   selection bar, for apps without a UI library that want it instead of the neutral default. Hard-coded values like the
   default theme, light and dark: lighter lines (`#dcdcdc`), a brighter blue as the one accent (`#2b72d6`), a light blue
   selection (`#eaf2fd`), rounder corners (`radius` and `buttonRadius` 6px), 13px text (12px small) and a medium weight
@@ -138,7 +138,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   - antd 6 does not set its variables on `:root`, but on a class of its own (`cssVar.key` of its theme config,
     `css-var-root` by default), which only its own components carry. The table must sit inside an element with that
     class.
-- The default theme (`src/themes/default.ts`) is the neutral look, for apps without a UI library that has a theme here.
+- The default theme (`src/main/themes/default.ts`) is the neutral look, for apps without a UI library that has a theme here.
   - All its grays are pure grays (equal red, green and blue). It has a high contrast, for readability: text `#111`,
     dimmed text `#555`, borders `#c6c6c6`, a row hover of `#e4e4e4` (dark `#303030`) over a lighter neutral selection (`#eee`), a soft
     zebra (`#f8f8f8`), and a light control hover (`#f9f9f9`). Primary and danger are deep enough for 6:1 against
@@ -147,12 +147,12 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   - Its colors have a light and a dark value (`{ light, dark }`), which follow the color scheme of the page. Dark mode:
     text `#f5f5f5`, borders `#474747`, and a lighter primary with dark text on it.
   - It and the soft theme are the only places with hard-coded colors (besides the demo).
-- Class names are fixed BEM names (`data-table`, `data-table__cell-text`; `src/core/view/classes.ts`). They are not public.
+- Class names are fixed BEM names (`data-table`, `data-table__cell-text`; `src/main/core/view/classes.ts`). They are not public.
   - What the theme values do not cover cannot be restyled by apps (accepted, to keep the public surface small).
 
 ## Custom element
 
-- The library exports a custom element, next to the React component (`src/element/`).
+- The library exports a custom element, next to the React component (`src/main/element/`).
 - The two APIs differ on purpose: React components and custom elements are different beasts, and each API follows its
   own platform (React: props, hooks, `ReactNode`; the element: setup, controller, attributes, content adapter). Do not
   align them for the sake of similarity.
@@ -182,8 +182,8 @@ This repository's rules for it (see the root's `CLAUDE.md`):
     invalidate). Also `useFindSource(scope, sortKeys, toCriteria, find)`: a source over a `find(criteria, sort,
     paging, signal)` (`FindRows<Row, Criteria, K>`, returning a `FoundPage<Row>`, `{ items, total }`), each page under
     `[...scope, 'page', query]`, the query mapped by `toCriteria` (e.g. `criteriaOf`), `sortOf` and `pagingOf`; it
-    reloads when a read under `scope` is invalidated. Tests: `src/react-query/use-query-source.test.tsx`,
-    `use-find-source.test.tsx`; demo: the "TanStack Query" tab (`demo/query-demo.tsx`: a server's find through
+    reloads when a read under `scope` is invalidated. Tests: `src/test/react-query/use-query-source.test.tsx`,
+    `use-find-source.test.tsx`; demo: the "TanStack Query" tab (`src/demo/query-demo.tsx`: a server's find through
     `useFindSource`, paging back from the cache, "Invalidate" reloads).
   - Shared types (`Theme`, `I18nAdapter`, `Query`, ...) are in both entries, so a React app needs only `/react`.
   - Needs the built files (`exports` to `dist/`), else the app's bundler resolves `react` itself.
@@ -254,7 +254,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   - Custom content is rendered by the content adapter into an empty container that React creates.
   - Our stylesheet is added once per document, or per shadow root when the element sits inside one.
   - Page rules for bare elements (e.g. a global `button {}`) can reach our table; our class names are scoped.
-- Draft types: in `src/api/` (`SetupDataTable`, `SetupConfig`, `ContentAdapter`, `ControllerOptions`,
+- Draft types: in `src/main/api/` (`SetupDataTable`, `SetupConfig`, `ContentAdapter`, `ControllerOptions`,
   `TableController`, `Column`, `Action`, `DataTableElement`, `ElementClass`, ...).
   - `DataTableElement<C>` and `TableController<Row, C>` carry the content type of their setup, so a controller of one setup
     cannot be set on the element of another (e.g. Lit and `Node`).
@@ -280,7 +280,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   - The element stops `input`, `keypress` and `keydown` at its border (`stopPropagation` on the host), so global
     keyboard shortcuts of the page (e.g. XWiki's) do not react to typing inside it. Except Escape: Base UI closes its
     popups (selects, menus, the date popover) through the document.
-  - The built-in filters of the element are opaque markers for the React filters (`src/element/filters.ts`).
+  - The built-in filters of the element are opaque markers for the React filters (`src/main/element/filters.ts`).
 
 ## Controller
 
@@ -300,8 +300,8 @@ This repository's rules for it (see the root's `CLAUDE.md`):
     triggers from outside the table), controlled props (more wiring, and still no reload).
   - `TableController<Row>` (of `/react`) has exactly these methods, and `editRow(row)` and `addRow(template)` (see "Row
     editing and new rows"). The `controller` prop is optional: the table works without it.
-- The framework-free core is `createDataTableController()` (`src/core/controller.ts`, no React). The hooks only
-  wrap it (`src/core/controller-hooks.ts`): `useDataTableController` keeps one stable, `useDataTableSelection`
+- The framework-free core is `createDataTableController()` (`src/main/core/controller.ts`, no React). The hooks only
+  wrap it (`src/main/core/controller-hooks.ts`): `useDataTableController` keeps one stable, `useDataTableSelection`
   subscribes with `useSyncExternalStore`. The custom element's controller (see "Custom element") will build on the
   same core (`reload()`, `clearRowSelection()`, `getSelectedRows()`, `onSelectionChange()`).
 - One controller serves one table: a mounted table connects in an effect and disconnects when it unmounts. A second
@@ -343,9 +343,9 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   Without it: the English defaults.
   - Internally the adapter goes into the private `ConfigContext` per instance.
 - The `I18nAdapter`: the one of `frontend/i18n.md` (`currentLocale`, `translate(namespace, key, params)`, optional
-  `onChange`), a verbatim copy in `src/api/i18n.ts`, so one adapter object fits every package.
+  `onChange`), a verbatim copy in `src/main/api/i18n.ts`, so one adapter object fits every package.
   - Our namespace is `'dataTable'`, the keys are `DataTableTextKey`. `null` from the adapter: the English text
-    (`src/texts/en.ts`), formatted in the adapter's locale.
+    (`src/main/texts/en.ts`), formatted in the adapter's locale.
   - `currentLocale()` is read on every render, for `Intl` (numbers); an invalid tag falls back to `en-US`. `onChange`
     is subscribed while mounted (an effect in `useTexts`), and a notification re-renders, so every text and number is
     refreshed.
@@ -364,8 +364,9 @@ This repository's rules for it (see the root's `CLAUDE.md`):
     the default theme puts `light-dark()` into the color of its shadow.
   - No custom properties of our own: they would inherit into everything inside the table, custom cell content too,
     and fill the dev tools.
-    - The source (`src/core/view/data-table.css`, imported with `?inline`) reads the values as `var(--param-…)`
-      placeholders. `themeStylesheet` (`src/core/stylesheet.ts`) replaces each by the theme's value, once per
+    - The source (`src/main/core/view/styles/`, a file per part of the table, each imported with `?inline` and joined
+      in a fixed order by `styles/index.ts`: the order counts, a later rule of the same weight wins) reads the values as `var(--param-…)`
+      placeholders. `themeStylesheet` (`src/main/core/stylesheet.ts`) replaces each by the theme's value, once per
       theme (a `createDataTableComponent` or `setupDataTable` call), without the comments.
     - The rules are scoped to the roots of that theme: the root has `data-data-table-theme` (the theme's id), the
       stylesheet is `@scope ([data-data-table-theme='…']) { … }`, so tables of different themes share a page. The keyframes
@@ -376,7 +377,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
       placeholders, through `useThemed()` (`config.ts`).
     - Apps configure only through `theme`.
   - The ready themes are exported functions: `createDataTableTheme`, `createSoftDataTableTheme`, `createMantineDataTableTheme`, `createAntdDataTableTheme`
-    (`src/themes/*.ts`). No CSS theme files.
+    (`src/main/themes/*.ts`). No CSS theme files.
   - Without `theme`: the default theme, so the table always has its colors.
 - The public API of the React entry (`@local/data-table/react`): `createDataTableComponent`, `useDataTableController`,
   `useDataTableSelection`, `textFilter`, `selectFilter`, `dateRangeFilter`, `numberRangeFilter`, `booleanFilter`,
@@ -422,32 +423,41 @@ This repository's rules for it (see the root's `CLAUDE.md`):
 
 ## Project layout and commands
 
-- `exports` in `package.json` (rather than an alias per package and entry in the root): each entry has a `source` condition first, its file in `src/`, then its built file in `dist/`.
+- `src/` has three trees (`packages/ai/instructions/common/general.md`): `main/` (the library), `test/` (the tests, in
+  the folders of what they test; `test/data-table/` the component's, by topic, with its `fixture.tsx`: the test table,
+  its rows and source, the helpers), `demo/` (the demo).
+- `exports` in `package.json` (rather than an alias per package and entry in the root): each entry has a `source` condition first, its file in `src/main/`, then its built file in `dist/`.
   The root's demo resolves the package by name (`@local/…`) to its sources by that condition (its `vite.config.ts`
   and `tsconfig.json`); everywhere else, a customer's copy too, the condition is ignored and `dist/` counts.
-- `src/api/` and `src/api/react/`: the spec (types only), see "Working rules".
-  - The React code (`src/core/`, `src/react/`) imports `* as Spec` from `api/react/index.js`.
+- `src/main/api/` and `src/main/api/react/`: the spec (types only), see "Working rules".
+  - The React code (`src/main/core/`, `src/main/react/`) imports the types by name from `api/react/index.js`; a file
+    with the element's types too names the React ones `React…` (`TableFilter as ReactTableFilter`).
 - Four entries (`exports` in `package.json`, to `dist/`):
-  - `src/index.ts` (`@local/data-table`): the custom element (`setupDataTable`, the element's column filters)
-    and the types (`src/api/index.ts`).
-  - `src/react/index.ts` (`@local/data-table/react`): the React API and its types
-    (`src/api/react/index.ts`).
-  - `src/themes/index.ts` (`@local/data-table/themes`): the themes.
-  - `src/react-query/index.ts` (`@local/data-table/react-query`): `useQuerySource`, `useFindSource` and their types
-    (`src/api/find.ts`), on TanStack Query.
-- `src/element/`: the custom element, a wrapper of the React view:
+  - `src/main/index.ts` (`@local/data-table`): the custom element (`setupDataTable`, the element's column filters)
+    and the types (`src/main/api/index.ts`).
+  - `src/main/react/index.ts` (`@local/data-table/react`): the React API and its types
+    (`src/main/api/react/index.ts`).
+  - `src/main/themes/index.ts` (`@local/data-table/themes`): the themes.
+  - `src/main/react-query/index.ts` (`@local/data-table/react-query`): `useQuerySource`, `useFindSource` and their types
+    (`src/main/api/find.ts`), on TanStack Query.
+- `src/main/element/`: the custom element, a wrapper of the React view:
   - `setup-data-table.tsx`: the setup and the element class (attributes, properties, the React root in the light
     DOM, the i18n subscription).
   - `controller.tsx`: the controller factory, the one-element guard, and the controller's options as the props of the
     React view.
   - `content.tsx`: strings as text, everything else through the content adapter (the default one for `Node`).
   - `filters.ts`: the element's built-in filters. `styles.ts`: the stylesheet in the document or shadow root.
-  - `data-table-element.test.ts`: its tests (jsdom).
-- `src/react/create-data-table-component.tsx`: the factory. It resolves the configuration once and returns the
+  - Its tests: `src/test/element/` (jsdom).
+- `src/main/react/create-data-table-component.tsx`: the factory. It resolves the configuration once and returns the
   component, which provides it (private `ConfigContext`) and renders `DataTableView`.
-- `src/core/`: the state and the logic.
-  - `use-data-table.ts`: the headless hook with all state and behavior (source calls, paging, sorting, selection,
-    block selection, row details, actions, loading). The view only renders what it returns.
+- `src/main/core/`: the state and the logic.
+  - `use-data-table.ts`: the headless hook: the query (paging, sorting, the search, the filters), the load, the row
+    details and the column toggles, put together with the parts in `state/`. The view only renders what it returns
+    (`DataTableState`).
+  - `state/`: the parts of that state, a hook or a function each: `use-row-selection.ts` (click, Shift, Ctrl/Cmd,
+    the checkboxes, Escape), `use-row-edit.ts` (the edit form, saving), `use-row-moves.ts` (moving rows, `reorder`),
+    `use-context-menu.ts`, `use-column-widths.ts` (resizing, "Optimize"), `table-grid.ts` (the grid's columns and
+    tracks), `use-controller-target.ts` (the app's controller), `use-source-changes.ts` (a source's `onChange`).
   - `controller.ts`: the framework-free core of the controller (`createDataTableController`, connecting, the
     one-table guard, the selection listeners), with its unit test `controller.test.ts`. `controller-hooks.ts`: the two
     React hooks around it.
@@ -455,22 +465,32 @@ This repository's rules for it (see the root's `CLAUDE.md`):
     stylesheet), and `useThemed`. `stylesheet.ts`: the stylesheet of a theme, and adding it where a table is.
   - `actions.ts` (which actions are visible where), `layout.ts` (column groups), `grouping.ts` (row groups: the page
     as runs and lines, and the moves between groups; with `grouping.test.ts`), `texts.ts` (`useTexts`: texts via the
-    adapter, else the English ones of `src/texts/en.ts`), `filters.ts`, `hooks.ts`, `utils.ts`.
-  - `view/`: the whole rendering. `data-table-view.tsx` (grid, header rows, data rows, detail rows, empty state),
-    `toolbar.tsx` (the bar and the selection bar), `filter-panel.tsx` (the filter button, the filter view, the pills),
+    adapter, else the English ones of `src/main/texts/en.ts`), `filters.ts`, `hooks.ts`, `utils.ts`.
+  - `view/`: the whole rendering. `data-table-view.tsx` (the root, the toolbar, the stack of the table area and the
+    filter view or drawer, the footer, the empty state), `table-header.tsx` (the header rows), `table-lines.tsx` (the
+    group headers, the data rows, their detail rows and edit forms), `table-cards.tsx` (the rows as cards),
+    `table-parts.tsx` (what they share: the row handlers, the cell text, the group toggle, the fixed columns),
+    `use-edit-form-motion.ts` (the edit form's folding and focus), `use-filter-panels.ts` (the filter view's and the
+    drawer's opening and closing),
+    `toolbar.tsx` (the bar and the selection bar), `filter-panel.tsx` (the filter button, the pills), `filter-view.tsx` (the filter view),
+    `filter-drawer.tsx` (the drawer, `FilterSidebar`), `saved-filters.tsx` (the saved filters' menu and footer),
+    `filter-shared.ts` (their constants and types),
     `footer.tsx`, `actions.tsx`, `column-filters.tsx` (the built-in filters and the summaries for their pills).
-    - `widgets.tsx`: the leaves (checkbox, radio, buttons, menu, fields, selects, tooltip, loading bar, pill). They never
-      know about rows, queries, selection or loading.
+    - `widgets/`: the leaves, by kind (`basics.tsx`: tooltip, pill, checkbox, small buttons, loading bar;
+      `buttons.tsx`: the action buttons and menus, the pager's and the sort buttons; `toggle-menu.tsx`; `fields.tsx`:
+      search, page size, the filters' inputs and selects), re-exported by `index.ts`. They never know about rows,
+      queries, selection or loading.
     - `icons.tsx` (inline SVGs).
     - `layer.ts`: the context with the layer element inside the root, where the popups of Base UI are rendered.
-    - `data-table.css`: the one stylesheet (all rules, no values of its own: the theme's placeholders), and
+    - `styles/`: the one stylesheet, a file per part (all rules, no values of its own: the theme's placeholders), and
       `classes.ts`, its class names.
-- `src/themes/`: the theme objects: `default.ts` (the neutral look, with hard-coded values, light and dark), `soft.ts`
+- `src/main/themes/`: the theme objects: `default.ts` (the neutral look, with hard-coded values, light and dark), `soft.ts`
   (the look of the design spec, hard-coded too) and one per
   UI library (`mantine.ts`, `antd.ts`).
-- `src/data-table.test.tsx`: the test suite of the component, plus the theming tests (every theme has every value, they end up in the stylesheet of the theme,
-  the stylesheet reads only known ones) and the i18n tests (with small adapters).
-- `demo/` + `index.html`: the demo app (`npm run dev`): 245 users, 1 second loading time, en/de, all selection modes
+- `src/test/data-table/`: the tests of the component, a file per topic (`rows-and-paging`, `filters`, `selection`,
+  `actions`, `header`, `row-editing`, `styles` with the theming tests: every theme has every value, they end up in the
+  stylesheet of the theme, the stylesheet reads only known ones; `texts` with the i18n tests, …).
+- `src/demo/` + `index.html`: the demo app (`npm run dev`): 245 users, 1 second loading time, en/de, all selection modes
   (through the Actions selector). It starts striped.
   - Columns: first name, last name, date of birth (ISO, yyyy-mm-dd, with the date range filter; the dates come from
     the index, not from the random generator, so the other demo data stays the same), email, country, role, logins
@@ -514,11 +534,11 @@ This repository's rules for it (see the root's `CLAUDE.md`):
     (`toasts.tsx`) and inline SVG icons (`icons.tsx`, Tabler paths).
   - The Theme selector at the top switches between Default, Soft, Mantine and Ant Design. It starts with Default.
     - The demo creates one data table per theme at module level (`createDataTableComponent({ useI18n, theme })`,
-      all with the same adapter: `demo/i18n.ts` exports it as `i18n`, and `useI18n` returning it) and
+      all with the same adapter: `src/demo/i18n.ts` exports it as `i18n`, and `useI18n` returning it) and
       shows the one of the chosen theme.
     - The Mantine and antd themes read the variables of their library, which a real app gets from the library at
       runtime. The demo runs no library code, so it adds static snapshots of exactly the variables the two themes read
-      (`demo/variables/mantine.css`, `demo/variables/antd.css`), light and dark (`prefers-color-scheme`), rendered as a
+      (`src/demo/variables/mantine.css`, `src/demo/variables/antd.css`), light and dark (`prefers-color-scheme`), rendered as a
       `<style>` element for the chosen theme.
       - They are generated by `scripts/library-variables.mjs` (`npm run library-variables`) from the installed
         libraries: Mantine's `default-css-variables.css`, antd's `theme.getDesignToken()` (with and without the dark
@@ -528,8 +548,8 @@ This repository's rules for it (see the root's `CLAUDE.md`):
         `<html>`) and when the page chose dark (`data-scheme='dark'`), so they follow the color scheme switch.
   - The settings of the component are plain native `<select>` elements with a label (`demo-controls.tsx`).
     - They are not part of the component and do not follow the theme: they, the buttons below the table and the page
-      are styled by the design language in `demo/ui/` (`ui-toolbar`, `ui-field`, `ui-select`, `ui-button`,
-      `ui-note`). `demo.module.css` has only what is specific to this demo. The demo imports nothing from `src/core`.
+      are styled by the design language in `src/demo/ui/` (`ui-toolbar`, `ui-field`, `ui-select`, `ui-button`,
+      `ui-note`). `demo.module.css` has only what is specific to this demo. The demo imports nothing from `src/main/core`.
   - Below the table: a Reload and a Clear selection button and a line with the selected users, through a controller
     (`useDataTableController`, `useDataTableSelection`).
   - The Row actions selector (`rowActionLook`: Icon, the default, Label, Icon and label): how the action column shows
@@ -539,10 +559,10 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   - `app.tsx` keeps the settings.
   - Custom cell content of the demo has fixed colors of its own (the theme's values are not available to it): the
     role badge is a gray pill with a darker gray border, the detail text is small.
-  - The language switch of the page sets `<html lang>`. The demo's `I18nAdapter` (`demo/i18n.ts`, no i18n library, the same idea
+  - The language switch of the page sets `<html lang>`. The demo's `I18nAdapter` (`src/demo/i18n.ts`, no i18n library, the same idea
     as in the `file-upload` demo) reads the locale from it, looks up its German texts, and watches the attribute with
     a `MutationObserver`.
-- `demo/ui/`: `ui.css` and `ui.ts`, a small general-purpose design language (BEM classes and tokens with the prefix
+- `src/demo/ui/`: `ui.css` and `ui.ts`, a small general-purpose design language (BEM classes and tokens with the prefix
   `ui-`, tabs), copied between projects (identical copies in every project that uses it). Its purpose, usage and the
   rules for changing it are documented in the header of `ui.css`: read them before changing it.
 - Demo element (decided): the demo is a light DOM custom element without attributes, so a "meta demo" can combine the
@@ -565,7 +585,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   - The repository needs "Settings → Pages → Build and deployment → Source: GitHub Actions".
   - It assumes this folder is the root of the repository `js-works/data-table` (workflows must live in the
     repository root's `.github/`).
-- `vitest.setup.ts`: jsdom polyfills (`matchMedia`, `ResizeObserver`, `scrollIntoView`) and cleanup.
+- `src/test/setup.ts`: jsdom polyfills (`matchMedia`, `ResizeObserver`, `scrollIntoView`) and cleanup.
 - `scripts/library-variables.mjs`: writes the snapshots of the library variables for the demo (see the demo).
 - `scripts/loc.mjs`: the lines-of-code report (`npm run loc`), built on the `sloc` dev dependency.
   - Every file lands in exactly one area: public API, component, themes, demo, tests, build and setup.
@@ -589,13 +609,13 @@ This repository's rules for it (see the root's `CLAUDE.md`):
 
 ## Code rules
 
-- The public API is exactly what the three entries (`src/index.ts`, `src/react/index.ts`, `src/themes/index.ts`)
+- The public API is exactly what the three entries (`src/main/index.ts`, `src/main/react/index.ts`, `src/main/themes/index.ts`)
   export. Everything else is internal.
 
 ## CSS guidelines
 
 - No inline styles (`style={{ ... }}`) if at all possible.
-  - Styles live in the one stylesheet, `src/core/view/data-table.css` (the demo: `demo.module.css`).
+  - Styles live in the one stylesheet, `src/main/core/view/styles/` (the demo: `demo.module.css`).
   - Exception: values that are only known at runtime (the grid template from the column width ratios, the grid
     placement of a cell, a measured height).
     - Set the real CSS property inline (`style={{ gridColumn: '3 / span 2' }}`), never a custom property of our own
@@ -616,7 +636,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   - Native nesting cannot build names by appending to `&` (no `&__element` like in Sass). Write full BEM names.
 - Colors, spacing, radii, fonts and shadows come from the theme's placeholders (`var(--param-…)`, replaced by the
   values, see Configuration), never hard-coded values.
-  - The only hard-coded values are in the default and the soft theme (`src/themes/default.ts`, `soft.ts`). The
+  - The only hard-coded values are in the default and the soft theme (`src/main/themes/default.ts`, `soft.ts`). The
     stylesheet has none.
   - No new theme values for one widget (e.g. the calendars of the date range filter): a widget uses the existing
     ones. The theme stays a small set of general design values.
@@ -696,7 +716,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
     a translucent color (antd does).
   - `--param-color-surface-strong` is used for other soft gray areas (the item highlight of menus and selects,
     the hover of the ghost buttons, the track of the segmented control, the role badges of the demo).
-- Tooltips: Base UI's `Tooltip` (`WithTip` in `widgets.tsx`), shown on hover and on keyboard focus, hidden on leave,
+- Tooltips: Base UI's `Tooltip` (`WithTip` in `widgets/basics.tsx`), shown on hover and on keyboard focus, hidden on leave,
   blur, Escape and click. Never the native `title` attribute.
   - It opens after 300 ms, and at once when moving from one trigger to the next (one `Tooltip.Provider` at the root).
   - It is rendered into the layer of the root, above the trigger (4px gap; the sort hint 12px, so it sits above the
@@ -927,11 +947,11 @@ This repository's rules for it (see the root's `CLAUDE.md`):
 ## Design decisions
 
 - No virtual scrolling. Pagination only.
-- The specification (this file and `src/api/`) is the durable part. See Theming for how it looks in each library.
+- The specification (this file and `src/main/api/`) is the durable part. See Theming for how it looks in each library.
   - No `components` prop and no slots.
-  - The state and logic live in the headless hook `useDataTable` in `src/core/`, the rendering in
-    `src/core/view/`.
-  - The widgets in `widgets.tsx` are leaves: they take what they need in neutral terms and never know about rows,
+  - The state and logic live in the headless hook `useDataTable` in `src/main/core/`, the rendering in
+    `src/main/core/view/`.
+  - The widgets in `widgets/` are leaves: they take what they need in neutral terms and never know about rows,
     queries, selection or loading. Everything else belongs in the view.
 - Icons: our own inline SVGs (`view/icons.tsx`, the paths of the Tabler icons), drawn in the current text color and
   `aria-hidden`. The pager buttons: `chevron-left`, `chevron-right`. The filled Material arrows were tried and dropped: they did not match the line style of the other icons.
@@ -968,9 +988,9 @@ This repository's rules for it (see the root's `CLAUDE.md`):
     - While the edit form or the filter view is open, the reload waits until both are closed, then comes once: the
       draft and the user's place are not lost.
     - Weighed: a prop of its own (`subscribe` next to `source`: two things that belong together), leaving it to the app.
-    - Demo: the "Row reordering" tab (`taskSource` in `demo/tasks.ts`: "Mark as done" changes the tasks and reports it).
-      Tests: "a source that reports its changes" (`data-table.test.tsx`), and one of the element.
-- Helpers for a source that asks a server, in both entries, without React (`src/core/query-helpers.ts`, tests `query-helpers.test.ts`):
+    - Demo: the "Row reordering" tab (`taskSource` in `src/demo/tasks.ts`: "Mark as done" changes the tasks and reports it).
+      Tests: "a source that reports its changes" (`src/test/data-table/table-controller.test.tsx`), and one of the element.
+- Helpers for a source that asks a server, in both entries, without React (`src/main/core/query-helpers.ts`, tests `query-helpers.test.ts`):
   - `pagingOf(query)`: the page as a window of rows, `RowPaging` (`{ offset, limit }`).
   - `sortOf(query, keys)`: the sort, `RowSort<K>` (`{ key, direction }`), if its key is one of `keys` (what the source
     can sort by), else `undefined`.
@@ -987,21 +1007,21 @@ This repository's rules for it (see the root's `CLAUDE.md`):
     anything else, a boolean or a single select's value, equal; a row without that field passes; so the apps need no predicate that only repeats it) and contain the search
     (trimmed, ignoring the case) in one of the fields of `options.search`, sorted by the query's sort (the row's field
     of its key, or `options.sortValue`; numbers as numbers, texts in a natural order), the query's page of them and
-    their number (`LocalPageOptions<Row>`, `src/api/local-page.ts`). With matchers for the predicates, for the values of
+    their number (`LocalPageOptions<Row>`, `src/main/api/local-page.ts`). With matchers for the predicates, for the values of
     the built-in filters (`unknown`, as they come from `query.filters`): `oneOf(value, filter)` (a list; none or an
     empty one: all), `matchesText(value, filter)` (`{ text, match }`), `inDateRange(date, filter)` (not `within`: it says
-    little and collides with Testing Library's; `{ from, to }`, days, both inclusive; a date with a time counts by its date). `src/core/local-page.ts`, tests
+    little and collides with Testing Library's; `{ from, to }`, days, both inclusive; a date with a time counts by its date). `src/main/core/local-page.ts`, tests
     `local-page.test.ts`.
   - `localSource(rows, options)`: a source over a fixed array, each page by `localPage`. A new array is a new source, which the table does not
     load again by itself (the rule for every source): a `key` of the rows, or `reload()`.
-  - Demo: `demo/data.ts` (`pagingOf`; `localSource` for the empty table, `fetchNothing`, without a loading time), `demo/query-demo.tsx` (`criteriaOf`), `demo/tasks.ts` (`localPage`). The Board
+  - Demo: `src/demo/data.ts` (`pagingOf`; `localSource` for the empty table, `fetchNothing`, without a loading time), `src/demo/query-demo.tsx` (`criteriaOf`), `src/demo/tasks.ts` (`localPage`). The Board
     Manager's `useFindSource` uses `sortOf` and `pagingOf`, its `MemberTable` `criteriaOf`.
 - Naming: `header` is the heading of a column or column group. `label` is the text of a control (action, menu item).
 - A column's `header` is optional (a group's is not): without one, the app's text of `<labels>.<key>` (`labels`, a
   prop of the table, the element's controller option: an i18n key prefix, `labels="people.columns"`; asked of the
   adapter in the app's default namespace, `translate(null, …)`), else the key made readable (`firstName`: "First
   name", `humanize` in `core/headers.ts`). Again on a change of the language. Like the forms' `labels` of the
-  repository's kit. Tests: "takes a column's header from the app's texts" (`data-table.test.tsx`),
+  repository's kit. Tests: "takes a column's header from the app's texts" (`src/test/data-table/`),
   `core/headers.test.ts`.
 - `rowKey` is optional: `'id'` by default (the key of most rows).
 - Paging: `defaultPageSize` is the initial page size (React's naming of an initial value the component then owns,
@@ -1036,7 +1056,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
     `data-placement="tool"`), named and tipped `Texts.columns`
     ("Columns"), at the very end of the bar, after a divider. Hidden in the selection bar, like the other view
     controls. Usable while loading (it only changes the view).
-  - The menu (`ToggleMenu` in `widgets.tsx`, Base UI's `Menu` with `Menu.CheckboxItem`): first the layout (radio items,
+  - The menu (`ToggleMenu` in `widgets/toggle-menu.tsx`, Base UI's `Menu` with `Menu.CheckboxItem`): first the layout (radio items,
     see "Cards in a narrow table") and a separator, then its actions (plain items,
     "Optimize column widths" (our own `fitWidth`: a double arrow between two bars) and "Reset column widths" (`arrow-back-up`, disabled until a column was resized), each with an icon in the checkboxes' place; they close the menu), then a separator (only when
     there are checkboxes too), then one item per hideable column,
@@ -1067,7 +1087,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
     - At least 64px; a double click gives the column its own `width` back. The widths are not kept after a remount
       (like the hidden columns).
     - "Reset column widths" in the column menu gives all columns their own `width` back (`Texts.resetColumnWidths`).
-      "Optimize column widths" (`optimizeColumnWidths` in `use-data-table.ts`) sets every resizable column to the width
+      "Optimize column widths" (`optimizeColumnWidths`, `state/use-column-widths.ts`) sets every resizable column to the width
       its content needs now: the table is laid out once with `max-content` tracks (the rows of the page and the
       headers count), the header cells' widths are read, and the template is put back at once (no paint between). At
       least 64px, at most 480px (`MIN_COLUMN_WIDTH`, `MAX_OPTIMAL_COLUMN_WIDTH` in `utils.ts`): a column with long
@@ -1123,8 +1143,8 @@ This repository's rules for it (see the root's `CLAUDE.md`):
 
 - The component must be localizable (i18n).
   - No hard-coded user-visible strings.
-  - The texts: the English (en-US) ones as functions of their values and the locale, `src/texts/en.ts`, the master
-    (`frontend/i18n.md`); their translations as MessageFormat 2 messages in `locales/` (`src/texts/texts.test.ts` checks their
+  - The texts: the English (en-US) ones as functions of their values and the locale, `src/main/texts/en.ts`, the master
+    (`frontend/i18n.md`); their translations as MessageFormat 2 messages in `locales/` (`src/test/texts/texts.test.ts` checks their
     keys and variables against the master).
   - There is no `messages` prop and no i18n in `Props`: the texts come from the `I18nAdapter` of the configuration.
     - Numbers are formatted in the locale of the adapter (`Intl`), `en-US` without one.
@@ -1134,7 +1154,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   - The loading indicator is shown only after a short delay (about 200 ms, not immediately), to avoid flicker.
   - It is a thin bar in the accent color, no spinner: 1px high, across the whole width at the top of the rows area, right below the column headers. Its track
     is `--param-color-selected`, a segment of 30% in `--param-color-primary` slides from left to right (2.4s per
-    pass, again and again; it stands still with reduced motion). `LoadingBar` in `widgets.tsx`, `role="status"`,
+    pass, again and again; it stands still with reduced motion). `LoadingBar` in `widgets/basics.tsx`, `role="status"`,
     named by `Texts.loading`. It covers nothing, and works with any height of the table.
   - All user interaction is prevented while loading, from the very start (also during the delay). The exceptions are
     the search box (see Search) and the filter button with the filter view (see Filtering).
@@ -1265,7 +1285,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
       `.pageSizeButton`, tabular figures); its text is its name. "10 per page" (German "10 pro Seite"); the item range on
       the left has only its numbers.
     - Its menu: in the look of the other menus (the context menu, the layout choice of
-      the column menu): the sizes one below the other, a check at the current one (`PageSizeField` in `widgets.tsx`,
+      the column menu): the sizes one below the other, a check at the current one (`PageSizeField` in `widgets/fields.tsx`,
       Base UI's `Menu`, a `RadioGroup` of `RadioItem`s in `.menuWithIcons`, `.menuItem`, `.pageSizeItem` for the
       tabular figures; the group named `Texts.pageSize`, "Page Size", the menu by its button). Above the button, aligned
       to its end (the footer is at the bottom; the button is at its end); another size closes it.
@@ -1327,7 +1347,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
       filters"). Redundant with "Clear all" of the pills on purpose: the × is where the filters are opened, "Clear all"
       where they are read.
       - While the view is shown, the × also closes it (its draft is dropped) and gives the focus to the filter button.
-  - The filter view (`FilterView` in `view/filter-panel.tsx`): it takes the place of the column headers, the rows and
+  - The filter view (`FilterView` in `view/filter-view.tsx`): it takes the place of the column headers, the rows and
     the footer while it is shown; the toolbar stays above it, with the pill row too: disabled (`inert`) and faded like
     the bar's other parts, so the toolbar keeps its height. It has at most as much room as the table, and works the
     same on a page, in a drawer and in a narrow column. (Weighed and dropped: a popup below the filter button, a
@@ -1365,7 +1385,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
       cannot animate to an unknown height in every browser), so its lower edge, shadow and buttons move down with it;
       meanwhile `data-animating` lifts its min height, keeps its body from scrolling and from shrinking (else the
       buttons show first, then the fields) and cuts off what does not fit yet. Closing during the opening starts from
-      the height reached. The times are `FILTER_VIEW_OPEN_TIME` and `FILTER_VIEW_CLOSE_TIME` (`filter-panel.tsx`), the
+      the height reached. The times are `FILTER_VIEW_OPEN_TIME` and `FILTER_VIEW_CLOSE_TIME` (`filter-shared.ts`), the
       table's fade in the stylesheet (`.stack`): the view rolls up and the table fades back. Everything else is back at
       once (the toolbar, the pills, the focus on the filter button); the closed view stays only for its animation
       (`inert`, `aria-hidden`, then removed), and one opened meanwhile is a new one. No animation with reduced motion
@@ -1496,7 +1516,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
     - `textFilter({ placeholder?, matchModes? })`: a plain text input (`FilterTextField`) by default, the value
       always `{ text, match: 'contains' }` (the select is noise in most columns). With `matchModes: true`, the input
       with the select described here (the React demo's first and last name keep it).
-      The text input with a select inside it, at its start (`PrefixedTextField` in `widgets.tsx`; the select is our
+      The text input with a select inside it, at its start (`PrefixedTextField` in `widgets/fields.tsx`; the select is our
       `SelectField` with its chevron, named `Texts.textMatch` "Match"). The wrapper (`.prefixedField`) is the field,
       with the border and the focus outline of the input; the select is a chip in it, 2px from its top, start and
       bottom edge, that looks like the knob of the segmented control (flat, `--param-color-surface`, a thin
@@ -1556,7 +1576,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
       - In the filter view, Enter and Escape in its input belong to the open list (choose, close): they apply or
         cancel the view only while the list is closed (`aria-expanded`).
     - Ranges are always inclusive on both ends. All filters are combined with AND (the source does that).
-  - The segmented control (`Segmented` in `widgets.tsx`): a `radiogroup` of buttons (`role="radio"`), outlined
+  - The segmented control (`Segmented` in `widgets/basics.tsx`): a `radiogroup` of buttons (`role="radio"`), outlined
     (`--param-color-border`) on a transparent background; the chosen one is a flat knob on the surface color
     (`--param-color-surface`) with a thin border (`--param-color-border`), no shadow (the light accent, a small shadow
     and a gray fill were tried). Used by the boolean filter.
@@ -1708,15 +1728,15 @@ This repository's rules for it (see the root's `CLAUDE.md`):
     `groupAction(…)` fill in `type`; `fields` is the rest of the action (`ActionFields<RowAction<Row>>`, the type
     without `type`, `key` and `onClick`). The handler may return a value (a promise), which is ignored: no `void` in
     the app. The key comes first, never derived from the label (it changes with the language). Menus stay plain
-    objects. In both entries: one implementation (`src/core/action-builders.ts`), typed per entry (`src/react/action-builders.ts`,
-    `src/element/action-builders.ts`, with `C = Node`; `C` is not inferred from the fields, `NoInfer`: a label
-    `() => string` made it `string`). The demos' actions use them (`demo/shared.ts`, `demo/element-demo.ts`). The
+    objects. In both entries: one implementation (`src/main/core/action-builders.ts`), typed per entry (`src/main/react/action-builders.ts`,
+    `src/main/element/action-builders.ts`, with `C = Node`; `C` is not inferred from the fields, `NoInfer`: a label
+    `() => string` made it `string`). The demos' actions use them (`src/demo/shared.ts`, `src/demo/element-demo.ts`). The
     root's apps build their standard actions (New, Open, Edit, Delete) on them, in their own look and texts.
   - `defineColumns<Row>([…])` and `defineActions<Row>([…])` (they save only the type import and `readonly …[]`): typed by the rows, they return the
     array as it is, so a table's columns and actions need no type annotation. `Row` is given (it cannot be inferred
-    from the columns: `render` and `visible` need it). In both entries (`src/react/definitions.ts`,
-    `src/element/definitions.ts`, there with `C = Node`). The arrays include column groups and action menus. Used in
-    `demo/grouping-demo.tsx` and `demo/element-demo.ts`, and by every table of the root's apps.
+    from the columns: `render` and `visible` need it). In both entries (`src/main/react/definitions.ts`,
+    `src/main/element/definitions.ts`, there with `C = Node`). The arrays include column groups and action menus. Used in
+    `src/demo/grouping-demo.tsx` and `src/demo/element-demo.ts`, and by every table of the root's apps.
   - The list types: `TableColumns<Row>` (`readonly (TableColumn<Row>
     | ColumnGroup<Row>)[]`) and `TableActions<Row>` (`readonly (TableAction<Row> | ActionMenu<Row>)[]`), like
     `TableFilters`: a whole list, with its groups and menus, as the props take it (the props use them too). In both
@@ -2040,7 +2060,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
     label. `row` is the edited row (the template of a new one).
     - Built-in editors (factories, like the filters): `textColumnEditor({ placeholder? })` (a text input, not trimmed:
       that is up to `saveRow`), `selectColumnEditor({ options })` (a single select that always has a value,
-      `SelectInput` in `widgets.tsx`), `dateColumnEditor({ placeholder? })` (see below). Small, like the controls of
+      `SelectInput` in `widgets/fields.tsx`), `dateColumnEditor({ placeholder? })` (see below). Small, like the controls of
       the filter view.
     - `dateColumnEditor()` (`DateInput` in `view/date-range-filter.tsx`, not a text input or a native `<input
       type="date">`): a trigger in the look of the date range filter (the date in the medium format of
@@ -2049,7 +2069,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
       (else of today), the date selected, the month title up to the years and decades (quick for a date of birth). A
       click on a day, or Enter, sets it and closes the popover (a click on the date itself only closes it). The value is `yyyy-mm-dd`, `''` when cleared;
       any other text is shown as it is.
-    - The element: the same built-ins (opaque markers, `src/element/editors.tsx`), or a function `(props) => string | C`
+    - The element: the same built-ins (opaque markers, `src/main/element/editors.tsx`), or a function `(props) => string | C`
       that is called once when the form opens (its content, e.g. a DOM input, keeps its own state and reports with
       `change`; a new call per render would replace the input and take its focus). `saveRow`, `createRow` and
       `editFields` (its `label` a `TextContent<C>`) are options of the element's controller.
@@ -2198,7 +2218,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   follows from that, so there is no list of interactive elements to keep up to date. The data row and the detail row
   share one `rowHandlers(key)` in the view, so they cannot drift apart.
 - Texts: `useTexts` reads the `I18nAdapter` of the instance from the private `ConfigContext`. Without an adapter, or
-  without a translation (`null`), the English texts (`src/texts/en.ts`) are used. Numbers in texts are formatted with `Intl.NumberFormat`.
+  without a translation (`null`), the English texts (`src/main/texts/en.ts`) are used. Numbers in texts are formatted with `Intl.NumberFormat`.
 - Popups (the list of a select, a menu, a tooltip) are Base UI's: it positions them (flipped when there is no room,
   kept inside the viewport, following scrolling). They are all rendered into the layer of the root (`LayerContext`).
 - Tests choose an option of a Base UI select with the pointer sequence of a real mouse (`chooseIn` in the test file):
@@ -2221,7 +2241,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   the filters are a draft, so the drawer's main advantage, the results beside it, does not count; two columns show
   more at once; the nose ties it to the filter button; in narrow places it becomes one column. The drawer stays
   switchable for now. Both are in the code: the filter view (`FilterView`, the sheet below the toolbar, see Filtering)
-  and the drawer, a prototype (`FilterSidebar` in `filter-panel.tsx`: at the right edge over the rows, its buttons at
+  and the drawer, a prototype (`FilterSidebar` in `filter-drawer.tsx`: at the right edge over the rows, its buttons at
   the top: `⟲ | [✓ Apply] [×]`, Cancel an icon-only × at the very end, tipped "Cancel" (where a drawer's close button
   is), the title with the count and Clear as Tabler's `eraser`; animated: uncovered from the right edge to the left and
   faded in, 250ms `ease-out` like the filter view, closing the same back with the same easing (`ease-in` makes it
@@ -2246,7 +2266,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
       the count comes); while the name field of "Save as…" is open, the row is that field.
     - The saved filters, only while there are some: a ghost button with the name of the saved filter the draft
       equals (`sameValue`), else "Saved filters" (`Texts.savedFilters`; with a name, that is its description), cut off
-      when long, and a chevron; its menu (opens upwards) (`SavedFilterMenu` in `filter-panel.tsx`,
+      when long, and a chevron; its menu (opens upwards) (`SavedFilterMenu` in `saved-filters.tsx`,
       `.saved-filter-menu`): per saved filter two items on one line, the name (a check at the current one; a click
       loads it into the draft, Apply applies it as always) and an × (`Texts.deleteSavedFilter`, "Delete {name}"; calls
       `remove`, the menu stays open; a rejection is only logged).
@@ -2275,12 +2295,12 @@ This repository's rules for it (see the root's `CLAUDE.md`):
     - `useSavedFilters(store, table)` (in `./react`, not `./react-query`: the cache adds little here): the
       `savedFilters` of a table from a store of the app (`SavedFilterStore`: `list`, `save`, `remove`, `setShared` by
       the table's name; its items `StoredFilter`, filters as plain JSON), with sharing; the list is loaded on mount and
-      again after each change; a filter with an `owner` (another user's) is not removable. `src/core/
+      again after each change; a filter with an `owner` (another user's) is not removable. `src/main/core/
       use-saved-filters.ts`, tests `use-saved-filters.test.ts`. The root's apps wrap it in a hook of their own with
       their store from a context (`useSavedFilters('boards')`).
     - Demo: the React tab, in memory (`filterStore` with `useSavedFilters`), with sharing (a name saved again replaces
       that one); the Board Manager's meetings tables in `localStorage`, with sharing and a made-up colleague's shared
-      filter. Tests: `data-table.test.tsx` ("saved filters (the filter drawer)"), the element's property.
+      filter. Tests: `src/test/data-table/filters.test.tsx` ("saved filters (the filter drawer)"), the element's property.
 
 - Cards in a narrow table (the first step is done, see "Cards in a narrow table"). TBD:
   - Sorting: there are no column headers; e.g. a sort menu in the toolbar (the sortable columns, ascending or
@@ -2362,7 +2382,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   - If done: one kind of widget per step (tooltips, menus, selects, the context menu, the autocomplete), each with its
     tests; until the last step both libraries are bundled.
 
-- `src/api/`: add the final comments to all types, and group the `Props` properties with blank
+- `src/main/api/`: add the final comments to all types, and group the `Props` properties with blank
   lines again.
 
 - Long-press tooltip on touch devices for icon-only actions (Base UI disables tooltips on touch). Try the icon-only

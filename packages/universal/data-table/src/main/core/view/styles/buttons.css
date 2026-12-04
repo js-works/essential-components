@@ -1,0 +1,487 @@
+/* The buttons of the pager and of the action column sit close together and never wrap. */
+.data-table__pager,
+/* Right-aligned: with `visible`, rows have different numbers of actions; the ones every
+   row has line up at the end (the app puts the ones that vary first). As wide as its cell (a flex item of the cell
+   would only be as wide as its actions); the group headers' actions too. */
+.data-table__row-actions {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: nowrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: calc(var(--param-spacing-xs) / 2);
+}
+
+.data-table__pill {
+  display: inline-flex;
+  align-items: center;
+  padding-inline: var(--param-spacing-xs);
+  /* Outlined, like the filter pills. */
+  border: 1px solid var(--param-color-border);
+  border-radius: calc(var(--param-control-height) / 2);
+  background-color: transparent;
+  /* The normal text size (the small one was too small); the line height keeps the pill about
+     as high as the filter pills (0.75 of the control height). */
+  font-size: var(--param-font-size);
+  font-weight: 400;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+
+/* The × at the end of the selection pill (a picture only: the whole pill is the button), dimmed until hovered. */
+.data-table__pill-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  margin-inline-start: calc(var(--param-spacing-xs) / 2);
+  color: var(--param-color-text-dimmed);
+
+  & > svg {
+    display: block;
+  }
+}
+
+.data-table__dimmed {
+  color: var(--param-color-text-dimmed);
+}
+
+/* Buttons. Without a placement (e.g. the Clear of the date picker) and the actions of the toolbar: the standard
+   buttons, secondary outlined, primary and danger filled. The view controls of the toolbar (filter, reload; `tool`):
+   ghost buttons, no border and no background at rest, a gray background on hover and while their popup is open. Row:
+   link-like, in three colors, because a border or a background of their own looks odd on a hovered or selected row. */
+.data-table__button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--param-spacing-xs) / 2);
+  box-sizing: border-box;
+  height: var(--param-control-height);
+  padding: 0 var(--param-spacing-sm);
+  border: 1px solid var(--param-color-border);
+  border-radius: var(--param-button-radius);
+  background-color: var(--param-color-surface);
+  color: var(--param-color-text);
+  font: inherit;
+  /* The normal weight, for every placement: the actions and the view controls alike. */
+  font-weight: normal;
+  white-space: nowrap;
+  cursor: pointer;
+
+  &[data-icon-only] {
+    width: var(--param-control-height);
+    padding: 0;
+  }
+
+  /* An icon-only menu with its chevron (e.g. in the toolbar): as wide as its content. */
+  &[data-icon-only][data-chevron] {
+    width: auto;
+    padding-inline: calc(0.75 * var(--param-spacing-xs));
+    gap: calc(var(--param-spacing-xs) / 4);
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      background-color: var(--param-color-hover);
+    }
+  }
+
+  /* The actions of the toolbar: the standard buttons, `buttonHeight` tall. Primary and danger are filled. */
+  &[data-placement='toolbar'] {
+    height: var(--param-button-height);
+  }
+
+  &[data-placement='toolbar'][data-variant='primary'] {
+    border-color: var(--param-color-primary);
+    background-color: var(--param-color-primary);
+    color: var(--param-color-on-primary);
+  }
+
+  &[data-placement='toolbar'][data-variant='danger'] {
+    border-color: var(--param-color-danger);
+    background-color: var(--param-color-danger);
+    color: var(--param-color-on-primary);
+  }
+
+  &[data-placement='toolbar'][data-popup-open] {
+    background-color: var(--param-color-hover);
+  }
+
+  /* Tertiary: a ghost button, like the view controls: no border and no background at
+     rest, the gray of the view controls on hover and while its menu is open. */
+  &[data-placement='toolbar'][data-variant='tertiary'] {
+    border-color: transparent;
+    background-color: transparent;
+  }
+
+  &[data-placement='toolbar'][data-variant='tertiary'][data-popup-open] {
+    background-color: var(--param-color-surface-strong);
+  }
+
+  @media (hover: hover) {
+    &[data-placement='toolbar'][data-variant='primary']:hover {
+      border-color: var(--param-color-primary-hover);
+      background-color: var(--param-color-primary-hover);
+    }
+
+    /* There is no hover color for danger: the filled button keeps its red on hover. */
+    &[data-placement='toolbar'][data-variant='danger']:hover {
+      background-color: var(--param-color-danger);
+    }
+
+    &[data-placement='toolbar'][data-variant='tertiary']:hover {
+      background-color: var(--param-color-surface-strong);
+    }
+  }
+
+  /* The view controls of the toolbar (filter, reload): ghost buttons. */
+  &[data-placement='tool'] {
+    gap: calc(0.375 * var(--param-spacing-xs));
+    height: calc(0.875 * var(--param-control-height));
+    padding: 0 calc(0.75 * var(--param-spacing-xs));
+    border-color: transparent;
+    background-color: transparent;
+  }
+
+  /* Icon-only: at least square. The filter button grows with its badge. */
+  &[data-placement='tool'][data-icon-only] {
+    width: auto;
+    min-width: calc(0.875 * var(--param-control-height));
+    padding: 0 calc(0.375 * var(--param-spacing-xs));
+  }
+
+  &[data-placement='tool'][data-active] > .data-table__button-icon {
+    color: var(--param-color-primary);
+  }
+
+  /* While its menu is open, or while it is pressed (the filter button while the filter view is shown). */
+  &[data-placement='tool'][data-popup-open],
+  &[data-placement='tool'][aria-pressed='true'] {
+    background-color: var(--param-color-surface-strong);
+  }
+
+  @media (hover: hover) {
+    &[data-placement='tool']:hover {
+      background-color: var(--param-color-surface-strong);
+    }
+  }
+
+  /* The Reload button while loading: its icon turns. */
+  &[data-busy] svg {
+    animation: data-table-spin 800ms linear infinite;
+  }
+
+  &[data-placement='row'] {
+    height: calc(0.75 * var(--param-control-height));
+    padding: 0 calc(var(--param-spacing-xs) / 2);
+    border-color: transparent;
+    background-color: transparent;
+    color: var(--param-color-primary);
+    font-size: var(--param-font-size-sm);
+  }
+
+  &[data-placement='row'][data-variant='secondary'] {
+    color: var(--param-color-text);
+  }
+
+  /* Tertiary looks like secondary in the action column: the row buttons are link-style anyway. */
+  &[data-placement='row'][data-variant='tertiary'] {
+    color: var(--param-color-text);
+  }
+
+  &[data-placement='row'][data-variant='danger'] {
+    color: var(--param-color-danger);
+  }
+
+  &[data-placement='row'][data-icon-only] {
+    width: calc(0.75 * var(--param-control-height));
+    padding: 0;
+  }
+
+  /* On a hovered row the row already has the row hover color, so a hovered row button goes one shade further. */
+  @media (hover: hover) {
+    &[data-placement='row']:hover {
+      border-color: transparent;
+      background-color: var(--param-color-surface-strong);
+    }
+
+    /* On the accent hover of its row: a darker shade of the accent tint instead of the gray (like the drag handle). */
+    :where([data-selection-appearance='accent']) &[data-placement='row']:hover {
+      background-color: var(--param-color-selected-border);
+    }
+  }
+
+  /* Pressed: the hover or fill color with a little of the text color (darker in light mode, lighter in dark mode). */
+  &:active {
+    background-color: color-mix(in srgb, var(--param-color-hover), var(--param-color-text) 10%);
+  }
+
+  &[data-placement='toolbar'][data-variant='primary']:active {
+    border-color: color-mix(in srgb, var(--param-color-primary-hover), var(--param-color-text) 15%);
+    background-color: color-mix(in srgb, var(--param-color-primary-hover), var(--param-color-text) 15%);
+  }
+
+  &[data-placement='toolbar'][data-variant='tertiary']:active {
+    background-color: color-mix(in srgb, var(--param-color-surface-strong), var(--param-color-text) 10%);
+  }
+
+  &[data-placement='toolbar'][data-variant='danger']:active {
+    border-color: color-mix(in srgb, var(--param-color-danger), var(--param-color-text) 15%);
+    background-color: color-mix(in srgb, var(--param-color-danger), var(--param-color-text) 15%);
+  }
+
+  &[data-placement='tool']:active {
+    background-color: color-mix(in srgb, var(--param-color-surface-strong), var(--param-color-text) 10%);
+  }
+
+  &[data-placement='row']:active {
+    border-color: transparent;
+    background-color: color-mix(in srgb, var(--param-color-surface-strong), var(--param-color-text) 10%);
+  }
+
+  :where([data-selection-appearance='accent']) &[data-placement='row']:active {
+    background-color: color-mix(in srgb, var(--param-color-selected-border), var(--param-color-text) 10%);
+  }
+}
+
+.data-table__button-icon {
+  display: inline-flex;
+  align-items: center;
+}
+
+.data-table__button-label {
+  min-width: 0;
+}
+
+/* Icon-only buttons without a look of their own: the details toggle and the pager buttons. */
+.data-table__icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: calc(0.75 * var(--param-control-height));
+  height: calc(0.75 * var(--param-control-height));
+  padding: 0;
+  border: none;
+  border-radius: var(--param-button-radius);
+  background-color: transparent;
+  color: var(--param-color-text);
+  cursor: pointer;
+
+  @media (hover: hover) {
+    &:hover:not(:disabled) {
+      background-color: var(--param-color-surface-strong);
+    }
+  }
+
+  &:active:not(:disabled) {
+    background-color: color-mix(in srgb, var(--param-color-surface-strong), var(--param-color-text) 10%);
+  }
+}
+
+/* The details toggle. On the accent hover of its row: a darker shade of the accent tint instead of the gray (like the
+   drag handle; the same weight as the gray hover and press of `.data-table__icon-button`, and later, so these win). */
+.data-table__detail-toggle {
+
+  @media (hover: hover) {
+    :where([data-selection-appearance='accent']) &:hover:not(:disabled) {
+      background-color: var(--param-color-selected-border);
+    }
+  }
+
+  :where([data-selection-appearance='accent']) &:active:not(:disabled) {
+    background-color: color-mix(in srgb, var(--param-color-selected-border), var(--param-color-text) 10%);
+  }
+}
+
+/* Fully round, like the page numbers: the pager is one row of circles. Small (a denser pager):
+   0.65 × the control height in every density, like the page numbers. */
+.data-table__pager-button {
+  width: calc(0.65 * var(--param-control-height));
+  height: calc(0.65 * var(--param-control-height));
+  border-radius: 999px;
+}
+
+/* A disabled pager button has no background of its own (no gray box): it is only faded, and the cursor says that it
+   cannot be used. */
+.data-table__pager-button:disabled {
+  background-color: transparent;
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* The page numbers between previous and next: ghost buttons like the pager
+   buttons, at least square, as wide as a longer number needs; the figures all equally wide, so the pager keeps its width
+   while paging. */
+.data-table__pager-numbers {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--param-spacing-xs) / 4 + 1px);
+}
+
+/* The pager's buttons close together (a quarter of xs and 1px: the quarter alone was a bit
+   tight; the action column keeps its half). */
+.data-table__pager {
+  gap: calc(var(--param-spacing-xs) / 4 + 1px);
+}
+
+/* As small as the pager buttons. A number with more digits than fit (three and more) widens every slot alike: the view
+   sets the width that the largest page number needs inline (`min-width`), so the pager keeps its width while paging. */
+.data-table__page-button {
+  width: auto;
+  min-width: calc(0.65 * var(--param-control-height));
+  height: calc(0.65 * var(--param-control-height));
+  padding-inline: calc(var(--param-spacing-xs) / 4);
+  /* Fully round: a circle for a short number, a pill for a longer one. */
+  position: relative;
+  border-radius: 999px;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+
+  /* Its page is being loaded: a thin ring in the primary color turns
+     around it, open at the top (it stands still with reduced motion). */
+  &[data-pending]::after {
+    /* A circle (also around a wider slot), centered: as high as the button and 2px more on each side. */
+    position: absolute;
+    top: -2px;
+    bottom: -2px;
+    left: 50%;
+    aspect-ratio: 1;
+    translate: -50% 0;
+    border: 1.5px solid var(--param-color-primary);
+    border-top-color: transparent;
+    border-radius: 999px;
+    animation: data-table-spin 800ms linear infinite;
+    content: '';
+    pointer-events: none;
+  }
+
+  /* The current page: filled like a primary button, the
+     number bold. It does nothing when clicked, so it has no pointer and keeps its look on hover. */
+  &[aria-current='page'] {
+    background-color: var(--param-color-primary);
+    color: var(--param-color-on-primary);
+    font-weight: var(--param-font-weight-bold);
+    cursor: default;
+  }
+
+  @media (hover: hover) {
+    &[aria-current='page']:hover:not(:disabled) {
+      background-color: var(--param-color-primary);
+    }
+  }
+
+  &[aria-current='page']:active:not(:disabled) {
+    background-color: var(--param-color-primary);
+  }
+}
+
+/* The pages left out: a dimmed `…`, not clickable. */
+/* As wide as a page number: one gap or two, the pager keeps its width while paging. */
+.data-table__pager-gap {
+  flex: none;
+  width: calc(0.65 * var(--param-control-height));
+  color: var(--param-color-text-dimmed);
+  text-align: center;
+}
+
+/* "18 of 27": in place of the page numbers in a narrow footer (below). */
+.data-table__pager-compact {
+  display: none;
+  padding-inline: var(--param-spacing-xs);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* A narrow footer (a drawer, a phone): the pager is previous, "18 of 27", next, so it never wraps. */
+@container data-table-footer (width < 28rem) {
+  .data-table__pager-numbers {
+    display: none;
+  }
+
+  .data-table__pager-compact {
+    display: inline;
+  }
+}
+
+.data-table__button,
+.data-table__icon-button,
+.data-table__sort-button,
+.data-table__clear-button,
+.data-table__chevron {
+  display: inline-flex;
+  transition: transform 150ms ease, background-color 100ms ease;
+
+  &[data-expanded] {
+    transform: rotate(90deg);
+  }
+}
+
+/* The focus ring of the buttons (see the CSS guidelines; without one the browser draws its own, black and
+   on the edge): the theme's `colorFocus`, `focusRingWidth` and `focusRingOffset`. Rings of their own,
+   later, win (the same weight): e.g. drawn inside where a box would cut them off. */
+:is(.data-table__button, .data-table__icon-button, .data-table__sort-button, .data-table__clear-button):focus-visible {
+  outline: var(--param-focus-ring-width) solid var(--param-color-focus);
+  outline-offset: var(--param-focus-ring-offset);
+}
+
+/* Checkboxes and radios: real inputs, drawn by us (`appearance: none`), so a checked one shows only its border and its
+   tick (or dot), without a fill. The check color is the text color of the input (`color`): primary by default. The
+   tick is a mask, painted in that color. */
+.data-table__check {
+  display: inline-grid;
+  flex: none;
+  place-content: center;
+  box-sizing: border-box;
+  width: 1rem;
+  height: 1rem;
+  margin: 0;
+  border: 1px solid var(--param-color-border);
+  border-radius: calc(var(--param-radius) * 0.6);
+  background-color: var(--param-color-surface);
+  color: var(--param-color-primary);
+  appearance: none;
+  cursor: pointer;
+
+  &::before {
+    content: '';
+    width: 0.75rem;
+    height: 0.75rem;
+    background-color: currentColor;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5l10 -10'/%3E%3C/svg%3E") center / contain no-repeat;
+    visibility: hidden;
+  }
+
+  &:checked,
+  &:indeterminate {
+    border-color: currentColor;
+  }
+
+  &:checked::before,
+  &:indeterminate::before {
+    visibility: visible;
+  }
+
+  /* The select-all checkbox while only some rows are selected: a short dash instead of the tick. */
+  &:indeterminate::before {
+    width: 0.5rem;
+    height: 2px;
+    border-radius: 1px;
+    mask: none;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+
+  &:focus-visible {
+    outline: var(--param-focus-ring-width) solid var(--param-color-focus);
+    outline-offset: var(--param-focus-ring-offset);
+  }
+}
+
+/* selectionAppearance="neutral": the selection checkboxes of the rows (and the select-all checkbox) are
+   gray too, like the selected rows. Other checkboxes (for example in a custom filter) keep the primary color. */
+:where([data-selection-appearance='neutral']) :is(.data-table__data-row > .data-table__cell > .data-table__check, .data-table__group-row > .data-table__cell > .data-table__check, .data-table__header-tall > .data-table__check, .data-table__card-select > .data-table__check, .data-table__card-group > .data-table__check) {
+  color: var(--param-color-text-dimmed);
+}

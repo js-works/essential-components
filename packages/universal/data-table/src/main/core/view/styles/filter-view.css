@@ -1,0 +1,373 @@
+/* The filter view: a sheet over the top of the faded grid and footer (the toolbar stays above it), only as high as its
+   filters and buttons and as wide as its filters (it ends where the filter button ends: the nose always points to
+   the button; a little below the toolbar, with a line above and below; it unrolls from its top edge and
+   fades in when it opens, and rolls up when it closes. With a limited height of the table, only its filters scroll,
+   the buttons stay. It is opaque, so nothing of the table below shines through, and above the table area (which
+   comes later and, faded, paints on its own). */
+.data-table__filter-view {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-self: start;
+  /* As wide as its filters, at the end (the inline width and the offset of the end are set by `FilterView`). */
+  justify-self: end;
+  max-height: calc(100% - var(--param-spacing-xs) / 2);
+  min-height: calc(6 * var(--param-spacing-md));
+  box-sizing: border-box;
+  /* Only a tiny gap below the toolbar: a larger one showed the top of the table's scrollbar (its arrow button, faded)
+     like a second nose. */
+  margin-top: calc(var(--param-spacing-xs) / 2);
+  /* A line all around, 1px, rounded, gray, the color of the lines (not the accent). The nose has them too. The
+     background is the surface color, white in the default theme. */
+  border: 1px solid var(--param-color-border);
+  background-color: var(--param-color-surface);
+  /* The theme's small shadow (the menus' medium one is too strong for a panel in the page). */
+  box-shadow: var(--param-shadow-sm);
+  /* Round at all four corners. */
+  border-radius: calc(2 * var(--param-radius));
+
+  /* While its height is animated (`FilterView` in `filter-panel.tsx`: unrolled from its top edge down, rolled up after
+     closing): no min height, its body does not scroll, and what does not fit yet is cut off at its lower edge. The clip
+     leaves room above for the nose. */
+  &[data-animating] {
+    min-height: 0;
+    clip-path: inset(-1rem -2rem -4px -2rem);
+
+    /* The body keeps its size (no shrinking), so the growing height uncovers the filters first and the buttons last. */
+    & > .data-table__filter-view-body {
+      flex-shrink: 0;
+      overflow-y: hidden;
+    }
+  }
+}
+
+/* The nose on the top edge of the filter view, under the middle of the filter button (its distance from the end is set
+   inline, measured): a small square turned by 45°, with the frame on its two upper sides; its middle lies on the frame of
+   the view, so its lower half covers that frame. */
+.data-table__filter-view-nose {
+  position: absolute;
+  top: -6px;
+  width: 10px;
+  height: 10px;
+  box-sizing: border-box;
+  margin-inline-end: -5px;
+  border-top: 1px solid var(--param-color-border);
+  border-left: 1px solid var(--param-color-border);
+  background-color: var(--param-color-surface);
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+
+/* Only as high as its filters, so the buttons follow right after them (the rest of the view stays empty below). It
+   shrinks and scrolls when the table has less height than the filters need. */
+.data-table__filter-view-body {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: none;
+  /* A bit more room above (1.5 times the side padding, 24px) and below the buttons. */
+  padding: calc(1.5 * var(--param-spacing-md)) var(--param-spacing-md) var(--param-spacing-sm);
+}
+
+/* The filters in one or two columns, centered in the view. A column has room for
+   a filter (a label of about 4rem, and the control, at most 20rem; a longer label narrows the control a little): the
+   free room before a short label adds to the gap between the columns, so it is kept small. Two when there is room for
+   both, else one. Like
+   newspaper columns: down the first, then on in the second, so each filter is only as high as it is (a grid of rows
+   made every filter as high as the tallest one of its row, which left gaps next to the text filter). */
+.data-table__filter-view-columns {
+  column-gap: var(--param-spacing-sm);
+  margin-inline: auto;
+}
+
+/* Below the filters: Reset Clear | Cancel [Apply], at the right end of a row as wide as the filters (set inline) and
+   centered like them, so Apply ends where the last column ends. No line above it. */
+.data-table__filter-panel-footer {
+  display: flex;
+  flex: none;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: flex-end;
+  gap: calc(var(--param-spacing-xs) / 2);
+  margin-inline: auto;
+  padding: var(--param-spacing-sm) var(--param-spacing-md) calc(1.25 * var(--param-spacing-md));
+
+  /* A little more room before Apply than between the ghost buttons. */
+  & > .data-table__apply-button {
+    margin-inline-start: calc(var(--param-spacing-xs) / 2);
+  }
+
+  /* Apply with its icon (a check) before the text, like the drawer's. */
+  & > .data-table__apply-button[data-with-icon] {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(0.5 * var(--param-spacing-xs));
+    padding-inline: calc(0.75 * var(--param-spacing-md));
+  }
+}
+
+/* The buttons of the filter view and of the edit form as high as their filters and editors (the controls of the view
+   and the form), not as the toolbar's. The icon-only ones (Reset, Clear) square. */
+:is(.data-table__filter-panel-footer, .data-table__edit-footer) > :is(.data-table__button[data-placement], .data-table__apply-button) {
+  height: calc(0.8 * var(--param-control-height));
+}
+
+:is(.data-table__filter-panel-footer, .data-table__edit-footer) > .data-table__button[data-placement][data-icon-only] {
+  min-width: calc(0.8 * var(--param-control-height));
+}
+
+/* Clear, the × in the title on the left of the filter view's footer: as high as the footer's buttons. */
+.data-table__filter-panel-footer > .data-table__filter-sidebar-title > .data-table__button[data-placement] {
+  height: calc(0.8 * var(--param-control-height));
+  min-width: calc(0.8 * var(--param-control-height));
+}
+
+/* One filter: the label (muted, as wide as its text) on the left, the control (at most 20rem) on the right, at the
+   right end of its column. So the controls of a column line up on their right edge, whatever the labels, and every
+   label sits right before its control. A label that does not fit is cut off. Never split between the two columns. */
+.data-table__filter-panel-row {
+  display: grid;
+  grid-template-columns: minmax(0, max-content) minmax(0, 20rem);
+  justify-content: end;
+  align-items: start;
+  gap: var(--param-spacing-sm);
+  /* The room between two filters of a column. */
+  margin-bottom: var(--param-spacing-xs);
+  break-inside: avoid;
+}
+
+/* Right aligned, so each label sits next to its control. */
+.data-table__filter-panel-label {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  text-align: end;
+  min-height: calc(0.8 * var(--param-control-height));
+  overflow: hidden;
+  /* The text color, like the labels of a form (the muted one is too light in some themes). */
+  color: var(--param-color-text);
+  /* The normal size (the small one is too small next to the controls). */
+  font-size: var(--param-font-size);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* After a label: a dot in the primary color while its filter is set in the draft (the only accent besides Apply). Its
+   room is always there (hidden while not set), so the labels and controls never move. */
+.data-table__filter-panel-dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  margin-inline-start: calc(var(--param-spacing-xs) / 2);
+  border-radius: 50%;
+  background-color: var(--param-color-primary);
+  visibility: hidden;
+
+  &[data-set] {
+    visibility: visible;
+  }
+}
+
+/* The controls fill their column: the built-in ones (small, with a text size between the small and the normal one),
+   and a custom filter too. */
+.data-table__filter-panel-control {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+
+  & > * {
+    width: 100%;
+    min-width: 0;
+  }
+
+  & .data-table__input {
+    height: calc(0.8 * var(--param-control-height));
+    padding-inline-start: var(--param-spacing-xs);
+    font-size: calc((var(--param-font-size-sm) + var(--param-font-size)) / 2);
+  }
+
+  & .data-table__field .data-table__select {
+    padding-inline-start: calc(var(--param-spacing-xs) + 1px);
+  }
+}
+
+/* A text field with a select inside it, at its start (a text filter: how the text must match): the wrapper is the
+   field (its border, and the focus outline while the input is focused), the select a chip in it, 2px from its top,
+   start and bottom edge, and the input takes the rest, without a border of its own. */
+.data-table__prefixed-field {
+  display: flex;
+  box-sizing: border-box;
+  align-items: stretch;
+  min-width: 0;
+  height: var(--param-control-height);
+  padding: 2px;
+  border: 1px solid var(--param-color-border);
+  border-radius: var(--param-radius);
+  background-color: var(--param-color-surface);
+
+  &:has(> .data-table__field .data-table__input:focus-visible) {
+    /* The focus ring of the buttons. */
+    outline: var(--param-focus-ring-width) solid var(--param-color-focus);
+    outline-offset: var(--param-focus-ring-offset);
+  }
+
+  & > .data-table__field {
+    flex: 1 1 auto;
+  }
+
+  & > .data-table__field .data-table__input {
+    height: 100%;
+    border: none;
+    background-color: transparent;
+
+    /* The wrapper shows the focus. */
+    &:focus-visible {
+      outline: none;
+    }
+  }
+}
+
+.data-table__filter-panel-control .data-table__prefixed-field {
+  height: calc(0.8 * var(--param-control-height));
+}
+
+/* The chips field of a multiple autocomplete keeps growing with its chips, from the small height of the view's
+   controls on; its input fills the room inside it. */
+.data-table__filter-panel-control .data-table__chips-field {
+  height: auto;
+  min-height: calc(0.8 * var(--param-control-height));
+}
+
+.data-table__filter-panel-control .data-table__chips-input {
+  height: calc(0.8 * var(--param-control-height) - var(--param-spacing-xs) - 2px);
+}
+
+/* The chip: like the knob of the segmented control (flat, on the surface color, with a thin border), as high as the
+   room inside the field. */
+.data-table__prefix-select {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+
+  & .data-table__select {
+    width: auto;
+    height: 100%;
+    padding-inline: calc(var(--param-spacing-xs) + 1px) calc(var(--param-spacing-xs) + 1.25rem);
+    border-color: var(--param-color-border);
+    background-color: var(--param-color-surface);
+    color: var(--param-color-text);
+    white-space: nowrap;
+  }
+}
+
+/* A number range: `from – to`. */
+.data-table__filter-range {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--param-spacing-xs) / 2);
+  color: var(--param-color-text-dimmed);
+
+  & > .data-table__input {
+    flex: 1 1 0;
+    padding-inline-end: var(--param-spacing-xs);
+    color: var(--param-color-text);
+    appearance: textfield;
+  }
+
+  & > .data-table__input::-webkit-inner-spin-button,
+  & > .data-table__input::-webkit-outer-spin-button {
+    margin: 0;
+    appearance: none;
+  }
+}
+
+/* A filled button in the primary color (like the primary actions of the toolbar), as wide as its text, at the end of
+   the footer. */
+.data-table__apply-button {
+  flex: none;
+  height: var(--param-control-height);
+  padding: 0 var(--param-spacing-md);
+  border: 1px solid var(--param-color-primary);
+  border-radius: var(--param-button-radius);
+  background-color: var(--param-color-primary);
+  color: var(--param-color-on-primary);
+  font: inherit;
+  font-weight: normal;
+  cursor: pointer;
+  transition: background-color 100ms ease;
+
+  @media (hover: hover) {
+    &:hover {
+      border-color: var(--param-color-primary-hover);
+      background-color: var(--param-color-primary-hover);
+    }
+  }
+
+  &:active {
+    border-color: color-mix(in srgb, var(--param-color-primary-hover), var(--param-color-text) 15%);
+    background-color: color-mix(in srgb, var(--param-color-primary-hover), var(--param-color-text) 15%);
+  }
+
+  &:focus-visible {
+    outline: var(--param-focus-ring-width) solid var(--param-color-focus);
+    outline-offset: var(--param-focus-ring-offset);
+  }
+}
+
+/* A row of connected buttons, one of them chosen (the match of a text filter, All/Yes/No). */
+.data-table__segmented {
+  display: inline-flex;
+  box-sizing: border-box;
+  max-width: 100%;
+  /* Outlined on a transparent background (the border and the padding together keep the old 2px around the segments). */
+  padding: 1px;
+  gap: 2px;
+  border: 1px solid var(--param-color-border);
+  border-radius: var(--param-button-radius);
+  background-color: transparent;
+  font-size: calc((var(--param-font-size-sm) + var(--param-font-size)) / 2);
+
+  &[data-small] {
+    font-size: var(--param-font-size-sm);
+  }
+}
+
+.data-table__segment {
+  flex: 1 1 auto;
+  box-sizing: border-box;
+  height: calc(0.8 * var(--param-control-height) - 4px);
+  padding: 0 var(--param-spacing-xs);
+  border: 1px solid transparent;
+  border-radius: calc(var(--param-button-radius) - 1px);
+  background-color: transparent;
+  color: var(--param-color-text-dimmed);
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 100ms ease;
+
+  [data-small] > & {
+    height: calc(0.65 * var(--param-control-height) - 4px);
+    padding: 0 calc(0.75 * var(--param-spacing-xs));
+  }
+
+  @media (hover: hover) {
+    &:hover {
+      color: var(--param-color-text);
+    }
+  }
+
+  /* The chosen one: a flat knob on the surface color (like the track), set apart by a thin border. */
+  &[aria-checked='true'] {
+    border-color: var(--param-color-border);
+    background-color: var(--param-color-surface);
+    color: var(--param-color-text);
+  }
+
+  &:focus-visible {
+    outline: var(--param-focus-ring-width) solid var(--param-color-focus);
+    outline-offset: calc(-1 * var(--param-focus-ring-width));
+  }
+}

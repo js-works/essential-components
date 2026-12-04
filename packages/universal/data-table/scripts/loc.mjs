@@ -5,7 +5,6 @@ import sloc from 'sloc';
 
 const patterns = [
   'src/**/*.{ts,tsx,css}',
-  'demo/**/*.{ts,tsx,css}',
   'scripts/*.mjs',
   '*.ts',
   'index.html',
@@ -14,18 +13,18 @@ const patterns = [
 // Every file lands in exactly one area, the first one that matches. The order is the interesting story of this
 // project: one generic component, against what a theme for one UI library costs.
 const publicApi = [
-  'src/index.ts',
-  'src/react/index.ts',
-  'src/react/create-data-table-component.tsx',
-  'src/themes/index.ts',
+  'src/main/index.ts',
+  'src/main/react/index.ts',
+  'src/main/react/create-data-table-component.tsx',
+  'src/main/themes/index.ts',
 ];
 
 const areas = [
   { label: 'Tests', match: (path) => path.includes('.test.') },
-  { label: 'Public API', match: (path) => publicApi.includes(path) || path.startsWith('src/api/') },
-  { label: 'Component', match: (path) => path.startsWith('src/core/') || path.startsWith('src/element/') },
-  { label: 'Themes', match: (path) => path.startsWith('src/themes/') },
-  { label: 'Demo', match: (path) => path.startsWith('demo/') },
+  { label: 'Public API', match: (path) => publicApi.includes(path) || path.startsWith('src/main/api/') },
+  { label: 'Component', match: (path) => path.startsWith('src/main/core/') || path.startsWith('src/main/element/') },
+  { label: 'Themes', match: (path) => path.startsWith('src/main/themes/') },
+  { label: 'Demo', match: (path) => path.startsWith('src/demo/') },
   { label: 'Build & setup', match: () => true },
 ];
 

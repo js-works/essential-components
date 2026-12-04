@@ -1,4 +1,4 @@
-import { constant } from '../core/utils.js';
+import { constant, withoutUndefined } from '../core/utils.js';
 import type { DatePickerTheme } from '../index.js';
 
 export { createDatePickerTheme, DEFAULT_THEME };
@@ -46,7 +46,5 @@ const DEFAULT_THEME = constant<DatePickerTheme>({
 
 // The default theme with the given keys on top (an `undefined` key hides nothing): a new object each call.
 function createDatePickerTheme(theme: Partial<DatePickerTheme> = {}): DatePickerTheme {
-  const given = Object.entries(theme).filter(([, value]) => value !== undefined);
-
-  return { ...DEFAULT_THEME, ...Object.fromEntries(given) };
+  return { ...DEFAULT_THEME, ...withoutUndefined(theme) };
 }

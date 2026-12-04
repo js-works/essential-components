@@ -84,6 +84,8 @@ This repository's rules for it (see the root's `CLAUDE.md`):
     text; no DOM.
   - `sheets.ts` (`renderSheets`): the headers, grids and cells, from a context the view gives.
   - `time-input.ts` (`TimeInput`): the time rows, rendered and with their own events (typing, arrows, wheel, AM/PM).
+  - `keyboard.ts` (`keyMove`): where a key moves (WAI-ARIA's date picker), skipping disabled items; the view moves the
+    sheets and the focus.
   - `positions.ts`: the keyboard's positions (`positionId`, `shiftItem`, `shiftSheet`); `focus.ts`: the focus kept
     across a render.
   - `html.ts` (`html`, `attr`, `classMap`), `icons.ts`, `styles.ts` (the CSS with the theme's `var(--param-…)`

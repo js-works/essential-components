@@ -3,10 +3,10 @@ import { defaultClientConditions } from 'vite';
 import { defineConfig } from 'vitest/config';
 
 // `vite` serves the demo (index.html). `vite build` builds the library in two steps:
-// - the React entry (src/react/index.ts, `@local/data-table/react`), the TanStack Query entry (src/react-query/index.ts,
-//   `@local/data-table/react-query`) and the themes (src/themes/index.ts, `@local/data-table/themes`), with React, Base
+// - the React entry (src/main/react/index.ts, `@local/data-table/react`), the TanStack Query entry (src/main/react-query/index.ts,
+//   `@local/data-table/react-query`) and the themes (src/main/themes/index.ts, `@local/data-table/themes`), with React, Base
 //   UI and TanStack Query outside the build (the app's);
-// - `--mode element`: the custom element (src/index.ts, `@local/data-table`), with everything bundled in, so an app
+// - `--mode element`: the custom element (src/main/index.ts, `@local/data-table`), with everything bundled in, so an app
 //   needs nothing else. Instead of React, it bundles Preact (`preact/compat`, much smaller): our code and Base UI are
 //   written for React, and the aliases below hand them Preact's compatibility layer.
 // `vite build --mode demo` builds the demo page for GitHub Pages (js-works.github.io/data-table), into demo-dist/.
@@ -45,7 +45,7 @@ const config = defineConfig(({ mode }) => ({
       // The licenses of everything bundled in (Preact, Base UI, the date picker, ...).
       license: { fileName: 'third-party-licenses.md' },
       lib: {
-        entry: 'src/index.ts',
+        entry: 'src/main/index.ts',
         formats: ['es'],
         fileName: 'index',
       },
@@ -57,9 +57,9 @@ const config = defineConfig(({ mode }) => ({
       license: { fileName: 'third-party-licenses-react.md' },
       lib: {
         entry: {
-          react: 'src/react/index.ts',
-          'react-query': 'src/react-query/index.ts',
-          themes: 'src/themes/index.ts',
+          react: 'src/main/react/index.ts',
+          'react-query': 'src/main/react-query/index.ts',
+          themes: 'src/main/themes/index.ts',
         },
         formats: ['es'],
       },
@@ -76,12 +76,12 @@ const config = defineConfig(({ mode }) => ({
   test: {
     coverage: {
       provider: 'v8',
-      include: ['src/**/*.{ts,tsx}'],
-      exclude: ['src/**/*.test.{ts,tsx}', 'src/**/*.d.ts', 'src/**/index.ts'],
+      include: ['src/main/**/*.{ts,tsx}'],
+      exclude: ['src/main/**/*.d.ts', 'src/main/**/index.ts'],
       reporter: ['text', 'html'],
     },
     environment: 'jsdom',
-    setupFiles: ['./vitest.setup.ts'],
+    setupFiles: ['./src/test/setup.ts'],
     css: { include: [/\.module\.css$/, /\.css\?(raw|inline)$/], modules: { classNameStrategy: 'non-scoped' } },
   },
 }));

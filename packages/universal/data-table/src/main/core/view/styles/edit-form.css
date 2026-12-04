@@ -1,0 +1,190 @@
+/* It unfolds when it opens (400ms, the time of the filter view, `EDIT_FORM_OPEN_TIME` in the view, while its row folds up), from no height
+   to its own: a grid of one row from `0fr` to `1fr` (`@starting-style` below), with the padding inside the form, so
+   nothing of it shows before. It closes at once. */
+.data-table__edit-form-cell {
+  display: grid;
+  grid-template-rows: 1fr;
+  padding: 0;
+  transition: grid-template-rows 400ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.data-table__edit-form-clip {
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Its content fades in while it unfolds. Its width decides where the labels go (see `.data-table__edit-field`). */
+.data-table__edit-form {
+  container: data-table-edit-form / inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: var(--param-spacing-sm);
+  padding: var(--param-spacing-sm);
+  transition: opacity 400ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+@starting-style {
+  .data-table__edit-form-cell {
+    grid-template-rows: 0fr;
+  }
+
+  .data-table__edit-form {
+    opacity: 0;
+  }
+}
+
+/* "Cancel" (and Escape): the other way round, before it closes (its row unfolds again meanwhile, see the view), in the
+   time of the filter view's closing (250ms, `EDIT_FORM_CLOSE_TIME`). */
+.data-table__edit-form-cell[data-closing] {
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 250ms ease-in;
+
+  & .data-table__edit-form {
+    opacity: 0;
+    transition: opacity 250ms ease-in;
+  }
+}
+
+/* And the rest of the table fades back (and gets its colors back). */
+.data-table[data-edit-closing] :is(.data-table__blocker[data-blocked] > *, :where(.data-table__data-row, .data-table__detail-row, .data-table__group-row)[data-blocked] > *) {
+  opacity: 1;
+  filter: none;
+  transition: opacity 250ms ease-in, filter 250ms ease-in, background-color 120ms ease;
+}
+
+.data-table[data-edit-closing] .data-table__table-area > [data-blocked] {
+  opacity: 1;
+  filter: none;
+  transition: opacity 250ms ease-in, filter 250ms ease-in, background-color 120ms ease;
+}
+
+/* The fields: the label above the editor, in as many columns as fit (each at least 12rem wide). */
+/* The fields: in as many columns as fit (a column: the widest label, the gap and an editor of at least 12rem; the
+   view sets it, once the labels are measured). */
+.data-table__edit-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+  gap: var(--param-spacing-xs) var(--param-spacing-md);
+}
+
+/* A field: its label (muted, right aligned, as wide as the widest one, set inline) before its editor, like the filters
+   of the filter view. */
+.data-table__edit-field {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--param-spacing-sm);
+  align-items: center;
+  min-width: 0;
+}
+
+.data-table__edit-label {
+  overflow: hidden;
+  color: var(--param-color-text-dimmed);
+  text-align: end;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  user-select: none;
+}
+
+/* A narrow form (a drawer, a phone): the label above its editor, small. */
+@container data-table-edit-form (width < 24rem) {
+  .data-table__edit-field {
+    grid-template-columns: minmax(0, 1fr);
+    gap: calc(var(--param-spacing-xs) / 2);
+  }
+
+  .data-table__edit-label {
+    font-size: var(--param-font-size-sm);
+    text-align: start;
+  }
+}
+
+/* The editors fill their field: the built-in ones small (like the controls of the filter view), and an own one too. */
+.data-table__edit-control {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+
+  & > * {
+    width: 100%;
+    min-width: 0;
+  }
+
+  & .data-table__input {
+    height: calc(0.8 * var(--param-control-height));
+    padding-inline-start: var(--param-spacing-xs);
+    font-size: calc((var(--param-font-size-sm) + var(--param-font-size)) / 2);
+  }
+
+  & .data-table__field .data-table__select {
+    padding-inline-start: calc(var(--param-spacing-xs) + 1px);
+  }
+}
+
+/* The message of a failed save on the left, "Cancel" and "Save" on the right. */
+.data-table__edit-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: calc(var(--param-spacing-xs) / 2);
+
+  & > .data-table__apply-button {
+    display: inline-flex;
+    gap: var(--param-spacing-xs);
+    align-items: center;
+    margin-inline-start: calc(var(--param-spacing-xs) / 2);
+  }
+
+  & > .data-table__apply-button[data-busy] svg {
+    animation: data-table-spin 800ms linear infinite;
+  }
+}
+
+/* While a row is edited, everything else is blocked (inert) and faded as under the open filter view: the toolbar, the other rows and the footer to 80%, in grayscale (like the
+   filter view, so links, badges and avatars of the app's content turn gray too), in 400ms (back in 250ms, above). The
+   column headers are not faded (they are opaque over the scrolled rows). */
+.data-table__blocker {
+  display: contents;
+}
+
+.data-table__blocker[data-blocked] > *,
+:where(.data-table__data-row, .data-table__detail-row, .data-table__group-row)[data-blocked] > *,
+.data-table__table-area > [data-blocked] {
+  opacity: 0.8;
+  filter: grayscale(1);
+}
+
+.data-table__blocker[data-blocked] > *,
+:where(.data-table__data-row, .data-table__detail-row, .data-table__group-row)[data-blocked] > *,
+.data-table__table-area > [data-blocked] {
+  /* Faded while the form unfolds, and back while it folds up after "Cancel" (after "Save" at once). */
+  transition: opacity 400ms cubic-bezier(0.2, 0, 0, 1), filter 400ms cubic-bezier(0.2, 0, 0, 1),
+    background-color 120ms ease;
+}
+
+/* The message of a failed save, at the start of the footer of the edit form. */
+.data-table__edit-error {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--param-color-danger);
+  font-size: var(--param-font-size-sm);
+}
+
+/* No line below it (the cells have one): an empty table ends with its text, not with a line. Not selectable (the
+   default text and a custom `empty` alike), like the toolbar and the footer: it is no data. */
+.data-table__empty-cell {
+  grid-column: 1 / -1;
+  user-select: none;
+  flex-direction: column;
+  gap: var(--param-spacing-xs);
+  justify-content: center;
+  padding: calc(2 * var(--param-spacing-md));
+  border-bottom: none;
+}
+
+@keyframes data-table-popup-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
