@@ -69,6 +69,14 @@ const CALENDAR_SIZES = constant(
   ] as const,
 );
 
+const SHEET_COUNTS = constant(
+  [
+    ['1', '1'],
+    ['2', '2'],
+    ['3', '3'],
+  ] as const,
+);
+
 // Divisors of 60, so the grid is even across the hour.
 const MINUTE_STEPS = constant(
   [
@@ -135,6 +143,9 @@ class DatePickerDemo extends HTMLElement {
           ${options(SELECTION_MODES.map((mode) => [mode, mode] as const), 'date')}
         </select>
       </label>
+      <label class="ui-field ui-field--stacked">Sheets
+        <select class="ui-select" name="sheetCount">${options(SHEET_COUNTS, '1')}</select>
+      </label>
       <label class="ui-field ui-field--stacked">Calendar size
         <select class="ui-select" name="calendarSize">${options(CALENDAR_SIZES, 'default')}</select>
       </label>
@@ -163,6 +174,7 @@ class DatePickerDemo extends HTMLElement {
 
     const form = this.querySelector<HTMLFormElement>('[data-switches]')!;
     const container = this.querySelector<HTMLElement>('[data-picker]')!;
+    const main = this.querySelector<HTMLElement>('.date-picker-demo__main')!;
     const value = this.querySelector('[data-value]')!;
     const picker = createDatePicker({ i18n: createDemoI18n(), onChange: () => showValue() });
 
@@ -177,10 +189,13 @@ class DatePickerDemo extends HTMLElement {
       const date = (name: string) => parseDay(form.querySelector<DemoDateField>(`[name="${name}"]`)!.value);
 
       setDemoLocale(locale === '' ? null : locale);
+      // Wider for more sheets (`demo.css`).
+      main.dataset['sheetCount'] = String(data.get('sheetCount'));
       container.dir = RTL_LOCALES.some((each) => each === locale) ? 'rtl' : 'ltr';
 
       picker.update({
         selectionMode: mode,
+        sheetCount: Number(data.get('sheetCount')),
         calendarSize: String(data.get('calendarSize')) as DatePickerCalendarSize,
         minuteStep: Number(data.get('minuteStep')),
         minDate: date('minDate'),
@@ -202,8 +217,6 @@ class DatePickerDemo extends HTMLElement {
 }
 
 // 'YYYY-MM-DD' (a date field's value) as that day in local time.
-function parseDay(value: string): Date | null {
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
-
-  return match === null ? null : new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+function parseDay(value: string): Temporal.PlainDate | null {
+  return /^\d{4}-\d{2}-\d{2}$/.test(value) ? Temporal.PlainDate.from(value) : null;
 }

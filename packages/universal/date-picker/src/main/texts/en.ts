@@ -13,4 +13,15 @@ const EN = {
   timeMinute: () => 'Minute',
   // The name of the AM/PM column, for assistive tech.
   timeMeridiem: () => 'AM/PM',
+  // The header's arrows, for assistive tech, per view.
+  previousMonth: () => 'Previous month',
+  nextMonth: () => 'Next month',
+  previousYear: () => 'Previous year',
+  nextYear: () => 'Next year',
+  previousDecade: () => 'Previous decade',
+  nextDecade: () => 'Next decade',
+  previousCentury: () => 'Previous century',
+  nextCentury: () => 'Next century',
+  // The column of the week numbers, for assistive tech.
+  weekNumber: () => 'Week',
 };

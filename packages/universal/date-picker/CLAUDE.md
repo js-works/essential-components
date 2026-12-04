@@ -36,10 +36,29 @@ This repository's rules for it (see the root's `CLAUDE.md`):
 
 - TypeScript (strict), Vite (library mode), npm. Vanilla, in the shadow DOM of the app's container; no runtime
   dependencies.
-- Its own small virtual DOM (`view/vdom.ts`): `render` into a container, `renderToString` without a DOM (server-side
-  rendering: escaped texts and attributes, no handlers, `true` as an attribute without a value, void elements without
-  an end tag). Children matched by their `key` prop where they have one (a moved child keeps its node and an input its
-  focus), else by position. `DatePickerView.renderToString()` gives the whole picker.
+- Dates are Temporal's (`Temporal.PlainDate`, `PlainTime`): no `Date` anywhere. A day has no time zone, the
+  arithmetic keeps a day within its month (`add({ months: 1 })`), and `Intl` formats them as they are. So the package
+  needs Temporal: the browsers it supports have it, and a server rendering it (`renderToString`) needs Node 26 or newer
+  (`engines`), or another runtime with Temporal. No polyfill (it would be a runtime dependency). TypeScript's types:
+  `lib: ESNext` (the `Intl` overloads for Temporal are there, not in `ESNext.Temporal` alone).
+  - Temporal's arithmetic wherever there is some: days and months by `PlainDate` and `PlainYearMonth` (`add`,
+    `subtract`, `daysInMonth`, `dayOfWeek`; a sheet's previous and next month, the min. and max. by
+    `PlainYearMonth.compare`), no `year * 12 + month`. Years, decades and centuries stay plain numbers: Temporal has
+    no type for them, and the arithmetic is one addition.
+  - An item's `month` (and the view's) counts from 0, Temporal's from 1: converted where an item is made and where a
+    key moves (`toPlainDate`, `toYearMonth`, `toDayPosition`; `yearMonth` in the calendar).
+  - Other calendar systems (Persian, …) are Temporal's too (`withCalendar`): the way to add one (not done).
+- No virtual DOM: the view renders HTML strings (`view/html.ts`: the tagged template `html`, which escapes every value
+  except markup of its own, and `attr` for an attribute that may be left out). The same string for the browser and the
+  server (`renderToString`), so the two never differ.
+  - A render replaces the target's markup (`innerHTML`); fast enough for the few hundred nodes of a sheet, also on
+    every hover.
+  - The events are handled by one listener per kind on the target (event delegation), which stay across renders: the
+    elements say what they are by `data-action`, `data-index`, `data-slot` and `data-part`.
+  - A focused digit box keeps its focus, its selection and its typed text not yet taken (a draft) across a render; a
+    step or a taken number shows the new time.
+  - Weighed: a small virtual DOM (`@local/vdom`, about 200 lines; it keeps nodes, but the server and the browser
+    take different paths), building once and updating by hand (a second renderer for the server).
 - Tests: Vitest with jsdom (`src/test/`).
 - `.npmrc`, `.editorconfig`, dprint (`dprint.json`, line width 120, single quotes) as in the other packages.
 - `npm run loc`: the lines of code per part (`scripts/loc.ts`, with `sloc`); `npm run loc:files`: per file.
@@ -49,13 +68,13 @@ This repository's rules for it (see the root's `CLAUDE.md`):
 - `src/main/core/`: no DOM.
   - `calendar.ts`: the `Calendar` type (the sheets of a calendar system); `gregorian-calendar.ts` its only one.
   - `calendar-locale.ts`: formatting by `Intl` (cached formatters), and the first day of the week and the weekend by
-    region (CLDR's data: `Intl` has no week info in every browser yet). A locale without a region takes its likely one
-    (`de` is `DE`, `Intl.Locale.maximize()`).
+    `Intl` too (`Intl.Locale.prototype.getWeekInfo()`, cached; a locale without a region takes its likely one, `de` is
+    `DE`, and a locale's own first day counts, `en-US-u-fw-mon`). The week numbers are computed (`Intl` has none).
   - `selection-modes.ts`: per mode its select type (single, multi, range), first view, kind (calendar, time,
     calendar+time) and unit.
   - `value.ts`: the value's text read per mode (`parseValue`); `texts.ts`: the localizer.
-- `src/main/view/`: `date-picker-view.ts` (`DatePickerView`: the state and the rendering), `vdom.ts`, `icons.ts`,
-  `styles.ts`.
+- `src/main/view/`: `date-picker-view.ts` (`DatePickerView`: the state, the rendering and the events), `html.ts`,
+  `icons.ts`, `styles.ts`.
 - `src/main/picker/`: `createDatePicker` (the properties, their checks, the render scheduling, the shadow root).
 - `src/demo/`: `date-picker-demo.ts` (`DatePickerDemo`, a light DOM element, exported and not registered): the picker as a card with its value below, the controls in a column beside it (native
   selects and checkboxes; the weekend and week options only for the modes made of days). The min. and max. dates are
@@ -75,10 +94,29 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   `renderToString()`: the container's content, `<template shadowrootmode="open"><style>…</style>…</template>`, which
   the app puts into its container's tag on the server. `destroy()` ends the renders and the i18n subscription.
 - `update(properties)`: changes properties, an `undefined` changes nothing. An invalid one throws a `RangeError` (also
-  in the config): a selection mode or calendar size not known, a minute step not a whole number from 1 to 60, an
-  invalid `Date`.
-- `minDate`, `maxDate`: `Date | null`, the days in local time.
+  in the config): a selection mode or calendar size not known, a minute step not a whole number from 1 to 60, a min. or
+  max. date that is no `Temporal.PlainDate`.
+- `minDate`, `maxDate`: `Temporal.PlainDate | null`; anything else throws a `RangeError`.
 - `minuteStep`: a whole number from 1 to 60, `1` by default.
+- The year view: each month (and quarter) has its year small and lighter above it, both centred (`.cal-cell-year`):
+  easier to read with several sheets, where each cell says its year without a look at the title. Weighed: the
+  year in the same line in the locale's form ("Sept. 2026": did not look good, tight in the cells), a two-digit year
+  ("Jan 27" reads like a day), no year (the title has it).
+- `sheetCount`: the sheets side by side, a whole number from 1 to 3 (1 by default): consecutive sheets of the view (two
+  months, two years, two decades), the first at the view's position (`value` sets it). They wrap below each other where
+  the container is too narrow; the time rows go under all of them. No gap between them, but a thin line
+  (`--cal-border-color`), none before the first sheet of a row (also one that wrapped: the line lies outside and is
+  clipped, CSS only); across an accentuated header a darker accent
+  (`--cal-header-accentuated-active-background-color`).
+  - Each sheet has its own title (a button up a view, from its own sheet) and grid (labelled by its title). The
+    previous arrow is on the first sheet, the next arrow on the last (an empty place on the others); an arrow moves
+    the view by one sheet, so a range's second month stays in view, and the last sheet decides whether there is a
+    next one.
+  - With more than one sheet, the days of the neighbouring months are empty between two sheets, where the
+    neighbouring sheet shows them (no day twice), and shown at the outer edges (before the first sheet's month, after
+    the last one's), as with one sheet; the 'minimal' size has none. `calendarSize` still sets the number of rows.
+  - One tab stop for all sheets; the keyboard goes across them, and off the first or last one the view follows by as
+    few sheets as needed. The live region names all sheets.
 - `value`: a text, read and set.
   - Per unit: `2026-12-04`, `2026-W49`, `2026-12`, `2026-Q4`, `2026`; a time `14:30`; a date with its time
     `2026-12-04T14:30`. Several comma-separated: a multi mode all (sorted, each once), a range its two ends in order.
@@ -92,6 +130,30 @@ This repository's rules for it (see the root's `CLAUDE.md`):
 - Locale and texts only from the adapter (`en-US` and English without one). Its `onChange` renders again. Month and
   weekday names, the first day of the week, the weekend and the 12- or 24-hour clock follow the locale.
 - The texts (namespace `datePicker`): `src/main/texts/en.ts`, the MF2 messages in `locales/en.json` and `de.json`.
+- ARIA and the keyboard (WAI-ARIA's date picker):
+  - The header: three `<button>`s. The arrows labelled per view ("Previous month", "Next year", …); an arrow without a
+    sheet there and the title of the top view `aria-disabled` (they keep their focus). The sheet's name in a live
+    region (`aria-live="polite"`) that stays across renders, so a new sheet is announced.
+  - The sheet: `role="grid"`, labelled by the title, `aria-multiselectable` in the multi and range modes; rows
+    (`role="row"`, `display: contents`, so the CSS grid stays one); the weekdays `columnheader` with their full names,
+    the week numbers `rowheader` of a column "Week"; the cells `gridcell` with their full names ("Sunday, March 15,
+    2026"; the calendar's `label` of an item), `aria-selected` (chosen or inside the range), `aria-disabled`,
+    `aria-current="date"` for today. An empty cell of the 'minimal' size is an empty `gridcell`.
+  - One cell in the tab order, always an enabled one: the keyboard's, else the first selected, else the one of the
+    sheet the user came from (the month in the year view), else today's, else the first enabled; a disabled one only
+    when every item of the sheets is (the grid keeps a tab stop).
+  - Keys on a cell: the arrows by one item (left and right flipped right to left), Home and End to the row's ends,
+    Page Up and Page Down by a sheet (with Shift a year in the month view; the day kept within the month); across the
+    sheet's edge the sheet follows, unless there is none (min. or max.). Enter and Space select (above the mode's view:
+    go down).
+  - The keyboard never goes to an empty cell (it goes to the sheet that shows the item) nor to a disabled item (past
+    the min. or max., a disabled weekend): an arrow skips them in its direction (Friday to Monday), Home and End go to
+    the row's first and last enabled item, a page that lands on one goes back towards the start (to the max. date, to
+    the Friday). No enabled item that way: no move. Whether an item off the shown sheets is enabled, its sheet says
+    (built for the question, not shown).
+  - Every render keeps the focused element (its `data-focus`; a cell: the tab stop, which follows the focus).
+  - Focusing a cell moves the tab stop in place, never by a render: a click focuses the cell on mouse down, and a
+    render before mouse up would replace the cell, and the click would be lost (one click selected nothing).
 - The time rows: a mode with a date and a time has them under the sheet (no view of its own): "Time" for one, "From"
   and "To" for a range (under the sheet side by side with a dash between, the labels only for assistive tech, so the
   two fit with AM/PM in the picker's width; each time with its date small below it, the label until the date is
@@ -114,9 +176,10 @@ This repository's rules for it (see the root's `CLAUDE.md`):
 - The look by a theme (`DatePickerTheme`, `createDatePickerTheme()`, the stylesheet's `var(--param-…)` placeholders):
   the look is still set by `--cal-*` custom properties (their defaults on `:host`, the container), against the CSS rules (no custom
   properties in a package). Also the internal ones (`--cal-cell-radius-*`).
-- Keyboard and screen readers for the calendar: the cells are `<a>`s without `href` (not focusable), the header's
-  arrows and title `<div>`s. Only the time's boxes and AM/PM have keyboard support.
 - Form integration (a name and a hidden input, required, validity): no form-associated element does it.
 - Hydration: `render` adopts the server's DOM (Declarative Shadow DOM) instead of rendering it once more (it looks the
-  same; about 40 lines more).
+  same). Small now: the listeners sit on the target, so the server's markup only needs them added.
 - AM/PM are fixed English labels.
+- The week numbers: computed by the package (ISO weeks, `getCalendarWeek` of `calendar-locale.ts`), while the sheets
+  follow the locale's first day of the week. Open: whether they follow the locale too (a US week starts on Sunday,
+  its week 1 holds January 1), and whether Temporal's `weekOfYear` and `yearOfWeek` (ISO only) can take over.

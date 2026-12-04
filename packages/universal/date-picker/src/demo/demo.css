@@ -12,6 +12,14 @@
   flex: 0 1 24rem;
 }
 
+.date-picker-demo__main[data-sheet-count="2"] {
+  flex-basis: 42rem;
+}
+
+.date-picker-demo__main[data-sheet-count="3"] {
+  flex-basis: 60rem;
+}
+
 /* The picker sizes itself; this only gives it the card. */
 .date-picker-demo__picker {
   display: block;

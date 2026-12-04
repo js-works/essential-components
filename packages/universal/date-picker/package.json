@@ -2,7 +2,7 @@
   "name": "@local/date-picker",
   "version": "0.0.0",
   "private": true,
-  "description": "A date picker custom element (dates, weeks, months, quarters, years, times and their ranges), without any framework.",
+  "description": "A date picker without a framework (dates, weeks, months, quarters, years, times and their ranges), without any framework.",
   "license": "MIT",
   "type": "module",
   "exports": {
@@ -32,5 +32,8 @@
     "typescript": "^7.0.2",
     "vite": "^8.3.0",
     "vitest": "^5.0.1"
+  },
+  "engines": {
+    "node": ">=26"
   }
 }

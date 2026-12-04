@@ -2,7 +2,6 @@ import type { DatePickerCalendarSize } from '../index.js';
 
 export type {
   Calendar,
-  CalendarDate,
   CalendarItem,
   CalendarSheet,
   CalendarTime,
@@ -17,13 +16,6 @@ export type {
   YearSheet,
 };
 
-// A day of a calendar. `month` counts from 0, like `Date`'s.
-type CalendarDate = {
-  year: number;
-  month: number;
-  day: number;
-};
-
 type CalendarTime = {
   hours: number;
   minutes: number;
@@ -32,6 +24,8 @@ type CalendarTime = {
 type BaseItem<T extends string> = {
   type: T;
   name: string;
+  // The full name, for assistive tech: "Sunday, March 15, 2026", "March 2026", "Quarter 1 2026", "2020–2029".
+  label: string;
   current: boolean;
   highlighted: boolean;
   adjacent: boolean;
@@ -39,6 +33,7 @@ type BaseItem<T extends string> = {
   outOfMinMaxRange: boolean;
 };
 
+// An item's `month` counts from 0 (the view's numbering; Temporal's from 1).
 type DayItem = BaseItem<'day'> & {
   year: number;
   month: number;
@@ -68,6 +63,8 @@ type BaseSheet<S extends string, T extends BaseItem<string>> = {
   columnCount: number;
   highlightedColumns: number[] | null;
   columnNames: string[] | null;
+  // The full names of the columns, for assistive tech ("Monday" for "Mon").
+  columnLabels: string[] | null;
   rowNames: string[] | null;
   items: T[];
 };
@@ -83,16 +80,15 @@ type CalendarItem = DayItem | MonthItem | YearItem | DecadeItem;
 // The selectable days of every sheet.
 type SheetBounds = {
   year: number;
-  minDate: CalendarDate | null;
-  maxDate: CalendarDate | null;
+  minDate: Temporal.PlainDate | null;
+  maxDate: Temporal.PlainDate | null;
 };
 
 // The sheets of a calendar system, behind which the picker does not know how days are counted.
 type Calendar = {
-  today: () => CalendarDate;
-  formatDate: (date: CalendarDate) => string;
+  today: () => Temporal.PlainDate;
+  formatDate: (date: Temporal.PlainDate) => string;
   formatTime: (time: CalendarTime) => string;
-  toCalendarDate: (date: Date) => CalendarDate;
 
   getMonthSheet: (
     params: SheetBounds & {

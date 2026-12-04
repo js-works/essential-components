@@ -10,8 +10,11 @@ export { createDatePicker };
 
 const CALENDAR_SIZES = constant<readonly DatePickerCalendarSize[]>(['default', 'minimal', 'maximal']);
 
+const MAX_SHEET_COUNT = 3;
+
 const DEFAULT_PROPERTIES = constant<DatePickerProperties>({
   selectionMode: 'date',
+  sheetCount: 1,
   calendarSize: 'minimal',
   accentuateHeader: false,
   showWeekNumbers: false,
@@ -130,10 +133,14 @@ function createDatePicker(config: DatePickerConfig = {}): DatePicker {
 }
 
 function checkedProperties(properties: DatePickerProperties): DatePickerProperties {
-  const { selectionMode, calendarSize, minuteStep, minDate, maxDate } = properties;
+  const { selectionMode, sheetCount, calendarSize, minuteStep, minDate, maxDate } = properties;
 
   if (!Object.hasOwn(SELECTION_MODES, selectionMode)) {
     throw new RangeError(`Invalid selection mode: ${String(selectionMode)}`);
+  }
+
+  if (!Number.isInteger(sheetCount) || sheetCount < 1 || sheetCount > MAX_SHEET_COUNT) {
+    throw new RangeError(`The sheet count must be a whole number from 1 to ${MAX_SHEET_COUNT}: ${String(sheetCount)}`);
   }
 
   if (!CALENDAR_SIZES.includes(calendarSize)) {
@@ -145,8 +152,8 @@ function checkedProperties(properties: DatePickerProperties): DatePickerProperti
   }
 
   for (const date of [minDate, maxDate]) {
-    if (date !== null && !(date instanceof Date && !Number.isNaN(date.getTime()))) {
-      throw new RangeError('Invalid date for minDate or maxDate');
+    if (date !== null && !(date instanceof Temporal.PlainDate)) {
+      throw new RangeError('minDate and maxDate must be a Temporal.PlainDate or null');
     }
   }
 

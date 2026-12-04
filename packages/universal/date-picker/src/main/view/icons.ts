@@ -1,16 +1,9 @@
-import { constant } from '../core/utils.js';
-import { h } from './vdom.js';
+import { html } from './html.js';
 
 export { ARROW_LEFT_ICON, ARROW_RIGHT_ICON };
 
-const icon = (...paths: string[]) =>
-  constant(
-    h(
-      'svg',
-      { width: 16, height: 16, fill: 'currentColor', viewBox: '0 0 16 16', 'aria-hidden': 'true' },
-      paths.map((d) => h('path', { 'fill-rule': 'evenodd', d })),
-    ),
-  );
+const icon = (d: string) =>
+  html`<svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="${d}"></path></svg>`;
 
 const ARROW_LEFT_ICON = icon(
   'M15 8a.5.5 0 0 0-.5-.5H2.707l3.147-3.146a.5.5 0 1 0-.708-.708l-4 4a.5.5 0 0 0 0 .708l4 4a.5.5 0 0 0 .708-.708L2.707 8.5H14.5A.5.5 0 0 0 15 8z',

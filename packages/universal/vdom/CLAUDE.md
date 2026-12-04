@@ -67,6 +67,3 @@ This repository's rules for it (see the root's `CLAUDE.md`):
 
 - The type names `VElement`, `VNode`, `VProps`: one word with a letter; the convention asks for two words where
   reasonable (`VirtualElement`, …). Open.
-- The date picker keeps its own copy (`packages/universal/date-picker/src/main/view/vdom.ts`) for now; whether it
-  uses this package, a verbatim copy, or no virtual DOM at all is open. Its copy lacks the fix for `true` on a boolean
-  property (it sets `''`, which is false); the picker sets none.

@@ -1,6 +1,5 @@
 import type {
   Calendar,
-  CalendarDate,
   CalendarTime,
   CenturySheet,
   DayItem,
@@ -12,7 +11,7 @@ import type {
   YearItem,
   YearSheet,
 } from './calendar.js';
-import { CalendarLocale } from './calendar-locale.js';
+import { CalendarLocale, plainDate } from './calendar-locale.js';
 
 export { GregorianCalendar };
 
@@ -26,12 +25,12 @@ class GregorianCalendar implements Calendar {
     this.#locale = new CalendarLocale(getLocale);
   }
 
-  today(): CalendarDate {
-    return this.toCalendarDate(new Date());
+  today(): Temporal.PlainDate {
+    return Temporal.Now.plainDateISO();
   }
 
-  formatDate(date: CalendarDate): string {
-    return this.#locale.formatDate(new Date(date.year, date.month, date.day), {
+  formatDate(date: Temporal.PlainDate): string {
+    return this.#locale.formatDate(date, {
       year: 'numeric',
       month: 'short',
       day: 'numeric',
@@ -39,32 +38,25 @@ class GregorianCalendar implements Calendar {
   }
 
   formatTime(time: CalendarTime): string {
-    return this.#locale.formatDate(new Date(2000, 0, 1, time.hours, time.minutes), {
+    return this.#locale.formatDate(Temporal.PlainTime.from({ hour: time.hours, minute: time.minutes }), {
       hour: '2-digit',
       minute: '2-digit',
     });
-  }
-
-  toCalendarDate(date: Date): CalendarDate {
-    return { year: date.getFullYear(), month: date.getMonth(), day: date.getDate() };
   }
 
   getMonthSheet(params: Parameters<Calendar['getMonthSheet']>[0]): MonthSheet {
     const { year, month, minDate, maxDate } = params;
     const firstDayOfWeek = this.#locale.getFirstDayOfWeek();
     const weekendDays = this.#locale.getWeekendDays();
-    const firstWeekdayOfMonth = new Date(year, month, 1).getDay();
-    const dayCountOfMonth = getDayCountOfMonth(year, month);
+    const shown = yearMonth(year, month);
+    const first = shown.toPlainDate({ day: 1 });
     const today = this.today();
-
-    const daysOfLastMonth = firstDayOfWeek <= firstWeekdayOfMonth
-      ? firstWeekdayOfMonth - firstDayOfWeek
-      : 7 - (firstDayOfWeek - firstWeekdayOfMonth);
+    const daysOfLastMonth = ((first.dayOfWeek % 7) - firstDayOfWeek + 7) % 7;
 
     let daysToShow = MAX_DAYS_PER_SHEET;
 
     if (params.calendarSize !== 'maximal') {
-      daysToShow = dayCountOfMonth + daysOfLastMonth;
+      daysToShow = first.daysInMonth + daysOfLastMonth;
 
       if (daysToShow % 7 > 0) {
         daysToShow += 7 - (daysToShow % 7);
@@ -73,73 +65,71 @@ class GregorianCalendar implements Calendar {
 
     const items: DayItem[] = [];
 
+    const start = first.subtract({ days: daysOfLastMonth });
+
     for (let index = 0; index < daysToShow; ++index) {
-      const date = new Date(year, month, index - daysOfLastMonth + 1);
-      const itemDate = this.toCalendarDate(date);
-      const adjacent = itemDate.month !== month;
-      const weekend = weekendDays.includes(date.getDay());
-      const outOfMinMaxRange = !inDateRange(itemDate, minDate, maxDate);
+      const date = start.add({ days: index });
+      const weekend = weekendDays.includes(date.dayOfWeek % 7);
+      const outOfMinMaxRange = !inDateRange(date, minDate, maxDate);
       const calendarWeek = params.selectWeeks ? this.#locale.getCalendarWeek(date) : null;
 
       items.push({
         type: 'day',
-        ...itemDate,
+        year: date.year,
+        month: date.month - 1,
+        day: date.day,
         ...(calendarWeek === null ? null : { weekYear: calendarWeek.year, weekNumber: calendarWeek.week }),
-        name: this.#locale.formatDay(itemDate.day),
+        name: this.#locale.formatDay(date.day),
+        label: this.#locale.formatDate(date, { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }),
         disabled: (params.disableWeekends && weekend) || outOfMinMaxRange,
         outOfMinMaxRange,
-        current: isSameDate(today, itemDate),
+        current: date.equals(today),
         highlighted: params.highlightWeekends && weekend,
-        adjacent,
+        adjacent: date.month !== first.month,
       });
     }
 
-    const minMonth = minDate === null ? null : minDate.year * 12 + minDate.month;
-    const maxMonth = maxDate === null ? null : maxDate.year * 12 + maxDate.month;
-    const monthNumber = year * 12 + month;
-    const previousAvailable = monthNumber > 24 && inNumberRange(monthNumber - 1, minMonth, null);
-    const nextAvailable = inNumberRange(monthNumber + 1, null, maxMonth);
+    const previousMonth = shown.subtract({ months: 1 });
+    const nextMonth = shown.add({ months: 1 });
 
     const rowNames = !params.showWeekNumbers ? null : Array.from({ length: items.length / 7 }, (_, row) => {
-      const item = items[row * 7]!;
-
-      return this.#locale.formatNumber(
-        this.#locale.getCalendarWeek(new Date(item.year, item.month, item.day)).week,
-      );
+      return this.#locale.formatNumber(this.#locale.getCalendarWeek(start.add({ days: row * 7 })).week);
     });
 
     return {
       type: 'month',
-      name: this.#locale.formatDate(new Date(year, month, 1), { year: 'numeric', month: 'long' }),
+      name: this.#locale.formatDate(first, { year: 'numeric', month: 'long' }),
       items,
       columnCount: 7,
       highlightedColumns: params.highlightWeekends
         ? weekendDays.map((day) => (day - firstDayOfWeek + 7) % 7)
         : null,
       columnNames: this.#locale.getWeekdayNames('short'),
+      columnLabels: this.#locale.getWeekdayNames('long'),
       rowNames,
-      previous: !previousAvailable ? null : month === 0 ? { year: year - 1, month: 11 } : { year, month: month - 1 },
-      next: !nextAvailable ? null : month === 11 ? { year: year + 1, month: 0 } : { year, month: month + 1 },
+      previous: previousMonth.year >= 2 && inMonthRange(previousMonth, minDate, null)
+        ? sheetPositionOf(previousMonth)
+        : null,
+      next: inMonthRange(nextMonth, null, maxDate) ? sheetPositionOf(nextMonth) : null,
     };
   }
 
   getYearSheet(params: SheetBounds & { selectQuarters: boolean }): YearSheet {
     const { year, minDate, maxDate } = params;
     const today = this.today();
-    const minMonth = minDate === null ? null : minDate.year * 12 + minDate.month;
-    const maxMonth = maxDate === null ? null : maxDate.year * 12 + maxDate.month;
     const items: MonthItem[] = [];
 
     if (!params.selectQuarters) {
       for (let month = 0; month < 12; ++month) {
-        const outOfMinMaxRange = !inNumberRange(year * 12 + month, minMonth, maxMonth);
+        const outOfMinMaxRange = !inMonthRange(yearMonth(year, month), minDate, maxDate);
 
         items.push({
           type: 'month',
           year,
           month,
           name: this.#locale.getMonthName(month, 'short'),
-          current: year === today.year && month === today.month,
+          label: this.#locale.formatDate(plainDate(year, month + 1, 1), { year: 'numeric', month: 'long' }),
+          current: year === today.year && month === today.month - 1,
           adjacent: false,
           highlighted: false,
           outOfMinMaxRange,
@@ -148,18 +138,19 @@ class GregorianCalendar implements Calendar {
       }
     } else {
       for (let quarter = 1; quarter <= 4; ++quarter) {
-        const firstMonth = year * 12 + (quarter - 1) * 3;
+        const firstMonth = yearMonth(year, (quarter - 1) * 3);
 
         // Out of range when none of its months is in it.
-        const outOfMinMaxRange = !inNumberRange(firstMonth + 2, minMonth, null)
-          || !inNumberRange(firstMonth, null, maxMonth);
+        const outOfMinMaxRange = !inMonthRange(firstMonth.add({ months: 2 }), minDate, null)
+          || !inMonthRange(firstMonth, null, maxDate);
 
         items.push({
           type: 'month',
           year,
           month: (quarter - 1) * 3,
           name: this.#locale.getQuarterName(quarter),
-          current: year === today.year && Math.floor(today.month / 3) === quarter - 1,
+          label: `${this.#locale.getQuarterName(quarter)} ${this.#locale.formatYear(year)}`,
+          current: year === today.year && Math.floor((today.month - 1) / 3) === quarter - 1,
           adjacent: false,
           highlighted: false,
           outOfMinMaxRange,
@@ -179,6 +170,7 @@ class GregorianCalendar implements Calendar {
       columnCount: params.selectQuarters ? 2 : 4,
       highlightedColumns: null,
       columnNames: null,
+      columnLabels: null,
       rowNames: null,
       previous: previousAvailable ? { year: year - 1 } : null,
       next: nextAvailable ? { year: year + 1 } : null,
@@ -202,6 +194,7 @@ class GregorianCalendar implements Calendar {
         type: 'year',
         year: itemYear,
         name: this.#locale.formatYear(itemYear),
+        label: this.#locale.formatYear(itemYear),
         current: itemYear === currentYear,
         highlighted: false,
         adjacent: itemYear === startYear || itemYear === endYear,
@@ -221,6 +214,7 @@ class GregorianCalendar implements Calendar {
       name: this.#locale.formatDecade(year),
       columnCount: 4,
       columnNames: null,
+      columnLabels: null,
       rowNames: null,
       highlightedColumns: null,
       previous: previousAvailable ? { year: year - 10 } : null,
@@ -246,6 +240,7 @@ class GregorianCalendar implements Calendar {
         year: itemYear,
         // A break after the dash of "2020–2029", so a narrow cell wraps there.
         name: this.#locale.formatDecade(itemYear).replaceAll('–', '–​'),
+        label: this.#locale.formatDecade(itemYear),
         highlighted: false,
         current: itemYear <= currentYear && itemYear + 10 > currentYear,
         adjacent: itemYear === startYear || itemYear === endYear - 9,
@@ -265,6 +260,7 @@ class GregorianCalendar implements Calendar {
       name: this.#locale.formatCentury(year),
       columnCount: 4,
       columnNames: null,
+      columnLabels: null,
       highlightedColumns: null,
       rowNames: null,
       items,
@@ -274,20 +270,33 @@ class GregorianCalendar implements Calendar {
   }
 }
 
-// The days of a month; `month` may be below 0 or above 11 (the months of the year before or after).
-function getDayCountOfMonth(year: number, month: number): number {
-  return new Date(year, month + 1, 0).getDate();
+// A month by an item's numbers (the month from 0).
+function yearMonth(year: number, month: number): Temporal.PlainYearMonth {
+  return Temporal.PlainYearMonth.from({ year, month: month + 1 });
 }
 
-function isSameDate(date1: CalendarDate, date2: CalendarDate): boolean {
-  return date1.year === date2.year && date1.month === date2.month && date1.day === date2.day;
+// A month as a sheet's `previous` or `next` (the month from 0).
+function sheetPositionOf(value: Temporal.PlainYearMonth): { year: number; month: number } {
+  return { year: value.year, month: value.month - 1 };
 }
 
-function inDateRange(value: CalendarDate, start: CalendarDate | null, end: CalendarDate | null): boolean {
-  const toNumber = (date: CalendarDate | null) =>
-    date === null ? null : date.year * 10000 + date.month * 100 + date.day;
+// Whether a month has a day between the min. and the max. date.
+function inMonthRange(
+  value: Temporal.PlainYearMonth,
+  start: Temporal.PlainDate | null,
+  end: Temporal.PlainDate | null,
+): boolean {
+  return (start === null || Temporal.PlainYearMonth.compare(value, start.toPlainYearMonth()) >= 0)
+    && (end === null || Temporal.PlainYearMonth.compare(value, end.toPlainYearMonth()) <= 0);
+}
 
-  return inNumberRange(toNumber(value)!, toNumber(start), toNumber(end));
+function inDateRange(
+  value: Temporal.PlainDate,
+  start: Temporal.PlainDate | null,
+  end: Temporal.PlainDate | null,
+): boolean {
+  return (start === null || Temporal.PlainDate.compare(value, start) >= 0)
+    && (end === null || Temporal.PlainDate.compare(value, end) <= 0);
 }
 
 function inNumberRange(value: number, start: number | null, end: number | null): boolean {

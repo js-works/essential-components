@@ -86,6 +86,38 @@ const CSS = /* css */ `
     box-sizing: border-box;
   }
 
+  /* The sheets side by side without a gap, below each other where the container is too narrow (a small gap there). */
+  .cal-panes {
+    display: flex;
+    flex-wrap: wrap;
+    flex-grow: 1;
+    row-gap: 0.25em;
+    /* Clips the line before the first sheet of each row (see .cal-pane). */
+    overflow: hidden;
+  }
+
+  /* A thin line between the sheets: at each sheet's start, which is moved out by the line's width, so the first sheet of
+     a row (also one that wrapped) has its line outside, clipped. The line lies on the last pixel of the sheet before:
+     a layer of its own above that sheet's cells, which are positioned and would cover it where they have a
+     background (the weekend, a selection). */
+  .cal-pane {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 17.5em;
+    margin-inline-start: -1px;
+  }
+
+  .cal-pane::before {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    inset-block: 0;
+    inset-inline-start: 0;
+    border-inline-start: 1px solid var(--cal-border-color);
+    pointer-events: none;
+  }
+
   .cal-view--month .cal-sheet {
     min-height: 10em;
   }
@@ -110,8 +142,21 @@ const CSS = /* css */ `
   }
 
   .cal-header--accentuated {
+    position: relative;
     color: var(--cal-header-accentuated-color);
     background-color: var(--cal-header-accentuated-background-color);
+  }
+
+  /* The line between the sheets (see .cal-pane) across an accentuated header: tone in tone, a darker accent, not the
+     light border color. Clipped before the first sheet of a row, like the line itself. */
+  .cal-header--accentuated::before {
+    content: '';
+    position: absolute;
+    z-index: 2;
+    inset-block: 0;
+    inset-inline-start: 0;
+    border-inline-start: 1px solid var(--cal-header-accentuated-active-background-color);
+    pointer-events: none;
   }
 
   .cal-title:not(.cal-title--disabled),
@@ -182,9 +227,15 @@ const CSS = /* css */ `
     text-transform: capitalize;
   }
 
+  /* Buttons without a look of their own: the header's. */
   .cal-title,
   .cal-prev,
   .cal-next {
+    margin: 0;
+    border: none;
+    background: none;
+    color: inherit;
+    font: inherit;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -195,6 +246,31 @@ const CSS = /* css */ `
   .cal-prev--disabled,
   .cal-next--disabled {
     visibility: hidden;
+  }
+
+  /* The wrappers of the markup and the rows of the grid (for assistive tech) take no room: the sheet stays one CSS
+     grid. */
+  .cal-content,
+  .cal-row {
+    display: contents;
+  }
+
+  /* Read by screen readers, not seen. */
+  .cal-live {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .cal-title:focus-visible,
+  .cal-prev:focus-visible,
+  .cal-next:focus-visible,
+  .cal-cell:focus-visible {
+    outline: 2px solid var(--cal-focus-ring-color);
+    outline-offset: -2px;
   }
 
   .cal-sheet {
@@ -286,8 +362,17 @@ const CSS = /* css */ `
   /* Above the fill layer. Both are positioned with z-index auto, so paint order
      is DOM order and ::before comes first — but the text needs a position for
      that to apply to it at all. */
+  /* Centred, also the two lines of a month with its year above. */
   .cal-cell-text {
     position: relative;
+    text-align: center;
+  }
+
+  /* The year above a month in the year view: small and lighter. */
+  .cal-cell-year {
+    font-size: 70%;
+    line-height: 1;
+    opacity: 60%;
   }
 
   .cal-cell:not(.cal-cell--disabled) {

@@ -27,6 +27,7 @@ type DatePickerCalendarSize = 'default' | 'minimal' | 'maximal';
 
 type DatePickerProperties = {
   selectionMode: DatePickerSelectionMode; // what is picked, one, several or a range; 'date' by default
+  sheetCount: number; // the sheets side by side (consecutive months, years, …), from 1 to 3; 1 by default
   calendarSize: DatePickerCalendarSize; // the days of the adjacent months: 'minimal' (none) by default, 'default' (to the full weeks), 'maximal' (six weeks)
   accentuateHeader: boolean; // the header in the accent color
   showWeekNumbers: boolean; // the week numbers before the rows
@@ -35,8 +36,8 @@ type DatePickerProperties = {
   disableWeekends: boolean; // the weekend days not selectable
   enableCenturyView: boolean; // the decade's title leads to a century view
   minuteStep: number; // the step of the minutes by the arrow keys, from 1 to 60; 1 by default
-  minDate: Date | null; // the first selectable day; null for none
-  maxDate: Date | null; // the last selectable day; null for none
+  minDate: Temporal.PlainDate | null; // the first selectable day; null for none
+  maxDate: Temporal.PlainDate | null; // the last selectable day; null for none
 };
 
 type DatePickerConfig = Partial<DatePickerProperties> & {

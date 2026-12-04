@@ -82,9 +82,10 @@ function isValidKey(unit: keyof typeof KEY_PATTERNS, key: string): boolean {
 
   switch (unit) {
     case 'day': {
-      const date = new Date(year, number - 1, Number(match[3]));
+      const day = Number(match[3]);
 
-      return date.getMonth() === number - 1 && date.getDate() === Number(match[3]);
+      return number >= 1 && number <= 12 && day >= 1
+        && day <= Temporal.PlainYearMonth.from({ year, month: number }).daysInMonth;
     }
     case 'week':
       return number >= 1 && number <= 53;

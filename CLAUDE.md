@@ -96,7 +96,7 @@ The rules of this repository on top of them:
     spreadsheet (cell-by-cell editing, the ARIA `grid` role).
   - `file-upload` (`@local/file-upload`): a file upload custom element, with a React wrapper.
   - `date-picker` (`@local/date-picker`): a date picker without a custom element, `createDatePicker()` rendering into any container's shadow root and to a string for server-side rendering (dates, weeks, months, quarters, years, times;
-    one, several or a range), vanilla with its own small virtual DOM. See its `CLAUDE.md`.
+    one, several or a range), vanilla, rendered as HTML strings (no virtual DOM). See its `CLAUDE.md`.
   - `overlays` (`@local/overlays`): dialogs and toasts.
   - `vdom` (`@local/vdom`): a small virtual DOM (`h`, `render` with keyed children, `renderToString` for server-side
     rendering), no dependencies; no demo, its tests document it. See its `CLAUDE.md`.
@@ -247,7 +247,7 @@ The rules of this repository on top of them:
   are type-checked; `npm run typecheck` runs the root's check, then each app's (2026-10-17, the user's choice: a
   registration is global, one per TypeScript program).
 
-- `.github/workflows/deploy-demo.yml`: on every push to `main` (and by hand), runs `npm ci`, the tests of
+- `.github/workflows/deploy-demo.yml`: on every push to `main` (and by hand), on Node 26 (the date picker needs Temporal), runs `npm ci`, the tests of
   `data-table`, `date-picker`, `vdom` and `file-upload` (without its browser-mode project, which needs Chromium), builds the page
   (`build:pages`) and publishes it on GitHub Pages: https://js-works.github.io/essential-components/
   - The repository needs "Settings → Pages → Build and deployment → Source: GitHub Actions".

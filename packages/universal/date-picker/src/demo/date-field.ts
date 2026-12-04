@@ -108,7 +108,7 @@ class DemoDateField extends HTMLElement {
 
     this.#input.value = date === null
       ? ''
-      : date.toLocaleDateString(this.#i18n.currentLocale(), { dateStyle: 'medium' });
+      : date.toLocaleString(this.#i18n.currentLocale(), { dateStyle: 'medium' });
 
     if (this.#picker.value !== this.#value) {
       this.#picker.value = this.#value;
@@ -116,8 +116,6 @@ class DemoDateField extends HTMLElement {
   }
 }
 
-function parseDay(value: string): Date | null {
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
-
-  return match === null ? null : new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+function parseDay(value: string): Temporal.PlainDate | null {
+  return /^\d{4}-\d{2}-\d{2}$/.test(value) ? Temporal.PlainDate.from(value) : null;
 }

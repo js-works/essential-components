@@ -25,7 +25,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 24
+          # 26: Temporal on by default (the date picker's dates).
+          node-version: 26
           cache: npm
       # The root lock file: all packages at once, no new resolution (so .npmrc's min-release-age does not apply).
       - run: npm ci

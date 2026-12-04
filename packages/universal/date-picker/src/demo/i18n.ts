@@ -1,18 +1,13 @@
+import DE from '../../locales/de.json' with { type: 'json' };
 import { constant } from '../main/core/utils.js';
 import type { DatePickerTextKey, I18nAdapter } from '../main/index.js';
 
 export { createDemoI18n, setDemoLocale };
 
-// The demo's translations (the demo has no MessageFormat; an app loads `locales/de.json` into its i18n). English is
-// missing on purpose: the component's own texts are the defaults.
-const GERMAN = constant<Readonly<Record<DatePickerTextKey, string>>>({
-  timeFrom: 'Von',
-  timeTo: 'Bis',
-  time: 'Zeit',
-  timeHour: 'Stunde',
-  timeMinute: 'Minute',
-  timeMeridiem: 'AM/PM',
-});
+// The demo's translations: the package's own German texts. They have no values yet, so their MessageFormat 2 messages
+// are plain texts (the demo has no MessageFormat). English is missing on purpose: the component's own texts are the
+// defaults.
+const GERMAN = constant<Readonly<Record<DatePickerTextKey, string>>>({ ...DE });
 
 const TRANSLATIONS = constant<Readonly<Record<string, Readonly<Record<string, string>>>>>({ de: GERMAN });
 

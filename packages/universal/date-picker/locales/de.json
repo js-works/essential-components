@@ -4,5 +4,14 @@
   "time": "Zeit",
   "timeHour": "Stunde",
   "timeMinute": "Minute",
-  "timeMeridiem": "AM/PM"
+  "timeMeridiem": "AM/PM",
+  "previousMonth": "Vorheriger Monat",
+  "nextMonth": "Nächster Monat",
+  "previousYear": "Vorheriges Jahr",
+  "nextYear": "Nächstes Jahr",
+  "previousDecade": "Vorheriges Jahrzehnt",
+  "nextDecade": "Nächstes Jahrzehnt",
+  "previousCentury": "Vorheriges Jahrhundert",
+  "nextCentury": "Nächstes Jahrhundert",
+  "weekNumber": "Woche"
 }
