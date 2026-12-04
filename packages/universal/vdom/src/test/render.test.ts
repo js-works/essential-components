@@ -1,0 +1,277 @@
+import { describe, expect, it, vi } from 'vitest';
+
+import { h, render } from '../main/index.js';
+
+function mount(...trees: Parameters<typeof render>[0][]): HTMLElement {
+  const container = document.createElement('div');
+
+  for (const tree of trees) {
+    render(tree, container);
+  }
+
+  return container;
+}
+
+describe('render: the first time', () => {
+  it('creates the elements, texts and numbers', () => {
+    const container = mount(h('p', { class: 'a' }, 'one ', 2, h('b', null, 'three')));
+
+    expect(container.innerHTML).toBe('<p class="a">one 2<b>three</b></p>');
+  });
+
+  it('flattens arrays of children', () => {
+    const container = mount(h('ul', null, ['a', 'b'].map((each) => h('li', null, each)), h('li', null, 'c')));
+
+    expect(container.textContent).toBe('abc');
+  });
+
+  it('leaves out null, undefined and false props, and sets true as an empty attribute', () => {
+    const container = mount(h('button', { hidden: true, disabled: false, title: null, name: undefined }));
+
+    expect(container.innerHTML).toBe('<button hidden=""></button>');
+  });
+
+  it('renders null and undefined children as empty texts (they keep their places)', () => {
+    const container = mount(h('p', null, null, 'a', undefined));
+
+    expect(container.firstElementChild?.childNodes).toHaveLength(3);
+    expect(container.textContent).toBe('a');
+  });
+
+  it('sets a prop the element has as a property, else as an attribute', () => {
+    const container = mount(h('input', { value: 'x', role: 'spinbutton', 'aria-label': 'Hour', 'data-key': 'h' }));
+    const input = container.querySelector('input')!;
+
+    expect(input.value).toBe('x');
+    expect(input.getAttribute('role')).toBe('spinbutton');
+    expect(input.getAttribute('aria-label')).toBe('Hour');
+    expect(input.dataset['key']).toBe('h');
+  });
+
+  it('sets class as className and style as the attribute', () => {
+    const container = mount(h('div', { class: 'a b', style: 'color: red' }));
+
+    expect(container.firstElementChild?.className).toBe('a b');
+    expect(container.firstElementChild?.getAttribute('style')).toBe('color: red');
+  });
+
+  it('creates an SVG and its children in the SVG namespace, its props as attributes', () => {
+    const container = mount(h('svg', { viewBox: '0 0 8 8' }, h('path', { d: 'M0 0' })));
+    const svg = container.querySelector('svg')!;
+
+    expect(svg.namespaceURI).toBe('http://www.w3.org/2000/svg');
+    expect(svg.querySelector('path')?.namespaceURI).toBe('http://www.w3.org/2000/svg');
+    expect(svg.getAttribute('viewBox')).toBe('0 0 8 8');
+  });
+
+  it('sets on… as event handlers', () => {
+    const onclick = vi.fn();
+    const container = mount(h('button', { onclick }));
+
+    container.querySelector('button')!.click();
+
+    expect(onclick).toHaveBeenCalledOnce();
+  });
+
+  it('never sets key', () => {
+    expect(mount(h('div', { key: 'k', class: 'c' })).innerHTML).toBe('<div class="c"></div>');
+  });
+
+  it('replaces what the container had', () => {
+    const container = document.createElement('div');
+
+    container.innerHTML = '<span>old</span>';
+    render(h('p', null, 'new'), container);
+
+    expect(container.innerHTML).toBe('<p>new</p>');
+  });
+});
+
+describe('render: again', () => {
+  it('keeps the nodes and patches what changed', () => {
+    const container = mount(h('p', { class: 'a' }, h('b', null, 'x')));
+    const [p, b] = [container.querySelector('p'), container.querySelector('b')];
+
+    render(h('p', { class: 'c' }, h('b', null, 'y')), container);
+
+    expect(container.querySelector('p')).toBe(p);
+    expect(container.querySelector('b')).toBe(b);
+    expect(container.innerHTML).toBe('<p class="c"><b>y</b></p>');
+  });
+
+  it('sets true again as a boolean property, and as an empty attribute', () => {
+    const container = mount(
+      h('button', { 'data-on': false, disabled: false }),
+      h('button', { 'data-on': true, disabled: true }),
+    );
+
+    expect(container.innerHTML).toBe('<button data-on="" disabled=""></button>');
+    expect(container.querySelector('button')?.disabled).toBe(true);
+  });
+
+  it('removes a prop that is gone or became null or false', () => {
+    const container = mount(h('div', { title: 't', role: 'r', hidden: true }), h('div', { role: null, hidden: false }));
+
+    expect(container.innerHTML).toBe('<div></div>');
+  });
+
+  it('keeps a property the user changed when its prop did not change', () => {
+    const container = mount(h('input', { value: 'a' }));
+    const input = container.querySelector('input')!;
+
+    input.value = 'typed';
+    render(h('input', { value: 'a' }), container);
+
+    expect(input.value).toBe('typed');
+  });
+
+  it('replaces and removes event handlers', () => {
+    const first = vi.fn();
+    const second = vi.fn();
+    const container = mount(h('button', { onclick: first }), h('button', { onclick: second }));
+    const button = container.querySelector('button')!;
+
+    button.click();
+    render(h('button', null), container);
+    button.click();
+
+    expect(first).not.toHaveBeenCalled();
+    expect(second).toHaveBeenCalledOnce();
+  });
+
+  it('replaces an element whose tag changed', () => {
+    const container = mount(h('div', null, h('span', null, 'a')), h('div', null, h('em', null, 'a')));
+
+    expect(container.innerHTML).toBe('<div><em>a</em></div>');
+  });
+
+  it('switches between a text, an element and nothing', () => {
+    const container = mount(h('p', null, 'a'));
+
+    render(h('p', null, h('b', null, 'b')), container);
+    expect(container.innerHTML).toBe('<p><b>b</b></p>');
+
+    render(h('p', null, null), container);
+    expect(container.textContent).toBe('');
+
+    render(h('p', null, 'c'), container);
+    expect(container.innerHTML).toBe('<p>c</p>');
+  });
+
+  it('a changed text keeps its node, also from and to nothing', () => {
+    const container = mount(h('p', null, 'a'));
+    const text = container.querySelector('p')!.firstChild;
+
+    render(h('p', null, 'b'), container);
+    expect(container.querySelector('p')!.firstChild).toBe(text);
+    expect(text?.nodeValue).toBe('b');
+
+    render(h('p', null, null), container);
+    render(h('p', null, 3), container);
+    expect(container.querySelector('p')!.firstChild).toBe(text);
+    expect(text?.nodeValue).toBe('3');
+  });
+
+  it('skips a subtree that is the same object as last time', () => {
+    const unchanged = h('b', { class: 'a' }, 'x');
+    const container = mount(h('p', null, unchanged, h('i', null, 'y')));
+    const bold = container.querySelector('b')!;
+
+    // Changed outside: a skipped subtree is not looked at.
+    bold.className = 'outside';
+    render(h('p', null, unchanged, h('i', null, 'z')), container);
+
+    expect(bold.className).toBe('outside');
+    expect(container.querySelector('i')?.textContent).toBe('z');
+  });
+
+  it('adds and removes children at the end', () => {
+    const container = mount(h('ul', null, h('li', null, 'a')));
+
+    render(h('ul', null, h('li', null, 'a'), h('li', null, 'b'), h('li', null, 'c')), container);
+    expect(container.textContent).toBe('abc');
+
+    render(h('ul', null, h('li', null, 'a')), container);
+    expect(container.innerHTML).toBe('<ul><li>a</li></ul>');
+  });
+
+  it('renders anew when the container was emptied', () => {
+    const container = mount(h('p', null, 'a'));
+
+    container.replaceChildren();
+    render(h('p', null, 'b'), container);
+
+    expect(container.innerHTML).toBe('<p>b</p>');
+  });
+
+  it('keeps the trees of several containers apart', () => {
+    const first = mount(h('p', null, 'a'));
+    const second = mount(h('div', null, 'b'));
+
+    render(h('p', null, 'c'), first);
+
+    expect(first.innerHTML).toBe('<p>c</p>');
+    expect(second.innerHTML).toBe('<div>b</div>');
+  });
+});
+
+describe('render: keys', () => {
+  it('a child with a key keeps its DOM node when it moves', () => {
+    const container = mount(h('ul', null, h('li', { key: 'a' }, 'A'), h('li', { key: 'b' }, 'B')));
+    const [a, b] = container.querySelectorAll('li');
+
+    render(h('ul', null, h('li', { key: 'b' }, 'B'), h('li', { key: 'a' }, 'A')), container);
+
+    expect([...container.querySelectorAll('li')]).toEqual([b, a]);
+    expect(container.textContent).toBe('BA');
+  });
+
+  it('a new key is inserted, one that is gone removed', () => {
+    const container = mount(h('div', null, h('input', { key: 'hour' }), h('input', { key: 'minute' })));
+    const minute = container.querySelectorAll('input')[1];
+
+    render(h('div', null, h('input', { key: 'minute' }), h('span', { key: 'meridiem' }, 'AM')), container);
+
+    expect(container.querySelector('input')).toBe(minute);
+    expect(container.firstElementChild?.innerHTML).toBe('<input><span>AM</span>');
+  });
+
+  it('a keyed input keeps its focus when a sibling before it goes', () => {
+    const container = mount(h('div', null, h('span', { key: 'label' }, 'Time'), h('input', { key: 'hour' })));
+
+    document.body.append(container);
+    container.querySelector('input')!.focus();
+    render(h('div', null, h('input', { key: 'hour' })), container);
+
+    expect(document.activeElement).toBe(container.querySelector('input'));
+    container.remove();
+  });
+
+  it('patches a moved child', () => {
+    const container = mount(h('ul', null, h('li', { key: 'a' }, 'A'), h('li', { key: 'b' }, 'B')));
+    const a = container.querySelector('li');
+
+    render(h('ul', null, h('li', { key: 'b' }, 'B'), h('li', { key: 'a', class: 'x' }, 'A2')), container);
+
+    expect(container.querySelectorAll('li')[1]).toBe(a);
+    expect(a?.outerHTML).toBe('<li class="x">A2</li>');
+  });
+
+  it('children without keys are matched by position, beside keyed ones', () => {
+    const container = mount(h('p', null, 'a', h('b', null, 'x'), h('i', { key: 'k' }, 'k')));
+    const bold = container.querySelector('b');
+
+    render(h('p', null, h('i', { key: 'k' }, 'k'), 'c', h('b', null, 'y')), container);
+
+    expect(container.innerHTML).toBe('<p><i>k</i>c<b>y</b></p>');
+    expect(container.querySelector('b')).not.toBe(bold);
+  });
+
+  it('a key never clashes with a position', () => {
+    const container = mount(h('ul', null, h('li', null, 'zero'), h('li', { key: 0 }, 'key 0')));
+
+    render(h('ul', null, h('li', { key: 0 }, 'key 0'), h('li', null, 'zero')), container);
+
+    expect(container.textContent).toBe('key 0zero');
+  });
+});
