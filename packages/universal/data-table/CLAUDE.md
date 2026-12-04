@@ -69,6 +69,8 @@ This repository's rules for it (see the root's `CLAUDE.md`):
       and Downshift: it has all the parts we may need (Select, Combobox, Autocomplete, Menu, Tooltip, Popover), is
       MIT and version 1.x.
   - Menu buttons: Base UI's `Menu`.
+  - Segmented controls (`Segmented`, the boolean filter's All/Yes/No): Base UI's `RadioGroup` with `Radio.Root` as
+    buttons: one tab stop, the arrow keys move the choice; styled by `aria-checked`.
   - Tooltips: Base UI's `Tooltip`. Our own code mostly describes the parts instead of implementing positioning, focus
     and keyboard handling.
   - The popups of Base UI (the list of a select, a menu) share one look (`.popupPositioner`, `.popup`) and are

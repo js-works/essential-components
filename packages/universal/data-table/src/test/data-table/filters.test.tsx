@@ -727,6 +727,27 @@ describe('filters', () => {
       await filteredWith(source, {}, 300);
     });
 
+    it('a boolean filter is one tab stop, the arrow keys move its choice', async () => {
+      const columns: readonly TableColumn<Person>[] = [
+        { key: 'id', header: 'Paid' },
+      ];
+      const filters = { id: booleanFilter() };
+      const { source } = renderNav({ columns, filters });
+      const radio = (name: string) => screen.getByRole('radio', { name });
+
+      await loaded();
+      await openFilters();
+      expect(['All', 'Yes', 'No'].map((name) => radio(name).tabIndex)).toEqual([0, -1, -1]);
+
+      radio('All').focus();
+      fireEvent.keyDown(radio('All'), { key: 'ArrowRight' });
+      await waitFor(() => expect(radio('Yes').getAttribute('aria-checked')).toBe('true'));
+      expect(document.activeElement).toBe(radio('Yes'));
+
+      click('Apply');
+      await filteredWith(source, { id: true }, 300);
+    });
+
     it('gives a date range filter the range picked in its two calendars, shows it formatted, and clears it', async () => {
       const columns: readonly TableColumn<Person>[] = [
         { key: 'city', header: 'Moved in' },

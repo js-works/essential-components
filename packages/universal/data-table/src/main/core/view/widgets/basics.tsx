@@ -1,3 +1,5 @@
+import { Radio as BaseRadio } from '@base-ui/react/radio';
+import { RadioGroup as BaseRadioGroup } from '@base-ui/react/radio-group';
 import { Tooltip as BaseTooltip } from '@base-ui/react/tooltip';
 import type { ReactElement, ReactNode } from 'react';
 import { useContext, useLayoutEffect, useRef } from 'react';
@@ -76,31 +78,32 @@ type SegmentedProps<V extends string> = {
   onChange: (value: V) => void;
 };
 
-// A row of connected buttons of which exactly one is chosen (a radio group).
+// A row of connected buttons of which exactly one is chosen: Base UI's radio group (one tab stop, the arrow keys
+// move the choice).
 function Segmented<V extends string>(props: SegmentedProps<V>) {
   const { value, options, label, labelledBy, small = false, onChange } = props;
 
   return (
-    <div
-      role="radiogroup"
+    <BaseRadioGroup<V>
       className={styles.segmented}
       data-small={flag(small)}
       aria-label={label}
       aria-labelledby={labelledBy}
+      value={value}
+      onValueChange={onChange}
     >
       {options.map((option) => (
-        <button
+        <BaseRadio.Root<V>
           key={option.value}
-          type="button"
-          role="radio"
+          value={option.value}
           className={styles.segment}
-          aria-checked={option.value === value}
-          onClick={() => onChange(option.value)}
+          nativeButton
+          render={<button type="button" />}
         >
           {option.label}
-        </button>
+        </BaseRadio.Root>
       ))}
-    </div>
+    </BaseRadioGroup>
   );
 }
 
