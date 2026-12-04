@@ -1,3 +1,5 @@
+import DATE_PICKER_DE from '@local/date-picker/locales/de.json' with { type: 'json' };
+
 import type { DataTableTextKey, I18nAdapter } from '../src/react/index.js';
 
 export { i18n, useI18n };
@@ -33,8 +35,6 @@ const GERMAN: Readonly<Record<DataTableTextKey, string>> = {
   collapseDetails: 'Details ausblenden',
   sortAsc: 'Aufsteigend sortieren',
   sortDesc: 'Absteigend sortieren',
-  calendarPrevious: 'Zurück',
-  calendarNext: 'Weiter',
   clear: 'Löschen',
   filters: 'Filter',
   activeFilters: '{count} aktiv',
@@ -94,7 +94,12 @@ const GERMAN: Readonly<Record<DataTableTextKey, string>> = {
   shareSavedFilter: '{name} teilen',
 };
 
-const TRANSLATIONS: Readonly<Record<string, Readonly<Record<string, string | undefined>>>> = { de: GERMAN };
+// Per namespace, then per language: the table's, and the date picker's of its calendars (its own German texts: plain
+// ones, without values).
+const TRANSLATIONS: Readonly<Record<string, Readonly<Record<string, Readonly<Record<string, string | undefined>>>>>> = {
+  dataTable: { de: GERMAN },
+  datePicker: { de: DATE_PICKER_DE },
+};
 
 const root = document.documentElement;
 
@@ -109,7 +114,7 @@ const adapter: I18nAdapter = {
   // `null` without a translation: then the component uses its English text.
   translate: (namespace, key, params) => {
     const locale = currentLocale();
-    const text = namespace === 'dataTable' ? TRANSLATIONS[locale.split('-')[0] ?? '']?.[key] : undefined;
+    const text = TRANSLATIONS[namespace ?? '']?.[locale.split('-')[0] ?? '']?.[key];
 
     if (text === undefined) {
       return null;

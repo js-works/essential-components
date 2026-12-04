@@ -304,7 +304,7 @@ function autocompleteFilter(settings: Spec.AutocompleteFilterSettings): Spec.Tab
   );
 }
 
-// A date range: two calendars (vanillajs-datepicker, see date-range-picker.ts) in a popover. The value is `{ from, to }`
+// A date range: the date picker with two months (see calendar.tsx) in a popover. The value is `{ from, to }`
 // (yyyy-mm-dd, both inclusive, see `DataTable.DateRangeFilterValue`). The placeholder is the localized
 // `Texts.filterAll`.
 function dateRangeFilter(): Spec.TableFilter {

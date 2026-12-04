@@ -1,4 +1,5 @@
 import react from '@vitejs/plugin-react';
+import { defaultClientConditions } from 'vite';
 import { defineConfig } from 'vitest/config';
 
 // `vite` serves the demo (index.html). `vite build` builds the library in two steps:
@@ -27,7 +28,11 @@ const config = defineConfig(({ mode }) => ({
   // React reads the mode from `process.env.NODE_ENV`, which a browser does not have: fixed at build time where React is
   // bundled.
   define: mode === 'element' ? { 'process.env.NODE_ENV': JSON.stringify('production') } : {},
-  resolve: mode === 'element' || mode === 'preact' ? { alias: PREACT_ALIASES } : {},
+  // `source`: the date picker (`@local/date-picker`) from its sources, so it needs no build of its own; bundled in.
+  resolve: {
+    conditions: ['source', ...defaultClientConditions],
+    ...(mode === 'element' || mode === 'preact' ? { alias: PREACT_ALIASES } : {}),
+  },
   // Only the latest Chrome, Edge, Firefox and Safari: modern CSS (e.g. `light-dark()`) stays as it is.
   build: mode === 'demo'
     ? { target: 'es2024', cssTarget: 'esnext', outDir: 'demo-dist', emptyOutDir: true }
@@ -37,7 +42,7 @@ const config = defineConfig(({ mode }) => ({
       cssTarget: 'esnext',
       // After the first step, into the same directory.
       emptyOutDir: false,
-      // The licenses of everything bundled in (Preact, Base UI, vanillajs-datepicker, ...).
+      // The licenses of everything bundled in (Preact, Base UI, the date picker, ...).
       license: { fileName: 'third-party-licenses.md' },
       lib: {
         entry: 'src/index.ts',
@@ -48,7 +53,7 @@ const config = defineConfig(({ mode }) => ({
     : {
       target: 'es2024',
       cssTarget: 'esnext',
-      // The licenses of what is bundled into the React entry (vanillajs-datepicker).
+      // The licenses of what is bundled into the React entry (the date picker is ours, from its sources: not listed).
       license: { fileName: 'third-party-licenses-react.md' },
       lib: {
         entry: {

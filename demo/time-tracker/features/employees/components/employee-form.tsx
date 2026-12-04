@@ -45,7 +45,7 @@ function EmployeeForm({ employee, teams, save }: {
           <NumberField allowDecimal={false} suffix={` ${t('employees.hoursUnit')}`} bind={field.weeklyHours} />
           <NumberField allowDecimal={false} suffix={` ${t('employees.daysUnit')}`} bind={field.vacationDays} />
         </Group>
-        <DatePickerField valueFormat="ll" popoverProps={{ floatingStrategy: 'fixed' }} bind={field.startDate} />
+        <DatePickerField bind={field.startDate} />
         <SwitchField bind={field.active} />
       </Stack>
     </DialogForm>

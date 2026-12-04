@@ -1432,8 +1432,9 @@ describe('DataTable', () => {
 
       const trigger = () => screen.getByRole('button', { name: 'Moved in' });
 
-      // Two calendars (vanillajs-datepicker, loaded on first use), side by side, acting as one of two months. They are
-      // in a popover of the filter's own, inside the filter view.
+      // The date picker, two months side by side, in its own shadow root. It is in a popover of the filter's own, inside
+      // the filter view.
+      const picker = () => document.querySelector<HTMLElement>('.data-table__date-range')?.shadowRoot ?? null;
       const open = async () => {
         if (screen.queryByRole('region', { name: 'Filters' }) === null) {
           await openFilters();
@@ -1442,90 +1443,82 @@ describe('DataTable', () => {
         fireEvent.click(trigger());
 
         return waitFor(() => {
-          const found = [...document.querySelectorAll<HTMLElement>('.datepicker')].map((calendar) =>
-            calendar.parentElement!
-          );
+          const panes = [...(picker()?.querySelectorAll<HTMLElement>('.cal-pane') ?? [])];
 
-          expect(found).toHaveLength(2);
+          expect(panes).toHaveLength(2);
 
-          return found as [HTMLElement, HTMLElement];
+          return panes as [HTMLElement, HTMLElement];
         });
       };
-      const titleOf = (calendar: HTMLElement) => calendar.querySelector('.view-switch')?.textContent;
-      // The days of the calendar's own month (the days of the adjacent months are hidden).
-      const day = (calendar: HTMLElement, date: number) =>
-        calendar.querySelectorAll<HTMLElement>('.datepicker-cell.day:not(.prev):not(.next)')[date - 1]!;
-      const isoOf = (cell: HTMLElement) => {
-        const date = new Date(Number(cell.dataset['date']));
-        const pad = (value: number) => String(value).padStart(2, '0');
-
-        return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
-      };
-      const closed = () => waitFor(() => expect(document.querySelector('.datepicker')).toBeNull());
+      const panes = () => [...picker()!.querySelectorAll<HTMLElement>('.cal-pane')] as [HTMLElement, HTMLElement];
+      const titles = () => panes().map((pane) => pane.querySelector('.cal-title')?.textContent);
+      // A day of a sheet's own month (the days of the neighbouring months are empty cells); the picker renders anew
+      // after every change, so a cell is found again each time.
+      const day = (sheet: 0 | 1, date: number) =>
+        panes()[sheet].querySelectorAll<HTMLElement>('.cal-cell:not(.cal-cell--adjacent)')[date - 1]!;
+      // The ISO date of a day of a sheet: the left one shows the month of today (without a range) or of the range's
+      // start, the right one the month after it.
+      const isoOf = (month: Temporal.PlainYearMonth, sheet: 0 | 1, date: number) =>
+        month.add({ months: sheet }).toPlainDate({ day: date }).toString();
+      const thisMonth = Temporal.Now.plainDateISO().toPlainYearMonth();
+      const closed = () => waitFor(() => expect(document.querySelector('.data-table__date-range')).toBeNull());
 
       await openFilters();
       expect(trigger().textContent).toBe('All');
 
-      const [left, right] = await open();
+      await open();
 
-      // Each calendar is named by its month title; the outer buttons by our texts (the inner ones are hidden by the
-      // stylesheet). The left calendar always shows the month before the right one: they move together.
-      expect(screen.getByRole('group', { name: titleOf(left)! })).toBe(left);
+      // The arrows move both months by one: the right one shows what the left one showed.
+      const [leftTitle, rightTitle] = titles();
 
-      const [leftTitle, rightTitle] = [titleOf(left), titleOf(right)];
+      fireEvent.click(within(panes()[1]).getByRole('button', { name: 'Next month' }));
+      await waitFor(() => expect(titles()[0]).toBe(rightTitle));
+      fireEvent.click(within(panes()[0]).getByRole('button', { name: 'Previous month' }));
+      await waitFor(() => expect(titles()).toEqual([leftTitle, rightTitle]));
 
-      fireEvent.click(within(left).getByRole('button', { name: 'Previous' }));
-      expect(titleOf(right)).toBe(leftTitle);
-
-      fireEvent.click(within(right).getByRole('button', { name: 'Next' }));
-      expect([titleOf(left), titleOf(right)]).toEqual([leftTitle, rightTitle]);
-
-      // A range within one month: two clicks in the same calendar. The first one picks nothing yet.
-      const [start, end] = [day(left, 14), day(left, 17)];
-
-      fireEvent.click(start);
-      expect(document.querySelector('.datepicker')).not.toBeNull();
+      // A range within one month: two clicks in the same sheet. The first one picks nothing yet.
+      fireEvent.click(day(0, 14));
       // Below the calendars: what is picked so far, while the end is still to come.
-      expect(screen.getByText(/ – …$/)).toBeTruthy();
+      await waitFor(() => expect(screen.getByText(/ – …$/)).toBeTruthy());
 
-      // Until the second click, the range follows the mouse (the days between are highlighted), and goes when it leaves.
-      fireEvent.mouseOver(end);
-      expect(left.querySelectorAll('.datepicker-cell.range')).toHaveLength(2);
-      fireEvent.mouseLeave(left);
-      expect(left.querySelectorAll('.datepicker-cell.range')).toHaveLength(0);
+      // Until the second click, the range follows the mouse (the days from the start to the pointer), and goes when it
+      // leaves.
+      fireEvent.mouseOver(day(0, 17));
+      await waitFor(() => expect(panes()[0].querySelectorAll('.cal-cell--in-pending-range')).toHaveLength(4));
+      // `mouseleave` does not bubble: on the picker's own element, the one child of its shadow root.
+      fireEvent.mouseLeave(picker()!.firstElementChild!);
+      await waitFor(() => expect(panes()[0].querySelectorAll('.cal-cell--in-pending-range')).toHaveLength(0));
 
       // The second click closes the calendars; the filter view stays, and Apply applies the range.
-      fireEvent.click(end);
+      fireEvent.click(day(0, 17));
       await closed();
       expect(screen.getByRole('region', { name: 'Filters' })).toBeTruthy();
       expect(trigger().textContent).not.toBe('All');
       click('Apply');
 
-      await filteredWith(source, { city: { from: isoOf(start), to: isoOf(end) } }, 300);
+      await filteredWith(source, { city: { from: isoOf(thisMonth, 0, 14), to: isoOf(thisMonth, 0, 17) } }, 300);
       await loaded();
 
-      // An end before the start is swapped, across the two calendars.
-      const [nextLeft, nextRight] = await open();
-      const [later, earlier] = [day(nextRight, 3), day(nextLeft, 28)];
-
-      fireEvent.click(later);
-      fireEvent.click(earlier);
+      // An end before the start is swapped, across the two sheets (they open at the month of the range's start).
+      await open();
+      fireEvent.click(day(1, 3));
+      await waitFor(() => expect(screen.getByText(/ – …$/)).toBeTruthy());
+      fireEvent.click(day(0, 28));
       await closed();
       click('Apply');
 
-      await filteredWith(source, { city: { from: isoOf(earlier), to: isoOf(later) } }, 300);
+      await filteredWith(source, { city: { from: isoOf(thisMonth, 0, 28), to: isoOf(thisMonth, 1, 3) } }, 300);
       await loaded();
 
       // The same day twice: a range of one day.
-      const [oneLeft] = await open();
-      const single = day(oneLeft, 5);
-
-      fireEvent.click(single);
-      fireEvent.click(single);
+      await open();
+      fireEvent.click(day(0, 5));
+      await waitFor(() => expect(screen.getByText(/ – …$/)).toBeTruthy());
+      fireEvent.click(day(0, 5));
       await closed();
       click('Apply');
 
-      await filteredWith(source, { city: { from: isoOf(single), to: isoOf(single) } }, 300);
+      await filteredWith(source, { city: { from: isoOf(thisMonth, 0, 5), to: isoOf(thisMonth, 0, 5) } }, 300);
       await loaded();
 
       // The clear button below the calendars removes the range and closes the calendars.
@@ -6524,21 +6517,21 @@ describe('row editing', () => {
 
     fireEvent.click(trigger);
 
+    // The date picker, one month, in its own shadow root: at the month of the date.
     const calendar = await waitFor(() => {
-      const found = [...document.querySelectorAll<HTMLElement>('.datepicker')];
+      const root = document.querySelector<HTMLElement>('.data-table__date-range')?.shadowRoot;
 
-      expect(found).toHaveLength(1);
+      expect(root?.querySelectorAll('.cal-pane')).toHaveLength(1);
 
-      return found[0]!.parentElement!;
+      return root!;
     });
 
-    expect(calendar.querySelector('.view-switch')?.textContent).toBe('April 1953');
-    // Both buttons of the single calendar are named (none is hidden as an inner one).
-    expect(within(calendar).getByRole('button', { name: 'Previous' })).toBeTruthy();
+    expect(calendar.querySelector('.cal-title')?.textContent).toBe('April 1953');
+    expect(within(calendar as unknown as HTMLElement).getByRole('button', { name: 'Previous month' })).toBeTruthy();
 
-    fireEvent.click(calendar.querySelectorAll<HTMLElement>('.datepicker-cell.day:not(.prev):not(.next)')[19]!);
+    fireEvent.click(calendar.querySelectorAll<HTMLElement>('.cal-cell:not(.cal-cell--adjacent)')[19]!);
 
-    await waitFor(() => expect(document.querySelector('.datepicker')).toBeNull());
+    await waitFor(() => expect(document.querySelector('.data-table__date-range')).toBeNull());
     expect(trigger.textContent).toBe('Apr 20, 1953');
 
     fireEvent.click(within(form()).getByRole('button', { name: 'OK' }));

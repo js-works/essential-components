@@ -78,7 +78,7 @@ function TaskForm({ due, save }: {
             bind={field.owner}
             data={TASK_OWNERS.map((value) => ({ value, label: t(`taskOwner.${value}`) }))}
           />
-          <DatePickerField valueFormat="ll" popoverProps={{ floatingStrategy: 'fixed' }} bind={field.due} />
+          <DatePickerField bind={field.due} />
         </Group>
       </Stack>
     </DialogForm>

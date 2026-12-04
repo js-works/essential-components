@@ -165,7 +165,6 @@ function HireForm({ data, candidate, opening, save }: {
     },
     submit: save,
   });
-  const datePicker = { valueFormat: 'll', popoverProps: { floatingStrategy: 'fixed' as const } };
 
   return (
     <DialogForm>
@@ -190,7 +189,7 @@ function HireForm({ data, candidate, opening, save }: {
         </SimpleGrid>
         <SimpleGrid cols={2} spacing="sm">
           <TextField autoComplete="off" bind={field.location} />
-          <DatePickerField {...datePicker} minDate={today} bind={field.startDate} />
+          <DatePickerField minDate={Temporal.PlainDate.from(today)} bind={field.startDate} />
         </SimpleGrid>
         <NumberField
           allowDecimal={false}

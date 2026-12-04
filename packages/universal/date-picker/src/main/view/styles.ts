@@ -76,6 +76,9 @@ const CSS = /* css */ `
     display: flex;
     flex-direction: column;
     flex: 1 1 ${SHEET_WIDTH_EM}em;
+    /* So a picker without a width of its own (in a popover) is as wide as its sheets, which the measuring then keeps.
+       The 1px makes up for the margin. */
+    min-width: calc(${SHEET_WIDTH_EM}em + 1px);
     margin-inline-start: -1px;
   }
 

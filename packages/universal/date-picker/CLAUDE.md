@@ -107,6 +107,9 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   new open one), with the stylesheet adopted (one per `styles`, shared); then again by itself after every change.
   `renderToString()`: the container's content, `<template shadowrootmode="open"><style>…</style>…</template>`, which
   the app puts into its container's tag on the server. `destroy()` ends the renders and the i18n subscription.
+- `createMantineDatePickerTheme()` (`themes/mantine.ts`): the values on Mantine's variables (`var(--mantine-…)`,
+  following its color scheme; they reach the shadow root, as custom properties inherit), for a picker in a Mantine
+  app (the kit's `DatePickerField`).
 - The look: `theme` (`DatePickerTheme`, CSS values, `<area><state><cssProperty>` like every package's), the default
   the design language's (`createDatePickerTheme()`; one of its own: `createDatePickerTheme({ cellSelectedBackgroundColor:
   … })`). Script puts its values into the stylesheet's `var(--param-…)` placeholders (`cell-selected-background-color`
@@ -133,7 +136,8 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   under all of them.
   - As many as fit: a `ResizeObserver` on the picker's root measures its width, each sheet at least
     `SHEET_WIDTH_EM` (17.5em, `styles.ts`) wide; a change renders again with the new number (one row, never
-    wrapped). The view only knows the number shown (its `sheetCount`), so the arrows, the keyboard and the live region
+    wrapped). Each sheet is at least that wide (`min-width`), so a picker without a width of its own (in a popover)
+    is as wide as its sheets and keeps them. The view only knows the number shown (its `sheetCount`), so the arrows, the keyboard and the live region
     follow it. Without a measurement (the server, `renderToString`; no `ResizeObserver`) the most; the first
     measurement in the browser reduces them. Weighed: CSS container queries only (the hidden sheets would stay in the
     DOM, with the next arrow on a hidden last one), wrapping below each other.

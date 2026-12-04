@@ -33,8 +33,6 @@ function EndForm({ name, initial, canStartOffboarding, save }: {
       <Stack gap="sm">
         <Text size="sm">{t('employees.endExplain', { name })}</Text>
         <DatePickerField
-          valueFormat="ll"
-          popoverProps={{ floatingStrategy: 'fixed' }}
           data-autofocus
           bind={field.endDate}
         />

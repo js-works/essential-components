@@ -279,7 +279,7 @@ the root's `CLAUDE.md` apply.
     look, fading in. The document upload's error (a slot of the upload, rendered in its shadow DOM part) cannot be a
     popover: there the component is plain text, in the badge of `::part(error)` as before.
 - No native date picker. The date and the time of a meeting are two fields side by side (2026-10-10, the user's wish):
-  the date Mantine's `DatePickerInput` (`DD.MM.YYYY`), the time the kit's `ComboField` of the quarter hours from 7:00 to
+  the date the kit's `DatePickerField` (in the app's locale), the time the kit's `ComboField` of the quarter hours from 7:00 to
   20:45 (and the meeting's own time if it is another one); both popups in the dialog with a fixed position.
   The form joins them into the fake server's `start` (`date` + `T` + `time`) on submit (`useForm` takes a plain Zod
   object, no `transform`). Before, one `DateTimePicker` (`DD.MM.YYYY HH:mm`): its time's list (`timePickerProps`,

@@ -22,7 +22,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
 - Tier 2 (for apps built on Mantine): Mantine, i18next (with MessageFormat 2, `i18next-mf2`), react-i18next, Zod and TanStack Router
   as peers; its look from Mantine's theme and variables (it may read `var(--mantine-…)`, never new custom properties of
   its own), its texts from an i18next namespace of its own. It depends on the tier-1 packages (`cockpit`, `data-table`,
-  `file-upload`, `overlays`), never the other way round.
+  `date-picker`, `file-upload`, `overlays`), never the other way round.
 - It knows nothing of the root's design language (`ui.css`, its `--ui-*` tokens): its look is Mantine's, with the
   package's theme on top.
 
@@ -79,7 +79,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   spreads into its instance's `resources`: the namespace `mantineKit` (the package's own: `headerHome`, `tableOpen`,
   `tableEdit`, `tableDelete`, `recordOverview`, `recordEdit`, `recordDelete`, `selectTypeToSearch`, `selectLoading`, `selectCouldNotLoad`, `selectNoResults`; a key
   starts with the part that uses it), and the tier-1 packages' translations as they
-  ship them (`cockpit`, `dataTable`, `fileUpload`, `overlays`) and the form engine's (`formValidation`, this package's
+  ship them (`cockpit`, `dataTable`, `datePicker` (the data table's calendars), `fileUpload`, `overlays`) and the form engine's (`formValidation`, this package's
   `locales/*.json`).
 - Read through `useTexts()`: the namespace's fixed `t` of the app's instance, typed by the package's own keys, so an
   app that types its own resources (i18next's `CustomTypeOptions`) need not list the package's. Without an i18next
@@ -176,10 +176,23 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   - No setup per app: its texts come from the provider's i18next, the message of a failed `submit` from the provider's
     `formErrorMessage`. Weighed: a `defineForm(config)` once per app (one line of boilerplate in every app for what the
     provider has anyway).
+- `DatePickerField` (`form/dates/date-picker-field.tsx`): the date picker (`@local/date-picker`) in a Mantine `Popover`,
+  opened by Mantine's `InputBase` as a button, for a `z.string()`: the picker's value text (`2026-12-04`, `2026-W49`,
+  `2026-Q4`, a range `a,b`). Its props: the picker's properties (`selectionMode`, `date` by default, `maxSheetCount`,
+  `minDate`, …) and `placeholder`, `description`, `disabled`, `clearable`.
+  - The value shown in the app's locale (`formatPickerValue`): "Dec 4, 2026", a day range by `Intl`'s `formatRange`
+    ("Dec 1 – 14, 2026"), "Week 49, 2026", "Quarter 4, 2026" (the field names from `Intl.DisplayNames`).
+  - A single mode closes on the pick, a range with its end; several values and times keep it open (a click outside or
+    Escape closes it, and Escape only the popover, not a dialog around it). The popover like the selects': no portal,
+    fixed.
+  - The look `createMantineDatePickerTheme()` of the date picker, the texts its `datePicker` namespace, the clear
+    button's label the kit's `datePickerClear`.
+  - The picker, not Mantine's `DatePickerInput`: every selection mode (weeks, quarters, ranges with times), and one
+    calendar with the data table's filters. The input around it is Mantine's.
 - The fields are field components with `bind`: `<TextField bind={form.field.name} />`. Ready: `TextField`,
   `TextareaField`, `PasswordField`, `NumberField`, `NativeSelectField` (the browser's select: no popup
   to place in a dialog), `CheckboxField`, `SwitchField`, the choices `SelectField`, `ComboField`, `AutocompleteField` (`./form`, see below); `DateField` (a `z.date()`, Mantine's `DateInput`),
-  `DatePickerField` (a day of a `z.string()`, `YYYY-MM-DD` as Mantine keeps it, its `DatePickerInput`), `TimeField`
+  `DatePickerField` (see below), `TimeField`
   (`HH:mm`, its `TimeInput`) (`./form/dates`, `@mantine/dates` and `dayjs` optional peers); `FileUploadField`
   (`./upload`: the file upload, its value the files not rejected, `{ status, result? }[]`, `undefined` without one; its
   message shown by the upload; `onItems` every change of the items). Each takes every other prop of its Mantine input

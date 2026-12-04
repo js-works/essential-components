@@ -60,13 +60,9 @@ function LeaveForm({ balance, holidays, initial, save }: {
         />
         <Group grow align="flex-start">
           <DatePickerField
-            valueFormat="ll"
-            popoverProps={{ floatingStrategy: 'fixed' }}
             bind={field.from}
           />
           <DatePickerField
-            valueFormat="ll"
-            popoverProps={{ floatingStrategy: 'fixed' }}
             bind={field.to}
           />
         </Group>

@@ -213,16 +213,12 @@ function MeetingForm({
         )}
         <TextField autoComplete="off" bind={field.title} />
         {
-          /* The date and the time side by side: Mantine's date picker and a combo of the times (typing "14" leaves the
+          /* The date and the time side by side: the kit's date picker and a combo of the times (typing "14" leaves the
         afternoon). Their popups in the dialog (no portal: the dialog is modal), fixed, so its scrolling body does not
         clip them. */
         }
         <SimpleGrid cols={2} spacing="sm">
-          <DatePickerField
-            valueFormat="DD.MM.YYYY"
-            popoverProps={{ withinPortal: false, floatingStrategy: 'fixed' }}
-            bind={field.date}
-          />
+          <DatePickerField bind={field.date} />
           <ComboField data={timeOptions(meeting?.start.slice(11, 16))} bind={field.time} />
         </SimpleGrid>
         <TextField autoComplete="off" bind={field.location} />

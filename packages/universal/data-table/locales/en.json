@@ -27,8 +27,6 @@
   "collapseDetails": "Hide details",
   "sortAsc": "Sort ascending",
   "sortDesc": "Sort descending",
-  "calendarPrevious": "Previous",
-  "calendarNext": "Next",
   "clear": "Clear",
   "filters": "Filters",
   "activeFilters": "{$count :number} active",

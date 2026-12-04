@@ -50,7 +50,7 @@ function SalaryForm({ current, from, save }: {
             data-autofocus
             bind={field.amount}
           />
-          <DatePickerField valueFormat="ll" popoverProps={{ floatingStrategy: 'fixed' }} bind={field.from} />
+          <DatePickerField bind={field.from} />
         </Group>
         <SelectField
           bind={field.reason}

@@ -96,7 +96,8 @@ The rules of this repository on top of them:
     spreadsheet (cell-by-cell editing, the ARIA `grid` role).
   - `file-upload` (`@local/file-upload`): a file upload custom element, with a React wrapper.
   - `date-picker` (`@local/date-picker`): a date picker without a custom element, `createDatePicker()` rendering into any container's shadow root and to a string for server-side rendering (dates, weeks, months, quarters, years, times;
-    one, several or a range), vanilla, rendered as HTML strings (no virtual DOM). See its `CLAUDE.md`.
+    one, several or a range), vanilla, rendered as HTML strings (no virtual DOM). The data table's calendars (its
+    date range filter and date editor) are this picker. See its `CLAUDE.md`.
   - `overlays` (`@local/overlays`): dialogs and toasts.
   - `vdom` (`@local/vdom`): a small virtual DOM (`h`, `render` with keyed children, `renderToString` for server-side
     rendering), no dependencies; no demo, its tests document it. See its `CLAUDE.md`.

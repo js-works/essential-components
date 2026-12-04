@@ -75,8 +75,10 @@ This repository's rules for it (see the root's `CLAUDE.md`):
     rendered into the layer of the root (`LayerContext`), so they get the values of the theme.
   - Icons: inline SVGs shipped with the component (the paths of the Tabler icons, `view/icons.tsx`).
   - Runtime dependency: `@base-ui/react`, besides the peers.
-  - The date range filter uses vanillajs-datepicker (MIT), a dev dependency only: it is bundled completely into our
-    build (a chunk loaded on first use), so an app never installs it. Its stylesheet is not used (see the filter).
+  - The calendars (the date range filter, the date editor) are the repository's date picker, `@local/date-picker` (a
+    dependency, bundled into our builds; it has none of its own): a customer copies it along with this package. Our
+    Vite config and `tsconfig.json` resolve it from its sources (the `source` condition, `customConditions`), so it
+    needs no build; it needs Temporal (`lib: ESNext`).
   - The builds list the licenses of everything bundled in: `dist/third-party-licenses-react.md` (the React entry) and
     `dist/third-party-licenses.md` (the custom element, with Preact and Base UI).
 - Customization: a small set of general design values, the `DataTableTheme` (see Configuration), not one per part.
@@ -1564,55 +1566,27 @@ This repository's rules for it (see the root's `CLAUDE.md`):
     while empty, dimmed; else the range, formatted with `Intl.DateTimeFormat#formatRange` (`dateStyle: 'medium'`) in
     the adapter's locale, e.g. "Sep 12 – 20, 2026"), with a calendar icon at its end (Bootstrap's `BsCalendar4`,
     filled, 16×16), or the clear button while set.
-    It opens a Base UI `Popover` (in the layer of the root, not modal, below the trigger) with two inline calendars
-    of vanillajs-datepicker (`view/date-range-picker.ts`), side by side, that act as one calendar of two months, with
-    the range highlighted in both and today marked.
-    - The first click (in either calendar) sets the start; nothing changes yet. Until the second click, the range is
-      shown up to the day under the mouse (or the keyboard position), in the look of a picked range, and goes when the
-      mouse leaves the calendars. The second click (in either calendar) sets the end, puts the range into the draft
-      and closes the calendars. An end before the start is swapped; the same day twice is a range of one day. With a
-      range set, the next click starts a new one. Escape and a click outside close the calendars without a change.
+    It opens a Base UI `Popover` (in the layer of the root, not modal, below the trigger) with the date picker
+    (`view/calendar.tsx`, `Calendar`: `selectionMode: 'dateRange'`, `maxSheetCount: 2`, today marked), two months
+    side by side (one where they do not fit), which start at the month of today, or with a range at the month of its
+    start.
+    - The first click sets the start; nothing changes yet. Until the second click, the picker shows the range up to
+      the day under the mouse. The second click sets the end (an end before the start is swapped; the same day twice is
+      a range of one day), puts the range into the draft and closes the calendars. Escape and a click outside close
+      them without a change. The keyboard is the picker's (its grid: the arrows, Page Up and Down, Enter).
     - Below the calendars (`.dateRangeFooter`, always as high as a control): what is picked so far on the left (the
       range like on the trigger, or only its start while the end is still to come, "Sep 14, 2026 – …"; announced
       politely), and while something is picked, a clear button on the right (`Texts.clear`, "Clear"; 80% of a
       control high, with the text size of the filters): it removes the range and closes the calendars.
-    - The keyboard: the arrow keys move the keyboard position (while one of the calendar's buttons has the focus),
-      Enter picks that day like a click (in the days view; the button's own action is prevented there).
-    - The left calendar always shows the month before the right one: they move together. The left one has only
-      its ‹ button, the right one only its ›; when one moves (a button, the keyboard, a month or year chosen in its
-      title view), the other follows. They open at the month of today and the next one, or with a range at the month
-      of its start and the next one.
-    - The days of the adjacent months are hidden. Those of the previous month keep their place (so the 1st is below
-      its day of the week), those of the next month take none (`display: none`), so there is no empty last row (the
-      library always renders six weeks); a month with more weeks makes the popover a little higher.
-    - Dense: a day and a header button are 80% of `--param-control-height` high (and a day as wide), the days of the
-      week 60%; the days' text is between the small and the normal size (like the filters); the calendars are
-      `--param-spacing-md` apart, the footer `--param-spacing-xs` below them.
-    - The month and year above a calendar have the weight 500: a fixed value in the stylesheet, the one exception to
-      "no values of its own", as no theme value is a medium weight.
-    - The library's keyboard position (a gray day) is only shown while the keyboard is in that calendar.
-    - Today: a short bar below its number (in `--param-color-primary`; sized from `--param-control-height`: half of
-      it wide, a sixteenth high, rounded), visible on every background, and its number bold and in the primary color.
-      As an end of the range, the number and the bar are in `--param-color-on-primary`, like every end. (A dot is
-      quieter, but easier to miss. A text underline would look like a link.)
-    - Every day that can be picked has the pointer cursor, the ends of the range too. The day under the mouse gets a
-      ring in `--param-color-primary` (1px, inside), the same inside the range and outside it; the ends of the range
-      keep their look. (A background is too weak to see within the range.)
-    - The start and the end are ours: the library's own `DateRangePicker` only works with two `<input>`s
-      (dropdowns) and has one date per picker, and a click on a picker's selected day reports no change (a range of
-      one day). So we handle the clicks and Enter on the days, keep the range, and give both pickers the small range
-      object the library reads for the highlighting (`rangepicker.dates`, `rangeSideIndex`), which returns our range:
-      internals of the pinned, bundled version. The pickers themselves hold no dates; `setDate` with `viewDate`
-      keeps their months.
-    - Texts come from `Intl` in the adapter's locale (names of days and months; the first day of the week from
-      `Intl.Locale#getWeekInfo`, else Monday, Sunday for `en-US`), so no locale files are needed.
-    - Accessible names: each calendar is a group named by its month title; the ‹ and › buttons by `Texts`
-      `calendarPrevious` ("Previous") and `calendarNext` ("Next"; a month, a year or a decade, depending on the view).
-      The calendars are created again when these texts or the locale change.
-    - The library is loaded on first use (a dynamic import: it touches `document` when imported, and importing this
-      package must work without a DOM).
-    - Styled by our stylesheet with the theme's values (`.dateRange`, the library's class names as `:global`), not
-      by the library's own stylesheet, so it follows the theme and the color scheme.
+    - The picker's look is mapped from the table's theme (`datePickerTheme` in `calendar.tsx`, its resolved values: a
+      picked day `colorPrimary` with `colorOnPrimary`, between the ends `colorSelected`, a hover `colorSurfaceStrong`,
+      the radius `buttonRadius`, the text `fontFamily` and `fontSize`, the lines `colorDivider`, today
+      `colorPrimary`): no theme values of its own, no colors in our stylesheet. In its own shadow root, so our
+      stylesheet does not reach it (only `.dateRange`, its container).
+    - Its texts are the picker's (namespace `datePicker`, "Previous month", …), through the table's i18n adapter: an
+      app loads `@local/date-picker/locales/*.json` too (`mantine-kit` does). The locale (names, the first day of the
+      week) is the adapter's.
+    - Created again when the theme or the adapter changes (its state is its own: it starts with the range).
   - Text inputs outside the filter view (the search box) have a side padding of
     `0.75 * --param-spacing-sm`.
   - Every select (the single and the multiple select filter) is one widget, `SelectField`, on Base
@@ -2071,10 +2045,9 @@ This repository's rules for it (see the root's `CLAUDE.md`):
     - `dateColumnEditor()` (`DateInput` in `view/date-range-filter.tsx`, not a text input or a native `<input
       type="date">`): a trigger in the look of the date range filter (the date in the medium format of
       the locale, "Apr 6, 1953", or the placeholder, dimmed; a calendar icon, or the clear button while set). It opens
-      a popover with one calendar of the same library (`createDatePicker` in `date-range-picker.ts`, next to
-      `createRangePicker`): at the month of the date (else of today), the date selected, both ‹ and › shown
-      (`data-single`), the month title up to the decades (`maxView: 3`, quick for a date of birth). A click on a day,
-      or Enter on the keyboard position, sets it and closes the popover. The value is `yyyy-mm-dd`, `''` when cleared;
+      a popover with the date picker (`Calendar`, `selectionMode: 'date'`, one month): at the month of the date
+      (else of today), the date selected, the month title up to the years and decades (quick for a date of birth). A
+      click on a day, or Enter, sets it and closes the popover (a click on the date itself only closes it). The value is `yyyy-mm-dd`, `''` when cleared;
       any other text is shown as it is.
     - The element: the same built-ins (opaque markers, `src/element/editors.tsx`), or a function `(props) => string | C`
       that is called once when the form opens (its content, e.g. a DOM input, keeps its own state and reports with

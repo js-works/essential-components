@@ -1,12 +1,11 @@
 import { Popover as BasePopover } from '@base-ui/react/popover';
-import { useContext, useEffect, useRef, useState } from 'react';
+import { useContext, useState } from 'react';
 
 import type * as Spec from '../../api/react/index.js';
 import { useLocale, useTexts } from '../texts.js';
 import { flag } from '../utils.js';
+import { Calendar } from './calendar.js';
 import * as styles from './classes.js';
-import type { RangeSelection } from './date-range-picker.js';
-import { createDatePicker, createRangePicker } from './date-range-picker.js';
 import { icons } from './icons.js';
 import { LayerContext } from './layer.js';
 import { ClearButton } from './widgets.js';
@@ -14,11 +13,17 @@ import { ClearButton } from './widgets.js';
 export { DateInput, DateRangeFilterInput, formatRange, rangeOf };
 
 // The date range filter: a trigger in the look of the select filters ("All", or the range, formatted for the locale),
-// and a popover with two calendars that act as one of two months (see date-range-picker.ts): the first click sets the
+// and a popover with the date picker, two months side by side (see calendar.tsx): the first click sets the
 // start, the second one the end, which applies the range and closes the popover. The value is `{ from, to }`
 // (yyyy-mm-dd, both inclusive); cleared, the filter is gone.
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+// What is picked so far: nothing, the start, or the start and the end (ISO dates).
+type RangeSelection = {
+  from: string | undefined;
+  to: string | undefined;
+};
 
 // The filter value as a range, or undefined for anything else (so a broken value just shows "All").
 function rangeOf(value: Spec.FilterValue | undefined): Spec.DateRangeFilterValue | undefined {
@@ -71,40 +76,25 @@ type PickerProps = {
   onClear: () => void;
 };
 
-// The two calendars, and below them what is picked so far and a clear button. They start with the current range, and
-// are created again when the locale or the texts change.
+// The calendar, and below it what is picked so far and a clear button. It starts with the current range; the second
+// click picks the range (the picker writes it `from,to`, in order; a one-day range `A,A`).
 function RangePicker({ range, locale, onPick, onClear }: PickerProps) {
   const texts = useTexts();
-  const { calendarPrevious, calendarNext } = texts;
   const [selection, setSelection] = useState<RangeSelection>({ from: range?.from, to: range?.to });
-  const fromRef = useRef<HTMLDivElement>(null);
-  const toRef = useRef<HTMLDivElement>(null);
-  const onPickRef = useRef(onPick);
-  const initialRef = useRef(range);
 
-  onPickRef.current = onPick;
+  const onChange = (value: string) => {
+    const [from, to] = value === '' ? [] : value.split(',');
 
-  useEffect(() => {
-    if (fromRef.current === null || toRef.current === null) {
-      return;
+    setSelection({ from, to });
+
+    if (from !== undefined && to !== undefined) {
+      onPick({ from, to });
     }
-
-    return createRangePicker(
-      [fromRef.current, toRef.current],
-      locale,
-      { previous: calendarPrevious, next: calendarNext },
-      initialRef.current,
-      setSelection,
-      (picked) => onPickRef.current(picked),
-    );
-  }, [locale, calendarPrevious, calendarNext]);
+  };
 
   return (
     <>
-      <div className={styles.dateRange}>
-        <div ref={fromRef} />
-        <div ref={toRef} />
-      </div>
+      <Calendar mode="dateRange" value={range === undefined ? '' : `${range.from},${range.to}`} onChange={onChange} />
       <div className={styles.dateRangeFooter}>
         <span aria-live="polite">{formatSelection(selection, locale)}</span>
         {selection.from === undefined ? null : (
@@ -124,39 +114,6 @@ type DateInputProps = {
   labelledBy: string;
   onChange: (value: string) => void;
 };
-
-// One calendar for a single date (see createDatePicker): it starts with the date, and is created again when the locale
-// or the texts change.
-function SinglePicker(
-  { value, locale, onPick }: { value: string; locale: string; onPick: (date: string) => void },
-) {
-  const { calendarPrevious, calendarNext } = useTexts();
-  const ref = useRef<HTMLDivElement>(null);
-  const onPickRef = useRef(onPick);
-  const initialRef = useRef(ISO_DATE.test(value) ? value : undefined);
-
-  onPickRef.current = onPick;
-
-  useEffect(() => {
-    if (ref.current === null) {
-      return;
-    }
-
-    return createDatePicker(
-      ref.current,
-      locale,
-      { previous: calendarPrevious, next: calendarNext },
-      initialRef.current,
-      (date) => onPickRef.current(date),
-    );
-  }, [locale, calendarPrevious, calendarNext]);
-
-  return (
-    <div className={styles.dateRange} data-single>
-      <div ref={ref} />
-    </div>
-  );
-}
 
 // A single date (the date editor of a row): a trigger in the look of the selects (the date in the medium format of
 // the locale, e.g. "Apr 6, 1953", or the placeholder, dimmed), with a calendar icon at its end, or the clear button
@@ -186,11 +143,15 @@ function DateInput({ value, placeholder, labelledBy, onChange }: DateInputProps)
             positionMethod="fixed"
           >
             <BasePopover.Popup className={`${styles.popup} ${styles.datePopup}`}>
-              <SinglePicker
-                value={value}
-                locale={locale}
-                onPick={(date) => {
-                  onChange(date);
+              <Calendar
+                mode="date"
+                value={ISO_DATE.test(value) ? value : ''}
+                onChange={(date) => {
+                  // A click on the picked day unpicks it in the picker: the editor keeps the date.
+                  if (date !== '') {
+                    onChange(date);
+                  }
+
                   setOpen(false);
                 }}
               />

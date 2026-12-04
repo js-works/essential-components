@@ -70,7 +70,6 @@ function EmployeeForm({ data, employee, save }: {
       : { ...employee, managerId: employee.managerId ?? undefined },
     submit: save,
   });
-  const datePicker = { valueFormat: 'll', popoverProps: { floatingStrategy: 'fixed' as const } };
 
   return (
     <DialogForm>
@@ -85,7 +84,7 @@ function EmployeeForm({ data, employee, save }: {
           <TextField autoComplete="off" type="email" bind={field.email} />
           <SimpleGrid cols={2} spacing="sm">
             <TextField autoComplete="off" type="tel" bind={field.phone} />
-            <DatePickerField {...datePicker} bind={field.birthDate} />
+            <DatePickerField bind={field.birthDate} />
           </SimpleGrid>
           {/* Free notes (2026-10-10, the user's wish): growing with their text, 3 to 6 rows. */}
           <TextareaField autosize minRows={3} maxRows={6} bind={field.notes} />
@@ -111,7 +110,7 @@ function EmployeeForm({ data, employee, save }: {
           </SimpleGrid>
           <Group grow align="flex-start">
             <TextField autoComplete="off" bind={field.location} />
-            <DatePickerField {...datePicker} bind={field.startDate} />
+            <DatePickerField bind={field.startDate} />
           </Group>
           {employee === undefined && (
             <NumberField

@@ -1,10 +1,10 @@
-import type { DateInputProps, DatePickerInputProps, TimeInputProps } from '@mantine/dates';
-import { DateInput, DatePickerInput, TimeInput } from '@mantine/dates';
+import type { DateInputProps, TimeInputProps } from '@mantine/dates';
+import { DateInput, TimeInput } from '@mantine/dates';
 
 import { defineField } from '../../core/form-engine/define-field.js';
 import { type ControlledProps, mantineInputProps } from '../mantine/input-props.js';
 
-export { DateField, DatePickerField, TimeField };
+export { DateField, TimeField };
 
 // A date field of a `z.date()`: Mantine's `DateInput` gives the day as `YYYY-MM-DD`, which the form reads as that day
 // in local time.
@@ -12,18 +12,6 @@ const DateField = defineField<Date, Omit<DateInputProps, ControlledProps>>((f, p
   <DateInput
     {...props}
     {...mantineInputProps(f)}
-    value={f.value ?? null}
-    onChange={(value) => f.onChange(value)}
-  />
-));
-
-// A day of a string field (`z.string()`), as Mantine keeps it: `YYYY-MM-DD`; Mantine's `DatePickerInput` (a calendar,
-// no typing).
-const DatePickerField = defineField<string, Omit<DatePickerInputProps, ControlledProps>>((f, props) => (
-  <DatePickerInput
-    {...(props as DatePickerInputProps)}
-    {...mantineInputProps(f)}
-    type="default"
     value={f.value ?? null}
     onChange={(value) => f.onChange(value)}
   />

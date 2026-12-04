@@ -36,9 +36,7 @@ function CorrectionForm({ date, save }: {
       <Stack gap="sm">
         <Text size="sm" c="dimmed">{t('correction.explain')}</Text>
         <DatePickerField
-          maxDate={addDays(todayDate(), -1)}
-          valueFormat="ll"
-          popoverProps={{ floatingStrategy: 'fixed' }}
+          maxDate={Temporal.PlainDate.from(addDays(todayDate(), -1))}
           bind={field.date}
         />
         <TimeField bind={field.start} />

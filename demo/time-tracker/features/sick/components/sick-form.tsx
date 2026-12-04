@@ -32,8 +32,8 @@ function SickForm({ initial, save }: {
       <Stack gap="sm">
         <Text size="sm" c="dimmed">{t('sick.explain', { day: CERTIFICATE_FROM_DAY })}</Text>
         <Group grow align="flex-start">
-          <DatePickerField valueFormat="ll" popoverProps={{ floatingStrategy: 'fixed' }} bind={field.from} />
-          <DatePickerField valueFormat="ll" popoverProps={{ floatingStrategy: 'fixed' }} bind={field.to} />
+          <DatePickerField bind={field.from} />
+          <DatePickerField bind={field.to} />
         </Group>
         <TextareaField autosize minRows={2} bind={field.note} />
       </Stack>

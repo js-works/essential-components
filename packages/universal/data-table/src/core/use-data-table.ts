@@ -21,12 +21,12 @@ import {
   selectionModeOf,
   selectionToolbarItems,
 } from './actions.js';
+import { ConfigContext } from './config.js';
 import type { ControllerTarget } from './controller.js';
 import { connectController, notifySelection } from './controller.js';
 import { sameValue, withoutKey } from './filters.js';
 import type { Line, Segment } from './grouping.js';
 import { flatRows, groupKeyOf, linesOf, moveInSegments, segmentsOf } from './grouping.js';
-import { ConfigContext } from './config.js';
 import { withHeaders } from './headers.js';
 import { useDelayedFlag, useElementHeight, useScrollbarWidth } from './hooks.js';
 import { createLayout, withoutHidden } from './layout.js';

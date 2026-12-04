@@ -2,7 +2,8 @@
   "compilerOptions": {
     "resolveJsonModule": true,
     "target": "ES2022",
-    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "lib": ["ESNext", "DOM", "DOM.Iterable"],
+    "customConditions": ["source"],
     "module": "ESNext",
     "moduleResolution": "bundler",
     "jsx": "react-jsx",

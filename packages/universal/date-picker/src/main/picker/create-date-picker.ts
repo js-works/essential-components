@@ -95,7 +95,8 @@ function createDatePicker(config: DatePickerConfig = {}): DatePicker {
     resizeObserver?.disconnect();
     resizeObserver = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(([entry]) => {
       const fontSize = Number.parseFloat(getComputedStyle(target).fontSize) || FALLBACK_FONT_SIZE;
-      const fitting = Math.floor((entry?.contentRect.width ?? 0) / (SHEET_WIDTH_EM * fontSize));
+      // Half a pixel more: a picker exactly as wide as its sheets (see `.cal-pane`) may measure a fraction less.
+      const fitting = Math.floor(((entry?.contentRect.width ?? 0) + 0.5) / (SHEET_WIDTH_EM * fontSize));
 
       if (fitting !== fittingSheets) {
         fittingSheets = fitting;
