@@ -1,0 +1,95 @@
+# date-picker
+
+A date picker custom element, without any framework: dates, weeks, months, quarters, years and times, one, several or
+a range, in month, year, decade and century views, with time wheels.
+
+## Conventions
+
+The general rules (`packages/ai`, always copied along with this package):
+
+@../../ai/instructions/common/general.md
+@../../ai/instructions/common/typescript.md
+@../../ai/instructions/frontend/general.md
+@../../ai/instructions/frontend/css.md
+@../../ai/instructions/frontend/i18n.md
+@../../ai/instructions/frontend/custom-elements.md
+
+This repository's rules for it (see the root's `CLAUDE.md`):
+
+- Tier 1 (for any stack): no UI library, no i18n library (an `I18nAdapter`). A tier-2 package may depend on it, never
+  the other way round.
+- Its default look follows the design language (`ui.css`, its `ui-*` values; the cells and options `5px`, like
+  buttons). The `--ui-*` tokens only in its demo, never in `src/main/`.
+
+## Working rules
+
+- Always add behavior details we decide (also small ones) to this file, in the same step as the code.
+- `src/main/api/`: the API types only. `base.ts` (`DatePickerElement`, `DatePickerClass`, `DatePickerClassConfig`,
+  `DatePickerSelectionMode`, `DatePickerCalendarSize`), `texts.ts` (`DatePickerTextKey`, `DatePickerParams`),
+  `i18n.ts` (a verbatim copy of the types in `frontend/i18n.md`). No theme yet (see the todo).
+- The license: MIT (`LICENSE`).
+
+## Stack
+
+- TypeScript (strict), Vite (library mode), npm. A vanilla custom element in shadow DOM; no runtime dependencies.
+- Its own small virtual DOM (`view/vdom.ts`): children diffed by position, no keys.
+- Tests: Vitest with jsdom (`src/test/`).
+- `.npmrc`, `.editorconfig`, dprint (`dprint.json`, line width 120, single quotes) as in the other packages.
+- `npm run loc`: the lines of code per part (`scripts/loc.ts`, with `sloc`); `npm run loc:files`: per file.
+
+## Layout
+
+- `src/main/core/`: no DOM.
+  - `calendar.ts`: the `Calendar` type (the sheets of a calendar system); `gregorian-calendar.ts` its only one.
+  - `calendar-locale.ts`: formatting by `Intl` (cached formatters), and the first day of the week and the weekend by
+    region (CLDR's data: `Intl` has no week info in every browser yet). A locale without a region takes its likely one
+    (`de` is `DE`, `Intl.Locale.maximize()`).
+  - `selection-modes.ts`: per mode its select type (single, multi, range), first view, kind (calendar, time,
+    calendar+time) and unit.
+  - `value.ts`: the value's text read per mode (`parseValue`); `texts.ts`: the localizer.
+- `src/main/view/`: `date-picker-view.ts` (`DatePickerView`: the state and the rendering), `vdom.ts`, `icons.ts`,
+  `styles.ts`.
+- `src/main/element/`: `DatePickerElementBase`, `createDatePickerClass`.
+- `src/demo/`: `date-picker-demo.ts` (`DatePickerDemo`, a light DOM element, exported and not registered; it registers
+  `<date-picker>` itself): the picker as a card with its value below, the controls in a column beside it (native
+  selects and checkboxes; the weekend and week options only for the modes made of days). The min. and max. dates are
+  date fields of the demo (`date-field.ts`, `DemoDateField`, registered as `<date-picker-demo-date-field>`): a
+  read-only text box and a button that open this picker in a popover; not in a `<label>` (a click in the popup would
+  reach the label, which clicks the input again). Its "Locale"
+  select overrides the page's language for the picker (the demo's adapter, `setDemoLocale`; `ar-SA` right to left).
+  `npm run dev` inside the package; on the root page under "Components".
+
+## Behavior (decided)
+
+- The element: `createDatePickerClass({ i18n?, styles? })`; the host chooses the tag (we suggest `<date-picker>`).
+- The properties reflect their attributes (kebab case: `selection-mode`, `calendar-size`, `minute-step`, `min-date`,
+  `max-date`, `accentuate-header`, `show-week-numbers`, `highlight-current`, `highlight-weekends`,
+  `disable-weekends`, `enable-century-view`). An invalid value of a property throws a `RangeError`; an invalid
+  attribute is the default.
+- `minDate`, `maxDate`: `Date | null`; their attributes `YYYY-MM-DD` in local time (a property gives a new `Date` each
+  time, like `valueAsDate`).
+- `minuteStep`: a whole number from 1 to 60, `1` by default.
+- `value`: a text, its attribute sets it (not reflected, like an `<input>`'s default value).
+  - Per unit: `2026-12-04`, `2026-W49`, `2026-12`, `2026-Q4`, `2026`; a time `14:30`; a date with its time
+    `2026-12-04T14:30`. Several comma-separated: a multi mode all (sorted, each once), a range its two ends in order.
+  - A complete one-day range has both ends (`A,A`); a range with only its start has one.
+  - A time mode always has a value (`00:00` before a choice).
+  - Setting it: what does not fit the mode is left out (a range keeps a valid start); the view shows the month (or
+    year) of its first key.
+  - A new selection mode reads the value's text again (as last set or changed): what does not fit is dropped.
+- `change` (bubbles) only on a change by the user; never on setting the value or the mode.
+- `resetView()`: back to the mode's first view, in the month of today.
+- Locale and texts only from the adapter (`en-US` and English without one). Its `onChange` renders again. Month and
+  weekday names, the first day of the week, the weekend and the 12- or 24-hour clock follow the locale.
+- The texts (namespace `datePicker`): `src/main/texts/en.ts`, the MF2 messages in `locales/en.json` and `de.json`.
+- Renders are batched in a microtask; the first one is synchronous on connect.
+
+## Todo (later)
+
+- The look by a theme (`DatePickerTheme`, `createDatePickerTheme()`, the stylesheet's `var(--param-…)` placeholders):
+  the look is still set by `--cal-*` custom properties (their defaults on `:host`), against the CSS rules (no custom
+  properties in a package). Also the internal ones (`--cal-cell-radius-*`, `--cal-time-*`).
+- Keyboard and screen readers for the calendar: the cells are `<a>`s without `href` (not focusable), the header's
+  arrows and title `<div>`s. Only the time columns have keyboard support.
+- Form association (`name`, `required`, validity).
+- AM/PM are fixed English labels.

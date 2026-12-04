@@ -1,0 +1,15 @@
+export { EN };
+
+// The English (en-US) texts as functions of their values and the locale: the library's default when the adapter has no
+// translation, and the master of the MessageFormat 2 messages in `locales/` (`src/test/texts/texts.test.ts` checks that
+// they match). The names of months and weekdays come from `Intl`, not from here.
+
+const EN = {
+  timeFrom: () => 'From:',
+  timeTo: () => 'To:',
+  timeHour: () => 'Hour',
+  timeMinute: () => 'Minute',
+  // The name of the AM/PM column, for assistive tech.
+  timeMeridiem: () => 'AM/PM',
+  backToCalendar: () => 'Back to calendar',
+};

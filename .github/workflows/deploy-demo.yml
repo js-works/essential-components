@@ -33,6 +33,7 @@ jobs:
       - run: npm test -w @local/data-table
       - run: npx vitest run --project jsdom --project server
         working-directory: packages/universal/file-upload
+      - run: npm test -w @local/date-picker
       - run: npm run build:pages
       # The frozen demos of older versions (`npm run freeze-demo`), served at …/old-demos/<version>/.
       - run: cp -r old-demos dist/

@@ -1,0 +1,212 @@
+import { constant } from '../main/core/utils.js';
+import type { DatePickerCalendarSize, DatePickerElement, DatePickerSelectionMode } from '../main/index.js';
+import { createDatePickerClass } from '../main/index.js';
+import { DemoDateField } from './date-field.js';
+import './demo.css';
+import { createDemoI18n, setDemoLocale } from './i18n.js';
+
+export { DatePickerDemo };
+
+const SELECTION_MODES = constant<readonly DatePickerSelectionMode[]>([
+  'date',
+  'dates',
+  'dateTime',
+  'dateRange',
+  'dateTimeRange',
+  'time',
+  'timeRange',
+  'week',
+  'weeks',
+  'weekRange',
+  'month',
+  'months',
+  'monthRange',
+  'quarter',
+  'quarters',
+  'quarterRange',
+  'year',
+  'years',
+  'yearRange',
+]);
+
+// The modes whose sheet is made of days: only they have weekends and week numbers.
+const DAY_BASED_MODES = constant<readonly DatePickerSelectionMode[]>([
+  'date',
+  'dates',
+  'dateTime',
+  'dateRange',
+  'dateTimeRange',
+  'week',
+  'weeks',
+  'weekRange',
+]);
+
+// '': the page's language.
+const LOCALES = constant(
+  [
+    ['', 'like the page'],
+    ['en-US', 'en-US'],
+    ['en-GB', 'en-GB'],
+    ['en-GB-u-hc-h12', 'en-GB-u-hc-h12'],
+    ['es-ES', 'es-ES'],
+    ['fr-FR', 'fr-FR'],
+    ['de-DE', 'de-DE'],
+    ['de-AT', 'de-AT'],
+    ['de-CH', 'de-CH'],
+    ['it-IT', 'it-IT'],
+    ['ar-SA', 'ar-SA'],
+  ] as const,
+);
+
+// Right to left.
+const RTL_LOCALES = constant(['ar-SA']);
+
+const CALENDAR_SIZES = constant(
+  [
+    ['default', 'default — show adjacent days/years/decades'],
+    ['minimal', 'minimal — hide adjacent days/years/decades'],
+    ['maximal', 'maximal — always show 42 days in month view'],
+  ] as const,
+);
+
+// Divisors of 60, so the grid is even across the hour.
+const MINUTE_STEPS = constant(
+  [
+    ['1', '1 — every minute'],
+    ['5', '5'],
+    ['10', '10'],
+    ['15', '15 — quarter hours'],
+    ['30', '30'],
+    ['60', '60 — on the hour'],
+  ] as const,
+);
+
+// The on/off switches: the property, its label, and whether only the day-based modes have it.
+const FLAGS = constant(
+  [
+    ['accentuateHeader', 'accentuate header', false],
+    ['highlightCurrent', 'highlight current', true],
+    ['highlightWeekends', 'highlight weekends', true],
+    ['disableWeekends', 'disable weekends', true],
+    ['showWeekNumbers', 'show week numbers', true],
+    ['enableCenturyView', 'enable century view', false],
+  ] as const,
+);
+
+// On at the start; the others off.
+const FLAGS_ON = constant(['accentuateHeader', 'highlightCurrent', 'highlightWeekends', 'showWeekNumbers']);
+
+const options = (items: readonly (readonly [string, string])[], selected: string) =>
+  items.map(([value, label]) => `<option value="${value}"${value === selected ? ' selected' : ''}>${label}</option>`)
+    .join('');
+
+// The whole demo of the date picker, as a light DOM custom element without attributes, so a page can show it alone
+// (index.html) or together with the demos of other components. Exported and not registered: the page registers it
+// under a tag name of its choice. The picker on the left with its value below, the controls in a column on the right
+// (native selects and checkboxes, and date fields of the demo with this picker in their popup). The locale follows the page (`<html lang>`, through the demo's i18n
+// adapter, `i18n.ts`) unless the "Locale" select chooses one.
+class DatePickerDemo extends HTMLElement {
+  #rendered = false;
+
+  connectedCallback(): void {
+    if (!this.#rendered) {
+      this.#rendered = true;
+      this.#render();
+    }
+  }
+
+  #render(): void {
+    if (customElements.get('date-picker') === undefined) {
+      customElements.define('date-picker', createDatePickerClass({ i18n: createDemoI18n() }));
+    }
+
+    if (customElements.get('date-picker-demo-date-field') === undefined) {
+      customElements.define('date-picker-demo-date-field', DemoDateField);
+    }
+
+    this.innerHTML = `
+  <div class="date-picker-demo">
+    <div class="date-picker-demo__main">
+      <date-picker class="date-picker-demo__picker"></date-picker>
+      <p class="date-picker-demo__selection"><code>value</code>: <strong data-value></strong></p>
+    </div>
+    <form class="date-picker-demo__controls" data-switches>
+      <label class="ui-field ui-field--stacked">Locale
+        <select class="ui-select" name="locale">${options(LOCALES, '')}</select>
+      </label>
+      <label class="ui-field ui-field--stacked">Selection mode
+        <select class="ui-select" name="selectionMode">
+          ${options(SELECTION_MODES.map((mode) => [mode, mode] as const), 'date')}
+        </select>
+      </label>
+      <label class="ui-field ui-field--stacked">Calendar size
+        <select class="ui-select" name="calendarSize">${options(CALENDAR_SIZES, 'default')}</select>
+      </label>
+      <label class="ui-field ui-field--stacked">Minute step
+        <select class="ui-select" name="minuteStep">${options(MINUTE_STEPS, '15')}</select>
+      </label>
+      ${
+      FLAGS.map(([name, label, dayBased]) => `
+      <label class="ui-field"${dayBased ? ' data-day-based' : ''}>
+        <input class="ui-checkbox" type="checkbox" name="${name}"${
+        FLAGS_ON.some((each) => each === name) ? ' checked' : ''
+      }> ${label}
+      </label>`).join('')
+    }
+      <!-- No <label> around a date field: a click in its popup would reach the label, which clicks the input again. -->
+      <div class="date-picker-demo__range">
+        <div class="ui-field ui-field--stacked">Min. date
+          <date-picker-demo-date-field name="minDate" label="Min. date"></date-picker-demo-date-field>
+        </div>
+        <div class="ui-field ui-field--stacked">Max. date
+          <date-picker-demo-date-field name="maxDate" label="Max. date"></date-picker-demo-date-field>
+        </div>
+      </div>
+    </form>
+  </div>`;
+
+    const form = this.querySelector<HTMLFormElement>('[data-switches]')!;
+    const picker = this.querySelector<DatePickerElement>('date-picker')!;
+    const value = this.querySelector('[data-value]')!;
+
+    const showValue = () => {
+      value.textContent = picker.value.replaceAll(',', ', ') || '(nothing selected)';
+    };
+
+    const apply = () => {
+      const data = new FormData(form);
+      const locale = String(data.get('locale'));
+      const mode = String(data.get('selectionMode')) as DatePickerSelectionMode;
+      const date = (name: string) => parseDay(form.querySelector<DemoDateField>(`[name="${name}"]`)!.value);
+
+      setDemoLocale(locale === '' ? null : locale);
+      picker.dir = RTL_LOCALES.some((each) => each === locale) ? 'rtl' : 'ltr';
+      picker.selectionMode = mode;
+      picker.calendarSize = String(data.get('calendarSize')) as DatePickerCalendarSize;
+      picker.minuteStep = Number(data.get('minuteStep'));
+
+      for (const [name] of FLAGS) {
+        picker[name] = data.has(name);
+      }
+
+      for (const field of form.querySelectorAll<HTMLElement>('[data-day-based]')) {
+        field.hidden = !DAY_BASED_MODES.includes(mode);
+      }
+
+      picker.minDate = date('minDate');
+      picker.maxDate = date('maxDate');
+      showValue();
+    };
+
+    form.addEventListener('change', apply);
+    picker.addEventListener('change', showValue);
+    apply();
+  }
+}
+
+// 'YYYY-MM-DD' (a date field's value) as that day in local time.
+function parseDay(value: string): Date | null {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+
+  return match === null ? null : new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+}

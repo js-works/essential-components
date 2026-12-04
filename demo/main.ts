@@ -277,6 +277,20 @@ Object.assign(
         },
       },
       {
+        id: 'date-picker',
+        title: 'Date picker',
+        description: 'Dates, weeks, months, quarters, years and times, one, several or a range',
+        group: 'Internals',
+        subgroup: 'Components',
+        element: 'date-picker-demo',
+        load: async () => {
+          define(
+            'date-picker-demo',
+            (await import('../packages/universal/date-picker/src/demo/date-picker-demo.js')).DatePickerDemo,
+          );
+        },
+      },
+      {
         id: 'dialogs-toasts',
         title: 'Dialogs + Toasts',
         description: 'Confirmations, prompts, forms in dialogs, and toasts',

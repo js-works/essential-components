@@ -56,7 +56,7 @@ The rules of this repository on top of them:
   - License: MIT or the Unlicense.
 - Two tiers of packages; each package's `CLAUDE.md` states its own in one line:
   - Tier 1, framework-free where possible, for any customer's stack: `overlays`, `file-upload`, `data-table`,
-    `cockpit` (with the login). No UI library, no i18n library (an `I18nAdapter`), themes as JS objects.
+    `cockpit` (with the login), `date-picker`. No UI library, no i18n library (an `I18nAdapter`), themes as JS objects.
     Expensive to build: only for packages that important.
   - Tier 2, opinionated, for apps built on Mantine: `mantine-kit`. Mantine and
     react-i18next (with i18next and `i18next-mf2`: MessageFormat 2 messages everywhere) and Zod as peers, and TanStack Router where routing is involved; their look from Mantine's
@@ -84,7 +84,7 @@ The rules of this repository on top of them:
 - `packages/`: the components, npm workspaces (`"workspaces": ["packages/*/*"]`), each private and self-contained, so it
   can be copied as it is (the package's folder, with `packages/ai`), in folders by what an app needs to use it (2026-10-30, the
   user's decision, proposed at about 75%):
-  - `universal/`: for any stack (tier 1): `cockpit`, `data-table`, `file-upload`, `overlays`. Inside they
+  - `universal/`: for any stack (tier 1): `cockpit`, `data-table`, `date-picker`, `file-upload`, `overlays`. Inside they
     may use Lit or React; a `/react` entry is an add-on.
   - `mantine/`: for Mantine apps with i18next and Zod (tier 2): `mantine-kit`.
   - `ai/`: no component: the AI-agnostic instructions (see "Conventions").
@@ -95,6 +95,8 @@ The rules of this repository on top of them:
     for npm): a data table: a custom element, and a React component (`/react`). Not "data grid": that means a
     spreadsheet (cell-by-cell editing, the ARIA `grid` role).
   - `file-upload` (`@local/file-upload`): a file upload custom element, with a React wrapper.
+  - `date-picker` (`@local/date-picker`): a date picker custom element (dates, weeks, months, quarters, years, times;
+    one, several or a range), vanilla with its own small virtual DOM. See its `CLAUDE.md`.
   - `overlays` (`@local/overlays`): dialogs and toasts.
   - `cockpit` (`@local/cockpit`, `createCockpitClass()`; `app-cockpit` until 2026-10-11, the user's wish: the host
     chooses the tag; the root page registers `<app-cockpit>`): an admin panel shell for office mini-apps
@@ -127,7 +129,7 @@ The rules of this repository on top of them:
       and a valid custom element name of its own, like `<board-manager>`),
       decided 2026-10-03.
     - "Internals": the folders
-      "Components" ("Data table", "File upload", "Dialogs + Toasts", "Mantine kit"
+      "Components" ("Data table", "File upload", "Date picker", "Dialogs + Toasts", "Mantine kit"
       (`packages/mantine/mantine-kit/src/demo/mantine-kit-demo.tsx`: the micro-app's header, forms, rich text, the theme), "Cockpit" (`packages/universal/cockpit/src/demo/cockpit-demo.ts`: the app header with a made-up router, its switcher, an own theme and an events log; the nav tree on its own; the status view; the system banner; the React components; the cockpit itself is this page)) and "Planned" ("Autocomplete"; placeholders of `demo/planned/planned-demo.ts` (`planned-demo`): what it will be, and that there is
       no demo yet, in a light gray box with rounded corners, `demo.css`).
     - The apps of "Apps" are pinned (`placement: 'pinned'`, 2026-10-08, the user's wish; File Center and User Manager
@@ -171,7 +173,7 @@ The rules of this repository on top of them:
     signed-in user) with
     the demos. Each is loaded when it is opened
     the first time (`load`: a dynamic `import()` by a relative path, e.g. `../packages/universal/file-upload/src/demo/file-upload-demo.js`)
-    and registered then (`data-table-demo`, `file-upload-demo`, `overlays-demo`; the root's own `file-center-demo`,
+    and registered then (`data-table-demo`, `file-upload-demo`, `date-picker-demo`, `overlays-demo`; the root's own `file-center-demo`,
     `board-manager-demo`, `user-manager-demo`, `time-tracker-demo` and `human-resources-demo`). Each demo element is a light DOM custom element of its package (see "Demo element" in
     the package's `CLAUDE.md`), exported and not registered.
   - `demo/file-center/`: the "File Center" app (2026-10-08; the "Media Manager", `demo/media-manager/`, before), a demo of the
@@ -244,7 +246,7 @@ The rules of this repository on top of them:
   registration is global, one per TypeScript program).
 
 - `.github/workflows/deploy-demo.yml`: on every push to `main` (and by hand), runs `npm ci`, the tests of
-  `data-table` and `file-upload` (without its browser-mode project, which needs Chromium), builds the page
+  `data-table`, `date-picker` and `file-upload` (without its browser-mode project, which needs Chromium), builds the page
   (`build:pages`) and publishes it on GitHub Pages: https://js-works.github.io/essential-components/
   - The repository needs "Settings → Pages → Build and deployment → Source: GitHub Actions".
   - Workflows only run from the root: the one inside `packages/universal/data-table/.github/` does nothing here (it is kept for

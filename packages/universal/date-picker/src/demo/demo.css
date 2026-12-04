@@ -1,0 +1,102 @@
+/* The demo page of the date picker. The page itself is styled by the design language in `ui/ui.css`; this file only
+   has what is specific to this demo. */
+
+.date-picker-demo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 2rem;
+}
+
+.date-picker-demo__main {
+  flex: 0 1 24rem;
+}
+
+/* The picker sizes itself; this only gives it the card. */
+.date-picker-demo__picker {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid var(--ui-color-divider);
+  border-radius: var(--ui-radius-lg);
+  padding: 1rem;
+}
+
+.date-picker-demo__selection {
+  margin: 1rem 0 0;
+  font-size: var(--ui-font-size-sm);
+  color: var(--ui-color-muted);
+
+  & strong {
+    color: var(--ui-color-text);
+    font-weight: 600;
+  }
+}
+
+/* Wide enough for the longest calendar size. */
+.date-picker-demo__controls {
+  flex: 1 1 20rem;
+  max-width: 26rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+/* Both dates on one line where they fit: a matched pair. */
+.date-picker-demo__range {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 1rem;
+  margin-top: 0.5rem;
+}
+
+.date-picker-demo-date-field {
+  display: flex;
+  font-weight: 400;
+}
+
+.date-picker-demo-date-field__input {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  padding: 0.25em 0.5em;
+  border: 1px solid var(--ui-color-border);
+  border-inline-end: none;
+  border-radius: var(--ui-radius-sm) 0 0 var(--ui-radius-sm);
+  background: var(--ui-color-field);
+  color: var(--ui-color-field-text);
+  cursor: pointer;
+}
+
+.date-picker-demo-date-field__button {
+  display: grid;
+  place-content: center;
+  padding: 0 0.5em;
+  border: 1px solid var(--ui-color-border);
+  border-radius: 0 var(--ui-radius-sm) var(--ui-radius-sm) 0;
+  background: var(--ui-color-field);
+  color: var(--ui-color-muted);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--ui-color-hover);
+  }
+}
+
+/* Placed by script below the field (see `date-field.ts`). */
+.date-picker-demo-date-field__popup {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: 0.5rem;
+  border: 1px solid var(--ui-color-border);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-color-background);
+  color: var(--ui-color-text);
+  box-shadow: var(--ui-shadow-md);
+  font-weight: 400;
+
+  & date-picker {
+    width: 18rem;
+  }
+}
