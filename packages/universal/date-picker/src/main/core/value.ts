@@ -1,10 +1,11 @@
 import type { DatePickerSelectionMode } from '../index.js';
-import type { CalendarTime } from './calendar.js';
+import type { CalendarItem, CalendarTime } from './calendar.js';
+import type { SelectionModeInfo } from './selection-modes.js';
 import { SELECTION_MODES } from './selection-modes.js';
-import { constant } from './utils.js';
+import { constant, twoDigits } from './utils.js';
 
-export type { ParsedValue };
-export { formatTime, parseTime, parseValue };
+export type { KeyPosition, ParsedValue };
+export { formatTime, keyOf, parseTime, parseValue, positionOfKey };
 
 // The keys of the calendar units: what `value` holds per unit, and the selection inside the picker.
 const KEY_PATTERNS = constant({
@@ -110,5 +111,50 @@ function parseTime(text: string): CalendarTime | null {
 }
 
 function formatTime(time: CalendarTime): string {
-  return `${String(time.hours).padStart(2, '0')}:${String(time.minutes).padStart(2, '0')}`;
+  return `${twoDigits(time.hours)}:${twoDigits(time.minutes)}`;
+}
+
+// Where a key is in the calendar: its year, and the month that shows it (a week's: the month of its Thursday).
+type KeyPosition = {
+  year: number;
+  month?: number;
+};
+
+// The key of an item in a unit: '2026-12-04', '2026-W49', '2026-12', '2026-Q4', '2026'. A day of a week mode is its
+// week (its row's, see the calendar).
+function keyOf(item: CalendarItem, unit: SelectionModeInfo['unit']): string {
+  const year = String(item.year).padStart(4, '0');
+
+  if (item.type === 'day') {
+    return item.weekNumber === undefined
+      ? `${year}-${twoDigits(item.month)}-${twoDigits(item.day)}`
+      : `${String(item.weekYear).padStart(4, '0')}-W${twoDigits(item.weekNumber)}`;
+  }
+
+  if (item.type === 'month') {
+    return unit === 'quarter' ? `${year}-Q${Math.floor((item.month - 1) / 3) + 1}` : `${year}-${twoDigits(item.month)}`;
+  }
+
+  return year;
+}
+
+// The position a key is shown at (the view's first sheet after `setValue`).
+function positionOfKey(key: string): KeyPosition {
+  const year = Number(key.slice(0, 4));
+  const month = /^\d{4}-(\d{2})(?:-|$)/.exec(key)?.[1];
+  const quarter = /^\d{4}-Q(\d)$/.exec(key)?.[1];
+  const week = /^\d{4}-W(\d{2})$/.exec(key)?.[1];
+
+  if (month !== undefined) {
+    return { year, month: Number(month) };
+  }
+
+  if (quarter !== undefined) {
+    return { year, month: (Number(quarter) - 1) * 3 + 1 };
+  }
+
+  // ISO week 1 holds January 4.
+  return week === undefined
+    ? { year }
+    : { year, month: Temporal.PlainDate.from({ year, month: 1, day: 4 }).add({ weeks: Number(week) - 1 }).month };
 }

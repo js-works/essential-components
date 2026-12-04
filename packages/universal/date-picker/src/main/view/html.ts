@@ -1,7 +1,7 @@
 import { constant } from '../core/utils.js';
 
 export type { HtmlValue };
-export { attr, HtmlText, html };
+export { attr, classMap, HtmlText, html };
 
 // Markup that is already safe: a value of it is inserted as it is, every other value escaped.
 class HtmlText {
@@ -60,4 +60,9 @@ function toHtml(value: HtmlValue): string {
 
 function escape(text: string): string {
   return text.replace(/[&<>"']/g, (character) => ESCAPED_CHARACTERS[character] ?? character);
+}
+
+// A `class` attribute's value from the names whose value is truthy: `classMap({ cell: true, selected })`.
+function classMap(classes: Readonly<Record<string, unknown>>): string {
+  return Object.keys(classes).filter((name) => classes[name]).join(' ');
 }

@@ -29,7 +29,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
 - Always add behavior details we decide (also small ones) to this file, in the same step as the code.
 - `src/main/api/`: the API types only. `base.ts` (`DatePicker`, `DatePickerConfig`, `DatePickerProperties`,
   `DatePickerSelectionMode`, `DatePickerCalendarSize`), `texts.ts` (`DatePickerTextKey`, `DatePickerParams`),
-  `i18n.ts` (a verbatim copy of the types in `frontend/i18n.md`). No theme yet (see the todo).
+  `i18n.ts` (a verbatim copy of the types in `frontend/i18n.md`), `theme.ts` (`DatePickerTheme`).
 - The license: MIT (`LICENSE`).
 
 ## Stack
@@ -73,9 +73,22 @@ This repository's rules for it (see the root's `CLAUDE.md`):
     `DE`, and a locale's own first day counts, `en-US-u-fw-mon`).
   - `selection-modes.ts`: per mode its select type (single, multi, range), first view, kind (calendar, time,
     calendar+time) and unit.
-  - `value.ts`: the value's text read per mode (`parseValue`); `texts.ts`: the localizer.
-- `src/main/view/`: `date-picker-view.ts` (`DatePickerView`: the state, the rendering and the events), `html.ts`,
-  `icons.ts`, `styles.ts`.
+  - `value.ts`: the value's text: read per mode (`parseValue`), the key of an item (`keyOf`), the sheet that shows a
+    key (`positionOfKey`); `texts.ts`: the localizer.
+  - `gregorian-calendar.ts`: the decade and the century sheet share their items (`#spans`: twelve spans of a year or a
+    decade), all three upper sheets their `previous` and `next` (`neighbourSheets`).
+- `src/main/view/`: one topic per file.
+  - `date-picker-view.ts` (`DatePickerView`): what is shown (the view, its position, the sheets), the navigation, the
+    keyboard and the events of the sheets; it wires the others together.
+  - `selection.ts` (`Selection`): what is chosen (the keys, the times, whether a range is complete) and the value's
+    text; no DOM.
+  - `sheets.ts` (`renderSheets`): the headers, grids and cells, from a context the view gives.
+  - `time-input.ts` (`TimeInput`): the time rows, rendered and with their own events (typing, arrows, wheel, AM/PM).
+  - `positions.ts`: the keyboard's positions (`positionId`, `shiftItem`, `shiftSheet`); `focus.ts`: the focus kept
+    across a render.
+  - `html.ts` (`html`, `attr`, `classMap`), `icons.ts`, `styles.ts` (the CSS with the theme's `var(--param-…)`
+    placeholders, filled by `getStyleText`).
+- `src/main/themes/default.ts`: `createDatePickerTheme` and the default theme (internal `DEFAULT_THEME`).
 - `src/main/picker/`: `createDatePicker` (the properties, their checks, the render scheduling, the shadow root).
 - `src/demo/`: `date-picker-demo.ts` (`DatePickerDemo`, a light DOM element, exported and not registered): the picker as a card with its value below, the controls in a column beside it (native
   selects and checkboxes; the weekend and week options only for the modes made of days). The min. and max. dates are
@@ -87,13 +100,20 @@ This repository's rules for it (see the root's `CLAUDE.md`):
 
 ## Behavior (decided)
 
-- `createDatePicker(config)`: the config has the properties, `value` (the start), `i18n`, `styles` (CSS after the
-  picker's own) and `onChange(value)`. No custom element: the app renders it into any container (a `<div>`), and the
+- `createDatePicker(config)`: the config has the properties, `value` (the start), `i18n`, `theme`, `styles` (CSS
+  after the picker's own) and `onChange(value)`. No custom element: the app renders it into any container (a `<div>`), and the
   picker brings no tag of its own.
 - `render(container)`: into the container's shadow root (the one the server's Declarative Shadow DOM created, else a
   new open one), with the stylesheet adopted (one per `styles`, shared); then again by itself after every change.
   `renderToString()`: the container's content, `<template shadowrootmode="open"><style>…</style>…</template>`, which
   the app puts into its container's tag on the server. `destroy()` ends the renders and the i18n subscription.
+- The look: `theme` (`DatePickerTheme`, CSS values, `<area><state><cssProperty>` like every package's), the default
+  the design language's (`createDatePickerTheme()`; one of its own: `createDatePickerTheme({ cellSelectedBackgroundColor:
+  … })`). Script puts its values into the stylesheet's `var(--param-…)` placeholders (`cell-selected-background-color`
+  is `cellSelectedBackgroundColor`): the picker defines and reads no custom properties. One stylesheet per theme and
+  `styles` text, shared (`adoptedStyleSheets`). Only in the config: a new theme is a new picker (the demo's "Theme"
+  select does that). The rounded fill of a cell is its `::before` (`buttonBorderRadius`); where two filled cells touch,
+  the joined-edge classes square the shared corners of that layer.
 - `update(properties)`: changes properties, an `undefined` changes nothing. An invalid one throws a `RangeError` (also
   in the config): a selection mode or calendar size not known, a minute step not a whole number from 1 to 60, a min. or
   max. date that is no `Temporal.PlainDate`.
@@ -117,9 +137,9 @@ This repository's rules for it (see the root's `CLAUDE.md`):
     follow it. Without a measurement (the server, `renderToString`; no `ResizeObserver`) the most; the first
     measurement in the browser reduces them. Weighed: CSS container queries only (the hidden sheets would stay in the
     DOM, with the next arrow on a hidden last one), wrapping below each other.
-  - No gap between them, but a thin line (`--cal-border-color`), none before the first sheet (the line lies outside
+  - No gap between them, but a thin line (`borderColor`), none before the first sheet (the line lies outside
     and is clipped, CSS only); across an accentuated header a darker accent
-    (`--cal-header-accentuated-active-background-color`).
+    (`headerAccentuatedActiveBackgroundColor`).
   - Each sheet has its own title (a button up a view, from its own sheet) and grid (labelled by its title). The
     previous arrow is on the first sheet, the next arrow on the last (an empty place on the others); an arrow moves
     the view by one sheet, so a range's second month stays in view, and the last sheet decides whether there is a
@@ -182,15 +202,13 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   change of the time calls `onChange`. Chosen over scroll wheels
   (about 250 lines more: looping, centring, resize) and native selects (the operating system's look).
 - Renders are batched in a microtask; the one of `render` is synchronous.
+- A building block, not a form field: no name, hidden input, `required` or validity. A field of the library that wraps
+  the picker (an input with it in a popover) has them, in that library's way.
+- No hydration: `render` renders the server's markup once more (the same markup, cheap at a few hundred nodes), so
+  nothing visible changes.
 
 ## Todo (later)
 
-- The look by a theme (`DatePickerTheme`, `createDatePickerTheme()`, the stylesheet's `var(--param-…)` placeholders):
-  the look is still set by `--cal-*` custom properties (their defaults on `:host`, the container), against the CSS rules (no custom
-  properties in a package). Also the internal ones (`--cal-cell-radius-*`).
-- Form integration (a name and a hidden input, required, validity): no form-associated element does it.
-- Hydration: `render` adopts the server's DOM (Declarative Shadow DOM) instead of rendering it once more (it looks the
-  same). Small now: the listeners sit on the target, so the server's markup only needs them added.
 - The week numbering: fixed ISO for now (see "Weeks" above). Open: the locale's own numbering where weeks start on
   Sunday or Saturday (week 1 the row with January 1, as in the US), by `Intl`'s first day of the week as
   vanillajs-datepicker guesses it (Sunday or Saturday: week 1 holds January 1; else ISO); `Intl` has no week numbers

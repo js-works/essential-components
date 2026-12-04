@@ -1,4 +1,5 @@
 import type { I18nAdapter } from './i18n.js';
+import type { DatePickerTheme } from './theme.js';
 
 export type { DatePicker, DatePickerCalendarSize, DatePickerConfig, DatePickerProperties, DatePickerSelectionMode };
 
@@ -43,6 +44,7 @@ type DatePickerProperties = {
 type DatePickerConfig = Partial<DatePickerProperties> & {
   value?: string; // the value at the start; '' by default
   i18n?: I18nAdapter; // the locale and the texts; en-US and English without one
+  theme?: DatePickerTheme; // the look; the design language's by default (`createDatePickerTheme()`)
   styles?: string; // CSS after the picker's own, in its shadow root
   onChange?: (value: string) => void; // after a change by the user (never after `value` or `update`)
 };

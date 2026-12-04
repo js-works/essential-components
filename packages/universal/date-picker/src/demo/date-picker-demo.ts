@@ -1,6 +1,6 @@
 import { constant } from '../main/core/utils.js';
 import type { DatePickerCalendarSize, DatePickerSelectionMode } from '../main/index.js';
-import { createDatePicker } from '../main/index.js';
+import { createDatePicker, createDatePickerTheme } from '../main/index.js';
 import { DemoDateField } from './date-field.js';
 import './demo.css';
 import { createDemoI18n, setDemoLocale } from './i18n.js';
@@ -89,6 +89,29 @@ const MINUTE_STEPS = constant(
   ] as const,
 );
 
+// The ready themes of the "Theme" select: the default, and one with a few keys of its own on top of it.
+const THEMES = constant(
+  [
+    ['default', 'Default'],
+    ['teal', 'Teal, square'],
+  ] as const,
+);
+
+const createTheme = (name: string) =>
+  name === 'teal'
+    ? createDatePickerTheme({
+      buttonBorderRadius: '0',
+      cellCurrentTextColor: 'light-dark(#0c8599, #3bc9db)',
+      cellInRangeBackgroundColor: 'color-mix(in srgb, light-dark(#0c8599, #3bc9db) 15%, transparent)',
+      cellSelectedBackgroundColor: 'light-dark(#0c8599, #3bc9db)',
+      cellSelectedHoverBackgroundColor: 'light-dark(#0b7285, #66d9e8)',
+      focusRingColor: 'light-dark(#0c8599, #3bc9db)',
+      headerAccentuatedActiveBackgroundColor: 'light-dark(#0b7285, #66d9e8)',
+      headerAccentuatedBackgroundColor: 'light-dark(#0c8599, #3bc9db)',
+      headerAccentuatedHoverBackgroundColor: 'light-dark(#0b7285, #66d9e8)',
+    })
+    : createDatePickerTheme();
+
 // The on/off switches: the property, its label, and whether only the day-based modes have it.
 const FLAGS = constant(
   [
@@ -138,6 +161,9 @@ class DatePickerDemo extends HTMLElement {
       <label class="ui-field ui-field--stacked">Locale
         <select class="ui-select" name="locale">${options(LOCALES, '')}</select>
       </label>
+      <label class="ui-field ui-field--stacked">Theme
+        <select class="ui-select" name="theme">${options(THEMES, 'default')}</select>
+      </label>
       <label class="ui-field ui-field--stacked">Selection mode
         <select class="ui-select" name="selectionMode">
           ${options(SELECTION_MODES.map((mode) => [mode, mode] as const), 'date')}
@@ -173,10 +199,12 @@ class DatePickerDemo extends HTMLElement {
   </div>`;
 
     const form = this.querySelector<HTMLFormElement>('[data-switches]')!;
-    const container = this.querySelector<HTMLElement>('[data-picker]')!;
+    let container = this.querySelector<HTMLElement>('[data-picker]')!;
     const main = this.querySelector<HTMLElement>('.date-picker-demo__main')!;
     const value = this.querySelector('[data-value]')!;
-    const picker = createDatePicker({ i18n: createDemoI18n(), onChange: () => showValue() });
+    const i18n = createDemoI18n();
+    let themeName = 'default';
+    let picker = createDatePicker({ i18n, onChange: () => showValue() });
 
     const showValue = () => {
       value.textContent = picker.value.replaceAll(',', ', ') || '(nothing selected)';
@@ -187,6 +215,26 @@ class DatePickerDemo extends HTMLElement {
       const locale = String(data.get('locale'));
       const mode = String(data.get('selectionMode')) as DatePickerSelectionMode;
       const date = (name: string) => parseDay(form.querySelector<DemoDateField>(`[name="${name}"]`)!.value);
+
+      // The theme is a part of the config: a new picker, in a new container (the old one keeps its shadow root), with
+      // the value of the old one.
+      if (data.get('theme') !== themeName) {
+        const fresh = document.createElement('div');
+
+        themeName = String(data.get('theme'));
+        fresh.className = container.className;
+        fresh.dataset['picker'] = '';
+        picker.destroy();
+        picker = createDatePicker({
+          i18n,
+          theme: createTheme(themeName),
+          value: picker.value,
+          onChange: () => showValue(),
+        });
+        container.replaceWith(fresh);
+        container = fresh;
+        picker.render(container);
+      }
 
       setDemoLocale(locale === '' ? null : locale);
       // Wider for more sheets (`demo.css`).

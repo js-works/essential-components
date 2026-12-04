@@ -3,6 +3,7 @@ import { SELECTION_MODES } from '../core/selection-modes.js';
 import { createLocalizer } from '../core/texts.js';
 import { constant } from '../core/utils.js';
 import type { DatePicker, DatePickerCalendarSize, DatePickerConfig, DatePickerProperties } from '../index.js';
+import { DEFAULT_THEME } from '../themes/default.js';
 import type { DatePickerViewProps } from '../view/date-picker-view.js';
 import { DatePickerView } from '../view/date-picker-view.js';
 import { getStyleSheet, getStyleText, SHEET_WIDTH_EM } from '../view/styles.js';
@@ -39,6 +40,7 @@ const FALLBACK_FONT_SIZE = 16;
 function createDatePicker(config: DatePickerConfig = {}): DatePicker {
   const { i18n, onChange } = config;
   const styles = config.styles ?? '';
+  const theme = config.theme ?? DEFAULT_THEME;
   let properties = checkedProperties({ ...DEFAULT_PROPERTIES, ...withoutUndefined(config) });
   let localizer = createLocalizer(i18n);
   // The value's text as last set or changed: a new selection mode reads it again.
@@ -141,7 +143,7 @@ function createDatePicker(config: DatePickerConfig = {}): DatePicker {
       const target = document.createElement('div');
 
       target.className = BASE_CLASS;
-      root.adoptedStyleSheets = [getStyleSheet(styles)];
+      root.adoptedStyleSheets = [getStyleSheet(theme, styles)];
       root.replaceChildren(target);
       base = target;
       unsubscribeI18n?.();
@@ -153,7 +155,7 @@ function createDatePicker(config: DatePickerConfig = {}): DatePicker {
     renderToString: () => {
       localizer = createLocalizer(i18n);
 
-      return `<template shadowrootmode="open"><style>${getStyleText(styles)}</style>`
+      return `<template shadowrootmode="open"><style>${getStyleText(theme, styles)}</style>`
         + `<div class="${BASE_CLASS}">${view.renderToString()}</div></template>`;
     },
 

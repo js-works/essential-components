@@ -1,72 +1,42 @@
+import type { DatePickerTheme } from '../index.js';
+
 export { getStyleSheet, getStyleText, SHEET_WIDTH_EM };
 
 // The least width of a sheet, in `em` of the picker: the picker shows as many sheets as fit (`maxSheetCount`).
 const SHEET_WIDTH_EM = 17.5;
 
-// Our CSS followed by the extra `styles` of a picker.
-function getStyleText(styles: string): string {
-  return styles === '' ? CSS : `${CSS}\n${styles}`;
+// Our CSS with the theme's values put in, followed by the extra `styles` of a picker.
+function getStyleText(theme: DatePickerTheme, styles: string): string {
+  const css = CSS.replace(/var\(--param-([a-z-]+)\)/g, (_, name: string) => {
+    const key = name.replace(/-([a-z])/g, (_dash, letter: string) => letter.toUpperCase());
+
+    return theme[key as keyof DatePickerTheme];
+  });
+
+  return styles === '' ? css : `${css}\n${styles}`;
 }
 
-// The stylesheet per extra `styles`, shared by every picker with them (`adoptedStyleSheets`).
+// The stylesheet per text, shared by every picker with the same theme and `styles` (`adoptedStyleSheets`).
 const styleSheets = new Map<string, CSSStyleSheet>();
 
-function getStyleSheet(styles: string): CSSStyleSheet {
-  let sheet = styleSheets.get(styles);
+function getStyleSheet(theme: DatePickerTheme, styles: string): CSSStyleSheet {
+  const text = getStyleText(theme, styles);
+  let sheet = styleSheets.get(text);
 
   if (sheet === undefined) {
     sheet = new CSSStyleSheet();
-    sheet.replaceSync(getStyleText(styles));
-    styleSheets.set(styles, sheet);
+    sheet.replaceSync(text);
+    styleSheets.set(text, sheet);
   }
 
   return sheet;
 }
 
-// The look is set by the `--cal-*` custom properties: their defaults on `:host` follow the design language (its `ui-*`
-// values), and a host overrides them from outside (`.booking-dates { --cal-cell-selected-background-color: … }`, on the container).
+// The look comes from the theme: each `var(--param-…)` is replaced by its value (`cell-selected-background-color` is
+// `cellSelectedBackgroundColor`) before the browser sees the CSS, so the picker has no custom properties.
 const CSS = /* css */ `
   :host {
     display: inline-block;
-
-    --cal-font-family: inherit;
-    --cal-font-size: 0.875rem;
-    --cal-color: inherit;
-    --cal-background-color: transparent;
-    --cal-border-color: light-dark(#dee2e6, #424242);
-
-    --cal-header-background-color: transparent;
-    --cal-header-hover-color: CanvasText;
-    --cal-header-hover-background-color: light-dark(#f5f5f5, #1d1d1d);
-    --cal-header-active-color: CanvasText;
-    --cal-header-active-background-color: light-dark(#e9ecef, #262626);
-    --cal-header-accentuated-color: light-dark(#fff, #111);
-    --cal-header-accentuated-background-color: light-dark(#0a5cc2, #78b0ff);
-    --cal-header-accentuated-hover-color: light-dark(#fff, #111);
-    --cal-header-accentuated-hover-background-color: color-mix(in srgb, light-dark(#0a5cc2, #78b0ff) 85%, light-dark(#000, #fff));
-    --cal-header-accentuated-active-color: light-dark(#fff, #111);
-    --cal-header-accentuated-active-background-color: color-mix(in srgb, light-dark(#0a5cc2, #78b0ff) 70%, light-dark(#000, #fff));
-
-    /* The header's title and its arrows. */
-    --cal-nav-color: light-dark(#666, #bbb);
-    --cal-focus-ring-color: light-dark(#0a5cc2, #78b0ff);
-
-    --cal-cell-hover-color: CanvasText;
-    --cal-cell-hover-background-color: light-dark(#f5f5f5, #1d1d1d);
-    --cal-cell-disabled-color: light-dark(#adb5bd, #5c5f66);
-    --cal-cell-highlighted-background-color: light-dark(#f7f7f7, #1a1a1a);
-    --cal-cell-adjacent-color: light-dark(#666, #bbb);
-    --cal-cell-adjacent-disable-color: light-dark(#ced4da, #424242);
-    --cal-cell-current-highlighted-color: light-dark(#0a5cc2, #78b0ff);
-    --cal-cell-selected-color: light-dark(#fff, #111);
-    --cal-cell-selected-background-color: light-dark(#0a5cc2, #78b0ff);
-    --cal-cell-selected-hover-background-color: color-mix(in srgb, light-dark(#0a5cc2, #78b0ff) 85%, light-dark(#000, #fff));
-    --cal-cell-selection-range-background-color: color-mix(in srgb, light-dark(#0a5cc2, #78b0ff) 15%, transparent);
-
-    /* The inactive From:/To: tab on hover. */
-    --cal-tab-hover-background-color: light-dark(#f5f5f5, #1d1d1d);
-    /* The radius of the cells, the hour and minute options and the header's buttons. */
-    --cal-button-border-radius: 5px;
   }
 
   :host([hidden]) {
@@ -76,10 +46,10 @@ const CSS = /* css */ `
   .cal-base {
     display: flex;
     flex-direction: column;
-    color: var(--cal-color);
-    background-color: var(--cal-background-color);
-    font-family: var(--cal-font-family);
-    font-size: var(--cal-font-size);
+    color: var(--param-text-color);
+    background-color: var(--param-background-color);
+    font-family: var(--param-font-family);
+    font-size: var(--param-font-size);
     user-select: none;
     min-width: ${SHEET_WIDTH_EM}em;
     min-height: 14.5em;
@@ -115,7 +85,7 @@ const CSS = /* css */ `
     z-index: 1;
     inset-block: 0;
     inset-inline-start: 0;
-    border-inline-start: 1px solid var(--cal-border-color);
+    border-inline-start: 1px solid var(--param-border-color);
     pointer-events: none;
   }
 
@@ -138,14 +108,14 @@ const CSS = /* css */ `
     display: grid;
     grid-template-columns: min-content auto min-content;
     align-items: stretch;
-    color: var(--cal-nav-color);
-    background-color: var(--cal-header-background-color);
+    color: var(--param-header-text-color);
+    background-color: var(--param-header-background-color);
   }
 
   .cal-header--accentuated {
     position: relative;
-    color: var(--cal-header-accentuated-color);
-    background-color: var(--cal-header-accentuated-background-color);
+    color: var(--param-header-accentuated-text-color);
+    background-color: var(--param-header-accentuated-background-color);
   }
 
   /* The line between the sheets (see .cal-pane) across an accentuated header: tone in tone, a darker accent, not the
@@ -156,7 +126,7 @@ const CSS = /* css */ `
     z-index: 2;
     inset-block: 0;
     inset-inline-start: 0;
-    border-inline-start: 1px solid var(--cal-header-accentuated-active-background-color);
+    border-inline-start: 1px solid var(--param-header-accentuated-active-background-color);
     pointer-events: none;
   }
 
@@ -179,7 +149,7 @@ const CSS = /* css */ `
       .cal-prev:not(.cal-prev--disabled),
       .cal-next:not(.cal-next--disabled)
     ) {
-    border-radius: var(--cal-button-border-radius);
+    border-radius: var(--param-button-border-radius);
   }
 
   .cal-header:not(.cal-header--accentuated)
@@ -188,8 +158,8 @@ const CSS = /* css */ `
       .cal-prev:not(.cal-prev--disabled),
       .cal-next:not(.cal-next--disabled)
     ):hover {
-    color: var(--cal-header-hover-color);
-    background-color: var(--cal-header-hover-background-color);
+    color: var(--param-header-hover-text-color);
+    background-color: var(--param-header-hover-background-color);
   }
   
   .cal-header:not(.cal-header--accentuated)
@@ -198,8 +168,8 @@ const CSS = /* css */ `
       .cal-prev:not(.cal-prev--disabled),
       .cal-next:not(.cal-next--disabled)
     ):active {
-    color: var(--cal-header-active-color);
-    background-color: var(--cal-header-active-background-color);
+    color: var(--param-header-active-text-color);
+    background-color: var(--param-header-active-background-color);
   }
 
 
@@ -209,8 +179,8 @@ const CSS = /* css */ `
       .cal-prev:not(.cal-prev--disabled),
       .cal-next:not(.cal-next--disabled)
     ):hover {
-    color: var(--cal-header-accentuated-hover-color);
-    background-color: var(--cal-header-accentuated-hover-background-color);
+    color: var(--param-header-accentuated-hover-text-color);
+    background-color: var(--param-header-accentuated-hover-background-color);
   }
 
   .cal-header--accentuated
@@ -219,8 +189,8 @@ const CSS = /* css */ `
       .cal-prev:not(.cal-prev--disabled),
       .cal-next:not(.cal-next--disabled)
     ):active {
-    color: var(--cal-header-accentuated-active-color);
-    background-color: var(--cal-header-accentuated-active-background-color);
+    color: var(--param-header-accentuated-active-text-color);
+    background-color: var(--param-header-accentuated-active-background-color);
   }
 
   .cal-title {
@@ -270,7 +240,7 @@ const CSS = /* css */ `
   .cal-prev:focus-visible,
   .cal-next:focus-visible,
   .cal-cell:focus-visible {
-    outline: 2px solid var(--cal-focus-ring-color);
+    outline: 2px solid var(--param-focus-ring-color);
     outline-offset: -2px;
   }
 
@@ -289,7 +259,7 @@ const CSS = /* css */ `
   }
 
   .cal-column-name--highlighted {
-    background-color: var(--cal-cell-highlighted-background-color);
+    background-color: var(--param-cell-highlighted-background-color);
   }
 
   .cal-row-name {
@@ -301,22 +271,10 @@ const CSS = /* css */ `
   }
 
   .cal-cell--highlighted {
-    background-color: var(--cal-cell-highlighted-background-color);
+    background-color: var(--param-cell-highlighted-background-color);
   }
 
   .cal-cell {
-    /* The four corner radii, as custom properties rather than applied here.
-       Custom properties cascade independently of whichever rule ends up reading
-       them, which is what lets .cal-cell--joined-* below zero a corner without
-       having to out-specify the selected / in-range / :hover rules that apply
-       it — those three have wildly different specificities, and the :hover one
-       is the highest. Setting them on .cal-cell itself (rather than applying a
-       radius here) also keeps the weekend column band square: it paints a
-       background but never reads these. */
-    --cal-cell-radius-start-start: var(--cal-button-border-radius);
-    --cal-cell-radius-start-end: var(--cal-button-border-radius);
-    --cal-cell-radius-end-start: var(--cal-button-border-radius);
-    --cal-cell-radius-end-end: var(--cal-button-border-radius);
     /* Positioning context for the fill layer below. */
     position: relative;
     display: flex;
@@ -335,11 +293,11 @@ const CSS = /* css */ `
      deliberately left square: those are column and row *bands*, not cells, and
      the range already rounds its own outer ends. */
   .cal-cell:not(.cal-cell--disabled):not(.cal-cell--selected):hover {
-    color: var(--cal-cell-hover-color);
+    color: var(--param-cell-hover-text-color);
   }
 
   .cal-cell:not(.cal-cell--disabled):not(.cal-cell--selected):hover::before {
-    background-color: var(--cal-cell-hover-background-color);
+    background-color: var(--param-cell-hover-background-color);
   }
 
   /* The selection/hover fill is painted by this layer rather than by the cell's
@@ -348,16 +306,13 @@ const CSS = /* css */ `
      rounded chip. One element can't do both — border-radius clips every one of
      an element's background layers identically — so the tint stays on the cell
      and the fill sits on top of it here.
-     Inherits the corner properties from the cell, so it rounds and joins
-     exactly as the joined-edge rules dictate. */
+     The weekend tint on the cell stays square. Only this layer is rounded, and
+     the joined-edge rules below square its corners. */
   .cal-cell::before {
     content: '';
     position: absolute;
     inset: 0;
-    border-start-start-radius: var(--cal-cell-radius-start-start);
-    border-start-end-radius: var(--cal-cell-radius-start-end);
-    border-end-start-radius: var(--cal-cell-radius-end-start);
-    border-end-end-radius: var(--cal-cell-radius-end-end);
+    border-radius: var(--param-button-border-radius);
   }
 
   /* Above the fill layer. Both are positioned with z-index auto, so paint order
@@ -381,20 +336,20 @@ const CSS = /* css */ `
   }
 
   .cal-cell--selected:not(.cal-cell--disabled) {
-    color: var(--cal-cell-selected-color);
+    color: var(--param-cell-selected-text-color);
   }
 
   .cal-cell--selected:not(.cal-cell--disabled)::before {
-    background-color: var(--cal-cell-selected-background-color);
+    background-color: var(--param-cell-selected-background-color);
   }
 
   .cal-cell--selected:not(.cal-cell--disabled):hover::before {
-    background-color: var(--cal-cell-selected-hover-background-color);
+    background-color: var(--param-cell-selected-hover-background-color);
   }
 
   .cal-cell--disabled {
     cursor: not-allowed;
-    color: var(--cal-cell-disabled-color);
+    color: var(--param-cell-disabled-text-color);
   }
 
   .cal-cell--disabled.cal-cell--adjacent > .cal-cell-text {
@@ -402,11 +357,11 @@ const CSS = /* css */ `
   }
 
   .cal-cell--adjacent:not(.cal-cell--disabled):not(.cal-cell--selected) {
-    color: var(--cal-cell-adjacent-color);
+    color: var(--param-cell-adjacent-text-color);
   }
 
   .cal-cell--adjacent.cal-cell--disabled {
-    color: var(--cal-cell-adjacent-disable-color);
+    color: var(--param-cell-adjacent-disabled-text-color);
   }
 
   .cal-cell--current {
@@ -414,7 +369,7 @@ const CSS = /* css */ `
   }
   
   .cal-cell--current:not(.cal-cell--selected):not(.cal-cell--disabled) {
-    color: var(--cal-cell-current-highlighted-color);
+    color: var(--param-cell-current-text-color);
   }
 
   /* Ink follows the fill, not the cell's other roles. Anything wearing the light
@@ -429,12 +384,12 @@ const CSS = /* css */ `
   .cal-cell.cal-cell--in-selection-range:not(.cal-cell--selected):not(.cal-cell--disabled),
   .cal-cell.cal-cell--in-pending-range:not(.cal-cell--selected):not(.cal-cell--disabled),
   .cal-cell:not(.cal-cell--selected):not(.cal-cell--disabled):hover {
-    color: var(--cal-cell-hover-color);
+    color: var(--param-cell-hover-text-color);
   }
 
   .cal-cell--in-selection-range:not(.cal-cell--selected)::before,
   .cal-cell--in-pending-range:not(.cal-cell--selected)::before {
-    background-color: var(--cal-cell-selection-range-background-color);
+    background-color: var(--param-cell-in-range-background-color);
   }
 
   /* Where a filled cell touches another one, the shared edge is squared off, so
@@ -442,28 +397,28 @@ const CSS = /* css */ `
      with notches between them. Both axes: horizontally along a week, and
      vertically between the same weekday in consecutive weeks. Applies to every
      fill — selected, selection range, and hover.
-     These only set the corner variables; the rules that read them are above.
+     They follow the rule that rounds the layer, so they win at the same specificity.
      Logical corners (start-start = top-left in LTR, top-right in RTL) so this
      holds in an RTL sheet, where the previous item in reading order sits to the
      visual right. */
-  .cal-cell--joined-inline-start {
-    --cal-cell-radius-start-start: 0;
-    --cal-cell-radius-end-start: 0;
+  .cal-cell--joined-inline-start::before {
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
   }
 
-  .cal-cell--joined-inline-end {
-    --cal-cell-radius-start-end: 0;
-    --cal-cell-radius-end-end: 0;
+  .cal-cell--joined-inline-end::before {
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
   }
 
-  .cal-cell--joined-block-start {
-    --cal-cell-radius-start-start: 0;
-    --cal-cell-radius-start-end: 0;
+  .cal-cell--joined-block-start::before {
+    border-start-start-radius: 0;
+    border-start-end-radius: 0;
   }
 
-  .cal-cell--joined-block-end {
-    --cal-cell-radius-end-start: 0;
-    --cal-cell-radius-end-end: 0;
+  .cal-cell--joined-block-end::before {
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
   }
 
   /* time rows: under the sheet (a mode with a date and a time), or alone (a time mode) */
@@ -474,7 +429,7 @@ const CSS = /* css */ `
     gap: 0.25em;
     margin-block-start: 0.5em;
     padding-block-start: 0.5em;
-    border-block-start: 1px solid var(--cal-border-color);
+    border-block-start: 1px solid var(--param-border-color);
   }
 
   .cal-view--time {
@@ -544,7 +499,7 @@ const CSS = /* css */ `
 
   .cal-time-rows--compact .cal-time-meridiem-option + .cal-time-meridiem-option {
     border-block-start: none;
-    border-inline-start: 1px solid var(--cal-border-color);
+    border-inline-start: 1px solid var(--param-border-color);
   }
 
   /* time selector: two digit boxes (hour, minute) and an AM/PM switch, see #renderTimeSelector; larger in a time mode */
@@ -562,26 +517,26 @@ const CSS = /* css */ `
     width: 2.2em;
     padding: 0.1em 0;
     border: none;
-    border-radius: var(--cal-button-border-radius);
-    background-color: var(--cal-cell-highlighted-background-color);
+    border-radius: var(--param-button-border-radius);
+    background-color: var(--param-cell-highlighted-background-color);
     color: inherit;
     font: inherit;
     font-size: 1.5em;
     font-variant-numeric: tabular-nums;
     text-align: center;
-    caret-color: var(--cal-focus-ring-color);
+    caret-color: var(--param-focus-ring-color);
   }
 
   .cal-time-digits:hover {
-    background-color: var(--cal-cell-hover-background-color);
+    background-color: var(--param-cell-hover-background-color);
   }
 
   .cal-time-digits:focus {
-    background-color: var(--cal-cell-selection-range-background-color);
+    background-color: var(--param-cell-in-range-background-color);
   }
 
   .cal-time-digits:focus-visible {
-    outline: 2px solid var(--cal-focus-ring-color);
+    outline: 2px solid var(--param-focus-ring-color);
     outline-offset: 1px;
   }
 
@@ -598,8 +553,8 @@ const CSS = /* css */ `
     display: flex;
     flex-direction: column;
     margin-inline-start: 0.4em;
-    border: 1px solid var(--cal-border-color);
-    border-radius: var(--cal-button-border-radius);
+    border: 1px solid var(--param-border-color);
+    border-radius: var(--param-button-border-radius);
     overflow: hidden;
   }
 
@@ -614,22 +569,22 @@ const CSS = /* css */ `
   }
 
   .cal-time-meridiem-option + .cal-time-meridiem-option {
-    border-block-start: 1px solid var(--cal-border-color);
+    border-block-start: 1px solid var(--param-border-color);
   }
 
   .cal-time-meridiem-option:hover {
-    background-color: var(--cal-cell-hover-background-color);
+    background-color: var(--param-cell-hover-background-color);
   }
 
   .cal-time-meridiem-option--selected,
   .cal-time-meridiem-option--selected:hover {
-    background-color: var(--cal-cell-selected-background-color);
-    color: var(--cal-cell-selected-color);
+    background-color: var(--param-cell-selected-background-color);
+    color: var(--param-cell-selected-text-color);
     cursor: default;
   }
 
   .cal-time-meridiem-option:focus-visible {
-    outline: 2px solid var(--cal-focus-ring-color);
+    outline: 2px solid var(--param-focus-ring-color);
     outline-offset: -2px;
   }
 

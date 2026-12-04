@@ -3,12 +3,10 @@ import type {
   CalendarTime,
   CenturySheet,
   DayItem,
-  DecadeItem,
   DecadeSheet,
   MonthItem,
   MonthSheet,
   SheetBounds,
-  YearItem,
   YearSheet,
 } from './calendar.js';
 import { CalendarLocale, plainDate } from './calendar-locale.js';
@@ -118,100 +116,53 @@ class GregorianCalendar implements Calendar {
     };
   }
 
+  // The months (or the quarters, by their first month) of a year.
   getYearSheet(params: SheetBounds & { selectQuarters: boolean }): YearSheet {
-    const { year, minDate, maxDate } = params;
+    const { year, minDate, maxDate, selectQuarters } = params;
     const today = this.today();
+    const months = selectQuarters ? 3 : 1;
     const items: MonthItem[] = [];
 
-    if (!params.selectQuarters) {
-      for (let month = 1; month <= 12; ++month) {
-        const outOfMinMaxRange = !inMonthRange(Temporal.PlainYearMonth.from({ year, month }), minDate, maxDate);
+    for (let month = 1; month <= 12; month += months) {
+      const first = Temporal.PlainYearMonth.from({ year, month });
+      const quarter = this.#locale.getQuarterName((month - 1) / 3 + 1);
 
-        items.push({
-          type: 'month',
-          year,
-          month,
-          name: this.#locale.getMonthName(month, 'short'),
-          label: this.#locale.formatDate(plainDate(year, month, 1), { year: 'numeric', month: 'long' }),
-          current: year === today.year && month === today.month,
-          adjacent: false,
-          highlighted: false,
-          outOfMinMaxRange,
-          disabled: outOfMinMaxRange,
-        });
-      }
-    } else {
-      for (let quarter = 1; quarter <= 4; ++quarter) {
-        const firstMonth = Temporal.PlainYearMonth.from({ year, month: (quarter - 1) * 3 + 1 });
-
-        // Out of range when none of its months is in it.
-        const outOfMinMaxRange = !inMonthRange(firstMonth.add({ months: 2 }), minDate, null)
-          || !inMonthRange(firstMonth, null, maxDate);
-
-        items.push({
-          type: 'month',
-          year,
-          month: firstMonth.month,
-          name: this.#locale.getQuarterName(quarter),
-          label: `${this.#locale.getQuarterName(quarter)} ${this.#locale.formatYear(year)}`,
-          current: year === today.year && Math.floor((today.month - 1) / 3) === quarter - 1,
-          adjacent: false,
-          highlighted: false,
-          outOfMinMaxRange,
-          disabled: outOfMinMaxRange,
-        });
-      }
-    }
-
-    const minYear = minDate?.year ?? null;
-    const maxYear = maxDate?.year ?? null;
-    const previousAvailable = year >= 1 && inNumberRange(year - 1, minYear, null);
-    const nextAvailable = inNumberRange(year + 1, null, maxYear);
-
-    return {
-      type: 'year',
-      name: this.#locale.formatYear(year),
-      columnCount: params.selectQuarters ? 2 : 4,
-      highlightedColumns: null,
-      columnNames: null,
-      columnLabels: null,
-      rowNames: null,
-      previous: previousAvailable ? { year: year - 1 } : null,
-      next: nextAvailable ? { year: year + 1 } : null,
-      items,
-    };
-  }
-
-  getDecadeSheet(params: SheetBounds): DecadeSheet {
-    const { year, minDate, maxDate } = params;
-    const startYear = year - (year % 10) - 1;
-    const endYear = startYear + 11;
-    const currentYear = this.today().year;
-    const minYear = minDate?.year ?? null;
-    const maxYear = maxDate?.year ?? null;
-    const items: YearItem[] = [];
-
-    for (let itemYear = startYear; itemYear <= endYear; ++itemYear) {
-      const outOfMinMaxRange = !inNumberRange(itemYear, minYear, maxYear);
+      // Out of range when none of its months is in it.
+      const outOfMinMaxRange = !inMonthRange(first.add({ months: months - 1 }), minDate, null)
+        || !inMonthRange(first, null, maxDate);
 
       items.push({
-        type: 'year',
-        year: itemYear,
-        name: this.#locale.formatYear(itemYear),
-        label: this.#locale.formatYear(itemYear),
-        current: itemYear === currentYear,
+        type: 'month',
+        year,
+        month,
+        name: selectQuarters ? quarter : this.#locale.getMonthName(month, 'short'),
+        label: selectQuarters
+          ? `${quarter} ${this.#locale.formatYear(year)}`
+          : this.#locale.formatDate(plainDate(year, month, 1), { year: 'numeric', month: 'long' }),
+        current: year === today.year && month <= today.month && today.month < month + months,
+        adjacent: false,
         highlighted: false,
-        adjacent: itemYear === startYear || itemYear === endYear,
         outOfMinMaxRange,
         disabled: outOfMinMaxRange,
       });
     }
 
-    const minDecade = minDate === null ? null : Math.floor(minDate.year / 10);
-    const maxDecade = maxDate === null ? null : Math.floor(maxDate.year / 10);
-    const decade = Math.floor(year / 10);
-    const previousAvailable = year > 10 && inNumberRange(decade - 1, minDecade, null);
-    const nextAvailable = inNumberRange(decade + 1, null, maxDecade);
+    return {
+      type: 'year',
+      name: this.#locale.formatYear(year),
+      columnCount: selectQuarters ? 2 : 4,
+      highlightedColumns: null,
+      columnNames: null,
+      columnLabels: null,
+      rowNames: null,
+      ...neighbourSheets(year, 1, 0, params),
+      items,
+    };
+  }
+
+  // The years of a decade, with the one before and after it.
+  getDecadeSheet(params: SheetBounds): DecadeSheet {
+    const { year } = params;
 
     return {
       type: 'decade',
@@ -221,43 +172,19 @@ class GregorianCalendar implements Calendar {
       columnLabels: null,
       rowNames: null,
       highlightedColumns: null,
-      previous: previousAvailable ? { year: year - 10 } : null,
-      next: nextAvailable ? { year: year + 10 } : null,
-      items,
+      ...neighbourSheets(year, 10, 10, params),
+      items: this.#spans(year - (year % 10) - 1, 1, params).map((span) => ({
+        ...span,
+        type: 'year',
+        name: this.#locale.formatYear(span.year),
+        label: this.#locale.formatYear(span.year),
+      })),
     };
   }
 
+  // The decades of a century, with the one before and after it.
   getCenturySheet(params: SheetBounds): CenturySheet {
-    const { year, minDate, maxDate } = params;
-    const startYear = year - (year % 100) - 10;
-    const endYear = startYear + 119;
-    const currentYear = this.today().year;
-    const minYear = minDate === null ? null : Math.floor(minDate.year / 10) * 10;
-    const maxYear = maxDate === null ? null : Math.floor(maxDate.year / 10) * 10 + 9;
-    const items: DecadeItem[] = [];
-
-    for (let itemYear = startYear; itemYear <= endYear; itemYear += 10) {
-      const outOfMinMaxRange = !inNumberRange(itemYear, minYear, maxYear);
-
-      items.push({
-        type: 'decade',
-        year: itemYear,
-        // A break after the dash of "2020–2029", so a narrow cell wraps there.
-        name: this.#locale.formatDecade(itemYear).replaceAll('–', '–​'),
-        label: this.#locale.formatDecade(itemYear),
-        highlighted: false,
-        current: itemYear <= currentYear && itemYear + 10 > currentYear,
-        adjacent: itemYear === startYear || itemYear === endYear - 9,
-        outOfMinMaxRange,
-        disabled: outOfMinMaxRange,
-      });
-    }
-
-    const minCentury = minDate === null ? null : Math.floor(minDate.year / 100);
-    const maxCentury = maxDate === null ? null : Math.floor(maxDate.year / 100);
-    const century = Math.floor(year / 100);
-    const previousAvailable = year > 300 && inNumberRange(century - 1, minCentury, null);
-    const nextAvailable = inNumberRange(century + 1, null, maxCentury);
+    const { year } = params;
 
     return {
       type: 'century',
@@ -267,11 +194,56 @@ class GregorianCalendar implements Calendar {
       columnLabels: null,
       highlightedColumns: null,
       rowNames: null,
-      items,
-      previous: previousAvailable ? { year: year - 100 } : null,
-      next: nextAvailable ? { year: year + 100 } : null,
+      ...neighbourSheets(year, 100, 300, params),
+      items: this.#spans(year - (year % 100) - 10, 10, params).map((span) => ({
+        ...span,
+        type: 'decade',
+        // A break after the dash of "2020–2029", so a narrow cell wraps there.
+        name: this.#locale.formatDecade(span.year).replaceAll('–', '–​'),
+        label: this.#locale.formatDecade(span.year),
+      })),
     };
   }
+
+  // The twelve items of a decade or a century sheet: spans of `step` years (a year, a decade) from `start`, the first
+  // and the last adjacent. Out of range when none of its years is between the min. and the max.
+  #spans(start: number, step: number, { minDate, maxDate }: SheetBounds) {
+    const currentYear = this.today().year;
+
+    return Array.from({ length: 12 }, (_, index) => {
+      const year = start + index * step;
+      const outOfMinMaxRange = !inNumberRange(year + step - 1, minDate?.year ?? null, null)
+        || !inNumberRange(year, null, maxDate?.year ?? null);
+
+      return {
+        year,
+        current: year <= currentYear && currentYear < year + step,
+        adjacent: index === 0 || index === 11,
+        highlighted: false,
+        outOfMinMaxRange,
+        disabled: outOfMinMaxRange,
+      };
+    });
+  }
+}
+
+// A sheet's `previous` and `next` of `years` years each (a year, a decade, a century): there while the min. and the
+// max. date reach it, and `previous` not before `lowest`.
+function neighbourSheets(
+  year: number,
+  years: number,
+  lowest: number,
+  { minDate, maxDate }: SheetBounds,
+): Pick<YearSheet, 'previous' | 'next'> {
+  const sheet = Math.floor(year / years);
+  const minSheet = minDate === null ? null : Math.floor(minDate.year / years);
+  const maxSheet = maxDate === null ? null : Math.floor(maxDate.year / years);
+  const previous = year > lowest && inNumberRange(sheet - 1, minSheet, null);
+
+  return {
+    previous: previous ? { year: year - years } : null,
+    next: inNumberRange(sheet + 1, null, maxSheet) ? { year: year + years } : null,
+  };
 }
 
 // The ISO 8601 week of a day and the year it counts to (Temporal's; defined for the ISO calendar, the one used here).
