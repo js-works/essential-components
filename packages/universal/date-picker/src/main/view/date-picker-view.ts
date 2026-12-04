@@ -232,11 +232,11 @@ class DatePickerView {
       const week = /^\d{4}-W(\d{2})$/.exec(first)?.[1];
 
       if (month !== undefined) {
-        this.#month = Number(month) - 1;
+        this.#month = Number(month);
       } else if (week !== undefined) {
         // The month of the week's middle, near enough (the week of January 4th is week 1).
         this.#month = Temporal.PlainDate.from({ year: this.#year, month: 1, day: 4 }).add({ weeks: Number(week) - 1 })
-          .month - 1;
+          .month;
       }
     }
 
@@ -452,10 +452,10 @@ class DatePickerView {
   // Whether the item at a position can be chosen: its own sheet's (not an adjacent one), also off the shown sheets.
   #isEnabled(position: Position, sheets: Map<string, CalendarSheet | null>): boolean {
     const id = positionId(position);
-    const sheetKey = `${position.year}:${position.month ?? 0}`;
+    const sheetKey = `${position.year}:${position.month ?? 1}`;
 
     if (!sheets.has(sheetKey)) {
-      sheets.set(sheetKey, this.#sheetAt(position.year, position.month ?? 0));
+      sheets.set(sheetKey, this.#sheetAt(position.year, position.month ?? 1));
     }
 
     const item = sheets.get(sheetKey)?.items.find((each) => !each.adjacent && positionId(each) === id);
@@ -466,9 +466,11 @@ class DatePickerView {
   // The position of the sheet `offset` sheets after the first (`#year`, `#month`) in the view.
   #sheetPosition(offset: number): { year: number; month: number } {
     if (this.#view === 'month') {
-      const { year, month } = toYearMonth(this.#year, this.#month).add({ months: offset });
+      const { year, month } = Temporal.PlainYearMonth.from({ year: this.#year, month: this.#month }).add({
+        months: offset,
+      });
 
-      return { year, month: month - 1 };
+      return { year, month };
     }
 
     const years = this.#view === 'decade' ? 10 : this.#view === 'century' ? 100 : 1;
@@ -1191,9 +1193,11 @@ function shiftItem(item: Position, units: number, quarters: boolean): Position {
   }
 
   if (item.type === 'month') {
-    const { year, month } = toYearMonth(item.year, item.month ?? 0).add({ months: units * (quarters ? 3 : 1) });
+    const { year, month } = Temporal.PlainYearMonth.from({ year: item.year, month: item.month ?? 1 }).add({
+      months: units * (quarters ? 3 : 1),
+    });
 
-    return { type: 'month', year, month: month - 1 };
+    return { type: 'month', year, month };
   }
 
   return { type: item.type, year: item.year + units * (item.type === 'decade' ? 10 : 1) };
@@ -1213,16 +1217,11 @@ function shiftSheet(item: CalendarItem, direction: 1 | -1, year: boolean): Posit
 }
 
 function toDayPosition(date: Temporal.PlainDate): Position {
-  return { type: 'day', year: date.year, month: date.month - 1, day: date.day };
-}
-
-// A month by the view's numbers (the month from 0).
-function toYearMonth(year: number, month: number): Temporal.PlainYearMonth {
-  return Temporal.PlainYearMonth.from({ year, month: month + 1 });
+  return { type: 'day', year: date.year, month: date.month, day: date.day };
 }
 
 function toPlainDate({ year, month, day }: Position): Temporal.PlainDate {
-  return Temporal.PlainDate.from({ year, month: (month ?? 0) + 1, day: day ?? 1 });
+  return Temporal.PlainDate.from({ year, month: month ?? 1, day: day ?? 1 });
 }
 
 function hourText(hours: number, twelveHour: boolean): string {
@@ -1271,15 +1270,15 @@ function getSelectionKey(item: CalendarItem, mode: DatePickerSelectionMode): str
   const year = String(item.year).padStart(4, '0');
 
   if (item.type === 'month' && (mode === 'quarter' || mode === 'quarters' || mode === 'quarterRange')) {
-    return `${year}-Q${Math.floor(item.month / 3) + 1}`;
+    return `${year}-Q${Math.floor((item.month - 1) / 3) + 1}`;
   }
 
   if (item.type === 'month') {
-    return `${year}-${twoDigits(item.month + 1)}`;
+    return `${year}-${twoDigits(item.month)}`;
   }
 
   if (item.type === 'day') {
-    return `${year}-${twoDigits(item.month + 1)}-${twoDigits(item.day)}`;
+    return `${year}-${twoDigits(item.month)}-${twoDigits(item.day)}`;
   }
 
   return year;

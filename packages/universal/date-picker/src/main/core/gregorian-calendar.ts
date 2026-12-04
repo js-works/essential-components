@@ -48,7 +48,7 @@ class GregorianCalendar implements Calendar {
     const { year, month, minDate, maxDate } = params;
     const firstDayOfWeek = this.#locale.getFirstDayOfWeek();
     const weekendDays = this.#locale.getWeekendDays();
-    const shown = yearMonth(year, month);
+    const shown = Temporal.PlainYearMonth.from({ year, month });
     const first = shown.toPlainDate({ day: 1 });
     const today = this.today();
     const daysOfLastMonth = ((first.dayOfWeek % 7) - firstDayOfWeek + 7) % 7;
@@ -76,7 +76,7 @@ class GregorianCalendar implements Calendar {
       items.push({
         type: 'day',
         year: date.year,
-        month: date.month - 1,
+        month: date.month,
         day: date.day,
         ...(calendarWeek === null ? null : { weekYear: calendarWeek.year, weekNumber: calendarWeek.week }),
         name: this.#locale.formatDay(date.day),
@@ -108,9 +108,9 @@ class GregorianCalendar implements Calendar {
       columnLabels: this.#locale.getWeekdayNames('long'),
       rowNames,
       previous: previousMonth.year >= 2 && inMonthRange(previousMonth, minDate, null)
-        ? sheetPositionOf(previousMonth)
+        ? { year: previousMonth.year, month: previousMonth.month }
         : null,
-      next: inMonthRange(nextMonth, null, maxDate) ? sheetPositionOf(nextMonth) : null,
+      next: inMonthRange(nextMonth, null, maxDate) ? { year: nextMonth.year, month: nextMonth.month } : null,
     };
   }
 
@@ -120,16 +120,16 @@ class GregorianCalendar implements Calendar {
     const items: MonthItem[] = [];
 
     if (!params.selectQuarters) {
-      for (let month = 0; month < 12; ++month) {
-        const outOfMinMaxRange = !inMonthRange(yearMonth(year, month), minDate, maxDate);
+      for (let month = 1; month <= 12; ++month) {
+        const outOfMinMaxRange = !inMonthRange(Temporal.PlainYearMonth.from({ year, month }), minDate, maxDate);
 
         items.push({
           type: 'month',
           year,
           month,
           name: this.#locale.getMonthName(month, 'short'),
-          label: this.#locale.formatDate(plainDate(year, month + 1, 1), { year: 'numeric', month: 'long' }),
-          current: year === today.year && month === today.month - 1,
+          label: this.#locale.formatDate(plainDate(year, month, 1), { year: 'numeric', month: 'long' }),
+          current: year === today.year && month === today.month,
           adjacent: false,
           highlighted: false,
           outOfMinMaxRange,
@@ -138,7 +138,7 @@ class GregorianCalendar implements Calendar {
       }
     } else {
       for (let quarter = 1; quarter <= 4; ++quarter) {
-        const firstMonth = yearMonth(year, (quarter - 1) * 3);
+        const firstMonth = Temporal.PlainYearMonth.from({ year, month: (quarter - 1) * 3 + 1 });
 
         // Out of range when none of its months is in it.
         const outOfMinMaxRange = !inMonthRange(firstMonth.add({ months: 2 }), minDate, null)
@@ -147,7 +147,7 @@ class GregorianCalendar implements Calendar {
         items.push({
           type: 'month',
           year,
-          month: (quarter - 1) * 3,
+          month: firstMonth.month,
           name: this.#locale.getQuarterName(quarter),
           label: `${this.#locale.getQuarterName(quarter)} ${this.#locale.formatYear(year)}`,
           current: year === today.year && Math.floor((today.month - 1) / 3) === quarter - 1,
@@ -268,16 +268,6 @@ class GregorianCalendar implements Calendar {
       next: nextAvailable ? { year: year + 100 } : null,
     };
   }
-}
-
-// A month by an item's numbers (the month from 0).
-function yearMonth(year: number, month: number): Temporal.PlainYearMonth {
-  return Temporal.PlainYearMonth.from({ year, month: month + 1 });
-}
-
-// A month as a sheet's `previous` or `next` (the month from 0).
-function sheetPositionOf(value: Temporal.PlainYearMonth): { year: number; month: number } {
-  return { year: value.year, month: value.month - 1 };
 }
 
 // Whether a month has a day between the min. and the max. date.

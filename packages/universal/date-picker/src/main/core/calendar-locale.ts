@@ -73,9 +73,8 @@ class CalendarLocale {
     return this.formatDateRange(plainDate(startYear, 1, 1), plainDate(startYear + 99, 1, 1), { year: 'numeric' });
   }
 
-  // `month` from 0, like an item's.
   getMonthName(month: number, format: 'long' | 'short' | 'narrow'): string {
-    return this.formatDate(plainDate(1970, month + 1, 1), { month: format });
+    return this.formatDate(plainDate(1970, month, 1), { month: format });
   }
 
   getQuarterName(quarter: number): string {
@@ -144,7 +143,7 @@ class CalendarLocale {
   }
 }
 
-// A day by its numbers, the month from 1.
+// A day by its numbers.
 function plainDate(year: number, month: number, day: number): Temporal.PlainDate {
   return Temporal.PlainDate.from({ year, month, day });
 }

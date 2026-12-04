@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import type { DatePicker, DatePickerConfig, I18nAdapter } from '../../main/index.js';
 import { createDatePicker } from '../../main/index.js';
@@ -304,6 +304,25 @@ describe('createDatePicker', () => {
     // 24 hours in German: no AM/PM.
     expect(shadow(picker).querySelector('[aria-pressed]')).toBeNull();
     expect(digitBoxes(picker)[1]?.getAttribute('aria-label')).toBe('Minute');
+  });
+
+  it('starts in the month of today, and resetView goes back to it', async () => {
+    // Not in December: a month off by one would show April (December has no month after it to show).
+    const today = vi.spyOn(Temporal.Now, 'plainDateISO').mockReturnValue(Temporal.PlainDate.from('2026-03-15'));
+
+    try {
+      const picker = mount();
+
+      expect(title(picker)).toBe('March 2026');
+
+      picker.value = '2020-01-15';
+      picker.resetView();
+      await settle();
+
+      expect(title(picker)).toBe('March 2026');
+    } finally {
+      today.mockRestore();
+    }
   });
 
   it('resetView goes back to the month of today', async () => {

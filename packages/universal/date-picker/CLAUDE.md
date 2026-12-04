@@ -45,8 +45,9 @@ This repository's rules for it (see the root's `CLAUDE.md`):
     `subtract`, `daysInMonth`, `dayOfWeek`; a sheet's previous and next month, the min. and max. by
     `PlainYearMonth.compare`), no `year * 12 + month`. Years, decades and centuries stay plain numbers: Temporal has
     no type for them, and the arithmetic is one addition.
-  - An item's `month` (and the view's) counts from 0, Temporal's from 1: converted where an item is made and where a
-    key moves (`toPlainDate`, `toYearMonth`, `toDayPosition`; `yearMonth` in the calendar).
+  - Every month counts from 1 (1 to 12), like Temporal's and the value's (`2026-03`): the items', the view's, the
+    keyboard's positions and a sheet's `previous` and `next`; a quarter by its first month (1, 4, 7, 10). No
+    conversions (a count from 0 beside Temporal's is an easy bug: a month off).
   - Other calendar systems (Persian, …) are Temporal's too (`withCalendar`): the way to add one (not done).
 - No virtual DOM: the view renders HTML strings (`view/html.ts`: the tagged template `html`, which escapes every value
   except markup of its own, and `attr` for an attribute that may be left out). The same string for the browser and the

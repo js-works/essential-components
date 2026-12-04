@@ -33,7 +33,7 @@ type BaseItem<T extends string> = {
   outOfMinMaxRange: boolean;
 };
 
-// An item's `month` counts from 0 (the view's numbering; Temporal's from 1).
+// An item's `month` counts from 1, like Temporal's and the value's (`2026-03`).
 type DayItem = BaseItem<'day'> & {
   year: number;
   month: number;
