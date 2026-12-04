@@ -70,7 +70,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   - `calendar.ts`: the `Calendar` type (the sheets of a calendar system); `gregorian-calendar.ts` its only one.
   - `calendar-locale.ts`: formatting by `Intl` (cached formatters), and the first day of the week and the weekend by
     `Intl` too (`Intl.Locale.prototype.getWeekInfo()`, cached; a locale without a region takes its likely one, `de` is
-    `DE`, and a locale's own first day counts, `en-US-u-fw-mon`). The week numbers are computed (`Intl` has none).
+    `DE`, and a locale's own first day counts, `en-US-u-fw-mon`).
   - `selection-modes.ts`: per mode its select type (single, multi, range), first view, kind (calendar, time,
     calendar+time) and unit.
   - `value.ts`: the value's text read per mode (`parseValue`); `texts.ts`: the localizer.
@@ -99,16 +99,27 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   max. date that is no `Temporal.PlainDate`.
 - `minDate`, `maxDate`: `Temporal.PlainDate | null`; anything else throws a `RangeError`.
 - `minuteStep`: a whole number from 1 to 60, `1` by default.
+- Weeks: a week is always a row, from the locale's first day (Monday in Germany, Sunday in the US), also in the week
+  modes, where a click selects the row. Its number (the row header with `showWeekNumbers`, and the value's
+  `2026-W12`) is the ISO 8601 week of the row's Thursday (Temporal's `weekOfYear` and `yearOfWeek`): exactly the ISO
+  week where weeks start on Monday; where they start on Sunday, the row is one day before it (Sunday to Saturday), the
+  number the one of the ISO week that holds most of its days. No property for another numbering (see the todo).
 - The year view: each month (and quarter) has its year small and lighter above it, both centred (`.cal-cell-year`):
   easier to read with several sheets, where each cell says its year without a look at the title. Weighed: the
   year in the same line in the locale's form ("Sept. 2026": did not look good, tight in the cells), a two-digit year
   ("Jan 27" reads like a day), no year (the title has it).
-- `sheetCount`: the sheets side by side, a whole number from 1 to 3 (1 by default): consecutive sheets of the view (two
-  months, two years, two decades), the first at the view's position (`value` sets it). They wrap below each other where
-  the container is too narrow; the time rows go under all of them. No gap between them, but a thin line
-  (`--cal-border-color`), none before the first sheet of a row (also one that wrapped: the line lies outside and is
-  clipped, CSS only); across an accentuated header a darker accent
-  (`--cal-header-accentuated-active-background-color`).
+- `maxSheetCount`: the most sheets side by side, a whole number from 1 to 3 (1 by default): consecutive sheets of the
+  view (two months, two years, two decades), the first at the view's position (`value` sets it); the time rows go
+  under all of them.
+  - As many as fit: a `ResizeObserver` on the picker's root measures its width, each sheet at least
+    `SHEET_WIDTH_EM` (17.5em, `styles.ts`) wide; a change renders again with the new number (one row, never
+    wrapped). The view only knows the number shown (its `sheetCount`), so the arrows, the keyboard and the live region
+    follow it. Without a measurement (the server, `renderToString`; no `ResizeObserver`) the most; the first
+    measurement in the browser reduces them. Weighed: CSS container queries only (the hidden sheets would stay in the
+    DOM, with the next arrow on a hidden last one), wrapping below each other.
+  - No gap between them, but a thin line (`--cal-border-color`), none before the first sheet (the line lies outside
+    and is clipped, CSS only); across an accentuated header a darker accent
+    (`--cal-header-accentuated-active-background-color`).
   - Each sheet has its own title (a button up a view, from its own sheet) and grid (labelled by its title). The
     previous arrow is on the first sheet, the next arrow on the last (an empty place on the others); an arrow moves
     the view by one sheet, so a range's second month stays in view, and the last sheet decides whether there is a
@@ -164,7 +175,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   used before a date is chosen: the time is kept and enters the value with the date. Chosen over a time view of its own
   behind a link (more clicks, date and time never seen together) and over the time beside the sheet (much wider).
 - The time: two digit boxes, hour and minute (Material's digital input), and an AM/PM switch for a 12-hour
-  locale. A box accepts digits only (typed, pasted or dropped; anything else is not inserted) and takes them on `change` (Enter or leaving it; an out-of-range number is put back, a 12-hour hour
+  locale, its two names the locale's own from `Intl` (the `dayPeriod` of 9:00 and 21:00: "AM", "a.m.", "오전"). A box accepts digits only (typed, pasted or dropped; anything else is not inserted) and takes them on `change` (Enter or leaving it; an out-of-range number is put back, a 12-hour hour
   keeps the half of the day) and the arrow keys Up and Down (both ends wrap; the minutes by `minuteStep`, to the next
   value on its grid, also from a minute off it), and the mouse wheel like them, only while the box has the focus (so
   scrolling the page never changes the time; one step per 50px, about a notch; a trackpad's small deltas add up). Every
@@ -180,7 +191,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
 - Form integration (a name and a hidden input, required, validity): no form-associated element does it.
 - Hydration: `render` adopts the server's DOM (Declarative Shadow DOM) instead of rendering it once more (it looks the
   same). Small now: the listeners sit on the target, so the server's markup only needs them added.
-- AM/PM are fixed English labels.
-- The week numbers: computed by the package (ISO weeks, `getCalendarWeek` of `calendar-locale.ts`), while the sheets
-  follow the locale's first day of the week. Open: whether they follow the locale too (a US week starts on Sunday,
-  its week 1 holds January 1), and whether Temporal's `weekOfYear` and `yearOfWeek` (ISO only) can take over.
+- The week numbering: fixed ISO for now (see "Weeks" above). Open: the locale's own numbering where weeks start on
+  Sunday or Saturday (week 1 the row with January 1, as in the US), by `Intl`'s first day of the week as
+  vanillajs-datepicker guesses it (Sunday or Saturday: week 1 holds January 1; else ISO); `Intl` has no week numbers
+  and no longer the minimal days of week 1. Against it: the same `2026-W12` would be a different week per locale.

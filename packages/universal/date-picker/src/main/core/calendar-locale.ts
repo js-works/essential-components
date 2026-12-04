@@ -102,18 +102,6 @@ class CalendarLocale {
     return this.#weekInfo().weekend;
   }
 
-  // The week of a day and the year it counts to, the weeks starting on the locale's first day: the week's fourth day
-  // decides its year, and week 1 is the one with that year's first Thursday. Based on
-  // https://stackoverflow.com/questions/23781366/date-get-week-number-for-custom-week-start-day
-  getCalendarWeek(date: Temporal.PlainDate): { year: number; week: number } {
-    const dayNumber = ((date.dayOfWeek % 7) + 7 - this.getFirstDayOfWeek()) % 7;
-    const middle = date.add({ days: 3 - dayNumber });
-    const january = plainDate(middle.year, 1, 1);
-    const firstThursday = january.add({ days: (4 - (january.dayOfWeek % 7) + 7) % 7 });
-
-    return { year: middle.year, week: 1 + Math.ceil(firstThursday.until(middle).days / 7) };
-  }
-
   // `Intl` numbers the days from 1 (Monday) to 7 (Sunday). A locale without a region takes its likely one (`de` is in
   // `DE`).
   #weekInfo(): WeekInfo {

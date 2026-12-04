@@ -3,8 +3,9 @@ import { SELECTION_MODES } from '../core/selection-modes.js';
 import { createLocalizer } from '../core/texts.js';
 import { constant } from '../core/utils.js';
 import type { DatePicker, DatePickerCalendarSize, DatePickerConfig, DatePickerProperties } from '../index.js';
+import type { DatePickerViewProps } from '../view/date-picker-view.js';
 import { DatePickerView } from '../view/date-picker-view.js';
-import { getStyleSheet, getStyleText } from '../view/styles.js';
+import { getStyleSheet, getStyleText, SHEET_WIDTH_EM } from '../view/styles.js';
 
 export { createDatePicker };
 
@@ -14,7 +15,7 @@ const MAX_SHEET_COUNT = 3;
 
 const DEFAULT_PROPERTIES = constant<DatePickerProperties>({
   selectionMode: 'date',
-  sheetCount: 1,
+  maxSheetCount: 1,
   calendarSize: 'minimal',
   accentuateHeader: false,
   showWeekNumbers: false,
@@ -30,6 +31,9 @@ const DEFAULT_PROPERTIES = constant<DatePickerProperties>({
 // The class of the picker's root inside the shadow root.
 const BASE_CLASS = 'base';
 
+// The font size when none can be read (no layout, as in a test without a browser).
+const FALLBACK_FONT_SIZE = 16;
+
 // A date picker without a custom element: it renders into the shadow root of any container (`render`), or as the
 // Declarative Shadow DOM of one (`renderToString`, on the server). Invalid properties throw a `RangeError`.
 function createDatePicker(config: DatePickerConfig = {}): DatePicker {
@@ -42,12 +46,16 @@ function createDatePicker(config: DatePickerConfig = {}): DatePicker {
   let base: HTMLElement | null = null;
   let updateScheduled = false;
   let unsubscribeI18n: (() => void) | undefined;
+  // The sheets that fit side by side (`maxSheetCount` until measured: also on the server), and its observer.
+  let fittingSheets = Number.POSITIVE_INFINITY;
+  let resizeObserver: ResizeObserver | undefined;
+  let viewProps = toViewProps();
 
   const view = new DatePickerView({
     calendar: new GregorianCalendar(() => localizer.locale),
     getLocale: () => localizer.locale,
     getText: (key) => localizer.text(key),
-    getProps: () => properties,
+    getProps: () => viewProps,
     requestUpdate: () => requestUpdate(),
     onChange: () => {
       valueText = view.getValue();
@@ -74,6 +82,29 @@ function createDatePicker(config: DatePickerConfig = {}): DatePicker {
     });
   }
 
+  function toViewProps(): DatePickerViewProps {
+    const { maxSheetCount, ...rest } = properties;
+
+    return { ...rest, sheetCount: Math.max(1, Math.min(maxSheetCount, fittingSheets)) };
+  }
+
+  // As many sheets as the target's width takes, each at least `SHEET_WIDTH_EM` wide; a change renders again.
+  function observeWidth(target: HTMLElement): void {
+    resizeObserver?.disconnect();
+    resizeObserver = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(([entry]) => {
+      const fontSize = Number.parseFloat(getComputedStyle(target).fontSize) || FALLBACK_FONT_SIZE;
+      const fitting = Math.floor((entry?.contentRect.width ?? 0) / (SHEET_WIDTH_EM * fontSize));
+
+      if (fitting !== fittingSheets) {
+        fittingSheets = fitting;
+        viewProps = toViewProps();
+        requestUpdate();
+      }
+    });
+
+    resizeObserver?.observe(target);
+  }
+
   function renderNow(target: HTMLElement): void {
     localizer = createLocalizer(i18n);
     view.render(target);
@@ -93,6 +124,7 @@ function createDatePicker(config: DatePickerConfig = {}): DatePicker {
       const old = properties;
 
       properties = checkedProperties({ ...properties, ...withoutUndefined(changes) });
+      viewProps = toViewProps();
 
       if (properties.selectionMode !== old.selectionMode) {
         view.setValue(valueText);
@@ -114,6 +146,7 @@ function createDatePicker(config: DatePickerConfig = {}): DatePicker {
       base = target;
       unsubscribeI18n?.();
       unsubscribeI18n = i18n?.onChange?.(() => requestUpdate());
+      observeWidth(target);
       renderNow(target);
     },
 
@@ -127,20 +160,24 @@ function createDatePicker(config: DatePickerConfig = {}): DatePicker {
     destroy: () => {
       unsubscribeI18n?.();
       unsubscribeI18n = undefined;
+      resizeObserver?.disconnect();
+      resizeObserver = undefined;
       base = null;
     },
   };
 }
 
 function checkedProperties(properties: DatePickerProperties): DatePickerProperties {
-  const { selectionMode, sheetCount, calendarSize, minuteStep, minDate, maxDate } = properties;
+  const { selectionMode, maxSheetCount, calendarSize, minuteStep, minDate, maxDate } = properties;
 
   if (!Object.hasOwn(SELECTION_MODES, selectionMode)) {
     throw new RangeError(`Invalid selection mode: ${String(selectionMode)}`);
   }
 
-  if (!Number.isInteger(sheetCount) || sheetCount < 1 || sheetCount > MAX_SHEET_COUNT) {
-    throw new RangeError(`The sheet count must be a whole number from 1 to ${MAX_SHEET_COUNT}: ${String(sheetCount)}`);
+  if (!Number.isInteger(maxSheetCount) || maxSheetCount < 1 || maxSheetCount > MAX_SHEET_COUNT) {
+    throw new RangeError(
+      `The max. sheet count must be a whole number from 1 to ${MAX_SHEET_COUNT}: ${String(maxSheetCount)}`,
+    );
   }
 
   if (!CALENDAR_SIZES.includes(calendarSize)) {

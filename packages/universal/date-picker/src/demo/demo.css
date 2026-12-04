@@ -12,11 +12,11 @@
   flex: 0 1 24rem;
 }
 
-.date-picker-demo__main[data-sheet-count="2"] {
+.date-picker-demo__main[data-max-sheet-count="2"] {
   flex-basis: 42rem;
 }
 
-.date-picker-demo__main[data-sheet-count="3"] {
+.date-picker-demo__main[data-max-sheet-count="3"] {
   flex-basis: 60rem;
 }
 

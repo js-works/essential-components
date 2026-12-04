@@ -143,8 +143,8 @@ class DatePickerDemo extends HTMLElement {
           ${options(SELECTION_MODES.map((mode) => [mode, mode] as const), 'date')}
         </select>
       </label>
-      <label class="ui-field ui-field--stacked">Sheets
-        <select class="ui-select" name="sheetCount">${options(SHEET_COUNTS, '1')}</select>
+      <label class="ui-field ui-field--stacked">Max. sheets
+        <select class="ui-select" name="maxSheetCount">${options(SHEET_COUNTS, '1')}</select>
       </label>
       <label class="ui-field ui-field--stacked">Calendar size
         <select class="ui-select" name="calendarSize">${options(CALENDAR_SIZES, 'default')}</select>
@@ -190,12 +190,12 @@ class DatePickerDemo extends HTMLElement {
 
       setDemoLocale(locale === '' ? null : locale);
       // Wider for more sheets (`demo.css`).
-      main.dataset['sheetCount'] = String(data.get('sheetCount'));
+      main.dataset['maxSheetCount'] = String(data.get('maxSheetCount'));
       container.dir = RTL_LOCALES.some((each) => each === locale) ? 'rtl' : 'ltr';
 
       picker.update({
         selectionMode: mode,
-        sheetCount: Number(data.get('sheetCount')),
+        maxSheetCount: Number(data.get('maxSheetCount')),
         calendarSize: String(data.get('calendarSize')) as DatePickerCalendarSize,
         minuteStep: Number(data.get('minuteStep')),
         minDate: date('minDate'),

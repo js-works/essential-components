@@ -27,7 +27,7 @@ type DatePickerCalendarSize = 'default' | 'minimal' | 'maximal';
 
 type DatePickerProperties = {
   selectionMode: DatePickerSelectionMode; // what is picked, one, several or a range; 'date' by default
-  sheetCount: number; // the sheets side by side (consecutive months, years, …), from 1 to 3; 1 by default
+  maxSheetCount: number; // the most sheets side by side (consecutive months, years, …), from 1 to 3, as many as fit; 1 by default
   calendarSize: DatePickerCalendarSize; // the days of the adjacent months: 'minimal' (none) by default, 'default' (to the full weeks), 'maximal' (six weeks)
   accentuateHeader: boolean; // the header in the accent color
   showWeekNumbers: boolean; // the week numbers before the rows

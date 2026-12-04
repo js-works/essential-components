@@ -1,4 +1,7 @@
-export { getStyleSheet, getStyleText };
+export { getStyleSheet, getStyleText, SHEET_WIDTH_EM };
+
+// The least width of a sheet, in `em` of the picker: the picker shows as many sheets as fit (`maxSheetCount`).
+const SHEET_WIDTH_EM = 17.5;
 
 // Our CSS followed by the extra `styles` of a picker.
 function getStyleText(styles: string): string {
@@ -78,7 +81,7 @@ const CSS = /* css */ `
     font-family: var(--cal-font-family);
     font-size: var(--cal-font-size);
     user-select: none;
-    min-width: 17.5em;
+    min-width: ${SHEET_WIDTH_EM}em;
     min-height: 14.5em;
   }
   
@@ -86,25 +89,23 @@ const CSS = /* css */ `
     box-sizing: border-box;
   }
 
-  /* The sheets side by side without a gap, below each other where the container is too narrow (a small gap there). */
+  /* The sheets side by side without a gap, as many as fit (the picker measures; see SHEET_WIDTH_EM). */
   .cal-panes {
     display: flex;
-    flex-wrap: wrap;
     flex-grow: 1;
-    row-gap: 0.25em;
-    /* Clips the line before the first sheet of each row (see .cal-pane). */
+    /* Clips the line before the first sheet (see .cal-pane). */
     overflow: hidden;
   }
 
-  /* A thin line between the sheets: at each sheet's start, which is moved out by the line's width, so the first sheet of
-     a row (also one that wrapped) has its line outside, clipped. The line lies on the last pixel of the sheet before:
+  /* A thin line between the sheets: at each sheet's start, which is moved out by the line's width, so the first sheet
+     has its line outside, clipped. The line lies on the last pixel of the sheet before:
      a layer of its own above that sheet's cells, which are positioned and would cover it where they have a
      background (the weekend, a selection). */
   .cal-pane {
     position: relative;
     display: flex;
     flex-direction: column;
-    flex: 1 1 17.5em;
+    flex: 1 1 ${SHEET_WIDTH_EM}em;
     margin-inline-start: -1px;
   }
 

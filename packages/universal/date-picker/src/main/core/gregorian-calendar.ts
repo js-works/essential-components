@@ -67,11 +67,15 @@ class GregorianCalendar implements Calendar {
 
     const start = first.subtract({ days: daysOfLastMonth });
 
+    // A week is a row, from the locale's first day. Its number is the ISO week of its Thursday: a row from Sunday
+    // (en-US) holds days of two ISO weeks, and the Thursday decides, as in ISO itself.
+    const weekOfRow = (row: number) => isoWeek(start.add({ days: row * 7 + ((4 - firstDayOfWeek + 7) % 7) }));
+
     for (let index = 0; index < daysToShow; ++index) {
       const date = start.add({ days: index });
       const weekend = weekendDays.includes(date.dayOfWeek % 7);
       const outOfMinMaxRange = !inDateRange(date, minDate, maxDate);
-      const calendarWeek = params.selectWeeks ? this.#locale.getCalendarWeek(date) : null;
+      const calendarWeek = params.selectWeeks ? weekOfRow(Math.floor(index / 7)) : null;
 
       items.push({
         type: 'day',
@@ -92,9 +96,9 @@ class GregorianCalendar implements Calendar {
     const previousMonth = shown.subtract({ months: 1 });
     const nextMonth = shown.add({ months: 1 });
 
-    const rowNames = !params.showWeekNumbers ? null : Array.from({ length: items.length / 7 }, (_, row) => {
-      return this.#locale.formatNumber(this.#locale.getCalendarWeek(start.add({ days: row * 7 })).week);
-    });
+    const rowNames = !params.showWeekNumbers
+      ? null
+      : Array.from({ length: items.length / 7 }, (_, row) => this.#locale.formatNumber(weekOfRow(row).week));
 
     return {
       type: 'month',
@@ -268,6 +272,11 @@ class GregorianCalendar implements Calendar {
       next: nextAvailable ? { year: year + 100 } : null,
     };
   }
+}
+
+// The ISO 8601 week of a day and the year it counts to (Temporal's; defined for the ISO calendar, the one used here).
+function isoWeek(date: Temporal.PlainDate): { year: number; week: number } {
+  return { year: date.yearOfWeek!, week: date.weekOfYear! };
 }
 
 // Whether a month has a day between the min. and the max. date.

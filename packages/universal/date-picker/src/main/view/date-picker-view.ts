@@ -16,6 +16,7 @@ type DatePickerViewProps = {
   selectionMode: DatePickerSelectionMode;
   accentuateHeader: boolean;
   showWeekNumbers: boolean;
+  // The sheets shown: `maxSheetCount`, or fewer where they do not fit.
   sheetCount: number;
   calendarSize: DatePickerCalendarSize;
   highlightCurrent: boolean;
@@ -47,8 +48,6 @@ type SelectionBounds = Readonly<{
   pendingStart: string | null;
   pendingEnd: string | null;
 }>;
-
-const MERIDIEMS = ['AM', 'PM'] as const;
 
 // The labels of the header's arrows per view.
 const ARROW_TEXTS = constant<Readonly<Record<CalendarSheet['type'], readonly [DatePickerTextKey, DatePickerTextKey]>>>({
@@ -900,7 +899,7 @@ class DatePickerView {
     const meridiem = !twelveHour
       ? null
       : html`<div class="cal-time-meridiem" role="group" aria-label="${this.#getText('timeMeridiem')}">${
-        MERIDIEMS.map((label, index) => {
+        dayPeriodNames(this.#getLocale()).map((label, index) => {
           const selected = (time.hours >= 12 ? 1 : 0) === index;
           const classes = classMap({
             'cal-time-meridiem-option': true,
@@ -1247,6 +1246,7 @@ function twoDigits(value: number): string {
 // Whether the locale writes times on a 12-hour clock, read from `Intl` (so "en-GB-u-hc-h12" counts). Cached: it is
 // read on every render of the time view.
 const twelveHourByLocale = new Map<string, boolean>();
+const dayPeriodsByLocale = new Map<string, readonly [string, string]>();
 
 function uses12HourClock(locale: string): boolean {
   let result = twelveHourByLocale.get(locale);
@@ -1256,6 +1256,24 @@ function uses12HourClock(locale: string): boolean {
 
     result = hourCycle === 'h11' || hourCycle === 'h12';
     twelveHourByLocale.set(locale, result);
+  }
+
+  return result;
+}
+
+// The locale's names of the two halves of the day, from `Intl` ("AM" and "PM", "a.m." and "p.m.", "오전" and "오후").
+function dayPeriodNames(locale: string): readonly [string, string] {
+  let result = dayPeriodsByLocale.get(locale);
+
+  if (result === undefined) {
+    const format = new Intl.DateTimeFormat(locale, { hour: 'numeric', hourCycle: 'h12' });
+
+    const name = (hour: number) =>
+      format.formatToParts(Temporal.PlainTime.from({ hour })).find((part) => part.type === 'dayPeriod')?.value
+        ?? (hour < 12 ? 'AM' : 'PM');
+
+    result = constant([name(9), name(21)] as const);
+    dayPeriodsByLocale.set(locale, result);
   }
 
   return result;

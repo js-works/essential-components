@@ -150,6 +150,25 @@ describe('createDatePicker', () => {
     expect(title(picker)).toBe('March 2026');
   });
 
+  it('a week is a row from the locale\'s first day, its number the ISO week of its Thursday', async () => {
+    const selectedIn = (picker: DatePicker) =>
+      [...shadow(picker).querySelectorAll('.cal-cell--selected')].map((each) => each.getAttribute('aria-label'));
+
+    // en-US: the row from Sunday, March 15, 2026; its Thursday, March 19, is in ISO week 12 (Monday 16 to Sunday 22).
+    const american = mount({ selectionMode: 'week', value: '2026-W10' });
+
+    cell(american, '15').click();
+    await settle();
+    expect(american.value).toBe('2026-W12');
+    expect(selectedIn(american)).toHaveLength(7);
+    expect(selectedIn(american)[0]).toBe('Sunday, March 15, 2026');
+
+    // de-DE: the row from Monday, March 16, exactly ISO week 12.
+    const german = mount({ selectionMode: 'week', value: '2026-W12', i18n: DE });
+
+    expect(selectedIn(german)[0]).toBe('Montag, 16. März 2026');
+  });
+
   it('selects quarters', () => {
     const picker = mount({ selectionMode: 'quarter', value: '2026-Q2' });
 
@@ -277,6 +296,18 @@ describe('createDatePicker', () => {
 
     cell(picker, '15').click();
     expect(picker.value).toBe('2026-03-15T09:00');
+  });
+
+  it('AM/PM in the locale\'s own words', () => {
+    const names = (locale: string) => {
+      const picker = mount({ selectionMode: 'time', i18n: { currentLocale: () => locale, translate: () => null } });
+
+      return [...shadow(picker).querySelectorAll('.cal-time-meridiem-option')].map((each) => each.textContent);
+    };
+
+    expect(names('en-US')).toEqual(['AM', 'PM']);
+    expect(names('es-MX')).toEqual(['a.m.', 'p.m.']);
+    expect(names('ko-KR')).toEqual(['오전', '오후']);
   });
 
   it('AM/PM swaps the half of the day', () => {
@@ -703,7 +734,7 @@ describe('ARIA and the keyboard', () => {
   });
 });
 
-describe('several sheets (sheetCount)', () => {
+describe('several sheets (maxSheetCount)', () => {
   const titles = (picker: DatePicker) =>
     [...shadow(picker).querySelectorAll('.cal-title')].map((each) => each.textContent);
 
@@ -713,7 +744,7 @@ describe('several sheets (sheetCount)', () => {
     )!;
 
   it('shows consecutive sheets, each a grid with its own title', () => {
-    const picker = mount({ value: '2026-03-15', sheetCount: 2, calendarSize: 'maximal' });
+    const picker = mount({ value: '2026-03-15', maxSheetCount: 2, calendarSize: 'maximal' });
     const grids = [...shadow(picker).querySelectorAll('[role="grid"]')];
 
     expect(titles(picker)).toEqual(['March 2026', 'April 2026']);
@@ -723,7 +754,7 @@ describe('several sheets (sheetCount)', () => {
   });
 
   it('the days of other months only at the outer edges: between the sheets, the neighbour shows them', () => {
-    const picker = mount({ value: '2026-04-15', sheetCount: 2, calendarSize: 'maximal' });
+    const picker = mount({ value: '2026-04-15', maxSheetCount: 2, calendarSize: 'maximal' });
     const adjacent = (sheet: number) =>
       [...shadow(picker).querySelectorAll(`.cal-cell--adjacent[data-sheet="${sheet}"]`)].map((each) =>
         each.getAttribute('aria-label')
@@ -740,13 +771,13 @@ describe('several sheets (sheetCount)', () => {
   });
 
   it('the minimal size has none at the edges either', () => {
-    const picker = mount({ value: '2026-04-15', sheetCount: 2, calendarSize: 'minimal' });
+    const picker = mount({ value: '2026-04-15', maxSheetCount: 2, calendarSize: 'minimal' });
 
     expect(shadow(picker).querySelectorAll('.cal-cell--adjacent')).toHaveLength(0);
   });
 
   it('the arrows on the first and the last sheet move by one sheet', async () => {
-    const picker = mount({ value: '2026-03-15', sheetCount: 3 });
+    const picker = mount({ value: '2026-03-15', maxSheetCount: 3 });
 
     expect(shadow(picker).querySelectorAll('button.cal-prev')).toHaveLength(1);
     expect(shadow(picker).querySelectorAll('button.cal-next')).toHaveLength(1);
@@ -761,13 +792,13 @@ describe('several sheets (sheetCount)', () => {
   });
 
   it('the next arrow follows the last sheet: none past the max. date', () => {
-    const picker = mount({ value: '2026-03-15', sheetCount: 2, maxDate: Temporal.PlainDate.from('2026-04-20') });
+    const picker = mount({ value: '2026-03-15', maxSheetCount: 2, maxDate: Temporal.PlainDate.from('2026-04-20') });
 
     expect(shadow(picker).querySelector('button.cal-next')?.getAttribute('aria-disabled')).toBe('true');
   });
 
   it('a range across the sheets', async () => {
-    const picker = mount({ selectionMode: 'dateRange', value: '2026-03-01,2026-03-02', sheetCount: 2 });
+    const picker = mount({ selectionMode: 'dateRange', value: '2026-03-01,2026-03-02', maxSheetCount: 2 });
 
     cellOf(picker, 0, '30').click();
     await settle();
@@ -777,7 +808,7 @@ describe('several sheets (sheetCount)', () => {
   });
 
   it('the hovered end previews the range across the sheets', async () => {
-    const picker = mount({ selectionMode: 'dateRange', value: '2026-03-30', sheetCount: 2 });
+    const picker = mount({ selectionMode: 'dateRange', value: '2026-03-30', maxSheetCount: 2 });
 
     cellOf(picker, 1, '2').dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
     await settle();
@@ -787,14 +818,14 @@ describe('several sheets (sheetCount)', () => {
   });
 
   it('one tab stop for all sheets', () => {
-    const picker = mount({ value: '2026-04-10', sheetCount: 2 });
+    const picker = mount({ value: '2026-04-10', maxSheetCount: 2 });
     const stops = [...shadow(picker).querySelectorAll<HTMLElement>('[role="gridcell"][tabindex="0"]')];
 
     expect(stops.map((each) => each.getAttribute('aria-label'))).toEqual(['Friday, April 10, 2026']);
   });
 
   it('the keyboard goes across the sheets; off the last one, the sheets follow by one', async () => {
-    const picker = mount({ value: '2026-03-31', sheetCount: 2 });
+    const picker = mount({ value: '2026-03-31', maxSheetCount: 2 });
     const focused = () => shadow(picker).activeElement as HTMLElement;
     const press = (key: string) =>
       focused().dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
@@ -819,7 +850,7 @@ describe('several sheets (sheetCount)', () => {
   });
 
   it('a title goes up from its own sheet; the years side by side', async () => {
-    const picker = mount({ value: '2026-03-15', sheetCount: 2 });
+    const picker = mount({ value: '2026-03-15', maxSheetCount: 2 });
 
     shadow(picker).querySelectorAll<HTMLButtonElement>('.cal-title')[1]!.click();
     await settle();
@@ -827,9 +858,49 @@ describe('several sheets (sheetCount)', () => {
     expect(titles(picker)).toEqual(['2026', '2027']);
   });
 
+  it('shows as many sheets as fit, at most maxSheetCount; more again when it grows', async () => {
+    // jsdom has no layout: the observer is a stub that reports a width (16px a em, so a sheet takes 280px).
+    let report: (width: number) => void = () => {};
+
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(callback: ResizeObserverCallback) {
+          report = (width) =>
+            callback([{ contentRect: { width } } as ResizeObserverEntry], this as unknown as ResizeObserver);
+        }
+
+        observe() {}
+
+        disconnect() {}
+      },
+    );
+
+    try {
+      const picker = mount({ value: '2026-03-15', maxSheetCount: 3 });
+
+      expect(titles(picker)).toHaveLength(3);
+
+      report(600);
+      await settle();
+      expect(titles(picker)).toEqual(['March 2026', 'April 2026']);
+      expect(shadow(picker).querySelectorAll('button.cal-next')).toHaveLength(1);
+
+      report(200);
+      await settle();
+      expect(titles(picker)).toEqual(['March 2026']);
+
+      report(2000);
+      await settle();
+      expect(titles(picker)).toHaveLength(3);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('an invalid sheet count throws a RangeError', () => {
-    expect(() => createDatePicker({ sheetCount: 0 })).toThrow(RangeError);
-    expect(() => createDatePicker({ sheetCount: 4 })).toThrow(RangeError);
-    expect(() => createDatePicker().update({ sheetCount: 1.5 })).toThrow(RangeError);
+    expect(() => createDatePicker({ maxSheetCount: 0 })).toThrow(RangeError);
+    expect(() => createDatePicker({ maxSheetCount: 4 })).toThrow(RangeError);
+    expect(() => createDatePicker().update({ maxSheetCount: 1.5 })).toThrow(RangeError);
   });
 });
