@@ -382,320 +382,171 @@ const CSS = /* css */ `
     --cal-cell-radius-end-end: 0;
   }
 
-  /* time links */
+  /* time rows: under the sheet (a mode with a date and a time), or alone (a time mode) */
 
-  .cal-time-links {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    align-items: center;
-    padding: 0 1.5em;
-    min-height: 1.6em;
-    box-sizing: border-box;
-    margin: 0.25em;
-    gap: 0 2em;
-    white-space: nowrap;
-  }
-
-  /* A link, not a button: no fill of its own, and no border-radius since
-     there's no fill to round. The padding stays — it's the click target, and
-     an invisible one is still worth having. */
-  .cal-time-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5em;
-    text-align: center;
-    justify-self: center;
-    padding: 0.25em 0.75em;
-  }
-
-  .cal-time-link--disabled {
-    pointer-events: none;
-  }
-
-  /* time view */
-
-  .cal-view--time1,
-  .cal-view--time2 {
+  .cal-time-rows {
     display: flex;
     flex-direction: column;
-    gap: 0.5em;
-    padding: 0.25em 0.5em;
-    /* .cal-base's min-height is a floor for the *calendar* sheets, so a short
-       one (year, decade) can't collapse the picker. The time views have their
-       own intrinsic height: the floor would leave dead space under the wheels. */
+    gap: 0.25em;
+    margin-block-start: 0.5em;
+    padding-block-start: 0.5em;
+    border-block-start: 1px solid var(--cal-border-color);
+  }
+
+  .cal-view--time {
     min-height: auto;
   }
 
-  /* time */
-
-  .cal-time {
+  .cal-view--time .cal-time-rows {
     margin: 0;
+    padding: 0.5em;
+    border: none;
   }
 
-  .cal-time-header {
-    font-size: calc(100% - 1px);
-    margin-bottom: 0.1em;
-    font-weight: 200;
-  }
-
-  .cal-time-value {
-    font-size: 120%;
-  }
-
-  /* time tabs */
-
-  .cal-time-tabs {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .cal-time-tabs > .cal-time {
+  .cal-time-row {
     display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    white-space: nowrap;
-  }
-
-  .cal-time-tabs > .cal-time:only-child {
-    text-align: center;
-    grid-column: span 2;
-  }
-
-  .cal-time-tabs--active-tab-time1 > .cal-time:first-child,
-  .cal-time-tabs--active-tab-time2 > .cal-time:nth-child(2) {
-    pointer-events: none;
-  }
-
-  /* Hovering the *inactive* From:/To: tab — the one you can switch to. A plain
-     neutral tint rather than an accent one: it means "this is interactive", and
-     it shouldn't compete with the accent that marks the selection. Fill only:
-     the tab's border stays, so the divider between the two tabs does too. */
-  .cal-time-tabs--active-tab-time1 > .cal-time:nth-child(2):hover,
-  .cal-time-tabs--active-tab-time2 > .cal-time:first-child:hover {
-    cursor: pointer;
-    background-color: var(--cal-tab-hover-background-color);
-  }
-
-  .cal-time-tabs--active-tab-time1 > .cal-time:nth-child(2) {
-    font-size: 75%;
-    border: 0 solid var(--cal-border-color);
-    border-width: 0 0 1px 1px;
-    white-space: nowrap;
-    padding: 0.4em 1em;
-  }
-
-  .cal-time-tabs > .cal-time:nth-child(2) {
-    padding-left: 1em;
-  }
-
-  .cal-time-tabs--active-tab-time1 > .cal-time:first-child:not(:only-child) {
-    padding-left: 0.5em;
-  }
-
-  .cal-time-tabs--active-tab-time2 > .cal-time:first-child {
-    font-size: 75%;
-    border: 0 solid var(--cal-border-color);
-    border-width: 0 1px 1px 0;
-    white-space: nowrap;
-    padding: 0.4em 1em;
-  }
-
-  /* back to month link */
-
-  /* inline-flex + align-self, not a full-width block: a block would make the
-     empty space either side of the text clickable too. The parent (.cal-view--time1/2) is a flex column, so align-self
-     centres it. */
-  .cal-back-to-month-link {
-    display: inline-flex;
     align-items: center;
-    align-self: center;
+    justify-content: center;
+    gap: 0.75em;
+  }
+
+  .cal-time-label {
+    min-width: 3em;
+    opacity: 0.75;
+  }
+
+  .cal-time-rows--side-by-side {
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
     gap: 0.4em;
-    padding: 0.25em 0.75em;
   }
 
-  /* --- the shared link look ------------------------------------------- */
-
-  /* No colour of their own: these inherit the normal text colour from
-     .cal-base, so the hover is the only thing that marks them out. No token
-     for it either — there is nothing to configure when the resting state is
-     just "the text colour". */
-  .cal-time-link,
-  .cal-back-to-month-link {
-    text-decoration: none;
-    cursor: pointer;
-    /* Suppresses the browser's own grey tap-highlight on touch, which would
-       otherwise put back exactly the background these rules remove. */
-    -webkit-tap-highlight-color: transparent;
+  .cal-time-rows--side-by-side .cal-time-row {
+    flex-direction: column;
+    gap: 0.15em;
   }
 
-  /* The whole hover effect: faux-semibold via stacked zero-offset text-shadow
-     rather than a real font-weight bump, because heavier glyphs are wider and
-     a weight change would reflow the text (and, for .cal-time-links, shift the
-     two links within their grid). A blurred shadow thickens the strokes
-     without touching layout metrics.
-     There is deliberately no colour shift: at the normal text colour there is
-     nowhere stronger to go. */
-  .cal-time-link:hover,
-  .cal-back-to-month-link:hover {
-    text-shadow:
-      0 0 0.5px currentColor,
-      0 0 0.5px currentColor;
+  /* The dash in line with the boxes, not with the dates below them. */
+  .cal-time-range-dash {
+    align-self: flex-start;
+    margin-block-start: 0.35em;
+    opacity: 0.5;
   }
 
-  /* time selector — hour/minute option columns, see #renderTimeSelector */
+  .cal-time-date {
+    font-size: 0.8em;
+    opacity: 0.75;
+    white-space: nowrap;
+  }
 
-  /* The positioning box. Its only job is where the wheels sit; the row itself
-     is .cal-time-wheels below. */
+  .cal-time-rows--compact :is(.cal-time-digits, .cal-time-separator) {
+    font-size: 1.25em;
+  }
+
+  .cal-time-rows--compact .cal-time-selector {
+    gap: 0.2em;
+  }
+
+  .cal-time-rows--compact .cal-time-meridiem {
+    flex-direction: row;
+    margin-inline-start: 0.2em;
+  }
+
+  .cal-time-rows--compact .cal-time-meridiem-option {
+    padding: 0.1em 0.3em;
+    font-size: 0.75em;
+  }
+
+  .cal-time-rows--compact .cal-time-meridiem-option + .cal-time-meridiem-option {
+    border-block-start: none;
+    border-inline-start: 1px solid var(--cal-border-color);
+  }
+
+  /* time selector: two digit boxes (hour, minute) and an AM/PM switch, see #renderTimeSelector; larger in a time mode */
+
   .cal-time-selector {
     display: flex;
     justify-content: center;
-
-    /* The colon and the AM/PM control line up with the *selected* option, not
-       with the top of the columns — the selection always sits at each column's
-       vertical middle (#scrollSelectedTimeIntoView keeps it there) and both
-       read as part of the current value. That alignment is structural: every
-       child of the row is a .cal-time-column-group with an equal-height caption
-       on top (empty for those two, see #renderTimeAside) and a column-height box
-       below it, so there is no offset to compute. */
-    /* 7.5em, not 7: at 7em the 29px options give 3.86 rows, so only three are
-       fully visible; 7.5em clears four for 8px more. A wheel showing one option
-       either side of the selection is hard to scan. */
-    --cal-time-column-height: 7.5em;
-    --cal-time-caption-height: 1.25em;
-    --cal-time-caption-gap: 0.3em;
-  }
-
-  .cal-time-wheels {
-    display: flex;
-    align-items: flex-start;
+    align-items: center;
     gap: 0.4em;
   }
 
-  /* With both from:/to: tabs showing, the wheels move under whichever tab is
-     being edited instead of staying centred, so which half of the range you're
-     changing is obvious at a glance.
-     from: is exact — 0.5em is the same leading padding
-     .cal-time-tabs--active-tab-time1 > .cal-time:first-child gives its label, so
-     the wheels start on the label's own left edge.
-     to: is right-aligned rather than left-aligned to its label: the wheel row is
-     wider than half the picker, so starting it at the to: label would run it
-     past the picker's edge. Right-aligning puts it as far under the to: tab as
-     fits, and never overflows. */
-  .cal-time-selector--time1 {
-    justify-content: flex-start;
-  }
-
-  .cal-time-selector--time1 > .cal-time-wheels {
-    padding-inline-start: 0.5em;
-  }
-
-  .cal-time-selector--time2 {
-    justify-content: flex-end;
-  }
-
-  /* See #renderTimeSelector: set on the renders where the wheels jump instead
-     of gliding, so the selection lands fully painted rather than fading up
-     underneath a wheel that has already arrived. */
-  .cal-time-selector--instant .cal-time-option {
-    transition: none;
-  }
-
-  .cal-time-column-group {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: var(--cal-time-caption-gap);
-  }
-
-  .cal-time-column-label {
-    height: var(--cal-time-caption-height);
-    /* line-height pinned to the same value so the caption box is exactly the
-       declared height regardless of the font's own metrics — the offset below
-       is derived from it. */
-    line-height: var(--cal-time-caption-height);
-    text-align: center;
-    font-size: 0.8em;
-    opacity: 0.65;
-  }
-
-  .cal-time-column {
-    /* position: relative so the options' offsetTop is measured against this
-       box — that is what #scrollSelectedTimeIntoView does its centring maths
-       with. */
-    position: relative;
-    height: var(--cal-time-column-height);
-    overflow-y: auto;
-    /* Fades the clipped options at both ends rather than cutting them dead,
-       so it reads as a list that continues past the frame. */
-    mask-image: linear-gradient(
-      to bottom,
-      transparent 0,
-      black 1.3em,
-      black calc(100% - 1.3em),
-      transparent 100%
-    );
-    scrollbar-width: none;
-    overscroll-behavior: none;
-    /* Half the column's height above and below the options, so the first and
-       last entry can still reach the vertical centre. Derived from the height
-       rather than written as its own number: any other value both under-serves
-       the ends and, unless it happens to land on whole pixels, leaves the
-       centring maths a fraction out. */
-    padding: calc(var(--cal-time-column-height) / 2) 0;
+  /* A box with a tinted fill, the accent's when it has the focus. */
+  .cal-time-digits {
     box-sizing: border-box;
+    width: 2.2em;
+    padding: 0.1em 0;
+    border: none;
+    border-radius: var(--cal-button-border-radius);
+    background-color: var(--cal-cell-highlighted-background-color);
+    color: inherit;
+    font: inherit;
+    font-size: 1.5em;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    caret-color: var(--cal-focus-ring-color);
   }
 
-  /* A looping column needs no end padding: there is always another copy above
-     and below, so the first and last value can reach the centre on their own. */
-  .cal-time-column--looping {
-    padding: 0;
+  .cal-time-digits:hover {
+    background-color: var(--cal-cell-hover-background-color);
   }
 
-  .cal-time-column::-webkit-scrollbar {
-    display: none;
+  .cal-time-digits:focus {
+    background-color: var(--cal-cell-selection-range-background-color);
   }
 
-  /* The column is what takes focus (see #renderTimeColumn), so the ring goes
-     here rather than on an option. */
-  .cal-time-column:focus-visible {
+  .cal-time-digits:focus-visible {
     outline: 2px solid var(--cal-focus-ring-color);
     outline-offset: 1px;
   }
 
-  .cal-time-option {
-    display: block;
-    padding: 0.15em 0.55em;
-    border-radius: var(--cal-button-border-radius);
-    text-align: center;
-    font-variant-numeric: tabular-nums;
-    cursor: pointer;
-    user-select: none;
-    transition:
-      background-color 100ms ease,
-      color 100ms ease;
-  }
-
-  .cal-time-option:hover {
-    background-color: var(--cal-cell-hover-background-color);
-    color: var(--cal-cell-hover-color);
-  }
-
-  .cal-time-option--selected,
-  .cal-time-option--selected:hover {
-    background-color: var(--cal-cell-selected-background-color);
-    color: var(--cal-cell-selected-color);
-    font-weight: 600;
-  }
-
-  /* The same height as a column, so centring within it lands on the column's
-     own centre — which is where the selected option is kept. */
   .cal-time-separator {
-    height: var(--cal-time-column-height);
+    font-size: 1.5em;
+    opacity: 0.5;
+  }
+
+  .cal-view--time :is(.cal-time-digits, .cal-time-separator) {
+    font-size: 2.25em;
+  }
+
+  .cal-time-meridiem {
     display: flex;
     flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    opacity: 0.5;
+    margin-inline-start: 0.4em;
+    border: 1px solid var(--cal-border-color);
+    border-radius: var(--cal-button-border-radius);
+    overflow: hidden;
+  }
+
+  .cal-time-meridiem-option {
+    padding: 0.1em 0.5em;
+    border: none;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-size: 0.85em;
+    cursor: pointer;
+  }
+
+  .cal-time-meridiem-option + .cal-time-meridiem-option {
+    border-block-start: 1px solid var(--cal-border-color);
+  }
+
+  .cal-time-meridiem-option:hover {
+    background-color: var(--cal-cell-hover-background-color);
+  }
+
+  .cal-time-meridiem-option--selected,
+  .cal-time-meridiem-option--selected:hover {
+    background-color: var(--cal-cell-selected-background-color);
+    color: var(--cal-cell-selected-color);
+    cursor: default;
+  }
+
+  .cal-time-meridiem-option:focus-visible {
+    outline: 2px solid var(--cal-focus-ring-color);
+    outline-offset: -2px;
   }
 
   /* Room between the header and the sheet below it. */

@@ -1,7 +1,7 @@
 # date-picker
 
 A date picker custom element, without any framework: dates, weeks, months, quarters, years and times, one, several or
-a range, in month, year, decade and century views, with time wheels.
+a range, in month, year, decade and century views, with a digital time input.
 
 ## Conventions
 
@@ -82,14 +82,29 @@ This repository's rules for it (see the root's `CLAUDE.md`):
 - Locale and texts only from the adapter (`en-US` and English without one). Its `onChange` renders again. Month and
   weekday names, the first day of the week, the weekend and the 12- or 24-hour clock follow the locale.
 - The texts (namespace `datePicker`): `src/main/texts/en.ts`, the MF2 messages in `locales/en.json` and `de.json`.
+- The time rows: a mode with a date and a time has them under the sheet (no view of its own): "Time" for one, "From"
+  and "To" for a range (under the sheet side by side with a dash between, the labels only for assistive tech, so the
+  two fit with AM/PM in the picker's width; each time with its date small below it, the label until the date is
+  chosen, so it is clear which time belongs to which date; weighed: the labels above the boxes, the dash alone (which
+  time is whose is unclear before the second date), two rows with the date on the left (one row taller)); under the
+  sheet the boxes are smaller and AM/PM horizontal; a time mode shows only its rows (no label for one time), with larger boxes. The rows can be
+  used before a date is chosen: the time is kept and enters the value with the date. Chosen over a time view of its own
+  behind a link (more clicks, date and time never seen together) and over the time beside the sheet (much wider).
+- The time: two digit boxes, hour and minute (Material's digital input), and an AM/PM switch for a 12-hour
+  locale. A box accepts digits only (typed, pasted or dropped; anything else is not inserted) and takes them on `change` (Enter or leaving it; an out-of-range number is put back, a 12-hour hour
+  keeps the half of the day) and the arrow keys Up and Down (both ends wrap; the minutes by `minuteStep`, to the next
+  value on its grid, also from a minute off it), and the mouse wheel like them, only while the box has the focus (so
+  scrolling the page never changes the time; one step per 50px, about a notch; a trackpad's small deltas add up). Every
+  change of the time fires `change`. Chosen over scroll wheels
+  (about 250 lines more: looping, centring, resize) and native selects (the operating system's look).
 - Renders are batched in a microtask; the first one is synchronous on connect.
 
 ## Todo (later)
 
 - The look by a theme (`DatePickerTheme`, `createDatePickerTheme()`, the stylesheet's `var(--param-…)` placeholders):
   the look is still set by `--cal-*` custom properties (their defaults on `:host`), against the CSS rules (no custom
-  properties in a package). Also the internal ones (`--cal-cell-radius-*`, `--cal-time-*`).
+  properties in a package). Also the internal ones (`--cal-cell-radius-*`).
 - Keyboard and screen readers for the calendar: the cells are `<a>`s without `href` (not focusable), the header's
-  arrows and title `<div>`s. Only the time columns have keyboard support.
+  arrows and title `<div>`s. Only the time's boxes and AM/PM have keyboard support.
 - Form association (`name`, `required`, validity).
 - AM/PM are fixed English labels.

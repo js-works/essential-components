@@ -222,7 +222,6 @@ class DatePickerElementBase extends HTMLElement {
   disconnectedCallback(): void {
     this.#unsubscribeI18n?.();
     this.#unsubscribeI18n = undefined;
-    this.#view.destroy();
   }
 
   attributeChangedCallback(name: string, oldValue: string | null, newValue: string | null): void {

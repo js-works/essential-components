@@ -27,20 +27,20 @@ describe('the texts', () => {
     const localizer = createLocalizer(undefined);
 
     expect(localizer.locale).toBe('en-US');
-    expect(localizer.text('timeFrom')).toBe('From:');
+    expect(localizer.text('timeFrom')).toBe('From');
   });
 
   it('the adapter translates, else the English text', () => {
     const i18n: I18nAdapter = {
       currentLocale: () => 'de-DE',
-      translate: (namespace, key) => namespace === 'datePicker' && key === 'timeFrom' ? 'Von:' : null,
+      translate: (namespace, key) => namespace === 'datePicker' && key === 'timeFrom' ? 'Von' : null,
     };
 
     const localizer = createLocalizer(i18n);
 
     expect(localizer.locale).toBe('de-DE');
-    expect(localizer.text('timeFrom')).toBe('Von:');
-    expect(localizer.text('timeTo')).toBe('To:');
+    expect(localizer.text('timeFrom')).toBe('Von');
+    expect(localizer.text('timeTo')).toBe('To');
   });
 
   it('an invalid locale falls back to en-US', () => {

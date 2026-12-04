@@ -1,8 +1,8 @@
 {
-  "timeFrom": "Von:",
-  "timeTo": "Bis:",
+  "timeFrom": "Von",
+  "timeTo": "Bis",
+  "time": "Zeit",
   "timeHour": "Stunde",
   "timeMinute": "Minute",
-  "timeMeridiem": "AM/PM",
-  "backToCalendar": "Zurück zum Kalender"
+  "timeMeridiem": "AM/PM"
 }

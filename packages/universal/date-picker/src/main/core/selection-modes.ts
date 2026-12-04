@@ -1,18 +1,20 @@
 import type { DatePickerSelectionMode } from '../index.js';
 import { constant } from './utils.js';
 
-export type { CalendarView, SelectionModeInfo, SelectType, TimeView, View };
+export type { CalendarView, SelectionModeInfo, SelectType, TimeSlot, View };
 export { CALENDAR_VIEW_ORDER, SELECTION_MODES };
 
 type CalendarView = 'month' | 'year' | 'decade' | 'century';
-type TimeView = 'time1' | 'time2';
-type View = CalendarView | TimeView;
+// The views: a calendar sheet, or the time rows alone (a time mode).
+type View = CalendarView | 'time';
+// Which time of the value: the first, or a range's second.
+type TimeSlot = 'time1' | 'time2';
 type SelectType = 'single' | 'multi' | 'range';
 
 // `unit`: what a calendar key names (`kind` 'time' has none).
 type SelectionModeInfo = {
   selectType: SelectType;
-  initialView: Exclude<View, 'time2'>;
+  initialView: View;
   kind: 'calendar' | 'time' | 'calendar+time';
   unit: 'day' | 'week' | 'month' | 'quarter' | 'year' | null;
 };
@@ -25,8 +27,8 @@ const SELECTION_MODES = constant<Readonly<Record<DatePickerSelectionMode, Select
   dateRange: { selectType: 'range', initialView: 'month', kind: 'calendar', unit: 'day' },
   dateTime: { selectType: 'single', initialView: 'month', kind: 'calendar+time', unit: 'day' },
   dateTimeRange: { selectType: 'range', initialView: 'month', kind: 'calendar+time', unit: 'day' },
-  time: { selectType: 'single', initialView: 'time1', kind: 'time', unit: null },
-  timeRange: { selectType: 'range', initialView: 'time1', kind: 'time', unit: null },
+  time: { selectType: 'single', initialView: 'time', kind: 'time', unit: null },
+  timeRange: { selectType: 'range', initialView: 'time', kind: 'time', unit: null },
   week: { selectType: 'single', initialView: 'month', kind: 'calendar', unit: 'week' },
   weeks: { selectType: 'multi', initialView: 'month', kind: 'calendar', unit: 'week' },
   weekRange: { selectType: 'range', initialView: 'month', kind: 'calendar', unit: 'week' },

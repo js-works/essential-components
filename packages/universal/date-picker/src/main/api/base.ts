@@ -51,7 +51,7 @@ type DatePickerElement = HTMLElement & {
   highlightWeekends: boolean; // the weekend columns tinted (the locale's weekend)
   disableWeekends: boolean; // the weekend days not selectable
   enableCenturyView: boolean; // the decade's title leads to a century view
-  minuteStep: number; // the minutes the time view offers, from 1 to 60; 1 by default
+  minuteStep: number; // the step of the minutes by the arrow keys, from 1 to 60; 1 by default
   minDate: Date | null; // the first selectable day; null for none
   maxDate: Date | null; // the last selectable day; null for none
   resetView: () => void; // back to the month of today

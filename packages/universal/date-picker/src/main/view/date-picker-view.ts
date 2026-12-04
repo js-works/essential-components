@@ -1,9 +1,10 @@
 import type { Calendar, CalendarItem, CalendarSheet, CalendarTime } from '../core/calendar.js';
-import type { CalendarView, TimeView, View } from '../core/selection-modes.js';
+import type { CalendarView, TimeSlot, View } from '../core/selection-modes.js';
 import { CALENDAR_VIEW_ORDER, SELECTION_MODES } from '../core/selection-modes.js';
+import { constant } from '../core/utils.js';
 import { formatTime, parseValue } from '../core/value.js';
 import type { DatePickerCalendarSize, DatePickerSelectionMode, DatePickerTextKey } from '../index.js';
-import { ARROW_LEFT_ICON, ARROW_RIGHT_ICON, TIME_ICON } from './icons.js';
+import { ARROW_LEFT_ICON, ARROW_RIGHT_ICON } from './icons.js';
 import type { VNode, VProps } from './vdom.js';
 import { h, render } from './vdom.js';
 
@@ -20,7 +21,7 @@ type DatePickerViewProps = {
   highlightWeekends: boolean;
   disableWeekends: boolean;
   enableCenturyView: boolean;
-  // The increment between the minute column's options: 15 for quarter hours, 60 to pin minutes to the hour.
+  // The step of the minutes' arrow keys: 15 for quarter hours, 60 to keep the minutes at 00.
   minuteStep: number;
   minDate: Date | null;
   maxDate: Date | null;
@@ -36,12 +37,6 @@ type DatePickerViewParams = {
   onChange: () => void;
 };
 
-type TimeOption = {
-  label: string;
-  selected: boolean;
-  onSelect: () => void;
-};
-
 // Everything the cell fills are derived from, worked out once per sheet (see #selectionBounds).
 type SelectionBounds = Readonly<{
   hasRange: boolean;
@@ -52,16 +47,13 @@ type SelectionBounds = Readonly<{
   pendingEnd: string | null;
 }>;
 
-// A wheel loops once it has more than three values: below that the copies would be close enough together to show the
-// same value twice at once. Three copies keep the seam off-screen: the scroll sits in the middle one and jumps a whole
-// copy-length when it drifts out, which is invisible because every copy is identical.
-const LOOP_MIN_OPTIONS = 4;
-const LOOP_COPIES = 3;
-
-// How long after a programmatic scroll the loop-jump stays out of the way, so it can't teleport the column mid-animation.
-const AUTO_SCROLL_SETTLE_MS = 900;
-
 const MERIDIEMS = ['AM', 'PM'] as const;
+
+// The wheel's distance (in pixels) of one step of a time box: about a notch of a mouse wheel.
+const WHEEL_STEP_DISTANCE = 50;
+
+// A wheel's delta in pixels, per `deltaMode` (pixels, lines, pages).
+const WHEEL_DELTA_FACTORS = constant([1, 40, 800]);
 
 const a = (props: VProps | null, ...children: (VNode | VNode[])[]) => h('a', props, ...children);
 const div = (props: VProps | null, ...children: (VNode | VNode[])[]) => h('div', props, ...children);
@@ -91,17 +83,8 @@ class DatePickerView {
   // Which cell the pointer is over, as an index into the current sheet's items. A hovered cell paints a fill like a
   // selected one, so it takes part in the joined-edge adjacency (see #isFilledCell), which CSS cannot express.
   #hoveredIndex: number | null = null;
-  #lastTimeValueKey = '';
-  #lastTimeLayoutKey = '';
-  // Which time sheet the wheels were last positioned for, so switching From:/To: can be told from editing the time
-  // that's already showing (see #scrollSelectedTimeIntoView).
-  #lastTimeView = '';
-  #renderTarget: HTMLElement | undefined;
-  // Columns being scrolled by us rather than by the user, with the time the animation should be done by.
-  readonly #autoScrollUntil = new WeakMap<Element, number>();
-  #timeColumnResizeObserver: ResizeObserver | undefined;
-  #observedTimeColumn: Element | undefined;
-
+  // The mouse wheel's distance not yet turned into a step of a time box (see #renderTimeDigits).
+  #wheelDelta = 0;
   constructor(params: DatePickerViewParams) {
     this.#calendar = params.calendar;
     this.#getLocale = params.getLocale;
@@ -117,18 +100,7 @@ class DatePickerView {
   }
 
   render(target: HTMLElement): void {
-    this.#renderTarget = target;
     render(this.#renderDatePicker(), target);
-    this.#scrollSelectedTimeIntoView(target);
-    this.#observeTimeColumnResize(target);
-  }
-
-  // Releases what `render` attached to the DOM (the time columns' ResizeObserver). A later `render` attaches it again.
-  destroy(): void {
-    this.#timeColumnResizeObserver?.disconnect();
-    this.#timeColumnResizeObserver = undefined;
-    this.#observedTimeColumn = undefined;
-    this.#renderTarget = undefined;
   }
 
   getValue(): string {
@@ -225,11 +197,11 @@ class DatePickerView {
     this.#time2 = { hours: 0, minutes: 0 };
   }
 
-  #getTime(type: TimeView): CalendarTime {
+  #getTime(type: TimeSlot): CalendarTime {
     return type === 'time1' ? this.#time1 : this.#time2;
   }
 
-  #setTime(type: TimeView, hours: number | null, minutes: number | null): void {
+  #setTime(type: TimeSlot, hours: number | null, minutes: number | null): void {
     const old = this.#getTime(type);
     const time = { hours: hours ?? old.hours, minutes: minutes ?? old.minutes };
 
@@ -367,6 +339,7 @@ class DatePickerView {
     return this.#sheet === null ? this.#renderTimeView(props) : this.#renderCalendarView(this.#sheet, props);
   }
 
+  // A mode with a time has its time rows under the sheet.
   #renderCalendarView(sheet: CalendarSheet, props: DatePickerViewProps) {
     const { kind } = SELECTION_MODES[props.selectionMode];
 
@@ -374,24 +347,61 @@ class DatePickerView {
       { class: `cal-base cal-view--${this.#view}` },
       this.#renderSheetHeader(sheet, props),
       this.#renderSheet(sheet, props),
-      kind === 'calendar' ? null : this.#renderTimeLinks(),
+      kind === 'calendar' ? null : this.#renderTimeRows(props),
     );
   }
 
+  // A time mode: only its rows, with larger boxes.
   #renderTimeView(props: DatePickerViewProps) {
-    const { kind } = SELECTION_MODES[props.selectionMode];
-    const type: TimeView = this.#view === 'time2' ? 'time2' : 'time1';
+    return div({ class: 'cal-base cal-view--time' }, this.#renderTimeRows(props));
+  }
 
+  // A row per time: a range "From" and "To", a date with its time "Time", a time alone none. The rows can be used
+  // before a date is chosen: the time is kept and enters the value with the date.
+  #renderTimeRows(props: DatePickerViewProps) {
+    const { kind, selectType } = SELECTION_MODES[props.selectionMode];
+
+    const sideBySide = kind === 'calendar+time' && selectType === 'range';
+
+    // `shown`: the label on screen; else only for assistive tech. Side by side, each time has its date small below it
+    // (the label until the date is chosen), so it is clear which time belongs to which date.
+    const row = (slot: TimeSlot, label: string | null, shown: boolean) =>
+      div(
+        { class: 'cal-time-row', role: 'group', 'aria-label': label },
+        label === null || !shown ? null : div({ class: 'cal-time-label' }, label),
+        this.#renderTimeSelector(slot, props),
+        sideBySide ? div({ class: 'cal-time-date' }, this.#formatSlotDate(slot) ?? label) : null,
+      );
+
+    // Under a sheet: smaller boxes and AM/PM horizontal; a range's two side by side with a dash between, their dates
+    // below instead of labels (they fit with AM/PM).
     return div(
-      { class: `cal-base cal-view--${this.#view}` },
-      this.#renderTimeTabs(type),
-      this.#renderTimeSelector(type, props),
-      kind !== 'calendar+time' ? null : a(
-        { class: 'cal-back-to-month-link', onclick: () => this.#setView('month') },
-        ARROW_LEFT_ICON,
-        this.#getText('backToCalendar'),
-      ),
+      {
+        class: classMap({
+          'cal-time-rows': true,
+          'cal-time-rows--compact': kind === 'calendar+time',
+          'cal-time-rows--side-by-side': sideBySide,
+        }),
+      },
+      selectType === 'range'
+        ? [
+          row('time1', this.#getText('timeFrom'), !sideBySide),
+          sideBySide ? div({ class: 'cal-time-range-dash', 'aria-hidden': 'true' }, '\u2013') : null,
+          row('time2', this.#getText('timeTo'), !sideBySide),
+        ]
+        : row('time1', kind === 'calendar+time' ? this.#getText('time') : null, true),
     );
+  }
+
+  // The date a time belongs to: the first of the selection, a range's second once it is complete; `null` before.
+  #formatSlotDate(slot: TimeSlot): string | null {
+    const keys = [...this.#selection].sort();
+    const key = slot === 'time1' ? keys[0] : this.#rangeComplete ? keys.at(-1) : undefined;
+    const match = key === undefined ? null : /^(\d{4})-(\d{2})-(\d{2})$/.exec(key);
+
+    return match === null
+      ? null
+      : this.#calendar.formatDate({ year: Number(match[1]), month: Number(match[2]) - 1, day: Number(match[3]) });
   }
 
   #renderSheetHeader(sheet: CalendarSheet, props: DatePickerViewProps) {
@@ -561,74 +571,6 @@ class DatePickerView {
     );
   }
 
-  // Both links whenever the mode picks a range: the pair tells that the mode has a from and a to. The "to" link stays
-  // disabled until there is an end date (see #renderTimeLink).
-  #renderTimeLinks() {
-    const { selectType } = SELECTION_MODES[this.#selectionMode];
-
-    return div(
-      { class: 'cal-time-links' },
-      this.#renderTimeLink('time1'),
-      selectType === 'range' ? this.#renderTimeLink('time2') : null,
-    );
-  }
-
-  // Each link needs its own date: "from" once the first is chosen, "to" once the second is. Until then it reads --:--
-  // and is inert.
-  #renderTimeLink(type: TimeView) {
-    const hasDate = type === 'time1' ? this.#selection.size > 0 : this.#rangeComplete;
-
-    return a(
-      {
-        class: classMap({ 'cal-time-link': true, 'cal-time-link--disabled': !hasDate }),
-        onclick: () => this.#setView(type),
-      },
-      TIME_ICON,
-      hasDate ? this.#calendar.formatTime(this.#getTime(type)) : '--:--',
-    );
-  }
-
-  #renderTime(type: TimeView) {
-    const { kind, selectType } = SELECTION_MODES[this.#selectionMode];
-    const keys = [...this.#selection].sort();
-    const key = type === 'time1' ? keys[0] : this.#rangeComplete ? keys.at(-1) : undefined;
-    const date = key === undefined ? null : /^(\d{4})-(\d{2})-(\d{2})/.exec(key);
-    const fromOrTo = `${this.#getText(type === 'time1' ? 'timeFrom' : 'timeTo')}  `;
-    let header: VNode = null;
-
-    if (date) {
-      header = div(
-        { class: 'cal-time-header' },
-        selectType === 'range' && this.#rangeComplete ? fromOrTo : '',
-        this.#calendar.formatDate({ year: Number(date[1]), month: Number(date[2]) - 1, day: Number(date[3]) }),
-      );
-    } else if (this.#rangeComplete || (kind === 'time' && selectType === 'range')) {
-      header = div({ class: 'cal-time-header' }, fromOrTo);
-    }
-
-    return div(
-      { class: 'cal-time', onclick: () => this.#setView(type) },
-      header,
-      div({ class: 'cal-time-value' }, this.#calendar.formatTime(this.#getTime(type))),
-    );
-  }
-
-  #renderTimeTabs(type: TimeView) {
-    const { kind, selectType } = SELECTION_MODES[this.#selectionMode];
-    const twoTabs = (kind === 'time' && selectType === 'range') || this.#rangeComplete;
-
-    return div(
-      {
-        class: classMap({
-          'cal-time-tabs': true,
-          [`cal-time-tabs--active-tab-${type}`]: kind === 'time' || this.#rangeComplete,
-        }),
-      },
-      this.#renderTime('time1'),
-      twoTabs ? this.#renderTime('time2') : null,
-    );
-  }
-
   #setHovered(index: number | null): void {
     if (this.#hoveredIndex !== index) {
       this.#hoveredIndex = index;
@@ -654,295 +596,149 @@ class DatePickerView {
     };
   }
 
-  // Two scrollable option columns (hour, minute), and an AM/PM column where the locale uses a 12-hour clock. Every
-  // minute on the step's grid is selectable, and the current value is a highlighted option in place.
-  #renderTimeSelector(type: TimeView, props: DatePickerViewProps) {
+  // The time as two digit boxes (hour, minute), Material's digital input, and an AM/PM switch where the locale uses a
+  // 12-hour clock. A box takes typed digits (on `change`: Enter or leaving it), the mouse wheel while it has the focus,
+  // and the arrow keys (Up and Down; the
+  // minutes by the minute step, to the next value on its grid). Both ends wrap.
+  #renderTimeSelector(type: TimeSlot, props: DatePickerViewProps) {
     const time = this.#getTime(type);
     const twelveHour = uses12HourClock(this.#getLocale());
+    const minuteStep = normalizeMinuteStep(props.minuteStep);
 
-    const setHours = (hours: number) => {
-      this.#setTime(type, hours, null);
+    const setTime = (hours: number, minutes: number) => {
+      this.#setTime(type, hours, minutes);
       this.#requestUpdate();
       this.#onChange();
     };
 
-    // In 12-hour mode the options read 12, 1, 2 … 11 and keep the time's half of the day: "3" in the afternoon is 15:00.
-    const hourOptions: TimeOption[] = twelveHour
-      ? Array.from({ length: 12 }, (_, index) => ({
-        label: String(index === 0 ? 12 : index),
-        selected: time.hours % 12 === index,
-        onSelect: () => setHours(time.hours < 12 ? index : index + 12),
-      }))
-      : Array.from({ length: 24 }, (_, hours) => ({
-        label: twoDigits(hours),
-        selected: time.hours === hours,
-        onSelect: () => setHours(hours),
-      }));
+    const hourText = (hours: number) => twoDigits(twelveHour ? (hours % 12 === 0 ? 12 : hours % 12) : hours);
 
-    const minuteStep = normalizeMinuteStep(props.minuteStep);
-    const minuteValues: number[] = [];
+    // A typed hour of a 12-hour clock (1 to 12) keeps the time's half of the day: "3" in the afternoon is 15:00.
+    const typedHours = (number: number) =>
+      twelveHour
+        ? (number >= 1 && number <= 12 ? (number % 12) + (time.hours >= 12 ? 12 : 0) : null)
+        : (number >= 0 && number <= 23 ? number : null);
 
-    for (let minutes = 0; minutes < 60; minutes += minuteStep) {
-      minuteValues.push(minutes);
-    }
+    const hourBox = this.#renderTimeDigits(this.#getText('timeHour'), hourText(time.hours), {
+      typed: (number) => {
+        const hours = typedHours(number);
 
-    // A minute off the step's grid (a value set from outside) is offered as an extra option, not rounded away: the
-    // picker never changes data it only shows.
-    if (!minuteValues.includes(time.minutes)) {
-      minuteValues.push(time.minutes);
-      minuteValues.sort((x, y) => x - y);
-    }
+        if (hours === null) {
+          return null;
+        }
 
-    const minuteOptions: TimeOption[] = minuteValues.map((minutes) => ({
-      label: twoDigits(minutes),
-      selected: time.minutes === minutes,
-      onSelect: () => {
-        this.#setTime(type, null, minutes);
-        this.#requestUpdate();
-        this.#onChange();
+        setTime(hours, time.minutes);
+
+        return hourText(hours);
       },
-    }));
-
-    // Keeps the hour within its half and swaps the half: PM at 9 am is 21:00.
-    const meridiemOptions: TimeOption[] = MERIDIEMS.map((label, index) => ({
-      label,
-      selected: (time.hours >= 12 ? 1 : 0) === index,
-      onSelect: () => setHours((time.hours % 12) + index * 12),
-    }));
-
-    const { kind, selectType } = SELECTION_MODES[props.selectionMode];
-    const twoTabs = (kind === 'time' && selectType === 'range') || this.#rangeComplete;
-
-    return div(
-      {
-        // With both tabs, the wheels sit under the one being edited; with one, they stay centred.
-        class: classMap({
-          'cal-time-selector': true,
-          [`cal-time-selector--${type}`]: twoTabs,
-          // No colour transition where the wheels jump rather than glide (the first paint, switching From:/To:), so the
-          // selection lands fully painted. Read before #scrollSelectedTimeIntoView updates #lastTimeView.
-          'cal-time-selector--instant': this.#lastTimeView !== this.#view,
-        }),
-      },
-      div(
-        { class: 'cal-time-wheels' },
-        this.#renderTimeColumn('hour', this.#getText('timeHour'), this.#getText('timeHour'), hourOptions),
-        this.#renderTimeAside(div({ class: 'cal-time-separator' }, ':')),
-        this.#renderTimeColumn('minute', this.#getText('timeMinute'), this.#getText('timeMinute'), minuteOptions),
-        // A third column, captionless ("AM/PM" above AM and PM would only restate them); its empty caption keeps the
-        // columns level.
-        twelveHour ? this.#renderTimeColumn('meridiem', '', this.#getText('timeMeridiem'), meridiemOptions) : null,
-      ),
-    );
-  }
-
-  // A child of the time selector that is no column (the colon), in the columns' shape, so it lines up with them.
-  #renderTimeAside(content: VNode) {
-    return div(
-      { class: 'cal-time-column-group' },
-      div({ class: 'cal-time-column-label', 'aria-hidden': 'true' }),
-      content,
-    );
-  }
-
-  #renderTimeColumn(name: string, caption: string, ariaLabel: string, options: TimeOption[]) {
-    const selectedIndex = Math.max(0, options.findIndex((option) => option.selected));
-    const optionId = (index: number) => `cal-time-${name}-${index}`;
-    const looping = options.length >= LOOP_MIN_OPTIONS;
-    const copies = looping ? LOOP_COPIES : 1;
-    // The middle copy is the real one: it has the ids the listbox points at, and is the only one assistive tech sees.
-    const primaryCopy = looping ? (LOOP_COPIES - 1) / 2 : 0;
-
-    return div(
-      { class: 'cal-time-column-group' },
-      caption
-        ? div({ class: 'cal-time-column-label' }, caption)
-        : div({ class: 'cal-time-column-label', 'aria-hidden': 'true' }),
-      div(
-        // The scroll container, so the time view stays about as tall as the month sheet. Keyboard: the focus stays on
-        // the column and `aria-activedescendant` points at the current option, so a patch never loses the focus.
-        {
-          class: classMap({ 'cal-time-column': true, 'cal-time-column--looping': looping }),
-          role: 'listbox',
-          'aria-label': ariaLabel,
-          tabindex: 0,
-          'aria-activedescendant': optionId(selectedIndex),
-          onkeydown: (event: Event) => this.#onTimeColumnKeyDown(event as KeyboardEvent, options, selectedIndex),
-          onscroll: looping
-            ? (event: Event) => this.#onTimeColumnScroll(event.currentTarget as HTMLElement, copies)
-            : null,
-        },
-        Array.from({ length: copies }, (_, copy) =>
-          options.map((option, index) => {
-            const primary = copy === primaryCopy;
-
-            return a(
-              {
-                id: primary ? optionId(index) : null,
-                'aria-hidden': primary ? null : 'true',
-                role: primary ? 'option' : null,
-                'aria-selected': primary ? String(option.selected) : null,
-                class: classMap({ 'cal-time-option': true, 'cal-time-option--selected': option.selected }),
-                onclick: option.onSelect,
-              },
-              option.label,
-            );
-          })).flat(),
-      ),
-    );
-  }
-
-  // Keeps the scroll inside the middle copy: shifting by exactly one copy-length puts the same values under the
-  // pointer, so the jump can't be seen and the wheel never reaches an end.
-  #onTimeColumnScroll(column: HTMLElement, copies: number): void {
-    // Not while we animate the column ourselves: that would abort the glide.
-    if (performance.now() < (this.#autoScrollUntil.get(column) ?? 0)) {
-      return;
-    }
-
-    const copyLength = column.scrollHeight / copies;
-
-    if (copyLength <= 0) {
-      return;
-    }
-
-    // Recentre once the scroll strays more than half a copy from the middle one.
-    const drift = column.scrollTop - copyLength * ((copies - 1) / 2);
-
-    if (Math.abs(drift) > copyLength / 2) {
-      column.scrollTop -= Math.round(drift / copyLength) * copyLength;
-    }
-  }
-
-  // The arrow keys change the value directly: on a wheel the highlighted option is the value. Both ends wrap.
-  #onTimeColumnKeyDown(event: KeyboardEvent, options: TimeOption[], selectedIndex: number): void {
-    if (options.length === 0 || event.altKey || event.ctrlKey || event.metaKey) {
-      return;
-    }
-
-    const last = options.length - 1;
-    let next: number;
-
-    switch (event.key) {
-      case 'ArrowDown':
-        next = selectedIndex === last ? 0 : selectedIndex + 1;
-        break;
-      case 'ArrowUp':
-        next = selectedIndex === 0 ? last : selectedIndex - 1;
-        break;
-      case 'Home':
-        next = 0;
-        break;
-      case 'End':
-        next = last;
-        break;
-      default:
-        return;
-    }
-
-    // Else the arrow keys scroll the column (and the page) too.
-    event.preventDefault();
-    options[next]?.onSelect();
-  }
-
-  // A resize moves where a column's centre is without a render (e.g. a new font size while a time view is open), so
-  // the columns are observed, once per set of them: the patches keep the same nodes while the view stays a time view.
-  #observeTimeColumnResize(target: HTMLElement): void {
-    if (typeof ResizeObserver === 'undefined') {
-      return;
-    }
-
-    const columns = target.querySelectorAll('.cal-time-column');
-
-    if (columns[0] === this.#observedTimeColumn) {
-      return;
-    }
-
-    this.#timeColumnResizeObserver?.disconnect();
-    this.#observedTimeColumn = columns[0];
-
-    if (columns.length === 0) {
-      return;
-    }
-
-    // Only the positioning again: it reads the live height, and does nothing when only the width changed. It must not
-    // reset #lastTimeLayoutKey: the columns change their width when the selected option turns bold, and a reset would
-    // turn the glide that just started into a jump.
-    this.#timeColumnResizeObserver ??= new ResizeObserver(() => {
-      if (this.#renderTarget) {
-        this.#scrollSelectedTimeIntoView(this.#renderTarget);
-      }
+      step: (direction) => setTime((time.hours + direction + 24) % 24, time.minutes),
     });
 
-    for (const column of columns) {
-      this.#timeColumnResizeObserver.observe(column);
-    }
+    const minuteBox = this.#renderTimeDigits(this.#getText('timeMinute'), twoDigits(time.minutes), {
+      typed: (number) => {
+        if (number > 59) {
+          return null;
+        }
+
+        setTime(time.hours, number);
+
+        return twoDigits(number);
+      },
+      step: (direction) => {
+        // The next value on the step's grid, also from a minute off it.
+        const grid = direction > 0
+          ? (Math.floor(time.minutes / minuteStep) + 1) * minuteStep
+          : (Math.ceil(time.minutes / minuteStep) - 1) * minuteStep;
+
+        setTime(time.hours, grid >= 60 ? 0 : grid < 0 ? Math.floor(59 / minuteStep) * minuteStep : grid);
+      },
+    });
+
+    return div(
+      { class: 'cal-time-selector' },
+      hourBox,
+      div({ class: 'cal-time-separator' }, ':'),
+      minuteBox,
+      !twelveHour ? null : div(
+        { class: 'cal-time-meridiem', role: 'group', 'aria-label': this.#getText('timeMeridiem') },
+        // Keeps the hour within its half and swaps the half: PM at 9 am is 21:00.
+        MERIDIEMS.map((label, index) => {
+          const selected = (time.hours >= 12 ? 1 : 0) === index;
+
+          return h(
+            'button',
+            {
+              type: 'button',
+              class: classMap({ 'cal-time-meridiem-option': true, 'cal-time-meridiem-option--selected': selected }),
+              'aria-pressed': String(selected),
+              onclick: selected ? null : () => setTime((time.hours % 12) + index * 12, time.minutes),
+            },
+            label,
+          );
+        }),
+      ),
+    );
   }
 
-  // Centres the selected option in each column after a patch, so it also covers a value set from outside and a
-  // switch of the view. Glides only when the value moved within one time sheet; the first positioning, a relayout and
-  // a switch of From:/To: jump. Skipped while a column has no layout (in a closed popover): the next render does it.
-  #scrollSelectedTimeIntoView(target: HTMLElement): void {
-    const columns = target.querySelectorAll<HTMLElement>('.cal-time-column');
+  // `typed`: takes a typed number and gives the box's new text, `null` for a number out of range.
+  #renderTimeDigits(
+    label: string,
+    text: string,
+    handlers: { typed: (number: number) => string | null; step: (direction: 1 | -1) => void },
+  ) {
+    return h('input', {
+      class: 'cal-time-digits',
+      type: 'text',
+      inputmode: 'numeric',
+      maxlength: 2,
+      autocomplete: 'off',
+      'aria-label': label,
+      value: text,
+      onfocus: (event: Event) => (event.currentTarget as HTMLInputElement).select(),
+      // Digits only, also pasted or dropped (a drop's text is in its `dataTransfer`); deleting stays possible.
+      onbeforeinput: (event: Event) => {
+        const { data, dataTransfer } = event as InputEvent;
+        const inserted = data ?? dataTransfer?.getData('text/plain') ?? '';
 
-    if ((this.#view !== 'time1' && this.#view !== 'time2') || columns.length === 0) {
-      this.#lastTimeValueKey = '';
-      this.#lastTimeLayoutKey = '';
-      this.#lastTimeView = '';
+        if (/\D/.test(inserted)) {
+          event.preventDefault();
+        }
+      },
+      onchange: (event: Event) => {
+        const input = event.currentTarget as HTMLInputElement;
+        const typed = input.value.trim();
 
-      return;
-    }
+        // Set here: the vdom patches the box only when the time's text changes (`7` stays `7` for 07 otherwise).
+        input.value = (/^\d{1,2}$/.test(typed) ? handlers.typed(Number(typed)) : null) ?? text;
+      },
+      onkeydown: (event: Event) => {
+        const { key, altKey, ctrlKey, metaKey } = event as KeyboardEvent;
 
-    const time = this.#getTime(this.#view);
-    const valueKey = `${this.#view}:${time.hours}:${time.minutes}`;
-    const layoutKey = String(columns[0]?.clientHeight ?? 0);
+        if ((key === 'ArrowUp' || key === 'ArrowDown') && !altKey && !ctrlKey && !metaKey) {
+          event.preventDefault();
+          handlers.step(key === 'ArrowUp' ? 1 : -1);
+        }
+      },
+      // Only while the box has the focus: scrolling the page over the picker never changes the time. A step per
+      // `WHEEL_STEP_DISTANCE` (a notch of a mouse wheel; a trackpad sends many small deltas); up raises the value.
+      onwheel: (event: Event) => {
+        const wheel = event as WheelEvent;
 
-    if (valueKey === this.#lastTimeValueKey && layoutKey === this.#lastTimeLayoutKey) {
-      return;
-    }
+        if (!(wheel.currentTarget as HTMLInputElement).matches(':focus')) {
+          this.#wheelDelta = 0;
 
-    const settled = this.#lastTimeValueKey !== '' && layoutKey === this.#lastTimeLayoutKey
-      && this.#view === this.#lastTimeView;
+          return;
+        }
 
-    // A programmatic smooth scroll does not follow the reduced-motion preference on its own.
-    const reducedMotion = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const behavior: ScrollBehavior = settled && !reducedMotion ? 'smooth' : 'auto';
-    let scrolled = false;
+        wheel.preventDefault();
+        this.#wheelDelta += wheel.deltaY * (WHEEL_DELTA_FACTORS[wheel.deltaMode] ?? 1);
 
-    for (const column of columns) {
-      const instances = [...column.querySelectorAll<HTMLElement>('.cal-time-option--selected')];
-      const middle = instances[(instances.length - 1) / 2];
-
-      if (middle === undefined || !column.clientHeight) {
-        continue;
-      }
-
-      const centreOn = (element: HTMLElement) => element.offsetTop - (column.clientHeight - element.offsetHeight) / 2;
-
-      // The distance comes from the nearest copy of the value (23 -> 00 moves one row), but the wheel comes to rest in
-      // the middle copy, so it keeps a full copy of runway on either side. Shifting the start by whole copies is
-      // invisible.
-      const nearest = instances.reduce((best, element) =>
-        Math.abs(centreOn(element) - column.scrollTop) < Math.abs(centreOn(best) - column.scrollTop) ? element : best
-      );
-
-      const destination = centreOn(middle);
-      const start = destination - (centreOn(nearest) - column.scrollTop);
-
-      if (start !== column.scrollTop) {
-        column.scrollTop = start;
-      }
-
-      this.#autoScrollUntil.set(column, performance.now() + (behavior === 'smooth' ? AUTO_SCROLL_SETTLE_MS : 50));
-      column.scrollTo({ top: destination, behavior });
-      scrolled = true;
-    }
-
-    if (scrolled) {
-      this.#lastTimeValueKey = valueKey;
-      this.#lastTimeLayoutKey = layoutKey;
-      this.#lastTimeView = this.#view;
-    }
+        if (Math.abs(this.#wheelDelta) >= WHEEL_STEP_DISTANCE) {
+          handlers.step(this.#wheelDelta < 0 ? 1 : -1);
+          this.#wheelDelta = 0;
+        }
+      },
+    });
   }
 }
 
@@ -950,8 +746,8 @@ function classMap(classes: Record<string, unknown>): string {
   return Object.keys(classes).filter((name) => classes[name]).join(' ');
 }
 
-// A step from 1 to 60; anything else is 60: one option, "00". A minute step cannot filter hours, so 120 does not mean
-// "every two hours". Only divisors of 60 give an even grid; another step leaves a shorter gap at the hour.
+// A step from 1 to 60; anything else is 60 (the arrow keys keep the minutes at 00). Only divisors of 60 give an even
+// grid; another step leaves a shorter gap at the hour.
 function normalizeMinuteStep(value: number): number {
   const step = Math.trunc(value);
 

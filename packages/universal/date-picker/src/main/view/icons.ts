@@ -1,7 +1,7 @@
 import { constant } from '../core/utils.js';
 import { h } from './vdom.js';
 
-export { ARROW_LEFT_ICON, ARROW_RIGHT_ICON, TIME_ICON };
+export { ARROW_LEFT_ICON, ARROW_RIGHT_ICON };
 
 const icon = (...paths: string[]) =>
   constant(
@@ -18,9 +18,4 @@ const ARROW_LEFT_ICON = icon(
 
 const ARROW_RIGHT_ICON = icon(
   'M1 8a.5.5 0 0 1 .5-.5h11.793l-3.147-3.146a.5.5 0 0 1 .708-.708l4 4a.5.5 0 0 1 0 .708l-4 4a.5.5 0 0 1-.708-.708L13.293 8.5H1.5A.5.5 0 0 1 1 8z',
-);
-
-const TIME_ICON = icon(
-  'M8 3.5a.5.5 0 0 0-1 0V9a.5.5 0 0 0 .252.434l3.5 2a.5.5 0 0 0 .496-.868L8 8.71V3.5z',
-  'M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16zm7-8A7 7 0 1 1 1 8a7 7 0 0 1 14 0z',
 );

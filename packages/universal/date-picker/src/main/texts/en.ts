@@ -5,11 +5,12 @@ export { EN };
 // they match). The names of months and weekdays come from `Intl`, not from here.
 
 const EN = {
-  timeFrom: () => 'From:',
-  timeTo: () => 'To:',
+  // The labels of the time rows: a range's two, a date's time.
+  timeFrom: () => 'From',
+  timeTo: () => 'To',
+  time: () => 'Time',
   timeHour: () => 'Hour',
   timeMinute: () => 'Minute',
   // The name of the AM/PM column, for assistive tech.
   timeMeridiem: () => 'AM/PM',
-  backToCalendar: () => 'Back to calendar',
 };
