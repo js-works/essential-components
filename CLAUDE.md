@@ -95,7 +95,7 @@ The rules of this repository on top of them:
     for npm): a data table: a custom element, and a React component (`/react`). Not "data grid": that means a
     spreadsheet (cell-by-cell editing, the ARIA `grid` role).
   - `file-upload` (`@local/file-upload`): a file upload custom element, with a React wrapper.
-  - `date-picker` (`@local/date-picker`): a date picker custom element (dates, weeks, months, quarters, years, times;
+  - `date-picker` (`@local/date-picker`): a date picker without a custom element, `createDatePicker()` rendering into any container's shadow root and to a string for server-side rendering (dates, weeks, months, quarters, years, times;
     one, several or a range), vanilla with its own small virtual DOM. See its `CLAUDE.md`.
   - `overlays` (`@local/overlays`): dialogs and toasts.
   - `cockpit` (`@local/cockpit`, `createCockpitClass()`; `app-cockpit` until 2026-10-11, the user's wish: the host

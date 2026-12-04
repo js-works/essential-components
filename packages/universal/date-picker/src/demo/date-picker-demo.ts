@@ -1,6 +1,6 @@
 import { constant } from '../main/core/utils.js';
-import type { DatePickerCalendarSize, DatePickerElement, DatePickerSelectionMode } from '../main/index.js';
-import { createDatePickerClass } from '../main/index.js';
+import type { DatePickerCalendarSize, DatePickerSelectionMode } from '../main/index.js';
+import { createDatePicker } from '../main/index.js';
 import { DemoDateField } from './date-field.js';
 import './demo.css';
 import { createDemoI18n, setDemoLocale } from './i18n.js';
@@ -116,10 +116,6 @@ class DatePickerDemo extends HTMLElement {
   }
 
   #render(): void {
-    if (customElements.get('date-picker') === undefined) {
-      customElements.define('date-picker', createDatePickerClass({ i18n: createDemoI18n() }));
-    }
-
     if (customElements.get('date-picker-demo-date-field') === undefined) {
       customElements.define('date-picker-demo-date-field', DemoDateField);
     }
@@ -127,7 +123,7 @@ class DatePickerDemo extends HTMLElement {
     this.innerHTML = `
   <div class="date-picker-demo">
     <div class="date-picker-demo__main">
-      <date-picker class="date-picker-demo__picker"></date-picker>
+      <div class="date-picker-demo__picker" data-picker></div>
       <p class="date-picker-demo__selection"><code>value</code>: <strong data-value></strong></p>
     </div>
     <form class="date-picker-demo__controls" data-switches>
@@ -166,8 +162,9 @@ class DatePickerDemo extends HTMLElement {
   </div>`;
 
     const form = this.querySelector<HTMLFormElement>('[data-switches]')!;
-    const picker = this.querySelector<DatePickerElement>('date-picker')!;
+    const container = this.querySelector<HTMLElement>('[data-picker]')!;
     const value = this.querySelector('[data-value]')!;
+    const picker = createDatePicker({ i18n: createDemoI18n(), onChange: () => showValue() });
 
     const showValue = () => {
       value.textContent = picker.value.replaceAll(',', ', ') || '(nothing selected)';
@@ -180,27 +177,27 @@ class DatePickerDemo extends HTMLElement {
       const date = (name: string) => parseDay(form.querySelector<DemoDateField>(`[name="${name}"]`)!.value);
 
       setDemoLocale(locale === '' ? null : locale);
-      picker.dir = RTL_LOCALES.some((each) => each === locale) ? 'rtl' : 'ltr';
-      picker.selectionMode = mode;
-      picker.calendarSize = String(data.get('calendarSize')) as DatePickerCalendarSize;
-      picker.minuteStep = Number(data.get('minuteStep'));
+      container.dir = RTL_LOCALES.some((each) => each === locale) ? 'rtl' : 'ltr';
 
-      for (const [name] of FLAGS) {
-        picker[name] = data.has(name);
-      }
+      picker.update({
+        selectionMode: mode,
+        calendarSize: String(data.get('calendarSize')) as DatePickerCalendarSize,
+        minuteStep: Number(data.get('minuteStep')),
+        minDate: date('minDate'),
+        maxDate: date('maxDate'),
+        ...Object.fromEntries(FLAGS.map(([name]) => [name, data.has(name)])),
+      });
 
       for (const field of form.querySelectorAll<HTMLElement>('[data-day-based]')) {
         field.hidden = !DAY_BASED_MODES.includes(mode);
       }
 
-      picker.minDate = date('minDate');
-      picker.maxDate = date('maxDate');
       showValue();
     };
 
     form.addEventListener('change', apply);
-    picker.addEventListener('change', showValue);
     apply();
+    picker.render(container);
   }
 }
 

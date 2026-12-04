@@ -1,9 +1,12 @@
 // A small virtual DOM, based on the article of Jason Yu (many thanks):
 // https://dev.to/ycmjason/building-a-simple-virtual-dom-from-scratch-3d05
-// Children are diffed by their position (no keys).
+// Children are matched by their `key` prop where they have one (a moved child keeps its DOM node, an input its focus),
+// else by their position. `renderToString` gives the same tree as HTML, without a DOM (server-side rendering).
+
+import { constant } from '../core/utils.js';
 
 export type { VElement, VNode, VProps };
-export { h, render };
+export { h, render, renderToString };
 
 type VProps = Record<string, string | number | boolean | ((event: Event) => void) | null | undefined>;
 
@@ -18,6 +21,16 @@ type VElement = {
 type VNode = string | number | VElement | null | undefined;
 
 const SVG_NAMESPACE = 'http://www.w3.org/2000/svg';
+
+// The elements without an end tag (only those the picker renders).
+const VOID_ELEMENTS = constant<readonly string[]>(['input']);
+
+const ESCAPED_CHARACTERS = constant<Readonly<Record<string, string>>>({
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;',
+  '"': '&quot;',
+});
 
 // The tree last rendered into a container.
 const renderedTrees = new WeakMap<Element, VElement>();
@@ -38,12 +51,43 @@ function render(velement: VElement, container: Element): void {
   renderedTrees.set(container, velement);
 }
 
+// The tree as HTML. Only the props that are attributes in the DOM too (no event handlers, no `key`); `true` an
+// attribute without a value.
+function renderToString(vnode: VNode): string {
+  if (vnode == null) {
+    return '';
+  }
+
+  if (typeof vnode !== 'object') {
+    return escape(String(vnode));
+  }
+
+  const props: VProps = { ...vnode.props, ...(vnode.tagName === 'svg' ? { xmlns: SVG_NAMESPACE } : null) };
+  let attributes = '';
+
+  for (const [name, value] of Object.entries(props)) {
+    if (name === 'key' || name.startsWith('on') || value == null || value === false || typeof value === 'function') {
+      continue;
+    }
+
+    attributes += value === true ? ` ${name}` : ` ${name}="${escape(String(value))}"`;
+  }
+
+  return VOID_ELEMENTS.includes(vnode.tagName)
+    ? `<${vnode.tagName}${attributes}>`
+    : `<${vnode.tagName}${attributes}>${vnode.children.map(renderToString).join('')}</${vnode.tagName}>`;
+}
+
+function escape(text: string): string {
+  return text.replace(/[&<>"]/g, (character) => ESCAPED_CHARACTERS[character] ?? character);
+}
+
 function renderElement(velement: VElement, namespace: string): Element {
   const ns = namespace || namespaceOf(velement);
   const element = ns === '' ? document.createElement(velement.tagName) : document.createElementNS(ns, velement.tagName);
 
   for (const [name, value] of Object.entries(velement.props ?? {})) {
-    if (value != null && value !== false) {
+    if (name !== 'key' && value != null && value !== false) {
       updateProp(element, name, value === true ? '' : value, ns);
     }
   }
@@ -67,7 +111,7 @@ function diffProps(oldProps: VProps, newProps: VProps, namespace: string): Patch
   const patches: Patch[] = [];
 
   for (const [name, value] of Object.entries(newProps)) {
-    if (value !== oldProps[name]) {
+    if (name !== 'key' && value !== oldProps[name]) {
       patches.push((node) => {
         if (node instanceof Element) {
           updateProp(node, name, value, namespace);
@@ -77,7 +121,7 @@ function diffProps(oldProps: VProps, newProps: VProps, namespace: string): Patch
   }
 
   for (const name of Object.keys(oldProps)) {
-    if (!(name in newProps)) {
+    if (name !== 'key' && !(name in newProps)) {
       patches.push((node) => {
         if (node instanceof Element) {
           updateProp(node, name, null, namespace);
@@ -93,23 +137,56 @@ function diffProps(oldProps: VProps, newProps: VProps, namespace: string): Patch
   };
 }
 
+// Each new child takes the old one of its key (else of its position) and its DOM node, moved into place and patched;
+// the old ones nobody takes are removed.
 function diffChildren(oldChildren: VNode[], newChildren: VNode[], namespace: string): Patch {
-  const childPatches: Patch[] = oldChildren.map((oldChild, index) =>
-    index < newChildren.length ? diff(oldChild, newChildren[index], namespace) : (node) => node.remove()
-  );
-
-  const additions = newChildren.slice(oldChildren.length);
-
   return (parent) => {
-    // A copy: the patches replace and remove nodes.
-    const nodes = [...parent.childNodes].slice(0, childPatches.length);
+    const oldNodes = [...parent.childNodes];
+    const oldByKey = new Map<string, { vnode: VNode; node: ChildNode }>();
 
-    nodes.forEach((node, index) => childPatches[index]?.(node));
+    oldChildren.forEach((vnode, index) => {
+      const node = oldNodes[index];
 
-    for (const child of additions) {
-      parent.appendChild(renderNode(child, namespace));
+      if (node !== undefined) {
+        oldByKey.set(keyOf(vnode, index), { vnode, node });
+      }
+    });
+
+    const matches = newChildren.map((vnode, index) => {
+      const key = keyOf(vnode, index);
+      const match = oldByKey.get(key);
+
+      oldByKey.delete(key);
+
+      return match;
+    });
+
+    for (const { node } of oldByKey.values()) {
+      node.remove();
     }
+
+    newChildren.forEach((vnode, index) => {
+      const match = matches[index];
+      const reference = parent.childNodes[index] ?? null;
+
+      if (match === undefined) {
+        parent.insertBefore(renderNode(vnode, namespace), reference);
+      } else {
+        if (match.node !== reference) {
+          parent.insertBefore(match.node, reference);
+        }
+
+        diff(match.vnode, vnode, namespace)(match.node);
+      }
+    });
   };
+}
+
+// A child's `key` prop, else its position: the two never clash.
+function keyOf(vnode: VNode, index: number): string {
+  const key = vnode !== null && typeof vnode === 'object' ? vnode.props?.['key'] : undefined;
+
+  return key == null ? `#${index}` : `key:${String(key)}`;
 }
 
 function diff(oldNode: VNode, newNode: VNode, namespace: string): Patch {

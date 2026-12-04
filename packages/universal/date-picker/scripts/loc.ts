@@ -12,11 +12,11 @@ const PARTS = [
   { name: 'texts', matches: (path: string) => path.startsWith('src/main/texts/') },
   { name: 'core (plain TS)', matches: (path: string) => path.startsWith('src/main/core/') },
   { name: 'view (UI)', matches: (path: string) => path.startsWith('src/main/view/') },
-  { name: 'element', matches: (path: string) => path.startsWith('src/main/element/') },
+  { name: 'picker', matches: (path: string) => path.startsWith('src/main/picker/') },
   { name: 'demo', matches: (path: string) => path.startsWith('src/demo/') },
 ] as const;
 
-const LIBRARY = ['api', 'texts', 'core (plain TS)', 'view (UI)', 'element'];
+const LIBRARY = ['api', 'texts', 'core (plain TS)', 'view (UI)', 'picker'];
 
 const files = readdirSync('src', { recursive: true, encoding: 'utf8' })
   .map((path) => join('src', path))

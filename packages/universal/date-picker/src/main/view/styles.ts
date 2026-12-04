@@ -1,29 +1,27 @@
-import type { DatePickerClassConfig } from '../index.js';
+export { getStyleSheet, getStyleText };
 
-export { createStyleSheet };
+// Our CSS followed by the extra `styles` of a picker.
+function getStyleText(styles: string): string {
+  return styles === '' ? CSS : `${CSS}\n${styles}`;
+}
 
-// The stylesheet of one element class: our CSS, followed by the extra `styles`. With `adoptedStyleSheets` it is shared
-// by all elements of the class; where that is missing, each element gets a copy in a `<style>`.
-function createStyleSheet(config: DatePickerClassConfig): CSSStyleSheet | string {
-  const css = `${CSS}\n${config.styles ?? ''}`;
+// The stylesheet per extra `styles`, shared by every picker with them (`adoptedStyleSheets`).
+const styleSheets = new Map<string, CSSStyleSheet>();
 
-  if (typeof CSSStyleSheet === 'function' && 'replaceSync' in CSSStyleSheet.prototype) {
-    try {
-      const sheet = new CSSStyleSheet();
+function getStyleSheet(styles: string): CSSStyleSheet {
+  let sheet = styleSheets.get(styles);
 
-      sheet.replaceSync(css);
-
-      return sheet;
-    } catch {
-      return css;
-    }
+  if (sheet === undefined) {
+    sheet = new CSSStyleSheet();
+    sheet.replaceSync(getStyleText(styles));
+    styleSheets.set(styles, sheet);
   }
 
-  return css;
+  return sheet;
 }
 
 // The look is set by the `--cal-*` custom properties: their defaults on `:host` follow the design language (its `ui-*`
-// values), and a host overrides them from outside (`date-picker { --cal-cell-selected-background-color: … }`).
+// values), and a host overrides them from outside (`.booking-dates { --cal-cell-selected-background-color: … }`, on the container).
 const CSS = /* css */ `
   :host {
     display: inline-block;

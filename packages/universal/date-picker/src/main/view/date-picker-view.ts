@@ -6,7 +6,7 @@ import { formatTime, parseValue } from '../core/value.js';
 import type { DatePickerCalendarSize, DatePickerSelectionMode, DatePickerTextKey } from '../index.js';
 import { ARROW_LEFT_ICON, ARROW_RIGHT_ICON } from './icons.js';
 import type { VNode, VProps } from './vdom.js';
-import { h, render } from './vdom.js';
+import { h, render, renderToString } from './vdom.js';
 
 export type { DatePickerViewProps };
 export { DatePickerView };
@@ -101,6 +101,11 @@ class DatePickerView {
 
   render(target: HTMLElement): void {
     render(this.#renderDatePicker(), target);
+  }
+
+  // The same as HTML, without a DOM (server-side rendering).
+  renderToString(): string {
+    return renderToString(this.#renderDatePicker());
   }
 
   getValue(): string {
@@ -367,7 +372,7 @@ class DatePickerView {
     // (the label until the date is chosen), so it is clear which time belongs to which date.
     const row = (slot: TimeSlot, label: string | null, shown: boolean) =>
       div(
-        { class: 'cal-time-row', role: 'group', 'aria-label': label },
+        { key: slot, class: 'cal-time-row', role: 'group', 'aria-label': label },
         label === null || !shown ? null : div({ class: 'cal-time-label' }, label),
         this.#renderTimeSelector(slot, props),
         sideBySide ? div({ class: 'cal-time-date' }, this.#formatSlotDate(slot) ?? label) : null,
@@ -386,7 +391,7 @@ class DatePickerView {
       selectType === 'range'
         ? [
           row('time1', this.#getText('timeFrom'), !sideBySide),
-          sideBySide ? div({ class: 'cal-time-range-dash', 'aria-hidden': 'true' }, '\u2013') : null,
+          sideBySide ? div({ key: 'dash', class: 'cal-time-range-dash', 'aria-hidden': 'true' }, '\u2013') : null,
           row('time2', this.#getText('timeTo'), !sideBySide),
         ]
         : row('time1', kind === 'calendar+time' ? this.#getText('time') : null, true),

@@ -1,4 +1,5 @@
-import type { DatePickerElement } from '../main/index.js';
+import type { DatePicker } from '../main/index.js';
+import { createDatePicker } from '../main/index.js';
 import { createDemoI18n } from './i18n.js';
 
 export { DemoDateField };
@@ -15,13 +16,13 @@ let counter = 0;
 // A date field of the demo: a read-only text box with the date in the locale, and a button that opens the date
 // picker in a popover; a click on a day takes it and closes the popover (a click on the chosen day clears it). Its
 // `value` is 'YYYY-MM-DD' or '', like a `type="date"` input's; `label` (an attribute) names its input; `change` (bubbling) when the user changes it. Light DOM,
-// exported and not registered; it needs a registered `<date-picker>`.
+// exported and not registered.
 class DemoDateField extends HTMLElement {
   readonly #i18n = createDemoI18n();
   #value = '';
   #input: HTMLInputElement | undefined;
   #popup: HTMLElement | undefined;
-  #picker: DatePickerElement | undefined;
+  #picker: DatePicker | undefined;
   #unsubscribe: (() => void) | undefined;
 
   get value(): string {
@@ -57,12 +58,22 @@ class DemoDateField extends HTMLElement {
         ${CALENDAR_ICON}
       </button>
       <div class="date-picker-demo-date-field__popup" id="${id}" popover>
-        <date-picker></date-picker>
+        <div class="date-picker-demo-date-field__picker" data-picker></div>
       </div>`;
 
     this.#input = this.querySelector('input')!;
     this.#popup = this.querySelector('[popover]')!;
-    this.#picker = this.querySelector<DatePickerElement>('date-picker')!;
+    this.#picker = createDatePicker({
+      i18n: this.#i18n,
+      onChange: (value) => {
+        this.#value = value;
+        this.#update();
+        this.#popup?.hidePopover();
+        this.dispatchEvent(new Event('change', { bubbles: true }));
+      },
+    });
+
+    this.#picker.render(this.querySelector<HTMLElement>('[data-picker]')!);
 
     this.#input.addEventListener('click', () => this.#popup?.showPopover());
 
@@ -83,15 +94,6 @@ class DemoDateField extends HTMLElement {
           popup.style.top = `${Math.max(0, field.top - POPUP_OFFSET - popup.offsetHeight)}px`;
         }
       });
-    });
-
-    // The picker's own `change` stays inside: the field reports its own.
-    this.#picker.addEventListener('change', (event) => {
-      event.stopPropagation();
-      this.#value = this.#picker!.value;
-      this.#update();
-      this.#popup?.hidePopover();
-      this.dispatchEvent(new Event('change', { bubbles: true }));
     });
 
     this.#update();

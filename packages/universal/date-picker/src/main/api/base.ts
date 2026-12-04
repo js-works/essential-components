@@ -1,22 +1,6 @@
 import type { I18nAdapter } from './i18n.js';
 
-export type {
-  DatePickerCalendarSize,
-  DatePickerClass,
-  DatePickerClassConfig,
-  DatePickerElement,
-  DatePickerSelectionMode,
-};
-
-type DatePickerClassConfig = {
-  styles?: string;
-  i18n?: I18nAdapter;
-};
-
-type DatePickerClass = {
-  new(): DatePickerElement;
-  readonly prototype: DatePickerElement;
-};
+export type { DatePicker, DatePickerCalendarSize, DatePickerConfig, DatePickerProperties, DatePickerSelectionMode };
 
 type DatePickerSelectionMode =
   | 'date'
@@ -41,8 +25,7 @@ type DatePickerSelectionMode =
 
 type DatePickerCalendarSize = 'default' | 'minimal' | 'maximal';
 
-type DatePickerElement = HTMLElement & {
-  value: string; // the selection as text ('2026-12-04', '2026-W49', '2026-12', '2026-Q4', '2026', '14:30', '2026-12-04T14:30'; several comma-separated); '' for none
+type DatePickerProperties = {
   selectionMode: DatePickerSelectionMode; // what is picked, one, several or a range; 'date' by default
   calendarSize: DatePickerCalendarSize; // the days of the adjacent months: 'minimal' (none) by default, 'default' (to the full weeks), 'maximal' (six weeks)
   accentuateHeader: boolean; // the header in the accent color
@@ -54,5 +37,20 @@ type DatePickerElement = HTMLElement & {
   minuteStep: number; // the step of the minutes by the arrow keys, from 1 to 60; 1 by default
   minDate: Date | null; // the first selectable day; null for none
   maxDate: Date | null; // the last selectable day; null for none
+};
+
+type DatePickerConfig = Partial<DatePickerProperties> & {
+  value?: string; // the value at the start; '' by default
+  i18n?: I18nAdapter; // the locale and the texts; en-US and English without one
+  styles?: string; // CSS after the picker's own, in its shadow root
+  onChange?: (value: string) => void; // after a change by the user (never after `value` or `update`)
+};
+
+type DatePicker = {
+  value: string; // the selection as text ('2026-12-04', '2026-W49', '2026-12', '2026-Q4', '2026', '14:30', '2026-12-04T14:30'; several comma-separated); '' for none
+  update: (properties: Partial<DatePickerProperties>) => void; // changes properties (an undefined key changes nothing)
   resetView: () => void; // back to the month of today
+  render: (container: HTMLElement) => void; // into the container's shadow root (the server's, else a new one); renders again by itself after every change
+  renderToString: () => string; // the container's content as HTML: a Declarative Shadow DOM template with the styles (server-side rendering)
+  destroy: () => void; // stops rendering (the i18n subscription); the shadow root stays
 };

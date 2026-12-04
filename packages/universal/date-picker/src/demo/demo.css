@@ -96,7 +96,7 @@
   box-shadow: var(--ui-shadow-md);
   font-weight: 400;
 
-  & date-picker {
+  & .date-picker-demo-date-field__picker {
     width: 18rem;
   }
 }
