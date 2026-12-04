@@ -64,6 +64,27 @@ describe('render: the first time', () => {
     expect(svg.getAttribute('viewBox')).toBe('0 0 8 8');
   });
 
+  it('the children of a foreignObject are HTML again, also when patched', () => {
+    const tree = (text: string) =>
+      h('svg', null, h('foreignObject', { width: 10 }, h('div', { class: 'a' }, h('span', null, text))));
+
+    const container = mount(tree('x'));
+    const foreignObject = container.querySelector('foreignObject')!;
+
+    expect(foreignObject.namespaceURI).toBe('http://www.w3.org/2000/svg');
+    expect(foreignObject.getAttribute('width')).toBe('10');
+    expect(container.querySelector('div')?.namespaceURI).toBe('http://www.w3.org/1999/xhtml');
+    expect(container.querySelector('div')?.className).toBe('a');
+
+    render(
+      h('svg', null, h('foreignObject', { width: 10 }, h('p', null, 'y'), h('svg', null, h('circle')))),
+      container,
+    );
+
+    expect(container.querySelector('p')?.namespaceURI).toBe('http://www.w3.org/1999/xhtml');
+    expect(container.querySelector('circle')?.namespaceURI).toBe('http://www.w3.org/2000/svg');
+  });
+
   it('sets on… as event handlers', () => {
     const onclick = vi.fn();
     const container = mount(h('button', { onclick }));

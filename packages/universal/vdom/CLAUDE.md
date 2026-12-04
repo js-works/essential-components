@@ -42,7 +42,8 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   its text), or `null`/`undefined` (nothing).
 - Props:
   - A prop the element has as a property is set as one (`value`, `className` for `class`), else as an attribute
-    (`role`, `aria-*`, `data-*`); in an SVG always an attribute. `style` is the attribute.
+    (`role`, `aria-*`, `data-*`); in an SVG always an attribute (the children of its `<foreignObject>` are HTML
+    again). `style` is the attribute.
   - `on…`: an event handler (the property, e.g. `onclick`), replaced or removed on a patch.
   - `null`, `undefined` and `false` leave a prop out (remove it on a patch); `true` is an empty attribute, and `true`
     itself for a boolean property (`hidden`, `disabled`).

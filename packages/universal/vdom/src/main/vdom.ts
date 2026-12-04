@@ -94,8 +94,10 @@ function renderElement(velement: VElement, namespace: string): Element {
     }
   }
 
+  const childNamespace = namespaceOfChildren(velement, ns);
+
   for (const child of velement.children) {
-    element.append(renderNode(child, ns));
+    element.append(renderNode(child, childNamespace));
   }
 
   return element;
@@ -197,7 +199,7 @@ function patch(node: ChildNode, oldNode: VNode, newNode: VNode, namespace: strin
     node.replaceWith(renderNode(newNode, ns));
   } else if (node instanceof Element) {
     patchProps(node, oldNode.props ?? {}, newNode.props ?? {}, ns);
-    patchChildren(node, oldNode.children, newNode.children, ns);
+    patchChildren(node, oldNode.children, newNode.children, namespaceOfChildren(newNode, ns));
   }
 }
 
@@ -232,6 +234,11 @@ function updateProp(element: Element, name: string, value: VProps[string], names
     // A boolean property (`hidden`, `disabled`) takes `true` itself: as a text it would be `''`, which is false.
     target[property] = value === true ? (typeof target[property] === 'boolean' ? true : '') : String(value);
   }
+}
+
+// The children of an SVG's `<foreignObject>` are HTML again.
+function namespaceOfChildren(velement: VElement, namespace: string): string {
+  return velement.tagName === 'foreignObject' ? '' : namespace;
 }
 
 function namespaceOf(vnode: VNode): string {
