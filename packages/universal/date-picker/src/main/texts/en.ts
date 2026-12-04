@@ -14,14 +14,14 @@ const EN = {
   // The name of the AM/PM column, for assistive tech.
   timeMeridiem: () => 'AM/PM',
   // The header's arrows, for assistive tech, per view.
-  previousMonth: () => 'Previous month',
-  nextMonth: () => 'Next month',
-  previousYear: () => 'Previous year',
-  nextYear: () => 'Next year',
-  previousDecade: () => 'Previous decade',
-  nextDecade: () => 'Next decade',
-  previousCentury: () => 'Previous century',
-  nextCentury: () => 'Next century',
+  navPreviousMonth: () => 'Previous month',
+  navNextMonth: () => 'Next month',
+  navPreviousYear: () => 'Previous year',
+  navNextYear: () => 'Next year',
+  navPreviousDecade: () => 'Previous decade',
+  navNextDecade: () => 'Next decade',
+  navPreviousCentury: () => 'Previous century',
+  navNextCentury: () => 'Next century',
   // The column of the week numbers, for assistive tech.
-  weekNumber: () => 'Week',
+  weekNumberHeader: () => 'Week',
 };

@@ -5,13 +5,13 @@
   "timeHour": "Hour",
   "timeMinute": "Minute",
   "timeMeridiem": "AM/PM",
-  "previousMonth": "Previous month",
-  "nextMonth": "Next month",
-  "previousYear": "Previous year",
-  "nextYear": "Next year",
-  "previousDecade": "Previous decade",
-  "nextDecade": "Next decade",
-  "previousCentury": "Previous century",
-  "nextCentury": "Next century",
-  "weekNumber": "Week"
+  "navPreviousMonth": "Previous month",
+  "navNextMonth": "Next month",
+  "navPreviousYear": "Previous year",
+  "navNextYear": "Next year",
+  "navPreviousDecade": "Previous decade",
+  "navNextDecade": "Next decade",
+  "navPreviousCentury": "Previous century",
+  "navNextCentury": "Next century",
+  "weekNumberHeader": "Week"
 }

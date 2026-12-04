@@ -3,7 +3,12 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { DatePicker, DatePickerConfig, I18nAdapter } from '../../main/index.js';
 import { createDatePicker } from '../../main/index.js';
 
-const GERMAN: Readonly<Record<string, string>> = { timeFrom: 'Von', timeTo: 'Bis', time: 'Zeit', weekNumber: 'Woche' };
+const GERMAN: Readonly<Record<string, string>> = {
+  timeFrom: 'Von',
+  timeTo: 'Bis',
+  time: 'Zeit',
+  weekNumberHeader: 'Woche',
+};
 
 const DE: I18nAdapter = { currentLocale: () => 'de-DE', translate: (_, key) => GERMAN[key] ?? null };
 

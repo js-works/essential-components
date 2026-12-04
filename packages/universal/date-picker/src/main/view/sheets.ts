@@ -34,10 +34,10 @@ type SheetsContext = Readonly<{
 
 // The labels of the header's arrows per view.
 const ARROW_TEXTS = constant<Readonly<Record<CalendarSheet['type'], readonly [DatePickerTextKey, DatePickerTextKey]>>>({
-  month: ['previousMonth', 'nextMonth'],
-  year: ['previousYear', 'nextYear'],
-  decade: ['previousDecade', 'nextDecade'],
-  century: ['previousCentury', 'nextCentury'],
+  month: ['navPreviousMonth', 'navNextMonth'],
+  year: ['navPreviousYear', 'navNextYear'],
+  decade: ['navPreviousDecade', 'navNextDecade'],
+  century: ['navPreviousCentury', 'navNextCentury'],
 });
 
 // The sheets side by side, each with its header.
@@ -127,7 +127,7 @@ function renderColumnHeaders(sheet: CalendarSheet, context: SheetsContext): Html
   }
 
   const weekColumn = sheet.rowNames?.length
-    ? html`<div class="cal-meta-cell" role="columnheader" aria-label="${context.getText('weekNumber')}"></div>`
+    ? html`<div class="cal-meta-cell" role="columnheader" aria-label="${context.getText('weekNumberHeader')}"></div>`
     : null;
 
   return html`<div class="cal-row" role="row">${weekColumn}${
