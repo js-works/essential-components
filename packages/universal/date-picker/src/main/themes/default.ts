@@ -44,7 +44,10 @@ const DEFAULT_THEME = constant<DatePickerTheme>({
   textColor: 'inherit',
 });
 
-// The default theme with the given keys on top (an `undefined` key hides nothing): a new object each call.
+/**
+ * The default theme (the design language's look) with the given keys on top (an `undefined` key hides nothing): a
+ * new object each call.
+ */
 function createDatePickerTheme(theme: Partial<DatePickerTheme> = {}): DatePickerTheme {
   return { ...DEFAULT_THEME, ...withoutUndefined(theme) };
 }

@@ -45,7 +45,10 @@ const MANTINE_THEME = constant<DatePickerTheme>({
   textColor: TEXT,
 });
 
-// The Mantine theme with the given keys on top (an `undefined` key hides nothing): a new object each call.
+/**
+ * The theme for an app built on Mantine: the picker's values on Mantine's CSS variables (they follow Mantine's color
+ * scheme), with the given keys on top (an `undefined` key hides nothing): a new object each call.
+ */
 function createMantineDatePickerTheme(theme: Partial<DatePickerTheme> = {}): DatePickerTheme {
   return { ...MANTINE_THEME, ...withoutUndefined(theme) };
 }

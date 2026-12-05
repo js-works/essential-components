@@ -2,6 +2,8 @@
 
 - Strict mode.
 - The API types live in the folder `src/api/`: types only.
+  - Their comments, and those of the functions the entries export, are TSDoc (`/** … */`, above the type, the field or
+    the function), not `//`: the editor shows them, and a reference is generated from them (TypeDoc).
   - `theme.ts` (the theme), `texts.ts` (the texts) and `i18n.ts` (the i18n adapter), where a package has them, are
     always files of their own: the same in every package, found by their names.
   - The rest in `base.ts` (the component, its class, its config, the items): the base that the theme, the texts and

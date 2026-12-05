@@ -35,8 +35,12 @@ const BASE_CLASS = 'base';
 // The font size when none can be read (no layout, as in a test without a browser).
 const FALLBACK_FONT_SIZE = 16;
 
-// A date picker without a custom element: it renders into the shadow root of any container (`render`), or as the
-// Declarative Shadow DOM of one (`renderToString`, on the server). Invalid properties throw a `RangeError`.
+/**
+ * A date picker without a custom element: it renders into the shadow root of any container (`render`), or as the
+ * Declarative Shadow DOM of one (`renderToString`, on the server).
+ *
+ * @throws RangeError for an invalid property (e.g. a `maxSheetCount` of 4).
+ */
 function createDatePicker(config: DatePickerConfig = {}): DatePicker {
   const { i18n, onChange } = config;
   const styles = config.styles ?? '';
