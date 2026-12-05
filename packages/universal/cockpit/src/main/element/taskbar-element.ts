@@ -6,7 +6,9 @@ import { unsafeHTML } from 'lit/directives/unsafe-html.js';
 import type { Texts } from '../core/texts.js';
 import { textsOf } from '../core/texts.js';
 import type { CockpitTheme } from '../index.js';
-import { closeIcon, initialsIcon } from './icons.js';
+import { closeAllIcon, closeIcon, closeOthersIcon, closeRightIcon, initialsIcon } from './icons.js';
+import { Menu } from './menu.js';
+import { menuPopup } from './menu-templates.js';
 import { taskbarStyles } from './taskbar-styles.js';
 
 export type { Task, TaskEventDetail, TaskMoveEventDetail };
@@ -25,6 +27,9 @@ type TaskEventDetail = { id: string };
 
 // `index`: the task's new place in `tasks` (counted after taking it out).
 type TaskMoveEventDetail = { id: string; index: number };
+
+// The entries of a task's context menu.
+type TaskMenuEntry = 'close' | 'others' | 'right' | 'all';
 
 // A pressed task. `slots`: every task's place when the drag started (empty until it has moved far enough); `from`, `to`:
 // its old and its new index; `gap`: the room between two tasks.
@@ -45,6 +50,9 @@ type Drag = {
 //
 // - A toolbar: one tab stop (the active task), Left and Right (Home, End) move between its buttons; Delete closes the
 //   focused task, so does a middle click.
+// - A task's context menu (the right click, the ContextMenu key, Shift+F10): Close, Close others, Close to the right,
+//   Close all (only with `allClosable`); the entries that would close nothing are left out. Each closed task is a
+//   `task-close`, the active one last (so the host shows another one only once).
 // - Reordering: a task is dragged sideways (pointer events: mouse, touch, pen; after 4px, so a click still   selects;
 // the others slide aside; Escape cancels), or moved by Ctrl+Shift+Left/Right; then `task-move`.
 // - Its look: its `theme` (the cockpit passes its own), else the defaults (the design language's values; its `--ui-*`
@@ -53,12 +61,15 @@ class TaskbarElement extends LitElement {
   static override properties = {
     tasks: { attribute: false },
     active: {},
+    allClosable: { attribute: false },
     theme: { attribute: false },
     texts: { attribute: false },
   };
 
   declare tasks: readonly Task[];
   declare active: string | undefined;
+  // Every task can be closed, the last one too (the cockpit's start page): the menu's "Close all".
+  declare allClosable: boolean;
   // The look: the cockpit passes its own; alone, the defaults. Its stylesheet is built from it.
   declare theme: CockpitTheme;
   // The cockpit's texts (through its adapter).
@@ -73,11 +84,15 @@ class TaskbarElement extends LitElement {
   #drag: Drag | undefined;
   // The click that ends a drag does not select.
   #dragged = false;
+  // The tasks' context menus, by task (made on first use; dropped with their task).
+  readonly #menus = new Map<string, Menu>();
+  #menuCount = 0;
 
   constructor() {
     super();
     this.tasks = [];
     this.active = undefined;
+    this.allClosable = false;
     this.theme = {};
     this.texts = textsOf(undefined);
   }
@@ -105,6 +120,10 @@ class TaskbarElement extends LitElement {
   }
 
   protected override updated(changed: PropertyValues): void {
+    for (const menu of this.#menus.values()) {
+      menu.rendered();
+    }
+
     if (changed.has('tasks') && this.#refocusId !== undefined) {
       this.renderRoot.querySelector<HTMLElement>(`.task-button[data-id="${CSS.escape(this.#refocusId)}"]`)?.focus();
       this.#refocusId = undefined;
@@ -283,6 +302,121 @@ class TaskbarElement extends LitElement {
     }
   }
 
+  // --- The context menu ----------------------------------------------------------------------------------------------
+
+  // The menu of a task (its trigger: the task's button).
+  #menuOf(id: string): Menu {
+    let menu = this.#menus.get(id);
+
+    if (menu === undefined) {
+      this.#menuCount += 1;
+      menu = new Menu(this, `task-menu-${this.#menuCount}`, {
+        placement: 'top-start',
+        onSelect: (value) => this.#closeBy(id, value as TaskMenuEntry),
+      });
+      this.#menus.set(id, menu);
+    }
+
+    return menu;
+  }
+
+  // The tasks an entry of the menu of task `id` closes (only those that can be closed).
+  #closedBy(id: string, entry: TaskMenuEntry): Task[] {
+    const index = this.tasks.findIndex((task) => task.id === id);
+    const closable = (task: Task) => task.closable !== false;
+
+    switch (entry) {
+      case 'close':
+        return this.tasks.filter((task) => task.id === id && closable(task));
+      case 'others':
+        return this.tasks.filter((task) => task.id !== id && closable(task));
+      case 'right':
+        return this.tasks.filter((task, other) => other > index && closable(task));
+      case 'all':
+        return this.allClosable ? this.tasks.filter(closable) : [];
+    }
+  }
+
+  // The entries that would close something.
+  #entries(id: string): TaskMenuEntry[] {
+    return (['close', 'others', 'right', 'all'] as const).filter((entry) => this.#closedBy(id, entry).length > 0);
+  }
+
+  #closeBy(id: string, entry: TaskMenuEntry): void {
+    const tasks = this.#closedBy(id, entry);
+    // The active one last: the host shows another one once.
+    const ordered = [
+      ...tasks.filter((task) => task.id !== this.active),
+      ...tasks.filter((task) => task.id === this.active),
+    ];
+
+    this.#refocus = true;
+
+    for (const task of ordered) {
+      this.#emit('task-close', task.id);
+    }
+  }
+
+  #showMenu(id: string, at?: 'first'): boolean {
+    if (this.#entries(id).length === 0) {
+      return false;
+    }
+
+    const menu = this.#menuOf(id);
+
+    if (!menu.open) {
+      this.requestUpdate();
+      void this.updateComplete.then(() => menu.show(at));
+    }
+
+    return true;
+  }
+
+  readonly #onContextMenu = (event: MouseEvent, id: string) => {
+    if (this.#showMenu(id, event.button === 2 ? undefined : 'first')) {
+      event.preventDefault();
+    }
+  };
+
+  #menuPopups(): unknown[] {
+    const texts = this.texts;
+    const icons: Record<TaskMenuEntry, () => TemplateResult> = {
+      close: closeIcon,
+      others: closeOthersIcon,
+      right: closeRightIcon,
+      all: closeAllIcon,
+    };
+    const labels: Record<TaskMenuEntry, string> = {
+      close: texts.taskbarMenuClose,
+      others: texts.taskbarMenuCloseOthers,
+      right: texts.taskbarMenuCloseRight,
+      all: texts.taskbarMenuCloseAll,
+    };
+
+    return this.tasks.map((task) => {
+      const menu = this.#menus.get(task.id);
+
+      // Rendered while the menu exists (hidden while closed): it finds its entries when it opens.
+      return menu !== undefined
+        ? menuPopup(
+          menu,
+          'menu-popup',
+          this.#entries(task.id).map((entry) =>
+            html`<div
+              class="menu-item"
+              role="menuitem"
+              id=${menu.itemId(entry)}
+              data-value=${entry}
+              ?data-highlighted=${menu.highlighted === entry}
+            ><span class="menu-icon" aria-hidden="true">${icons[entry]()}</span><span class="menu-label">${
+              labels[entry]
+            }</span></div>`
+          ),
+        )
+        : nothing;
+    });
+  }
+
   #close(task: Task): void {
     if (task.closable === false) {
       return;
@@ -297,6 +431,17 @@ class TaskbarElement extends LitElement {
     const index = buttons.indexOf(this.shadowRoot?.activeElement as HTMLButtonElement);
 
     if (index < 0) {
+      return;
+    }
+
+    // The ContextMenu key and Shift+F10: the task's menu, at its first entry.
+    if (event.key === 'ContextMenu' || (event.key === 'F10' && event.shiftKey)) {
+      const id = buttons[index]?.dataset['id'];
+
+      if (id !== undefined && this.#showMenu(id, 'first')) {
+        event.preventDefault();
+      }
+
       return;
     }
 
@@ -344,6 +489,14 @@ class TaskbarElement extends LitElement {
     // The one tab stop: the active task, else the first.
     const stop = this.tasks.some((task) => task.id === this.active) ? this.active : this.tasks[0]?.id;
 
+    // The menus of closed tasks are dropped.
+    for (const id of this.#menus.keys()) {
+      if (!this.tasks.some((task) => task.id === id)) {
+        this.#menus.get(id)?.close();
+        this.#menus.delete(id);
+      }
+    }
+
     return html`
       <div class="bar" role="toolbar" aria-label=${texts.taskbarLabel} @keydown=${this.#onKeyDown}>
         ${
@@ -357,11 +510,15 @@ class TaskbarElement extends LitElement {
               @pointerdown=${(event: PointerEvent) => this.#onPointerDown(event, task.id)}
               @mousedown=${(event: MouseEvent) => event.button === 1 && event.preventDefault()}
               @auxclick=${(event: MouseEvent) => event.button === 1 && this.#close(task)}
+              @contextmenu=${(event: MouseEvent) => this.#onContextMenu(event, task.id)}
             >
               <button
                 type="button"
                 class="task-button"
+                id=${this.#menus.get(task.id)?.triggerId ?? nothing}
                 data-id=${task.id}
+                aria-haspopup=${this.#menus.has(task.id) ? 'menu' : nothing}
+                aria-expanded=${this.#menus.has(task.id) ? String(this.#menus.get(task.id)?.open) : nothing}
                 aria-pressed=${active ? 'true' : 'false'}
                 tabindex=${task.id === stop ? 0 : -1}
                 title=${task.title}
@@ -392,6 +549,7 @@ class TaskbarElement extends LitElement {
       })
     }
       </div>
+      ${this.#menuPopups()}
     `;
   }
 }

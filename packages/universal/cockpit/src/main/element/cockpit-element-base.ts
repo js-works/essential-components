@@ -829,6 +829,7 @@ class CockpitElementBase extends LitElement implements CockpitElement {
       class="taskbar"
       .tasks=${tasks}
       .active=${this.#active}
+      .allClosable=${this.startPage}
       .theme=${this.theme}
       .texts=${this.#texts}
       @task-select=${(event: CustomEvent<TaskEventDetail>) => this.open(event.detail.id)}

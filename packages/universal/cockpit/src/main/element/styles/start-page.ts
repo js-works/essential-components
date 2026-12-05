@@ -180,7 +180,8 @@ function startPageStyles(v: ThemeValues): string {
   &:hover,
   .start-page-cell:hover > & {
     border-color: color-mix(in srgb, ${v.accent} 45%, ${v.divider});
-    box-shadow: ${v.shadow};
+    /* A light lift, not the menus' shadow. */
+    box-shadow: 0 1px 4px rgb(0 0 0 / 8%);
   }
 
   &:focus-visible {

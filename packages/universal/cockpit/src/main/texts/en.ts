@@ -34,6 +34,10 @@ const EN = {
   searchShort: () => 'Search',
   taskbarLabel: () => 'Open apps',
   taskbarClose: ({ title }: { title: string }) => `Close ${title}`,
+  taskbarMenuClose: () => 'Close',
+  taskbarMenuCloseOthers: () => 'Close others',
+  taskbarMenuCloseRight: () => 'Close to the right',
+  taskbarMenuCloseAll: () => 'Close all',
   startPage: () => 'Start page',
   searchClear: () => 'Clear search',
   // The app frame's.

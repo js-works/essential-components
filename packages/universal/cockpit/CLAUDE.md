@@ -211,8 +211,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   least 240px; only with the search on), the filter below them when there is no room, then the apps as cards, the pinned ones first (no heading), then by folder (`StartPage`'s `#folders`: the
   subgroups of all groups, a group's apps without a subgroup as "General"; a folder's name small and uppercase with its
   icon), in a grid (at least 240px a card): the icon on a light accent ground (initials in a frame without one), the
-  title (the running dot with the taskbar), the description (two lines at most); hovered: an accent border and the
-  shadow. A card of an item with a `menu`: a ⋯ button in its top right corner (`actionsFor` its label, no tooltip), over
+  title (the running dot with the taskbar), the description (two lines at most); hovered: an accent border and a light shadow (`0 1px 4px`, 8% black; not the menus' shadow). A card of an item with a `menu`: a ⋯ button in its top right corner (`actionsFor` its label, no tooltip), over
   room the card keeps for it, shown like a tree row's (hover, focus, open; always without hover), no tab stop; the right
   click, the ContextMenu key and Shift+F10 on the card open it too, from the keyboard at its first item, the focus back
   on the card. Its popup in the page's scheme (`popup(…, { page: true })`, `menu-popup--page`), not the navigation's. No greeting. The logo (all layouts) is a button that opens it (only a pointer, no tooltip); it does not toggle
@@ -573,8 +572,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
     the bar: invisible).
   - Keys: a toolbar with one tab stop (the active task); Left and Right (Home, End) move between its buttons; Delete
     closes the focused task, so does a middle click. After closing from inside, the focus goes to the new active task.
-  - Its values: its `theme` (the cockpit passes its own), else the defaults; no custom properties. Texts: `taskbarLabel`,
-    `taskbarClose` in `core/texts.ts`.
+  - Its values: its `theme` (the cockpit passes its own), else the defaults; no custom properties. Texts: `taskbarLabel`, `taskbarClose`, `taskbarMenu…` in `core/texts.ts`.
   - The open items are marked in the navigation: a dot in the accent, like the open one in the search panel
     (`running-dot`), only with `taskbar`. Right after the title, with or without an icon (also
     in the flyouts; the corner of the icon was tried), 5px, raised by 4px like a superscript. In the rail, which has no
@@ -587,7 +585,18 @@ This repository's rules for it (see the root's `CLAUDE.md`):
     tasks (a touch on a task drags it, it does not scroll the bar). Ctrl+Shift+Left/Right moves the focused task one
     place (its focus kept). Then `task-move` (`{ id, index }`, the index in the new order); the cockpit reorders its
     open items (`#moveTask()` of the element). Not remembered across reloads; no scrolling of a full bar while dragging.
-  - Not built (later topics): a context menu (close others), remembering the open items across reloads.
+  - A task's context menu (the right click, the ContextMenu key and Shift+F10 on a task, from the keyboard at its first
+    entry; the focus back on the task): Close, Close others, Close to the right, Close all, each with an icon of its own
+    (`icons.ts`; our own, in the line icons' style: a task as a small upright tab, an × for what goes; Close the
+    plain ×, Close others the tab between two ×, Close to the right the tab and an × on its right, Close all a stack
+    of tabs, the front one crossed out); Close all only with a start page (
+    the taskbar's `allClosable`, which the cockpit sets from `startPage`). An entry that would close nothing is left
+    out (not disabled: the menus have no disabled items); no entry, no menu (the browser's own). Each closed task is a
+    `task-close`, the active one last, so the cockpit shows another one only once. The taskbar draws it itself (a
+    `Menu` finds its trigger in its own shadow root), in the page's look like the start page cards' menus, above the
+    task. No ⋯ button (the tasks are narrow). Texts: `taskbarMenuClose`, `taskbarMenuCloseOthers`,
+    `taskbarMenuCloseRight`, `taskbarMenuCloseAll`. Tests: `taskbar.test.ts`.
+  - Not built (a later topic): remembering the open items across reloads.
   - The demos: the root page and the package's demo set `taskbar`.
 - No overscroll: every scroll area (the navigation, the open app's area, the search list, the group select's list, the
   flyouts) has `overscroll-behavior: none` (not `contain`, which keeps Firefox's elastic bounce); the taskbar
@@ -992,7 +1001,8 @@ This repository's rules for it (see the root's `CLAUDE.md`):
 - `npm run typecheck`, `npm run build` (library mode; Lit stays outside), `npm run format`.
 - `npm test` (Vitest, in jsdom; `src/test/setup.ts` adds what jsdom lacks: `adoptedStyleSheets`).
   - The cockpit's tests: `src/test/element/`, `cockpit-element.test.ts` (routing, layouts, items' menus) and a file per
-    part (`sidebar`, `footer`, `topbar`, `palette`, `bottom-bar`, `start-page`, `tooltip`, `load-failed`), with
+    part (`sidebar`, `footer`, `topbar`, `palette`, `bottom-bar`, `start-page`, `tooltip`, `load-failed`,
+    `taskbar`), with
     `fixture.ts`
     (`mount()`, made-up items, keys).
 - `npm run loc` (`src/main`), `npm run loc:all` (all of `src`): the lines (all, code, comments, blank) by kind and by folder,

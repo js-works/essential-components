@@ -1,4 +1,6 @@
 import type { CockpitTheme } from '../index.js';
+import { menuStyles } from './menu-styles.js';
+import { MENU_PLACEMENT_STYLES } from './placement-styles.js';
 import { themeValues } from './styles/index.js';
 
 export { taskbarStyles };
@@ -219,6 +221,35 @@ function taskbarStyles(theme: CockpitTheme): string {
 :focus-visible {
   outline: 2px solid ${v.accent};
   outline-offset: -2px;
+}
+
+/* A task's context menu: a popover (the top layer) above the task, in the page's scheme (like the start page cards'
+   menus), 4px from it. */
+${MENU_PLACEMENT_STYLES}
+
+${
+    menuStyles({
+      background: v.field,
+      text: v.text,
+      muted: v.muted,
+      divider: v.divider,
+      hover: v.hover,
+      shadow: v.shadow,
+      accent: v.accent,
+      fontSize: v.small,
+      iconSize: `calc(${v.fontSize} * 16 / 14)`,
+      labelSize: `calc(${v.fontSize} * 11 / 14)`,
+      fontFamily: v.fontFamily,
+      ease: v.ease,
+    })
+  }
+
+.menu-positioner {
+  padding: 4px 0;
+}
+
+.menu-popup {
+  min-width: 180px;
 }
 `;
 }

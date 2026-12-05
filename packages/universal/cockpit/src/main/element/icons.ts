@@ -10,7 +10,10 @@ export {
   checkIcon,
   chevronDownIcon,
   chevronIcon,
+  closeAllIcon,
   closeIcon,
+  closeOthersIcon,
+  closeRightIcon,
   dotsIcon,
   dotsVerticalIcon,
   gridIcon,
@@ -52,6 +55,25 @@ const homeIcon = () =>
   );
 const checkIcon = () => line('icon--check', svg`<path d="m5 12 5 5L20 7" />`);
 const closeIcon = () => line('icon--close', svg`<path d="M18 6 6 18" /><path d="m6 6 12 12" />`);
+// The taskbar's menu: a task as a small upright tab, an × for what goes. Our own, in the line icons' style.
+// Close others: the task in the middle, an × on each side.
+const closeOthersIcon = () =>
+  line(
+    'icon--close-others',
+    svg`<rect x="9" y="6.5" width="6" height="11" rx="1.5" /><path d="m2.5 10 4 4m0-4-4 4" /><path d="m17.5 10 4 4m0-4-4 4" />`,
+  );
+// Close to the right: the task on the left, the × on its right.
+const closeRightIcon = () =>
+  line(
+    'icon--close-right',
+    svg`<rect x="3" y="6.5" width="6" height="11" rx="1.5" /><path d="m14 9 6 6m0-6-6 6" />`,
+  );
+// Close all: a stack of tasks, the front one crossed out.
+const closeAllIcon = () =>
+  line(
+    'icon--close-all',
+    svg`<path d="M8 4h10a2 2 0 0 1 2 2v10" /><rect x="4" y="8" width="12" height="12" rx="2" /><path d="m8 12 4 4m0-4-4 4" />`,
+  );
 // The bottom bar's "Apps" (the whole navigation): four rounded squares (Tabler's `layout-grid`, MIT).
 // The navigation's button in the phone's top bar (Tabler's `menu-2`, MIT).
 const hamburgerIcon = () =>
