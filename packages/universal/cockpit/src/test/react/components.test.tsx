@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import type { I18nAdapter, NavTreeElement, NavTreeItem, StatusViewElement } from '../../main/index.js';
 import {
-  createAppHeaderComponent,
+  createAppFrameComponent,
   createLoginComponent,
   createNavTreeComponent,
   createStatusViewComponent,
@@ -117,11 +117,11 @@ describe('the React components', () => {
     expect(onSubmit).toHaveBeenCalledOnce();
   });
 
-  it('the app header\'s crumbs as slots, its events as callbacks', async () => {
-    const AppHeader = createAppHeaderComponent();
+  it('the app frame\'s crumbs as slots, its events as callbacks', async () => {
+    const AppFrame = createAppFrameComponent();
     const onBack = vi.fn((event: Event) => event.preventDefault());
     const { container } = render(
-      <AppHeader
+      <AppFrame
         heading="Boards"
         crumbs={[{ label: '', href: '/boards' }]}
         crumbLabels={[<i key="b">Boards</i>]}
@@ -129,7 +129,7 @@ describe('the React components', () => {
         onBack={onBack}
       />,
     );
-    const header = await elementIn<HTMLElement>(container, 'app-header');
+    const header = await elementIn<HTMLElement>(container, 'app-frame');
 
     expect(header.querySelector('[slot="crumb-0"] i')?.textContent).toBe('Boards');
     header.shadowRoot!.querySelector<HTMLButtonElement>('.history-button')!.click();

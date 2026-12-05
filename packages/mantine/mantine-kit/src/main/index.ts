@@ -6,13 +6,13 @@
 export type { StatusViewKind, StatusViewLayout, StatusViewProps } from '@local/cockpit/react';
 
 export { AnchorLink } from './app/anchor-link.js';
-export type * from './app/api/header.js';
+export type * from './app/api/frame.js';
 export type * from './app/api/look.js';
 export type * from './app/api/micro-app.js';
 export { mirrorInHash, pathFromHash } from './app/hash-history.js';
 export { createLook } from './app/look.js';
 export { MicroApp } from './app/micro-app.js';
-export { MicroAppHeader } from './app/micro-app-header.js';
+export { MicroAppFrame } from './app/micro-app-frame.js';
 export { MantineScope, usePageScheme } from './app/scope.js';
 export type * from './core/micro-app/api/format.js';
 export type * from './core/micro-app/api/i18n.js';

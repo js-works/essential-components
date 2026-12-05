@@ -5,6 +5,7 @@ import {
   TbExternalLink,
   TbInfoCircle,
   TbLayoutBoard,
+  TbLayoutDashboard,
   TbNotes,
   TbPencil,
   TbPresentation,
@@ -93,6 +94,7 @@ function useScheme(): 'light' | 'dark' {
 // The icons of the app: the Tabler icons of react-icons, in the current text color.
 const appIcons = {
   app: <TbPresentation size={22} aria-hidden />,
+  overview: <TbLayoutDashboard size={18} aria-hidden />,
   boards: <TbLayoutBoard size={18} aria-hidden />,
   meetings: <TbCalendar size={18} aria-hidden />,
   members: <TbUsers size={18} aria-hidden />,

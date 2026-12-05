@@ -1,11 +1,15 @@
 import type { ReactElement, ReactNode } from 'react';
 import { createContext, useContext, useSyncExternalStore } from 'react';
 
-export { MantineScope, SchemeContext, usePageScheme };
+export { MantineScope, SchemeContext, ScopeNameContext, usePageScheme };
 
 // The app's own color scheme (`MicroApp`'s `scheme`), for the scopes inside it (also a dialog's content); none: the
 // page's.
 const SchemeContext = /* @__PURE__ */ createContext<'light' | 'dark' | undefined>(undefined);
+
+// The class of the app's scope (its look's `scope`, e.g. `human-resources`): a name of the app, e.g. for what it
+// remembers in `localStorage`; none outside a `MicroApp`.
+const ScopeNameContext = /* @__PURE__ */ createContext<string | undefined>(undefined);
 
 // The color scheme of the page: the computed CSS `color-scheme` of `<html>`. Only `dark` is dark, only `light` is
 // light; anything else follows the system.

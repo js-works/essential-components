@@ -39,7 +39,7 @@ const panelIcon = () =>
     svg`<rect x="3.5" y="4.5" width="17" height="15" rx="2.5" /><path d="M9.5 4.5v15" /><path d="m15.5 10-2 2 2 2" />`,
   );
 const selectorIcon = () => line('icon--selector', svg`<path d="m8 9 4-4 4 4" /><path d="m16 15-4 4-4-4" />`);
-// The app header's (Tabler's `chevron-down`, `arrow-left`, `arrow-right`, `home`, MIT).
+// The app frame's (Tabler's `chevron-down`, `arrow-left`, `arrow-right`, `home`, MIT).
 const chevronDownIcon = () => line('icon--chevron-down', svg`<path d="M6 9l6 6l6 -6" />`);
 const arrowLeftIcon = () =>
   line('icon--arrow-left', svg`<path d="M5 12l14 0" /><path d="M5 12l6 6" /><path d="M5 12l6 -6" />`);

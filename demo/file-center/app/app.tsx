@@ -12,7 +12,7 @@ import {
 import type { ReactNode } from 'react';
 
 import type { MicroAppCrumbItem } from '@local/mantine-kit';
-import { MicroAppHeader, mirrorInHash, pathFromHash } from '@local/mantine-kit';
+import { MicroAppFrame, mirrorInHash, pathFromHash } from '@local/mantine-kit';
 
 import { ancestorsOf, ROOT_ID } from '../domain/index.js';
 import { browserKeys, FolderPage, FolderTree, folderLink, useBrowserService } from '../features/browser/index.js';
@@ -25,11 +25,11 @@ import { appIcons } from '../shared/ui/icons.js';
 export { createAppRouter };
 
 const MODULES = [
-  { to: '/', label: 'Overview', exact: true },
-  { to: '/files', label: 'Files' },
-  { to: '/recent', label: 'Recent' },
-  { to: '/favorites', label: 'Favorites' },
-  { to: '/trash', label: 'Trash' },
+  { to: '/', label: 'Overview', icon: appIcons.overview, exact: true },
+  { to: '/files', label: 'Files', icon: appIcons.files },
+  { to: '/recent', label: 'Recent', icon: appIcons.recent },
+  { to: '/favorites', label: 'Favorites', icon: appIcons.favorites },
+  { to: '/trash', label: 'Trash', icon: appIcons.trash },
 ];
 
 function useFolders() {
@@ -74,8 +74,9 @@ function useFolderCrumbs(): readonly MicroAppCrumbItem[] | undefined {
 function Layout() {
   return (
     <div className="file-center__app">
-      <MicroAppHeader icon={appIcons.app} title="File Center" modules={MODULES} crumbs={useFolderCrumbs()} />
-      <Outlet />
+      <MicroAppFrame icon={appIcons.app} title="File Center" modules={MODULES} crumbs={useFolderCrumbs()}>
+        <Outlet />
+      </MicroAppFrame>
     </div>
   );
 }

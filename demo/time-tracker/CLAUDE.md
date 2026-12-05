@@ -52,7 +52,7 @@ Started 2026-10-06.
     change), `useTableSource()` (a data table's source over rows made from the data, searched, filtered, sorted and
     paged locally; each page a TanStack query).
   - `viewer/`: who uses the app (the signed-in employee, `VIEWER_ID`: Lena Hoffmann, the lead of Product) and the role,
-    a switch of the demo in the app header's user menu: "Employee" or "Team lead" (the default), remembered per browser
+    a switch of the demo in the app frame's user menu: "Employee" or "Team lead" (the default), remembered per browser
     (`time-tracker:role`). A real app would take it from the user's permissions.
   - `home/` (the overview), `clock/`, `timesheet/` (with the corrections), `leave/`, `sick/`, `calendar/`,
     `approvals/`, `employees/`. Each with an `index.ts`; they import each other only through it.
@@ -60,9 +60,9 @@ Started 2026-10-06.
   icons, page parts (header, an employee's avatar and link, the badges of absences, requests and the clock, the cards,
   the notice of a page only for team leads), the decision dialog of a team lead, the translations, formatting,
   the field components of `@local/mantine-kit/form`, `useNow`, `errorText`. The tables are `DataTable`s.
-- Built on `@local/mantine-kit` (2026-10-17, like the other apps; the app's own copies before: the app header, the look,
+- Built on `@local/mantine-kit` (2026-10-17, like the other apps; the app's own copies before: the app frame, the look,
   the Mantine scope, the hash history, the data table's wrapper, the table actions, the saved filters' hook,
-  `FieldError` and the form hook): `MicroAppHeader` (with the user menu as its `actions`), `createLook`,
+  `FieldError` and the form hook): `MicroAppFrame` (with the user menu as its `actions`), `createLook`,
   `MicroApp` (the providers, Mantine on the app's scope, the dialogs, the router), `mirrorInHash`, `DataTable`, `useTableActions`, `useSavedTableFilters`, `useForm` and its field components,
   `AnchorLink`, inside a `MicroAppProvider`. Routing with TanStack Router (React Router before), typed:
   `app/router-types.ts` registers the app's router, only in the app's own check (`demo/time-tracker/tsconfig.json`, run by
@@ -87,7 +87,7 @@ Started 2026-10-06.
   `outline`. Requests: pending `outline`, approved `filled`, rejected `light`, cancelled gray. The clock: working
   `filled`, on a break `outline`, out gray. Doctor's note: missing `filled`, uploaded `light`, not needed gray; "now"
   `filled`. Employees: active `light`, inactive gray.
-- The full-height layout of the Board Manager: the app header stays, the page scrolls below it, and a page's table fills
+- The full-height layout of the Board Manager: the app frame stays, the page scrolls below it, and a page's table fills
   the rest of the height (its rows scroll, its header and footer stay).
 
 ## Data access
@@ -113,7 +113,7 @@ Started 2026-10-06.
 - Saved filters (2026-10-11, the user's wish) in Employees and in the team's tab of Leave (`LeaveTable`'s
   `savedFilters`, given by `LeavePage`), with colleagues' shared filters: see "Saved filters in the root's apps" in
   the root's `CLAUDE.md` (`useSavedTableFilters` of `@local/mantine-kit`).
-- The header (`MicroAppHeader`, the cockpit's app header since 2026-10-28, its own before, since 2026-10-17; the app's own `AppHeader` from 2026-10-08, "top bar" before), two lines (2026-10-08, the Human Resources' trial, rolled out; a menu of the modules
+- The header (`MicroAppFrame`, the cockpit's app frame since 2026-10-28, its own before, since 2026-10-17; the app's own `AppFrame` from 2026-10-08, "top bar" before), two lines (2026-10-08, the Human Resources' trial, rolled out; a menu of the modules
   on the title, the breadcrumb in the same line before): the app icon (`TbClock`, also the cockpit's), "Time Tracker",
   the modules as tabs (Overview, Time clock, Timesheet, Leave, Sick calls, Team calendar; for a team lead also Approvals
   and Employees; the current one, also on an employee's page, in the accent's light ground; below 56rem of the header

@@ -13,9 +13,10 @@ import MF2 from 'i18next-mf2';
 import { I18nextProvider, initReactI18next } from 'react-i18next';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 
-import type { AppHeaderElement } from '@local/cockpit';
+import type { AppFrameElement } from '@local/cockpit';
 
-import { MicroAppHeader } from '../../main/app/micro-app-header.js';
+import { MicroAppFrame } from '../../main/app/micro-app-frame.js';
+import { ScopeNameContext } from '../../main/app/scope.js';
 import { mantineKitResources } from '../../main/core/micro-app/texts.js';
 
 // jsdom has no `matchMedia` (Mantine reads the color scheme with it).
@@ -46,7 +47,7 @@ function renderApp(path: string, language = 'en', moduleCrumb = true) {
   const root = createRootRoute({
     component: () => (
       <>
-        <MicroAppHeader
+        <MicroAppFrame
           icon="P"
           title="Projects"
           modules={[
@@ -87,17 +88,17 @@ function renderApp(path: string, language = 'en', moduleCrumb = true) {
   return router;
 }
 
-// The header's element: its tag is the first `internal-cockpit-app-header-<n>` not registered yet.
-function header(): AppHeaderElement {
+// The header's element: its tag is the first `internal-cockpit-app-frame-<n>` not registered yet.
+function header(): AppFrameElement {
   return [...document.body.querySelectorAll('*')].find((element) =>
-    element.localName.startsWith('internal-cockpit-app-header-')
-  ) as AppHeaderElement;
+    element.localName.startsWith('internal-cockpit-app-frame-')
+  ) as AppFrameElement;
 }
 
 // The slotted content of a crumb (its label, a React node).
 const crumbText = (index: number) => header().querySelector(`[slot="crumb-${index}"]`)?.textContent;
 
-describe('MicroAppHeader', () => {
+describe('MicroAppFrame', () => {
   it('shows the app\'s own crumbs where it gives them', async () => {
     const i18n = createInstance();
 
@@ -109,7 +110,7 @@ describe('MicroAppHeader', () => {
 
     const root = createRootRoute({
       component: () => (
-        <MicroAppHeader
+        <MicroAppFrame
           icon="F"
           title="Files"
           modules={[]}
@@ -138,7 +139,7 @@ describe('MicroAppHeader', () => {
     await waitFor(() => expect(screen.getByText('Detail')).toBeTruthy());
 
     expect(header().heading).toBe('Projects');
-    expect(header().modules.map((module) => [module.label, module.href])).toEqual([
+    expect(header().modules.map((module) => [module.label, 'href' in module ? module.href : ''])).toEqual([
       ['Overview', '/'],
       ['Projects', '/projects'],
     ]);
@@ -204,5 +205,63 @@ describe('MicroAppHeader', () => {
     await waitFor(() => expect(header().forward).not.toBeNull());
     expect(header().back).toBeNull();
     expect(header().querySelector('[slot="forward-page"]')?.textContent).toBe('Project 7');
+  });
+
+  it('a folder\'s modules, the icons as slots, the content inside; the tree by the page flag, its rail remembered', async () => {
+    const i18n = createInstance();
+
+    void i18n.use(new MF2({ bidiIsolation: 'none' })).use(initReactI18next).init({
+      lng: 'en',
+      resources: mantineKitResources,
+      initAsync: false,
+    });
+    localStorage.removeItem('test-app:frame-collapsed');
+    document.documentElement.setAttribute('data-micro-app-frame-tree', '');
+
+    const root = createRootRoute({
+      component: () => (
+        <MicroAppFrame
+          icon="A"
+          title="Access"
+          modules={[
+            { to: '/', label: 'Overview', icon: <b>O</b>, exact: true },
+            { label: 'Control', icon: <b>C</b>, children: [{ to: '/grants', label: 'Grants' }] },
+          ]}
+        >
+          <main>The app</main>
+        </MicroAppFrame>
+      ),
+    });
+    const router = createRouter({ routeTree: root, history: createMemoryHistory({ initialEntries: ['/'] }) });
+
+    render(
+      <ScopeNameContext.Provider value="test-app">
+        <I18nextProvider i18n={i18n}>
+          <MantineProvider>
+            <RouterProvider router={router} />
+          </MantineProvider>
+        </I18nextProvider>
+      </ScopeNameContext.Provider>,
+    );
+
+    await waitFor(() => expect(header()?.modules).toHaveLength(2));
+    expect(header().modules[1]).toEqual({
+      id: 'folder-1',
+      label: 'Control',
+      children: [{ id: '/grants', label: 'Grants', href: '/grants' }],
+    });
+    expect(header().querySelector('[slot="module-icon-folder-1"]')?.textContent).toBe('C');
+    expect(header().querySelector(':scope > main')?.textContent).toBe('The app');
+    expect(header().nav).toBe('tree');
+
+    act(() => {
+      header().collapsed = true;
+      header().dispatchEvent(new Event('collapse-change', { bubbles: true }));
+    });
+    expect(localStorage.getItem('test-app:frame-collapsed')).toBe('true');
+
+    act(() => document.documentElement.removeAttribute('data-micro-app-frame-tree'));
+    await waitFor(() => expect(header().nav).toBe('tabs'));
+    expect(header().collapsed).toBe(true);
   });
 });

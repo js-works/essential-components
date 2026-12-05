@@ -1,4 +1,4 @@
-import { createAppHeaderClass } from './element/create-app-header-class.js';
+import { createAppFrameClass } from './element/create-app-frame-class.js';
 import { createCockpitClass } from './element/create-cockpit-class.js';
 import { createLoginClass } from './login/create-login-class.js';
 import { createNavTreeClass } from './nav-tree/create-nav-tree-class.js';
@@ -9,7 +9,7 @@ import { createSystemBannerClass } from './system-banner/create-system-banner-cl
 import { createCockpitTheme, createMantineCockpitTheme } from './themes/index.js';
 
 export type * from './api/base.js';
-export type * from './api/header.js';
+export type * from './api/frame.js';
 export type * from './api/i18n.js';
 export type * from './api/login.js';
 export type * from './api/menus.js';
@@ -21,7 +21,7 @@ export type * from './api/system-banner.js';
 export type * from './api/texts.js';
 export type * from './api/theme.js';
 export {
-  createAppHeaderClass,
+  createAppFrameClass,
   createCockpitClass,
   createCockpitTheme,
   createLoginClass,

@@ -1,10 +1,10 @@
 export type { CockpitTheme };
 
-// The look of every element of the package (the cockpit, the taskbar, the nav tree, the app header, the login, the
+// The look of every element of the package (the cockpit, the taskbar, the nav tree, the app frame, the login, the
 // status view): one object, given to each class (`createLoginClass({ theme })`, …); each element reads the keys it
 // needs. Without a key, its default (the colors are the design language's). A key that
 // belongs to one part starts with its name (`sidebar…`, `navTree…`, `header…`). Elements with a `theme` property
-// (the cockpit, the nav tree, the app header) switch it live (a new object); the login's and the status view's is
+// (the cockpit, the nav tree, the app frame) switch it live (a new object); the login's and the status view's is
 // fixed per class. Ready themes: `createCockpitTheme()`, `createMantineCockpitTheme()`.
 type CockpitTheme = {
   // One color for all: the active entries, the buttons, the focus rings, the logo. A custom one is lighter in a dark
@@ -15,10 +15,10 @@ type CockpitTheme = {
   // Default `system-ui, sans-serif`: the package's own, so a mini-app's global CSS does not change it.
   fontFamily?: string;
   // Pressed, a push button's CSS `transform` (default `none`): e.g. `translateY(1px)` like Mantine's, `scale(0.96)`.
-  // The push buttons: the cockpit's icon buttons (search, footer, topbar) and "Try again", the app header's switcher,
+  // The push buttons: the cockpit's icon buttons (search, footer, topbar) and "Try again", the app frame's switcher,
   // Back and Forward, the login's and the status view's buttons; not tabs, menu items or list entries.
   buttonActiveTransform?: string;
-  // The corners of those push buttons (default `5px`, the design language's), except the app header's
+  // The corners of those push buttons (default `5px`, the design language's), except the app frame's
   // (`headerBorderRadius`, its tabs and buttons alike).
   buttonBorderRadius?: string;
 
@@ -31,7 +31,7 @@ type CockpitTheme = {
   // The nav tree: the icons of the items and folders (default: the accent; in the cockpit's sidebar white strokes).
   navTreeIconColor?: string;
 
-  // The app header. Without them, the active tab, the links, the focus ring and the icon's tile follow the accent.
+  // The app frame. Without them, the active tab, the links, the focus ring and the icon's tile follow the accent.
   headerBackgroundColor?: string;
   headerTextColor?: string;
   // The line below the first line (also the menus' border).

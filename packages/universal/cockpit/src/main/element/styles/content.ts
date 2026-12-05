@@ -28,7 +28,7 @@ function contentStyles(v: ThemeValues): string {
     padding: 12px;
   }
 
-  .mount[data-layout='phone-top'] &[data-app-header] {
+  .mount[data-layout='phone-top'] &[data-app-frame] {
     padding-top: 0;
   }
 }

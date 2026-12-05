@@ -69,10 +69,12 @@ class StartPage {
     return html`<section class="start-page" aria-label=${texts.startPage}>
       <div class="start-page-inner">
         <header class="start-page-header">
-          <h1 class="start-page-title">${this.#host.headline || texts.navigation}</h1>
-          ${
+          <div class="start-page-titles">
+            <h1 class="start-page-title">${this.#host.headline || texts.navigation}</h1>
+            ${
       this.#host.subheadline === '' ? nothing : html`<p class="start-page-subtitle">${this.#host.subheadline}</p>`
     }
+          </div>
           ${
       this.#cockpit.searchable
         ? html`<div class="start-page-search">

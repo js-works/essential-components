@@ -1,6 +1,6 @@
 import type {
-  AppHeaderComponentConfig,
-  AppHeaderProps,
+  AppFrameComponentConfig,
+  AppFrameProps,
   CockpitComponentConfig,
   CockpitProps,
   LoginComponentConfig,
@@ -15,7 +15,7 @@ import type {
 import { defineComponent } from './define-component.js';
 
 export {
-  createAppHeaderComponent,
+  createAppFrameComponent,
   createCockpitComponent,
   createLoginComponent,
   createNavTreeComponent,
@@ -100,13 +100,15 @@ function createLoginComponent(config: LoginComponentConfig = {}) {
   }, useI18n);
 }
 
-function createAppHeaderComponent(config: AppHeaderComponentConfig = {}) {
+function createAppFrameComponent(config: AppFrameComponentConfig = {}) {
   const { useI18n, ...classConfig } = config;
 
-  return defineComponent<AppHeaderProps>({
-    name: 'app-header',
-    createClass: (client) => client.createAppHeaderClass(classConfig),
+  return defineComponent<AppFrameProps>({
+    name: 'app-frame',
+    createClass: (client) => client.createAppFrameClass(classConfig),
     properties: {
+      nav: 'tabs',
+      collapsed: false,
       heading: '',
       switcher: [],
       activeSwitcherItem: '',
@@ -118,12 +120,16 @@ function createAppHeaderComponent(config: AppHeaderComponentConfig = {}) {
       forward: null,
       theme: classConfig.theme ?? {},
     },
-    events: { onNavigate: 'navigate', onBack: 'back', onForward: 'forward' },
+    events: { onNavigate: 'navigate', onBack: 'back', onForward: 'forward', onCollapseChange: 'collapse-change' },
     slots: { icon: 'icon', end: 'end', backPage: 'back-page', forwardPage: 'forward-page' },
-    moreSlots: (props) =>
-      ((props['crumbLabels'] ?? []) as readonly unknown[]).map((label, index) =>
+    moreSlots: (props) => [
+      ...((props['crumbLabels'] ?? []) as readonly unknown[]).map((label, index) =>
         [`crumb-${index}`, label as never] as const
       ),
+      ...Object.entries((props['moduleIcons'] ?? {}) as Readonly<Record<string, unknown>>).map(([id, icon]) =>
+        [`module-icon-${id}`, icon as never] as const
+      ),
+    ],
   }, useI18n);
 }
 

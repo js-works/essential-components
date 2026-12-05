@@ -1,7 +1,8 @@
 import { Group, Menu, Text, UnstyledButton } from '@mantine/core';
 import { createMemoryHistory, createRootRoute, createRoute, createRouter, Link, Outlet } from '@tanstack/react-router';
+import type { ReactNode } from 'react';
 
-import { MicroAppHeader, mirrorInHash, pathFromHash } from '@local/mantine-kit';
+import { MicroAppFrame, mirrorInHash, pathFromHash } from '@local/mantine-kit';
 
 import type { HrData } from '../domain/index.js';
 import { ChecklistPage, ChecklistsPage } from '../features/checklists/index.js';
@@ -18,11 +19,11 @@ import { EmployeeAvatar } from '../shared/ui/parts.js';
 
 export { createAppRouter };
 
-const MODULES: readonly { to: string; label: TextKey }[] = [
-  { to: '/employees', label: 'nav.employees' },
-  { to: '/departments', label: 'nav.departments' },
-  { to: '/recruiting', label: 'nav.recruiting' },
-  { to: '/onboarding', label: 'nav.checklists' },
+const MODULES: readonly { to: string; label: TextKey; icon: ReactNode }[] = [
+  { to: '/employees', label: 'nav.employees', icon: appIcons.employees },
+  { to: '/departments', label: 'nav.departments', icon: appIcons.departments },
+  { to: '/recruiting', label: 'nav.recruiting', icon: appIcons.recruiting },
+  { to: '/onboarding', label: 'nav.checklists', icon: appIcons.checklists },
 ];
 
 // The name of a module's record: an employee, an opening, a checklist (its employee and kind).
@@ -89,16 +90,17 @@ function UserMenu() {
 function Layout() {
   const t = useTranslate();
   const modules = [
-    { to: '/', label: t('nav.overview'), exact: true },
-    ...MODULES.map((module) => ({ to: module.to, label: t(module.label) })),
+    { to: '/', label: t('nav.overview'), icon: appIcons.overview, exact: true },
+    ...MODULES.map((module) => ({ to: module.to, label: t(module.label), icon: module.icon })),
   ];
 
   return (
     <div className="human-resources__app">
-      <MicroAppHeader icon={appIcons.app} title={t('shell.appName')} modules={modules} actions={<UserMenu />} />
-      <main className="human-resources__main">
-        <Outlet />
-      </main>
+      <MicroAppFrame icon={appIcons.app} title={t('shell.appName')} modules={modules} actions={<UserMenu />}>
+        <main className="human-resources__main">
+          <Outlet />
+        </main>
+      </MicroAppFrame>
     </div>
   );
 }

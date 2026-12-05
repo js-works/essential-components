@@ -4,14 +4,14 @@ import './demo.css';
 
 import type { CockpitAction, CockpitElement } from '../main/index.js';
 import {
-  createAppHeaderClass,
+  createAppFrameClass,
   createCockpitClass,
   createSettingsMenu,
   createSystemBannerClass,
   routeByHash,
 } from '../main/index.js';
 import { FEW, GROUPS, MANY, SOME } from './apps.js';
-import { DEMO_APP_HEADER_TAG, DemoApp } from './demo-app.js';
+import { DEMO_APP_FRAME_TAG, DemoApp } from './demo-app.js';
 import {
   applyAccent,
   applyLanguage,
@@ -62,7 +62,7 @@ const appsAction: CockpitAction = {
 
 restoreLanguage();
 
-customElements.define(DEMO_APP_HEADER_TAG, createAppHeaderClass({ i18n: DEMO_I18N }));
+customElements.define(DEMO_APP_FRAME_TAG, createAppFrameClass({ i18n: DEMO_I18N }));
 customElements.define('demo-app', DemoApp);
 customElements.define('app-system-banner', createSystemBannerClass({ i18n: DEMO_I18N }));
 customElements.define('app-cockpit', createCockpitClass({ i18n: DEMO_I18N }));

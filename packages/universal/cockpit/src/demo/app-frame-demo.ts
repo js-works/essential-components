@@ -1,14 +1,20 @@
-import type { AppHeaderCrumb, AppHeaderElement, AppHeaderLink, AppHeaderNavigateDetail } from '../main/index.js';
+import type {
+  AppFrameCrumb,
+  AppFrameElement,
+  AppFrameLink,
+  AppFrameModule,
+  AppFrameNavigateDetail,
+} from '../main/index.js';
 
-export type { AppHeaderDemoOptions };
-export { wireAppHeader };
+export type { AppFrameDemoOptions };
+export { wireAppFrame };
 
-type AppHeaderDemoOptions = {
-  modules: readonly AppHeaderLink[];
+type AppFrameDemoOptions = {
+  modules: readonly AppFrameModule[];
   // The records of a module (by its path: `/projects`), by key: their pages are `<module>/<key>`.
   records: Readonly<Record<string, Readonly<Record<string, string>>>>;
   // The title's switcher: choosing an entry changes the title and the icon.
-  switcher?: readonly AppHeaderLink[];
+  switcher?: readonly AppFrameLink[];
   // Each event of the header, as a line (the demos' log).
   onEvent?: (line: string) => void;
 };
@@ -47,13 +53,14 @@ class MadeUpRouter {
   }
 }
 
-// An app header and the page below it, answered by a made-up router: the header's events move the router, the router
+// An app frame and the page below it, answered by a made-up router: the header's events move the router, the router
 // sets the header's state (the active module, the crumbs, Back and Forward) and the page (a module's records as links,
 // a record's page); it starts on the start page (`/`).
-function wireAppHeader(header: AppHeaderElement, page: HTMLElement, options: AppHeaderDemoOptions): void {
+function wireAppFrame(header: AppFrameElement, page: HTMLElement, options: AppFrameDemoOptions): void {
   const { modules, records, switcher = [], onEvent = () => {} } = options;
+  const links = modules.flatMap((module) => ('children' in module ? module.children : [module]));
   const moduleOf = (path: string) =>
-    modules.find((link) => link.id !== '/' && (path === link.id || path.startsWith(`${link.id}/`)));
+    links.find((link) => link.id !== '/' && (path === link.id || path.startsWith(`${link.id}/`)));
   const recordOf = (path: string) => {
     const module = moduleOf(path);
 
@@ -64,7 +71,7 @@ function wireAppHeader(header: AppHeaderElement, page: HTMLElement, options: App
   const show = (path: string) => {
     const module = moduleOf(path);
     const record = recordOf(path);
-    const crumbs: AppHeaderCrumb[] = [
+    const crumbs: AppFrameCrumb[] = [
       ...(module === undefined ? [] : [{ label: module.label, href: module.href }]),
       ...(record === undefined ? [] : [{ label: record }]),
     ];
@@ -83,7 +90,7 @@ function wireAppHeader(header: AppHeaderElement, page: HTMLElement, options: App
   const router = new MadeUpRouter(show);
 
   header.addEventListener('navigate', (event) => {
-    const { href } = (event as CustomEvent<AppHeaderNavigateDetail>).detail;
+    const { href } = (event as CustomEvent<AppFrameNavigateDetail>).detail;
     // The header's current entries (a demo may switch them).
     const entry = header.switcher.find((link) => link.href === href);
 
@@ -104,6 +111,7 @@ function wireAppHeader(header: AppHeaderElement, page: HTMLElement, options: App
     onEvent('back');
     router.go(-1);
   });
+  header.addEventListener('collapse-change', () => onEvent(`collapse-change ${header.collapsed}`));
   header.addEventListener('forward', (event) => {
     event.preventDefault();
     onEvent('forward');

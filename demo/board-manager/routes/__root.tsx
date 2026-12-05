@@ -1,6 +1,6 @@
 import { createRootRoute, Outlet } from '@tanstack/react-router';
 
-import { MicroAppHeader } from '@local/mantine-kit';
+import { MicroAppFrame } from '@local/mantine-kit';
 
 import { useTranslate } from '../shared/lib/i18n/index.js';
 import { appIcons } from '../shared/shared.js';
@@ -14,19 +14,20 @@ export const Route = createRootRoute({ component: Layout, notFoundComponent: () 
 function Layout() {
   const t = useTranslate();
   const modules = [
-    { to: '/', label: t('shell.overview'), exact: true },
-    { to: '/boards', label: t('modules.boards') },
-    { to: '/meetings', label: t('modules.meetings') },
-    { to: '/members', label: t('modules.members') },
-    { to: '/organizations', label: t('modules.organizations') },
+    { to: '/', label: t('shell.overview'), icon: appIcons.overview, exact: true },
+    { to: '/boards', label: t('modules.boards'), icon: appIcons.boards },
+    { to: '/meetings', label: t('modules.meetings'), icon: appIcons.meetings },
+    { to: '/members', label: t('modules.members'), icon: appIcons.members },
+    { to: '/organizations', label: t('modules.organizations'), icon: appIcons.organizations },
   ];
 
   return (
     <div className="board-manager__app">
-      <MicroAppHeader icon={appIcons.app} title={t('shell.appName')} modules={modules} />
-      <main className="board-manager__main">
-        <Outlet />
-      </main>
+      <MicroAppFrame icon={appIcons.app} title={t('shell.appName')} modules={modules}>
+        <main className="board-manager__main">
+          <Outlet />
+        </main>
+      </MicroAppFrame>
     </div>
   );
 }

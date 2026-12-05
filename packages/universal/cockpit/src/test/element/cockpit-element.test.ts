@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 
 import type { NavItem, CockpitElement as PublicCockpitElement } from '../../main/index.js';
-import { createAppHeaderClass, createCockpitClass, routeByHash } from '../../main/index.js';
+import { createAppFrameClass, createCockpitClass, routeByHash } from '../../main/index.js';
 
 // The element as Lit has it: its `updateComplete` (not in the public type).
 type CockpitElement = PublicCockpitElement & { readonly updateComplete: Promise<boolean> };
@@ -249,7 +249,7 @@ describe('the cockpit element', () => {
         expect(root.querySelector('.bottombar'), nav).not.toBeNull();
       }
 
-      // The topbars: the phone's top bar (no app header in the app: the cockpit's own, with ☰).
+      // The topbars: the phone's top bar (no app frame in the app: the cockpit's own, with ☰).
       for (const nav of ['top', 'top-switcher'] as const) {
         cockpit.nav = nav;
         await cockpit.updateComplete;
@@ -258,11 +258,11 @@ describe('the cockpit element', () => {
         expect(root.querySelector('.mount')!.getAttribute('data-layout')).toBe('phone-top');
       }
 
-      // An app header in the open app is the bar: it has the ☰ (opening the drawer), the cockpit's own bar is gone.
-      customElements.define('test-phone-app-header', createAppHeaderClass());
+      // An app frame in the open app is the bar: it has the ☰ (opening the drawer), the cockpit's own bar is gone.
+      customElements.define('test-phone-app-frame', createAppFrameClass());
 
       const app = cockpit.querySelector(':scope > :not([hidden])')!;
-      const header = document.createElement('test-phone-app-header') as HTMLElement & {
+      const header = document.createElement('test-phone-app-frame') as HTMLElement & {
         updateComplete: Promise<unknown>;
       };
 
@@ -280,7 +280,7 @@ describe('the cockpit element', () => {
 
       expect(bar().getAttribute('data-navigation-scheme')).toBe('dark');
       // Over the cockpit's padding: none on top of the app, the header reaching over the sides.
-      expect(root.querySelector('.main')!.hasAttribute('data-app-header')).toBe(true);
+      expect(root.querySelector('.main')!.hasAttribute('data-app-frame')).toBe(true);
       expect(header.shadowRoot!.querySelector<HTMLElement>('.header')!.style.marginInline).toBe('-12px');
       cockpit.navScheme = 'page';
       await cockpit.updateComplete;

@@ -40,7 +40,7 @@ app-login {
   }
 }
 
-/* A made-up app: its app header on top, the page below it. */
+/* A made-up app: its app frame, the page inside it (the frame keeps the space above it). */
 .demo-app__body {
-  padding-block: 16px;
+  padding-bottom: 16px;
 }

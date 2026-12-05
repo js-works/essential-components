@@ -13,7 +13,9 @@ import {
   TbFolderOpen,
   TbFolderSymlink,
   TbFolders,
+  TbHistory,
   TbInfoCircle,
+  TbLayoutDashboard,
   TbMusic,
   TbPencil,
   TbPhoto,
@@ -34,6 +36,11 @@ export { appIcons, kindIcon };
 // The icons of the app: the Tabler icons of react-icons, in the current text color.
 const appIcons = {
   app: <TbFolders size={22} aria-hidden />,
+  overview: <TbLayoutDashboard size={18} aria-hidden />,
+  files: <TbFolders size={18} aria-hidden />,
+  recent: <TbHistory size={18} aria-hidden />,
+  favorites: <TbStar size={18} aria-hidden />,
+  trash: <TbTrash size={18} aria-hidden />,
   folder: <TbFolderFilled size={18} aria-hidden />,
   // The trees' folder: only outline icons there (2026-10-07, the user's wish).
   treeFolder: <TbFolder size={18} aria-hidden />,

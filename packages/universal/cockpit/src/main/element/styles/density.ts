@@ -79,8 +79,7 @@ function densityStyles(v: ThemeValues): string {
       min-height: 44px;
     }
 
-    .group-select,
-    .retry-button {
+    .group-select {
       height: 44px;
     }
 
@@ -120,8 +119,7 @@ function densityStyles(v: ThemeValues): string {
 
 /* Pressed, the push buttons take the theme's \`buttonActiveTransform\` (\`none\` by default). */
 .search-button,
-.footer-button,
-.retry-button {
+.footer-button {
   &:active:not(:disabled) {
     transform: ${v.buttonActiveTransform};
   }

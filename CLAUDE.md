@@ -133,7 +133,7 @@ The rules of this repository on top of them:
       decided 2026-10-03.
     - "Internals": the folders
       "Components" ("Data table", "File upload", "Date picker", "Dialogs + Toasts", "Mantine kit"
-      (`packages/mantine/mantine-kit/src/demo/mantine-kit-demo.tsx`: the micro-app's header, forms, rich text, the theme), "Cockpit" (`packages/universal/cockpit/src/demo/cockpit-demo.ts`: the app header with a made-up router, its switcher, an own theme and an events log; the nav tree on its own; the status view; the system banner; the React components; the cockpit itself is this page)) and "Planned" ("Autocomplete"; placeholders of `demo/planned/planned-demo.ts` (`planned-demo`): what it will be, and that there is
+      (`packages/mantine/mantine-kit/src/demo/mantine-kit-demo.tsx`: the micro-app's header, forms, rich text, the theme), "Cockpit" (`packages/universal/cockpit/src/demo/cockpit-demo.ts`: the app frame with a made-up router, its switcher, an own theme and an events log; the nav tree on its own; the status view; the system banner; the React components; the cockpit itself is this page)) and "Planned" ("Autocomplete"; placeholders of `demo/planned/planned-demo.ts` (`planned-demo`): what it will be, and that there is
       no demo yet, in a light gray box with rounded corners, `demo.css`).
     - The apps of "Apps" are pinned (`placement: 'pinned'`, 2026-10-08, the user's wish; File Center and User Manager
       too for a few hours): entries of
@@ -143,13 +143,12 @@ The rules of this repository on top of them:
       Tracker, Board Manager, Administration ▾, then "Internals" ("Main" is gone there: all of it is pinned).
     - The cockpit's taskbar (`taskbar`, 2026-10-07): the opened apps below the open one, to switch and close.
     - No "Recent" section (`recentCount: 0`); the cockpit's `FEW` is 8 since 2026-10-07 (the sidebar of many apps); the groups are plain headings, not collapsible (`collapsibleGroups: 'never'`).
-    - The folders "Components" and "Planned" have icons ("Apps" and "Administration" none since 2026-10-09, the user's wish), and the five apps of "Main" (2026-10-07; the icons of their own app headers); the apps of "Internals" have none.
+    - The folders "Components" and "Planned" have icons ("Apps" and "Administration" none since 2026-10-09, the user's wish), and the five apps of "Main" (2026-10-07; the icons of their own app frames); the apps of "Internals" have none.
     - History: one group "Essentials" with these as subgroups, shown one at a time by the cockpit's group select, and
       two made-up groups ("Human Resources", "Finance") to show a larger navigation: all removed.
       In the cockpit's footer the cockpit's navigation (one button, 2026-10-03: which one, one attribute `nav` (2026-10-04; its values `auto`, `side`, `top`, `top-switcher`, `bottom`; `top` the topbar of one line with the groups as two-pane menus since 2026-10-08, `top-compact` before, when `top` was a topbar of two lines, removed that day): automatic (the sidebar, the bottom bar in a narrow window; the page's default until 2026-10-08), sidebar, topbar (the page's default since 2026-10-08, the user's wish: `nav: 'top'` of `navigationSetting`), app switcher, or bottom bar,
       and its colors, dark or like the page; dark by default since 2026-10-08, the user's wish: `navigationSetting(…,
-      { scheme: 'dark' })` in `demo/main.ts`; a stored choice counts; the cockpit's own demo keeps "Match page" ("Like the page" until 2026-10-08)), the settings in one "Settings" menu (`createSettingsMenu` of the cockpit, in `demo/main.ts`: the color scheme, the accent and the language (`en-US`/`de-DE`), each a submenu; remembered under `demo-page:theme` and `demo-page:language`): the accent color (one of Mantine's usual colors, indigo by default since 2026-10-07 (violet before; the cockpit's own demo keeps violet); it sets the cockpit's `theme` (2026-10-10; the cockpit read `--app-accent-color` before) and `--app-accent-color` on `<html>`, which `demo/demo.css` maps to the apps' `--board-manager-accent-color`, `--file-center-accent-color`, `--user-manager-accent-color`, `--time-tracker-accent-color`, `--human-resources-accent-color`, with the design language's accent as the fallback, so the cockpit and the apps have one color; the package demos keep `ui.css`'s) and the page's kebab menu (a section "Prototypes", before "Reset demo",
-      only on the root page (2026-10-09, `demo/main.ts`): "Filter drawer", a check item that switches every data
+      { scheme: 'dark' })` in `demo/main.ts`; a stored choice counts; the cockpit's own demo keeps "Match page" ("Like the page" until 2026-10-08)), the settings in one "Settings" menu (`createSettingsMenu` of the cockpit, in `demo/main.ts`: the color scheme, the accent and the language (`en-US`/`de-DE`), each a submenu; remembered under `demo-page:theme` and `demo-page:language`): the accent color (one of Mantine's usual colors, indigo by default since 2026-10-07 (violet before; the cockpit's own demo keeps violet); it sets the cockpit's `theme` (2026-10-10; the cockpit read `--app-accent-color` before) and `--app-accent-color` on `<html>`, which `demo/demo.css` maps to the apps' `--board-manager-accent-color`, `--file-center-accent-color`, `--user-manager-accent-color`, `--time-tracker-accent-color`, `--human-resources-accent-color`, with the design language's accent as the fallback, so the cockpit and the apps have one color; the package demos keep `ui.css`'s) and the page's kebab menu (a section "Prototypes", before "Reset demo", only on the root page (2026-10-09, `demo/main.ts`): "Tree navigation", a check item that makes every app's modules a tree beside its content, collapsible to a rail (`data-micro-app-frame-tree` on `<html>`, which `@local/mantine-kit`'s `MicroAppFrame` follows), off by default; "Filter drawer", a check item that switches every data
       table to the filter drawer, on by default since 2026-10-11 (the user's wish; off before), see the todo in `packages/universal/data-table/CLAUDE.md`; the color scheme of the settings menu: Light (the default), System, Dark; from
       `packages/universal/cockpit/src/demo/footer.ts`, with a made-up menu), which change `<html>` (`lang`, `data-scheme`) for every
       demo.
@@ -187,7 +186,7 @@ The rules of this repository on top of them:
   - The root's apps (File Center, Board Manager, User Manager, Time Tracker, Human Resources) work standalone and embedded (e.g. in the cockpit):
     no greetings like "Welcome" on their start pages, and no "Home" (2026-10-03): the start page is "Main" (the Board Manager's is "Overview" since 2026-10-04, the User Manager's since 2026-10-08, the user's wishes) (German
     "Hauptseite"): its title, its menu entry. The breadcrumb starts with a house icon and the label "Home" (2026-10-04, the
-    user's wish; the icon only, labeled "Overview", before): a link to the start page; on the start page itself the same, not clickable (the current page); the app icon in the app header is only an
+    user's wish; the icon only, labeled "Overview", before): a link to the start page; on the start page itself the same, not clickable (the current page); the app icon in the app frame is only an
     icon, not a link (2026-10-04; a link to the start page before).
   - `demo/user-manager/`: the "User Manager" app, a demo of the root: users, groups, roles and grants (who has which
     role where, on a scope tree, inherited downwards; allow only), with a check of access that says why. The Board
@@ -398,8 +397,8 @@ The rules of this repository on top of them:
 
 - The micro-apps (`@local/mantine-kit`'s building blocks): open are the contract with the cockpit (the signed-in user
   and the permissions, deep links between micro-apps), and the ready micro-apps as packages.
-- A demo example of `MicroAppHeader`'s switcher (the title as a switcher; `@local/mantine-kit`'s header is the cockpit's
-  app header since 2026-10-28, the user's wish, in all five apps).
+- A demo example of `MicroAppFrame`'s switcher (the title as a switcher; `@local/mantine-kit`'s header is the cockpit's
+  app frame since 2026-10-28, the user's wish, in all five apps).
 - Decide about the name `TFunction` (2026-10-15, the user's wish; later): i18next's type of its `t`, which the apps'
   translation function has (the Board Manager's `Translate = ReturnType<typeof useTranslate>`, a
   `TFunction<'app', undefined>`). It is no name of ours (none of our files mentions it), but it shows on hover and in

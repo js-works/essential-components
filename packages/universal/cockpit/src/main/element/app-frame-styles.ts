@@ -4,24 +4,57 @@ import { TIP_ANCHOR } from './anchors.js';
 import { menuStyles } from './menu-styles.js';
 import { MENU_PLACEMENT_STYLES } from './placement-styles.js';
 
-export { appHeaderStyles };
+export { appFrameStyles };
 
 // The header's CSS, in its shadow root, built from the theme (its values put straight in: no custom properties). Every
 // `font-size` is a multiple of the theme's `fontSize` (`calc(${v.fontSize} * N / 14)`, N the size in px at 14); no rem:
 // a page's root font size must not change it. Narrow (its own width, a container query): the tabs become a menu
 // (below 896px), Back and Forward hide (below 640px), one row with "‹ <parent>" and the current page (below 600px).
-function appHeaderStyles(theme: CockpitTheme): string {
+function appFrameStyles(theme: CockpitTheme): string {
   const v = headerValues(theme);
   const size = (px: number) => `calc(${v.fontSize} * ${px} / 14)`;
 
   return /* css */ `
 :host {
-  display: block;
-  position: sticky;
-  top: 0;
-  z-index: 100;
-  -webkit-user-select: none;
-  user-select: none;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+/* The header above the content; with the tree, the tree at the start, beside both. */
+.frame {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+
+  &[data-tree] {
+    gap: 16px;
+  }
+}
+
+.column {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* The app's content (the default slot) fills the rest; it scrolls itself. */
+.content {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  margin-top: 16px;
+}
+
+::slotted(:not([slot])) {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
 }
 
 *,
@@ -53,8 +86,15 @@ a {
   outline-offset: 1px;
 }
 
+/* Sticky: in a frame as high as its content (a host page that scrolls), the header stays on top. */
 .header {
-  container: app-header / inline-size;
+  container: app-frame / inline-size;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  flex: none;
+  -webkit-user-select: none;
+  user-select: none;
   padding-inline: 16px;
   background: ${v.backgroundColor};
   color: ${v.textColor};
@@ -147,6 +187,23 @@ a {
 
   .icon {
     font-size: ${size(16)};
+  }
+}
+
+/* A folder's tab: its label and a chevron, a dropdown of its modules; current while it holds the current module. */
+.tab--folder {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: inherit;
+  font-family: inherit;
+
+  &[data-state='open'] {
+    background: ${v.tabHoverBackgroundColor};
+  }
+
+  .icon {
+    font-size: ${size(14)};
   }
 }
 
@@ -286,6 +343,212 @@ a {
   }
 }
 
+/* With the tree: the line holds the breadcrumb (first), the slot \`end\` and Back and Forward. */
+.bar[data-tree] {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  border-bottom: 1px solid ${v.dividerColor};
+
+  .line {
+    order: 1;
+    flex: none;
+    min-height: 0;
+    border-bottom: 0;
+  }
+
+  .crumbs {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+/* The tree (\`nav="tree"\`): a column at the start, as high as the frame, a line at its end. On top the icon and the
+   title, then the modules, at the bottom the toggle. As a rail only icons, each with a tooltip. */
+.tree {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  width: 232px;
+  min-height: 0;
+  padding-inline-end: 12px;
+  border-inline-end: 1px solid ${v.dividerColor};
+  color: ${v.textColor};
+  font-family: ${v.fontFamily};
+  font-size: ${v.fontSize};
+  -webkit-user-select: none;
+  user-select: none;
+
+  [data-rail] > & {
+    width: 56px;
+  }
+}
+
+.tree-brand {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid ${v.dividerColor};
+
+  .title {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+.tree-brand-toggle {
+  display: grid;
+  flex: none;
+  padding: 0;
+  border-radius: ${v.iconBorderRadius};
+}
+
+.tree-list,
+.tree-children {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tree-list {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: none;
+}
+
+.tree-children {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 2px;
+}
+
+.tree-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 34px;
+  padding: 0 8px;
+  border-radius: ${v.borderRadius};
+  font-size: ${v.fontSize};
+  text-align: start;
+  white-space: nowrap;
+
+  &:hover,
+  &[data-state='open'] {
+    background: ${v.tabHoverBackgroundColor};
+  }
+
+  &[data-active] {
+    background: ${v.tabActiveBackgroundColor};
+    color: ${v.tabActiveTextColor};
+  }
+
+  /* A closed folder that holds the current module: its label in the accent. */
+  &[data-holds-active] {
+    color: ${v.tabActiveTextColor};
+  }
+
+  /* A folder's module: indented to the folder's label. */
+  &[data-child] {
+    padding-inline-start: 38px;
+  }
+
+  [data-rail] & {
+    justify-content: center;
+    width: 40px;
+    padding: 0;
+  }
+}
+
+.tree-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* A folder's chevron: right when closed, down when open. */
+.tree-folder .icon--chevron {
+  flex: none;
+  font-size: ${size(14)};
+  color: ${v.separatorColor};
+  transition: rotate 150ms ease;
+}
+
+.tree-folder[aria-expanded='true'] .icon--chevron {
+  rotate: 90deg;
+}
+
+.tree-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  font-size: ${size(18)};
+
+  svg {
+    width: 1em;
+    height: 1em;
+  }
+
+  ::slotted(*) {
+    display: grid;
+    place-items: center;
+    font-size: inherit;
+  }
+}
+
+.icon--initials text {
+  fill: currentColor;
+  stroke: none;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+}
+
+.icon--initials rect {
+  stroke-width: 1.5;
+}
+
+.tree-toggle {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 36px;
+  margin-block: 8px;
+  padding: 0;
+  border-radius: ${v.borderRadius};
+  color: ${v.separatorColor};
+
+  &:hover {
+    background: ${v.tabHoverBackgroundColor};
+    color: ${v.textColor};
+  }
+
+  .icon {
+    font-size: ${size(18)};
+  }
+
+  /* Its arrow points to where the tree goes. */
+  [data-rail] & .icon {
+    scale: -1 1;
+  }
+}
+
 /* The menus: the switcher's and the narrow modules menu. Popovers (the top layer), placed by MENU_PLACEMENT_STYLES;
    4px between them and their trigger. */
 ${MENU_PLACEMENT_STYLES}
@@ -367,9 +630,16 @@ ${
   font-size: ${size(12)};
   font-weight: 500;
   pointer-events: none;
+
+  /* The rail's: at its right. */
+  &[data-side='right'] {
+    margin: 0 0 0 8px;
+    position-area: right;
+    position-try-fallbacks: none;
+  }
 }
 
-@container app-header (width < 896px) {
+@container app-frame (width < 896px) {
   .modules {
     display: none;
   }
@@ -379,7 +649,7 @@ ${
   }
 }
 
-@container app-header (width < 640px) {
+@container app-frame (width < 640px) {
   .history {
     display: none;
   }
@@ -390,7 +660,7 @@ ${
    the title (the bottom bar names the app), then the modules' menu and the slot \`end\`. On the start page: the icon
    and the title as before, no breadcrumb (it would only say "Home"). The crumbs are the breadcrumb's own elements
    (their slots \`crumb-<index>\` too), shown in the line by \`display: contents\`. */
-@container app-header (width < 600px) {
+@container app-frame (width < 600px) {
   .bar:not([data-crumbs]) .crumbs {
     display: none;
   }

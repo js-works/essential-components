@@ -4,7 +4,7 @@ export { MENU_PLACEMENT_STYLES };
 
 // Where a menu's positioner (`data-placement`, `data-edge`, `data-same-width`; `menu.ts`) lies: CSS anchor positioning,
 // no script. It follows its anchor by itself (a scroll, a resize). Part of the stylesheets of the cockpit, the nav
-// tree and the app header.
+// tree and the app frame.
 const MENU_PLACEMENT_STYLES = `
 [data-placement] {
   position: fixed;

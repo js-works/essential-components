@@ -1,6 +1,7 @@
 import type {
-  AppHeaderElement,
-  AppHeaderLink,
+  AppFrameElement,
+  AppFrameLink,
+  AppFrameModule,
   CockpitTheme,
   MenuSection,
   NavDensity,
@@ -13,12 +14,12 @@ import type {
   SystemBannerTone,
 } from '../main/index.js';
 import {
-  createAppHeaderClass,
+  createAppFrameClass,
   createNavTreeClass,
   createStatusViewClass,
   createSystemBannerClass,
 } from '../main/index.js';
-import { wireAppHeader } from './app-header-demo.js';
+import { wireAppFrame } from './app-frame-demo.js';
 import { DEMO_I18N } from './i18n.js';
 import { mountReactDemo } from './react-demo.js';
 import './cockpit-demo.css';
@@ -32,7 +33,7 @@ const svg = (paths: string) =>
 const ICON = svg('<path d="M3 21l18 0"/><path d="M5 21v-14l8 -4v18"/><path d="M19 21v-10l-6 -4"/><path d="M9 9v.01"/>');
 
 // The other apps of a made-up app made of very different ones (the title's switcher).
-const SWITCHER: readonly AppHeaderLink[] = Object.freeze([
+const SWITCHER: readonly AppFrameLink[] = Object.freeze([
   {
     id: 'projects',
     label: 'Projects',
@@ -58,10 +59,18 @@ const SWITCHER: readonly AppHeaderLink[] = Object.freeze([
   },
 ]);
 
-const MODULES: readonly AppHeaderLink[] = Object.freeze([
-  { id: '/', label: 'Overview', href: '/' },
+// "Team" is a folder: in the tabs a dropdown, in the tree a folder (in the rail a flyout).
+const MODULES: readonly AppFrameModule[] = Object.freeze([
+  { id: '/', label: 'Overview', href: '/', icon: ICON },
   { id: '/projects', label: 'Projects', href: '/projects' },
-  { id: '/people', label: 'People', href: '/people' },
+  {
+    id: 'team',
+    label: 'Team',
+    children: [
+      { id: '/people', label: 'People', href: '/people' },
+      { id: '/roles', label: 'Roles', href: '/roles' },
+    ],
+  },
 ]);
 
 const PROJECTS: Readonly<Record<string, string>> = Object.freeze({ p1: 'Website relaunch', p2: 'New office' });
@@ -171,7 +180,7 @@ function treeGroupsWithMenus(write: (line: string) => void): readonly NavGroup[]
 let counter = 0;
 
 // The demo of the cockpit package, as a light DOM custom element without attributes (exported, not registered: the
-// page registers it). The app header with a made-up router: its own history of paths, which answers the header's
+// page registers it). The app frame with a made-up router: its own history of paths, which answers the header's
 // events, and a log of them. The cockpit itself is the page around it (it owns the URL hash, so it cannot run a second
 // time inside).
 class CockpitDemo extends HTMLElement {
@@ -202,7 +211,7 @@ class CockpitDemo extends HTMLElement {
     this.innerHTML = `
   <div class="ui-stack">
     <nav class="ui-tabs" aria-label="Cockpit">
-      <button class="ui-tabs__tab" type="button">App header</button>
+      <button class="ui-tabs__tab" type="button">App frame</button>
       <button class="ui-tabs__tab" type="button">Nav tree</button>
       <button class="ui-tabs__tab" type="button">Status view</button>
       <button class="ui-tabs__tab" type="button">System banner</button>
@@ -210,11 +219,13 @@ class CockpitDemo extends HTMLElement {
       <button class="ui-tabs__tab" type="button">Cockpit</button>
     </nav>
     <section class="ui-tabs__panel ui-stack">
-      <p class="ui-note">The header of an app (<code>createAppHeaderClass()</code>): the title (here a switcher), the
-        modules as tabs (a menu when narrow), the breadcrumb, Back and Forward. It never changes the URL: it fires
-        <code>navigate</code>, <code>back</code> and <code>forward</code>, which a router answers (here a made-up one).
-        Its texts follow the page's language.</p>
+      <p class="ui-note">The frame of an app (<code>createAppFrameClass()</code>): the title (here a switcher), the
+        modules as tabs (a menu when narrow; "Team" a folder) or as a tree (<code>nav="tree"</code>, collapsible to a
+        rail), the breadcrumb, Back and Forward, and the app's content in its default slot. It never changes the URL: it
+        fires <code>navigate</code>, <code>back</code>, <code>forward</code> and <code>collapse-change</code>, which a
+        router answers (here a made-up one). Its texts follow the page's language.</p>
       <form class="ui-toolbar" data-switches>
+        <label class="ui-field"><input class="ui-checkbox" type="checkbox" name="tree"> Tree</label>
         <label class="ui-field"><input class="ui-checkbox" type="checkbox" name="switcher" checked> Switcher</label>
         <label class="ui-field"><input class="ui-checkbox" type="checkbox" name="descriptions" checked> Descriptions</label>
         <label class="ui-field">Width
@@ -227,13 +238,11 @@ class CockpitDemo extends HTMLElement {
       </form>
       <h2 class="ui-heading">Default look</h2>
       <div class="cockpit-demo__frame" data-frame>
-        <${tags.plain} data-header="${id}-plain"></${tags.plain}>
-        <div class="cockpit-demo__page" data-page></div>
+        <${tags.plain} data-header="${id}-plain"><div class="cockpit-demo__page" data-page></div></${tags.plain}>
       </div>
       <h2 class="ui-heading">Own theme</h2>
       <div class="cockpit-demo__frame" data-frame>
-        <${tags.themed} data-header="${id}-themed"></${tags.themed}>
-        <div class="cockpit-demo__page" data-page></div>
+        <${tags.themed} data-header="${id}-themed"><div class="cockpit-demo__page" data-page></div></${tags.themed}>
       </div>
       <h2 class="ui-heading">Events</h2>
       <output class="ui-result cockpit-demo__log" data-log></output>
@@ -349,13 +358,13 @@ class CockpitDemo extends HTMLElement {
       log.textContent = `${line}\n${log.textContent ?? ''}`.split('\n').slice(0, 8).join('\n');
     };
     const switches = this.querySelector<HTMLFormElement>('[data-switches]')!;
-    const headers = [...this.querySelectorAll<AppHeaderElement>('[data-header]')];
+    const headers = [...this.querySelectorAll<AppFrameElement>('[data-header]')];
 
     for (const header of headers) {
       header.icon = ICON;
       header.heading = 'Projects';
       header.activeSwitcherItem = 'projects';
-      wireAppHeader(header, header.nextElementSibling as HTMLElement, {
+      wireAppFrame(header, header.querySelector<HTMLElement>('[data-page]')!, {
         modules: MODULES,
         records: { '/projects': PROJECTS },
         onEvent: write,
@@ -371,6 +380,7 @@ class CockpitDemo extends HTMLElement {
 
       for (const header of headers) {
         header.switcher = switcher;
+        header.nav = data.get('tree') === null ? 'tabs' : 'tree';
       }
 
       for (const frame of this.querySelectorAll<HTMLElement>('[data-frame]')) {
@@ -529,8 +539,8 @@ function defineHeaders(): {
   };
 
   if (customElements.get(tags.plain) === undefined) {
-    customElements.define(tags.plain, createAppHeaderClass({ i18n: DEMO_I18N }));
-    customElements.define(tags.themed, createAppHeaderClass({ theme: OWN_THEME, i18n: DEMO_I18N }));
+    customElements.define(tags.plain, createAppFrameClass({ i18n: DEMO_I18N }));
+    customElements.define(tags.themed, createAppFrameClass({ theme: OWN_THEME, i18n: DEMO_I18N }));
     customElements.define(tags.tree, createNavTreeClass({ i18n: DEMO_I18N }));
     customElements.define(tags.status, createStatusViewClass({ i18n: DEMO_I18N }));
     customElements.define(tags.banner, createSystemBannerClass({ i18n: DEMO_I18N }));

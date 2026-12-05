@@ -16,6 +16,7 @@ import {
   TbDownload,
   TbFileText,
   TbHierarchy2,
+  TbLayoutDashboard,
   TbMail,
   TbMapPin,
   TbPencil,
@@ -40,6 +41,7 @@ export { appIcons };
 // The icons of the app: the Tabler icons of react-icons, in the current text color.
 const appIcons = {
   app: <TbUsersGroup size={22} aria-hidden />,
+  overview: <TbLayoutDashboard size={18} aria-hidden />,
   home: <IoMdHome size={18} aria-hidden />,
   chevronDown: <TbChevronDown size={16} aria-hidden />,
   back: <TbArrowLeft size={18} aria-hidden />,

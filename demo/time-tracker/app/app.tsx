@@ -2,7 +2,7 @@ import { Group, Menu, Text, UnstyledButton } from '@mantine/core';
 import { createMemoryHistory, createRootRoute, createRoute, createRouter, Link, Outlet } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
 
-import { MicroAppHeader, mirrorInHash, pathFromHash } from '@local/mantine-kit';
+import { MicroAppFrame, mirrorInHash, pathFromHash } from '@local/mantine-kit';
 
 import { ApprovalsPage } from '../features/approvals/index.js';
 import { CalendarPage } from '../features/calendar/index.js';
@@ -21,14 +21,14 @@ import { EmployeeAvatar } from '../shared/ui/parts.js';
 
 export { createAppRouter };
 
-const MODULES: readonly { to: string; label: TextKey; lead?: true }[] = [
-  { to: '/clock', label: 'nav.clock' },
-  { to: '/timesheet', label: 'nav.timesheet' },
-  { to: '/leave', label: 'nav.leave' },
-  { to: '/sick', label: 'nav.sick' },
-  { to: '/calendar', label: 'nav.calendar' },
-  { to: '/approvals', label: 'nav.approvals', lead: true },
-  { to: '/employees', label: 'nav.employees', lead: true },
+const MODULES: readonly { to: string; label: TextKey; icon: ReactNode; lead?: true }[] = [
+  { to: '/clock', label: 'nav.clock', icon: appIcons.clock },
+  { to: '/timesheet', label: 'nav.timesheet', icon: appIcons.timesheet },
+  { to: '/leave', label: 'nav.leave', icon: appIcons.leave },
+  { to: '/sick', label: 'nav.sick', icon: appIcons.sick },
+  { to: '/calendar', label: 'nav.calendar', icon: appIcons.calendar },
+  { to: '/approvals', label: 'nav.approvals', icon: appIcons.approvals, lead: true },
+  { to: '/employees', label: 'nav.employees', icon: appIcons.employees, lead: true },
 ];
 
 // A crumb of a module: its name in the current language.
@@ -88,19 +88,21 @@ function Layout() {
   const t = useTranslate();
   const { isLead } = useViewer();
   const modules = [
-    { to: '/', label: t('nav.overview'), exact: true },
+    { to: '/', label: t('nav.overview'), icon: appIcons.overview, exact: true },
     ...MODULES.filter((module) => isLead || module.lead !== true).map((module) => ({
       to: module.to,
       label: t(module.label),
+      icon: module.icon,
     })),
   ];
 
   return (
     <div className="time-tracker__app">
-      <MicroAppHeader icon={appIcons.app} title={t('shell.appName')} modules={modules} actions={<UserMenu />} />
-      <main className="time-tracker__main">
-        <Outlet />
-      </main>
+      <MicroAppFrame icon={appIcons.app} title={t('shell.appName')} modules={modules} actions={<UserMenu />}>
+        <main className="time-tracker__main">
+          <Outlet />
+        </main>
+      </MicroAppFrame>
     </div>
   );
 }

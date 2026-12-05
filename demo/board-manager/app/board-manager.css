@@ -7,18 +7,12 @@
 }
 
 /* The app fills the height of its element where that has one (2026-10-05; the root page's cockpit gives it its content
-   area): the app header stays, the page below it scrolls (`.board-manager__main`). On a host page without a height (the
-   `<board-manager>` element, e.g. in XWiki) the app is as high as its content and the page scrolls: the app header is
+   area): the app frame stays, the page below it scrolls (`.board-manager__main`). On a host page without a height (the
+   `<board-manager>` element, e.g. in XWiki) the app is as high as its content and the page scrolls: the app frame is
    sticky there (`@local/mantine-kit`). */
 .board-manager:has(> .board-manager__app),
 .board-manager__app {
   height: 100%;
-}
-
-.board-manager__app {
-  display: flex;
-  flex-direction: column;
-  gap: var(--mantine-spacing-md);
 }
 
 .board-manager__main {

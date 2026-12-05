@@ -1,7 +1,7 @@
 import { useRouter } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
 
-import type { MicroAppCrumb, MicroAppModule } from './api/header.js';
+import type { MicroAppCrumb, MicroAppLink } from './api/frame.js';
 
 export { moduleOf, trimmed, useCrumbOf };
 
@@ -9,7 +9,7 @@ export { moduleOf, trimmed, useCrumbOf };
 const trimmed = (path: string) => (path.length > 1 ? path.replace(/\/$/, '') : path);
 
 // The module a path belongs to (not the start page's): the one whose path it is or starts with.
-function moduleOf(modules: readonly MicroAppModule[], path: string): MicroAppModule | undefined {
+function moduleOf(modules: readonly MicroAppLink[], path: string): MicroAppLink | undefined {
   return modules.find((module) =>
     module.exact !== true && (trimmed(path) === module.to || trimmed(path).startsWith(`${module.to}/`))
   );
@@ -17,7 +17,7 @@ function moduleOf(modules: readonly MicroAppModule[], path: string): MicroAppMod
 
 // The crumb of the page at a path: the last crumb of its routes, else the module's label where the path is a module's;
 // none for a path without one.
-function useCrumbOf(modules: readonly MicroAppModule[]): (path: string) => ReactNode | undefined {
+function useCrumbOf(modules: readonly MicroAppLink[]): (path: string) => ReactNode | undefined {
   const router = useRouter();
 
   return (path) => {

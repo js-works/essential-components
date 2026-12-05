@@ -1,6 +1,7 @@
 import { createMemoryHistory, createRootRoute, createRoute, createRouter, Outlet } from '@tanstack/react-router';
 
-import { MicroAppHeader, mirrorInHash, pathFromHash } from '@local/mantine-kit';
+import type { MicroAppModule } from '@local/mantine-kit';
+import { MicroAppFrame, mirrorInHash, pathFromHash } from '@local/mantine-kit';
 
 import { AccessPage, CheckAccessPage } from '../features/access/index.js';
 import { GroupPage, GroupsPage } from '../features/groups/index.js';
@@ -12,14 +13,21 @@ import { appIcons } from '../shared/ui/icons.js';
 
 export { createAppRouter };
 
-const MODULES = [
-  { to: '/', label: 'Overview', exact: true },
-  { to: '/users', label: 'Users' },
-  { to: '/groups', label: 'Groups' },
-  { to: '/roles', label: 'Roles' },
-  { to: '/access', label: 'Access' },
-  { to: '/check', label: 'Check access' },
-  { to: '/permissions', label: 'Permissions' },
+// "Access control" is a folder: in the tabs a dropdown, in the tree a folder (in its rail a flyout).
+const MODULES: readonly MicroAppModule[] = [
+  { to: '/', label: 'Overview', icon: appIcons.overview, exact: true },
+  { to: '/users', label: 'Users', icon: appIcons.users },
+  { to: '/groups', label: 'Groups', icon: appIcons.groups },
+  { to: '/roles', label: 'Roles', icon: appIcons.roles },
+  {
+    label: 'Access control',
+    icon: appIcons.access,
+    children: [
+      { to: '/access', label: 'Access' },
+      { to: '/check', label: 'Check access' },
+      { to: '/permissions', label: 'Permissions' },
+    ],
+  },
 ];
 
 // The name of a user, group or role in the breadcrumb (its id while the data loads or for one that is gone).
@@ -33,10 +41,11 @@ function NameCrumb({ kind, id }: { kind: 'users' | 'groups' | 'roles'; id: strin
 function Layout() {
   return (
     <div className="user-manager__app">
-      <MicroAppHeader icon={appIcons.app} title="User Manager" modules={MODULES} />
-      <main className="user-manager__main">
-        <Outlet />
-      </main>
+      <MicroAppFrame icon={appIcons.app} title="User Manager" modules={MODULES}>
+        <main className="user-manager__main">
+          <Outlet />
+        </main>
+      </MicroAppFrame>
     </div>
   );
 }

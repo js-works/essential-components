@@ -54,9 +54,9 @@ structure completely (`demo/board-manager/STRUCTURE.md`): a reference for its ph
   - `index.ts`: the only import path for the app.
 - `shared/`: no domain knowledge except icons per kind: `ui/icons.tsx`, `lib/format.ts`, `lib/i18n.ts` (the app's
   i18next instance by the kit's `createMicroAppI18n`, English only, for the building blocks' texts).
-- Built on `@local/mantine-kit` (2026-10-17, like the other apps; the app's own copies before: the app header, the look,
+- Built on `@local/mantine-kit` (2026-10-17, like the other apps; the app's own copies before: the app frame, the look,
   the Mantine scope, the hash history, the data table's wrapper, the table actions, the saved filters' hook):
-  `MicroAppHeader`, `createLook`, `MicroApp` (the providers, Mantine on the app's scope, the dialogs, the router), `mirrorInHash`, `DataTable`, `useTableActions`,
+  `MicroAppFrame`, `createLook`, `MicroApp` (the providers, Mantine on the app's scope, the dialogs, the router), `mirrorInHash`, `DataTable`, `useTableActions`,
   `useSavedTableFilters`, `AnchorLink`, inside a `MicroAppProvider`. Routing with TanStack Router (React Router before),
   typed: `app/router-types.ts` registers the app's router, only in the app's own check (`tsconfig.json` of the app,
   run by `npm run typecheck`).
@@ -126,15 +126,15 @@ structure completely (`demo/board-manager/STRUCTURE.md`): a reference for its ph
   last modified files (each with its folder as a link). One read, `overview()` of the browser service (all files, by
   `modified`; `browserKeys.overview()`, so every change refreshes it). "Modified", not "uploaded": a file has no date
   of its upload.
-- The header (`MicroAppHeader`, the cockpit's app header since 2026-10-28, its own before, since 2026-10-17; the app's own `AppHeader` from 2026-10-08 before): the app icon, "File
+- The header (`MicroAppFrame`, the cockpit's app frame since 2026-10-28, its own before, since 2026-10-17; the app's own `AppFrame` from 2026-10-08 before): the app icon, "File
   Center", the modules as tabs (Overview, Files, Recent, Favorites, Trash; a menu below 56rem), Back and Forward
   (tooltips "Back to Logos": the folder route's crumb, the folder's name); below them the breadcrumb: Home, the module,
   and in Files the open folder's path ("Files", then one crumb per folder below the root: the header's `crumbs`, given by
   the layout, `useFolderCrumbs()`). See the package's `CLAUDE.md`.
 - The full-height layout of the Board Manager (2026-10-07, the user's wish; like the Time Tracker's): the app fills
-  its element, the app header stays, the body below takes the rest; the table fills it (its rows scroll, its toolbar,
+  its element, the app frame stays, the body below takes the rest; the table fills it (its rows scroll, its toolbar,
   headers and footer stay; `mantine-kit__table` around it), the folder tree scrolls on its own.
-- Files, below the app header: the folder tree on the left (15.5rem, without a frame since 2026-10-07, a line on its right; hidden below 48rem of the
+- Files, below the app frame: the folder tree on the left (15.5rem, without a frame since 2026-10-07, a line on its right; hidden below 48rem of the
   app's width), the open folder's
   contents on the right.
 - Routes: `/` (the start page), `/files` (the root, "Files") and `/files/$folderId` (`/folders/<id>` before 2026-10-08),

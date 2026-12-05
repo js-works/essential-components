@@ -13,7 +13,7 @@ import {
   AnchorLink,
   createLook,
   MicroApp,
-  MicroAppHeader,
+  MicroAppFrame,
   PageHeader,
   RecordPage,
   StatusView,
@@ -56,7 +56,7 @@ const PROJECTS = [
 const rootRoute = createRootRoute({
   component: () => (
     <>
-      <MicroAppHeader
+      <MicroAppFrame
         icon="P"
         title="Projects"
         modules={[

@@ -9,17 +9,11 @@
 }
 
 /* The app fills the height of its element where that has one (the root page's cockpit gives it its content area): the
-   app header stays, the page below it scrolls (`.human-resources__main`). Without a height, the app is as high as its
-   content and the app header is sticky. Like the Board Manager. */
+   app frame stays, the page below it scrolls (`.human-resources__main`). Without a height, the app is as high as its
+   content and the app frame is sticky. Like the Board Manager. */
 .human-resources:has(> .human-resources__app),
 .human-resources__app {
   height: 100%;
-}
-
-.human-resources__app {
-  display: flex;
-  flex-direction: column;
-  gap: var(--mantine-spacing-md);
 }
 
 .human-resources__main {
@@ -50,7 +44,7 @@
   min-height: 0;
 }
 
-/* The user menu at the end of the app header: the avatar and the title. */
+/* The user menu at the end of the app frame: the avatar and the title. */
 .human-resources__user {
   padding: 2px 6px 2px 2px;
   border-radius: var(--mantine-radius-xl);
@@ -61,7 +55,7 @@
   }
 }
 
-/* The user menu's text goes on a phone (a media query: the app header's container is in its shadow DOM). */
+/* The user menu's text goes on a phone (a media query: the app frame's container is in its shadow DOM). */
 @media (width < 640px) {
   .human-resources__user-title {
     display: none;

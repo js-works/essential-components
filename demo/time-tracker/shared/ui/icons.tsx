@@ -15,6 +15,7 @@ import {
   TbCoffee,
   TbFileCertificate,
   TbFirstAidKit,
+  TbLayoutDashboard,
   TbLogin2,
   TbLogout2,
   TbPencil,
@@ -34,6 +35,7 @@ export { appIcons };
 // The icons of the app: the Tabler icons of react-icons, in the current text color.
 const appIcons = {
   app: <TbClock size={22} aria-hidden />,
+  overview: <TbLayoutDashboard size={18} aria-hidden />,
   home: <IoMdHome size={18} aria-hidden />,
   chevronDown: <TbChevronDown size={16} aria-hidden />,
   previous: <TbChevronLeft size={16} aria-hidden />,

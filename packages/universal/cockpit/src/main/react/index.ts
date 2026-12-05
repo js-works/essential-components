@@ -1,5 +1,5 @@
 import {
-  createAppHeaderComponent,
+  createAppFrameComponent,
   createCockpitComponent,
   createLoginComponent,
   createNavTreeComponent,
@@ -10,7 +10,7 @@ import {
 export type * from '../index.js';
 export type * from './api/index.js';
 export {
-  createAppHeaderComponent,
+  createAppFrameComponent,
   createCockpitComponent,
   createLoginComponent,
   createNavTreeComponent,

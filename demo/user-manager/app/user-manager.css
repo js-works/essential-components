@@ -8,17 +8,11 @@
 }
 
 /* The app fills the height of its element where that has one (the root page's cockpit gives it its content area): the
-   app header stays, the page below it scrolls (`.user-manager__main`). Without a height, the app is as high as its
-   content and the app header is sticky. Like the Board Manager (2026-10-08, the user's wish). */
+   app frame stays, the page below it scrolls (`.user-manager__main`). Without a height, the app is as high as its
+   content and the app frame is sticky. Like the Board Manager (2026-10-08, the user's wish). */
 .user-manager:has(> .user-manager__app),
 .user-manager__app {
   height: 100%;
-}
-
-.user-manager__app {
-  display: flex;
-  flex-direction: column;
-  gap: var(--mantine-spacing-md);
 }
 
 /* A node of the scope trees (the grant dialog, the check of access): the chevron (an expander, hidden without subfolders), then

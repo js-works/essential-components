@@ -49,7 +49,7 @@ app-login {
   background: var(--ui-color-subtle);
 }
 
-/* The Board Manager fills the cockpit's content area (2026-10-05): its app header stays, its page scrolls below it, and the
+/* The Board Manager fills the cockpit's content area (2026-10-05): its app frame stays, its page scrolls below it, and the
    table of a page takes the rest of the height (`board-manager.css`). */
 board-manager-demo {
   display: block;

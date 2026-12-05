@@ -1,12 +1,12 @@
-import type { AppHeaderElement, AppHeaderLink } from '../main/index.js';
-import { wireAppHeader } from './app-header-demo.js';
+import type { AppFrameElement, AppFrameLink } from '../main/index.js';
+import { wireAppFrame } from './app-frame-demo.js';
 
-export { DEMO_APP_HEADER_TAG, DemoApp };
+export { DEMO_APP_FRAME_TAG, DemoApp };
 
-// The tag of the app header the page registers (`main.ts`).
-const DEMO_APP_HEADER_TAG = 'demo-app-header';
+// The tag of the app frame the page registers (`main.ts`).
+const DEMO_APP_FRAME_TAG = 'demo-app-frame';
 
-const MODULES: readonly AppHeaderLink[] = Object.freeze([
+const MODULES: readonly AppFrameLink[] = Object.freeze([
   { id: '/', label: 'Overview', href: '/' },
   { id: '/entries', label: 'Entries', href: '/entries' },
   { id: '/settings', label: 'Settings', href: '/settings' },
@@ -31,7 +31,7 @@ const SWITCHER_ICONS = Object.freeze({
 });
 
 // An app made of very different ones (the title's switcher), by the app's title.
-const SWITCHERS: Readonly<Record<string, readonly AppHeaderLink[]>> = Object.freeze({
+const SWITCHERS: Readonly<Record<string, readonly AppFrameLink[]>> = Object.freeze({
   Documents: [
     {
       id: 'contracts',
@@ -57,8 +57,8 @@ const SWITCHERS: Readonly<Record<string, readonly AppHeaderLink[]>> = Object.fre
   ],
 });
 
-// A stand-in for a real mini-app: its app header (the cockpit's `createAppHeaderClass()`, answered by a made-up
-// router), the page of the header's route, its description and two cards. Light DOM, styled by `ui.css`.
+// A stand-in for a real mini-app: its app frame (the cockpit's `createAppFrameClass()`, answered by a made-up
+// router), inside it the page of its route, its description and two cards. Light DOM, styled by `ui.css`.
 class DemoApp extends HTMLElement {
   connectedCallback(): void {
     if (this.childElementCount > 0) {
@@ -67,7 +67,7 @@ class DemoApp extends HTMLElement {
 
     const title = this.getAttribute('app-title') ?? '';
     const switcher = SWITCHERS[title];
-    const header = document.createElement(DEMO_APP_HEADER_TAG) as AppHeaderElement;
+    const header = document.createElement(DEMO_APP_FRAME_TAG) as AppFrameElement;
     const body = document.createElement('div');
     const page = document.createElement('div');
     const note = document.createElement('p');
@@ -79,12 +79,13 @@ class DemoApp extends HTMLElement {
     columns.className = 'ui-columns';
     columns.append(card('Today', `Nothing to do in ${title}.`), card('Recent', 'No recent changes.'));
     body.append(page, note, columns);
-    this.append(header, body);
+    header.append(body);
+    this.append(header);
 
     header.icon = switcher?.[0]?.icon ?? this.getAttribute('icon') ?? '';
     header.heading = switcher?.[0]?.label ?? title;
     header.activeSwitcherItem = switcher?.[0]?.id ?? '';
-    wireAppHeader(header, page, {
+    wireAppFrame(header, page, {
       modules: MODULES,
       records: { '/entries': ENTRIES },
       ...(switcher === undefined ? {} : { switcher }),

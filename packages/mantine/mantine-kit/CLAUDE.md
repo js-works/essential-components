@@ -58,8 +58,8 @@ This repository's rules for it (see the root's `CLAUDE.md`):
 ## The name
 
 - `mantine-kit` in every form: BEM `mantine-kit__…`, the i18n namespace `'mantineKit'`, `mantineKitResources`.
-- The prefix `MicroApp` where the thing is the micro-app's own: `MicroApp` (the whole app), `MicroAppHeader`,
-  `MicroAppProvider`, the types `MicroAppLook`, `MicroAppHeaderProps`, …; the others are named for what they are
+- The prefix `MicroApp` where the thing is the micro-app's own: `MicroApp` (the whole app), `MicroAppFrame`,
+  `MicroAppProvider`, the types `MicroAppLook`, `MicroAppFrameProps`, …; the others are named for what they are
   (`DataTable`, `useForm`, `TextField`, `createLook`, `MantineScope`).
 - Weighed: `app-kit` (its generic BEM block and namespace would collide in customers' code), `micro-app` (the kit is
   more than the micro-app's building blocks).
@@ -110,15 +110,21 @@ This repository's rules for it (see the root's `CLAUDE.md`):
 - `MicroAppProvider({ i18n, savedFilters?, formErrorMessage?, children })`: around the whole app: the app's i18next
   instance (as `I18nextProvider`), the store of the tables' saved filters, the message of a form whose `submit` threw
   (a text or a key of the app; without it, the `Error`'s message).
-- `MicroAppHeader`: the cockpit's app header (`createAppHeaderComponent` of `@local/cockpit/react`, with
+- `MicroAppFrame`: the cockpit's app frame (`createAppFrameComponent` of `@local/cockpit/react`, with
   `createMantineCockpitTheme()` and `useI18nAdapter`), fed from TanStack Router.
-  - Props: `icon`, `title`, `modules` (`{ to, label, exact? }[]`, the start page's tab first with `exact: true`),
-    `actions` (the app's own at the end of the line, e.g. a user menu), `crumbs` (the app's own breadcrumb in place of
+  - Props: `icon`, `title`, `children` (the app's content, e.g. its `<main>` with the `Outlet`: inside the frame,
+    below the header), `nav` (`tabs`, the default, or `tree`), `modules` (`MicroAppModule`: a link `{ to, label, icon?,
+    exact? }`, the start page's first with `exact: true`; or a folder `{ label, icon?, children }` of links, its id
+    `folder-<index>`), `actions` (the app's own at the end of the line, e.g. a user menu), `crumbs` (the app's own breadcrumb in place of
     the routes'), `switcher` and `activeSwitcherItem` (the title as a switcher; its entries lead outside the router).
   - It sets the element's properties from the router (the modules' hrefs by `router.buildLocation`, the active module,
     the crumbs, Back and Forward) and answers its events: `navigate` (`router.navigate({ href })`), `back`, `forward`.
-  - Labels are text; what is not (the icon, the crumbs' components, the pages of Back and Forward, `actions`) goes into
-    the element's slots, as `mantine-kit__header-slot` (`display: contents`).
+  - The tree's rail is remembered per app in `localStorage` (`<scope>:frame-collapsed`, the look's `scope`, which
+    `MicroApp` gives through `ScopeNameContext`; outside a `MicroApp` not remembered).
+  - A prototype, not an API: the attribute `data-micro-app-frame-tree` on `<html>` makes every frame a tree, live (the
+    root page's kebab menu, "Tree navigation").
+  - Labels are text; what is not (the icon, the modules' icons, the crumbs' components, the pages of Back and Forward,
+    `actions`) goes into the element's slots, as `mantine-kit__header-slot` (`display: contents`).
   - The breadcrumb: one crumb per matched route with a crumb (`staticData: { crumb: (params) => … }`), after "Home"
     (`headerHome`). The current module is a crumb by itself right after "Home", unless a matched route has a crumb of
     its own for the module's path.
@@ -134,7 +140,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   services, providers that need no Mantine (e.g. `DatesProvider`).
 - `createLook({ scope, accent?, danger?, success?, warning?, tokens? })`: a micro-app's whole look: Mantine's theme on
   top of `createMantineTheme()` (the app's colors as Mantine's ten shades), its CSS variables (the links one step
-  darker, so every link and the app header follow), and the overlays' config in Mantine's look; the host page's custom
+  darker, so every link and the app frame follow), and the overlays' config in Mantine's look; the host page's custom
   properties by the names the app gives (`tokens: { accent, fontSize, fontFamily, scale }`: the accent live, the text
   size, the font, the scale); `scope` the class of the app's Mantine scope (`MicroApp`'s, and each dialog's content's
   and buttons'). The popups stay inside the app

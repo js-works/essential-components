@@ -5,7 +5,7 @@ export { createMantineCockpitTheme };
 
 // The values for an app built on Mantine (the accent, the font, the buttons and the `header…` keys):
 // Mantine's variables as their values, so they follow the app's Mantine theme (its primary color, radius, text size,
-// color scheme) and the app header looks almost like Mantine's own components. Only inside a Mantine scope (where its
+// color scheme) and the app frame looks almost like Mantine's own components. Only inside a Mantine scope (where its
 // variables are defined): an element in an app, not the shell above the apps.
 const MANTINE_VALUES: CockpitTheme = Object.freeze({
   accentColor: 'var(--mantine-primary-color-filled)',

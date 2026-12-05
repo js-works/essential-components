@@ -36,7 +36,7 @@ const EN = {
   taskbarClose: ({ title }: { title: string }) => `Close ${title}`,
   startPage: () => 'Start page',
   searchClear: () => 'Clear search',
-  // The app header's.
+  // The app frame's.
   headerHome: () => 'Home',
   headerBack: () => 'Back',
   headerForward: () => 'Forward',

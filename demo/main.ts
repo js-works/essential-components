@@ -70,9 +70,34 @@ try {
   document.documentElement.setAttribute(FILTER_DRAWER, '');
 }
 
+// "Tree navigation": every app's modules as a tree beside its content, collapsible to a rail, instead of tabs (the
+// attribute `data-micro-app-frame-tree` on `<html>`, which every `MicroAppFrame` of `@local/mantine-kit` follows live;
+// a page flag of the prototype, not an API). Off by default.
+const TREE = 'data-micro-app-frame-tree';
+const TREE_KEY = 'demo-page:tree-navigation';
+
+try {
+  document.documentElement.toggleAttribute(TREE, localStorage.getItem(TREE_KEY) === 'on');
+} catch {
+  // Not remembered: off.
+}
+
 const prototypesSection: MenuSection = {
   label: 'Prototypes',
   items: [{
+    id: 'tree-navigation',
+    label: 'Tree navigation',
+    checked: () => document.documentElement.hasAttribute(TREE),
+    onSelect: () => {
+      const on = document.documentElement.toggleAttribute(TREE);
+
+      try {
+        localStorage.setItem(TREE_KEY, on ? 'on' : 'off');
+      } catch {
+        // Not remembered.
+      }
+    },
+  }, {
     id: 'filter-drawer',
     label: 'Filter drawer',
     checked: () => document.documentElement.hasAttribute(FILTER_DRAWER),

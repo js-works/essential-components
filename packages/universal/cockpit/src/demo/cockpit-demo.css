@@ -1,4 +1,4 @@
-/* The demo element of the cockpit package (`cockpit-demo.ts`): each app header in a frame with a page below it, the nav
+/* The demo element of the cockpit package (`cockpit-demo.ts`): each app frame in a frame with a page below it, the nav
    tree in a sidebar-like frame. */
 .cockpit-demo__frame {
   border: 1px solid var(--ui-color-divider);

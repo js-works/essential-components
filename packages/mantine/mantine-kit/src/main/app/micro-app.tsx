@@ -8,7 +8,7 @@ import { OverlaysProvider } from '@local/overlays/react';
 import { i18nAdapterOf } from '../core/micro-app/i18n-adapter.js';
 import { MicroAppProvider } from '../core/micro-app/provider.js';
 import type { MicroAppProps } from './api/micro-app.js';
-import { MantineScope, SchemeContext, usePageScheme } from './scope.js';
+import { MantineScope, SchemeContext, ScopeNameContext, usePageScheme } from './scope.js';
 
 export { MicroApp };
 
@@ -29,22 +29,24 @@ function MicroApp(
       formErrorMessage={formErrorMessage}
       tableDefaults={tableDefaults}
     >
-      <SchemeContext.Provider value={scheme}>
-        <MantineProvider
-          theme={look.theme}
-          cssVariablesResolver={look.cssVariablesResolver}
-          forceColorScheme={scheme ?? pageScheme}
-          cssVariablesSelector={`.${look.scope}`}
-          deduplicateCssVariables={false}
-          getRootElement={() => undefined}
-        >
-          <OverlaysProvider config={overlaysConfig}>
-            <MantineScope className={look.scope}>
-              <RouterProvider router={router} />
-            </MantineScope>
-          </OverlaysProvider>
-        </MantineProvider>
-      </SchemeContext.Provider>
+      <ScopeNameContext.Provider value={look.scope}>
+        <SchemeContext.Provider value={scheme}>
+          <MantineProvider
+            theme={look.theme}
+            cssVariablesResolver={look.cssVariablesResolver}
+            forceColorScheme={scheme ?? pageScheme}
+            cssVariablesSelector={`.${look.scope}`}
+            deduplicateCssVariables={false}
+            getRootElement={() => undefined}
+          >
+            <OverlaysProvider config={overlaysConfig}>
+              <MantineScope className={look.scope}>
+                <RouterProvider router={router} />
+              </MantineScope>
+            </OverlaysProvider>
+          </MantineProvider>
+        </SchemeContext.Provider>
+      </ScopeNameContext.Provider>
     </MicroAppProvider>
   );
 }

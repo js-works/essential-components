@@ -1,4 +1,4 @@
-export type * from './app-header.js';
+export type * from './app-frame.js';
 export type * from './base.js';
 export type * from './cockpit.js';
 export type * from './login.js';

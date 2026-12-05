@@ -1,28 +1,29 @@
 import { describe, expect, it } from 'vitest';
 
-import { appHeaderStyles } from '../../main/element/app-header-styles.js';
+import { appFrameStyles } from '../../main/element/app-frame-styles.js';
 import { styles } from '../../main/element/styles/index.js';
 import { createCockpitTheme, createMantineCockpitTheme } from '../../main/index.js';
 import { loginStyles } from '../../main/login/login-styles.js';
 import { navTreeStyles } from '../../main/nav-tree/nav-tree-styles.js';
+import { statusViewStyles } from '../../main/status-view/status-view-styles.js';
 
 // One theme for every element: each reads its keys; the header's accent keys follow the accent when not set.
 describe('the cockpit theme', () => {
-  it('the app header follows the accent', () => {
-    const css = appHeaderStyles({ accentColor: 'teal' });
+  it('the app frame follows the accent', () => {
+    const css = appFrameStyles({ accentColor: 'teal' });
 
     expect(css).toContain('color-mix(in srgb, light-dark(teal, color-mix(in oklab, teal 60%, white)) 11%');
     expect(css).not.toContain('#0a5cc2');
   });
 
   it('a header key wins over the accent', () => {
-    const css = appHeaderStyles({ accentColor: 'teal', headerFocusRingColor: 'orange' });
+    const css = appFrameStyles({ accentColor: 'teal', headerFocusRingColor: 'orange' });
 
     expect(css).toContain('orange');
   });
 
   it('the Mantine theme: the header\'s keys, the accent of the other elements', () => {
-    expect(appHeaderStyles(createMantineCockpitTheme())).toContain('var(--mantine-primary-color-light-color)');
+    expect(appFrameStyles(createMantineCockpitTheme())).toContain('var(--mantine-primary-color-light-color)');
     expect(navTreeStyles(createMantineCockpitTheme())).toContain('var(--mantine-primary-color-filled)');
   });
 
@@ -36,7 +37,7 @@ describe('the cockpit theme', () => {
 
     expect(loginStyles({})).toContain('transform: none');
     expect(loginStyles(createMantineCockpitTheme())).toContain(press);
-    expect(appHeaderStyles(createMantineCockpitTheme())).toContain(press);
+    expect(appFrameStyles(createMantineCockpitTheme())).toContain(press);
     expect(styles(createMantineCockpitTheme())).toContain(press);
   });
 
@@ -45,8 +46,8 @@ describe('the cockpit theme', () => {
     expect(loginStyles(createMantineCockpitTheme())).toMatch(
       /\.primary \{[^}]*border-radius: var\(--mantine-radius-default\)/,
     );
-    expect(styles(createMantineCockpitTheme())).toMatch(
-      /\.retry-button \{[^}]*border-radius: var\(--mantine-radius-default\)/,
+    expect(statusViewStyles(createMantineCockpitTheme())).toMatch(
+      /\.primary \{[^}]*border-radius: var\(--mantine-radius-default\)/,
     );
   });
 
@@ -64,6 +65,6 @@ describe('the cockpit theme', () => {
   });
 
   it('the default accent given explicitly is not mixed again', () => {
-    expect(appHeaderStyles(createCockpitTheme())).not.toContain('light-dark(light-dark');
+    expect(appFrameStyles(createCockpitTheme())).not.toContain('light-dark(light-dark');
   });
 });

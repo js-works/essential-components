@@ -94,8 +94,8 @@ class BottomBar {
   // The sheet of the bottom bar: the whole sidebar (navigation, user, footer) in a panel from the bottom, a modal dialog
   // (`updated()`: focus inside, on the open item; Escape and a pointer down outside close it). Choosing an item
   // closes it.
-  // The phone's top bar of an app without an app header: ☰ (the sidebar as a drawer), the app's title (the headline on
-  // the start page), the search. An app header is that bar itself (the element's `#activeHeader`).
+  // The phone's top bar of an app without an app frame: ☰ (the sidebar as a drawer), the app's title (the headline on
+  // the start page), the search. An app frame is that bar itself (the element's `#activeHeader`).
   phoneBar(texts: Texts, active: NavItem | undefined): TemplateResult {
     return html`<div class="phone-bar">
       <button

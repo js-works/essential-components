@@ -7,9 +7,9 @@ table for every list, the dialogs and toasts of the overlays package, the file u
 the root's `CLAUDE.md` apply.
 
 - File structure (the target, open questions, decisions): `STRUCTURE.md`. Read it before moving or adding files.
-- Built on `@local/mantine-kit` (2026-10-17, like the other four apps; the app's own copies before: the app header with
+- Built on `@local/mantine-kit` (2026-10-17, like the other four apps; the app's own copies before: the app frame with
   its history, the look, the hash history, the data table's wrapper, the table actions, the saved filters' hook,
-  `FieldError` and the form hook): `MicroAppHeader` (the cockpit's app header), `createLook` (`createBoardManagerLook()` in `board-manager-app.tsx`
+  `FieldError` and the form hook): `MicroAppFrame` (the cockpit's app frame), `createLook` (`createBoardManagerLook()` in `board-manager-app.tsx`
   passes the element's colors and the app's custom properties), `MicroApp` (the providers, Mantine on the app's scope,
   the dialogs, the router; with the element's own color scheme, `scheme`), `mirrorInHash`, `DataTable`, `useTableActions`, `useSavedTableFilters`, `useForm` and its field components,
   `AnchorLink`, inside a `MicroAppProvider`. Routing with TanStack Router (React Router before), typed:
@@ -20,7 +20,7 @@ the root's `CLAUDE.md` apply.
 
 ## App
 
-- Made to be embedded (later e.g. in XWiki, with content around it): no side navigation, an app header (`MicroAppHeader` since 2026-10-17; the app's own `AppHeader` before, "top bar" before 2026-10-08) of two lines
+- Made to be embedded (later e.g. in XWiki, with content around it): no side navigation, an app frame (`MicroAppFrame` since 2026-10-17; the app's own `AppFrame` before, "top bar" before 2026-10-08) of two lines
   (2026-10-08, the Human Resources' trial, rolled out; one line with a menu of the modules on the title before): the
   app icon, the title "Board Manager", the modules as tabs (Overview, Boards, Meetings, Members, Organizations;
   `NavLink`s, the current one, also on its records' pages, in the accent's light ground; below 56rem of the bar a menu
@@ -30,15 +30,15 @@ the root's `CLAUDE.md` apply.
   plain link like the other crumbs and the links in the tables: underlined on hover (2026-10-05, the user's wish; a
   padding and a gray hover ground, like a ghost button, before). On
   the start page it is the only crumb, not a link (the current page). The app icon is only an icon, not a link
-  (2026-10-04; a link to the start page before). The app header is above the page below it (2026-10-03,
+  (2026-10-04; a link to the start page before). The app frame is above the page below it (2026-10-03,
   `position: relative; z-index: 100`; the same in the File Center and the User Manager): its `contain: layout` makes
   it a stacking context, so its menus opened under the start page's tiles. The start page is "Overview" (2026-10-04,
   the user's wish; "Main" before), its title and its menu entry; not "Home" (2026-10-03): the app works standalone and
   embedded, where "Home" means the host's.
-  - The app header stays at the top (2026-10-05, the user's wish: scrolling it away was distracting). The app fills the
+  - The app frame stays at the top (2026-10-05, the user's wish: scrolling it away was distracting). The app fills the
     height of its element where that has one (the root page: `board-manager-demo { height: 100% }` in `demo/demo.css`,
-    the cockpit's content area): the app header stays, `.board-manager__main` scrolls below it. On a host page without a
-    height (the `<board-manager>` element) the app is as high as its content, and the app header is `position: sticky`.
+    the cockpit's content area): the app frame stays, `.board-manager__main` scrolls below it. On a host page without a
+    height (the `<board-manager>` element) the app is as high as its content, and the app frame's header is `position: sticky`.
   - The table of a page fills the rest of the height (2026-10-05, same wish: the column headers should stay): every
     element from the page down to the table is a flex column taking the rest (`.board-manager__main
     :has(.board-manager__table)`), and the table shrinks into it, so its rows scroll and its toolbar, column headers and
@@ -50,14 +50,14 @@ the root's `CLAUDE.md` apply.
     `board-manager__table` without a box of its own (`display: contents`), the layout's hook. Not sticky to the page:
     the data table's headers stick only inside its own scroll area, and making them stick to the page would break
     its horizontal scrolling. Pages without a table scroll as a whole. Not in drawers (they set their table's height).
-  - The app header is not selectable (`user-select: none`, 2026-10-01), its menu included (no portal).
+  - The app frame is not selectable (`user-select: none`, 2026-10-01), its menu included (no portal).
   - The record pages' header and their overview's header line ("Overview" and its buttons) are not selectable either,
     like the toolbars of the tables (the kit's `RecordPage` and `PageHeader`).
   - No frame (2026-10-08, the user's wish; the same in all five apps; one with rounded corners around both lines
     before): only a line between the two lines, in the gray of the tiles' borders (Mantine's `Paper withBorder`:
     gray-3, dark-4 in the dark scheme; not `default-border`, which the theme makes darker).
   - Each line without a wrap: the icon and the title keep their size; the breadcrumb's crumbs
-    end with an ellipsis when it is too short (Home and the separators keep their size). Back and Forward are hidden while the app header is narrower
+    end with an ellipsis when it is too short (Home and the separators keep their size). Back and Forward are hidden while the app frame is narrower
     than 40rem (a container query, 2026-10-01).
   - Back and Forward at its right end (2026-10-01; `HistoryButtons` in `app.tsx`): through the memory router's history,
     like the browser's buttons (which step through the app too while the route is mirrored in the hash, 2026-10-07,
@@ -75,7 +75,7 @@ the root's `CLAUDE.md` apply.
   concise"). A route file is its page (2026-10-18, the user's wish: thin route
   files that only pointed to a feature's page, for an hour before): its route, its crumb (`staticData.crumb`, a
   component in the same file) and its page component, the params by `Route.useParams()`. No module needs a route
-  of its own for its crumb: the header shows the current module's label (`MicroAppHeader`, 2026-10-18; `boards/route.tsx`
+  of its own for its crumb: the header shows the current module's label (`MicroAppFrame`, 2026-10-18; `boards/route.tsx`
   and the like with `TextCrumb` for an hour before). The features keep what pages share
   (data, flows, filters, tables, components); a table only a route shows is the route's page (`BoardTable` in `boards/index.tsx`,
   `OrganizationTable` in `organizations/index.tsx`; `board-table.tsx`, `organization-table.tsx` before), the tables of
@@ -268,7 +268,7 @@ the root's `CLAUDE.md` apply.
   shared classes `.mantine-InputWrapper-error`, `.mantine-Input-wrapper`); before, only `TextInput` had it, through the
   overlays demo's global CSS. Hidden while a date input's calendar is open (`:has([data-dates-dropdown])`; it lay half under it;
   Mantine's `DateInput` sets no `aria-expanded`). `z-index: 10` (2026-10-06, the user's wish; 1 before): above the
-  fields below it, below the app header (100) and Mantine's popups.
+  fields below it, below the app frame (100) and Mantine's popups.
   - A popover since 2026-10-06 (the user's wish; the same in the Time Tracker): `FieldError` (`shared/ui/`), given as
     Mantine's `error` by `useForm` (which wraps every field function: a message becomes the component, `true` stays).
     A native `popover="manual"` in the browser's top layer, so a dialog's scrolling body never cuts it off; opened

@@ -40,9 +40,9 @@ Started 2026-10-03.
     TanStack query).
   - `users/`, `groups/`, `roles/` (with the permission catalog), `access/` (grants, "Grant access", the effective
     permissions, the check), `home/`. Each with an `index.ts`; they import each other only through it.
-- Built on `@local/mantine-kit` (2026-10-17, the user's wish; the app's own copies before: the app header, the look, the
+- Built on `@local/mantine-kit` (2026-10-17, the user's wish; the app's own copies before: the app frame, the look, the
   Mantine scope, the hash history, the data table's wrapper, the table actions, the saved filters' hook, `FieldError`
-  and the form hook): `MicroAppHeader`, `createLook`, `MicroApp` (the providers, Mantine on the app's scope, the dialogs, the router), `mirrorInHash`, `DataTable`,
+  and the form hook): `MicroAppFrame`, `createLook`, `MicroApp` (the providers, Mantine on the app's scope, the dialogs, the router), `mirrorInHash`, `DataTable`,
   `useTableActions`, `useSavedTableFilters`, `useForm` and its field components, `AnchorLink`, inside a `MicroAppProvider`. Routing
   with TanStack Router (React Router before), its routes typed: `app/router-types.ts` registers the app's router, only
   in the app's own check (`demo/user-manager/tsconfig.json`, `npm run typecheck` runs it), so a misspelled route or a
@@ -72,13 +72,14 @@ Started 2026-10-03.
   colleagues' shared filters: see "Saved filters in the root's apps" in the root's `CLAUDE.md`
   (`useSavedTableFilters` of `@local/mantine-kit`).
 - The full-height layout of the Board Manager (2026-10-08, the user's wish): the app fills its element (the root
-  page: `user-manager-demo { height: 100% }` in `demo/demo.css`), the app header stays, `.user-manager__main` scrolls
+  page: `user-manager-demo { height: 100% }` in `demo/demo.css`), the app frame stays, `.user-manager__main` scrolls
   below it, and a page's table takes the rest of the height (its rows scroll, its toolbar, header and footer stay;
   `DataTable` wraps every table in a `mantine-kit__table` without a box, the layout's hook). Without a height (a host
-  page that scrolls) the app header is sticky.
-- The header (`MicroAppHeader`, the cockpit's app header since 2026-10-28, its own before; the app's own `AppHeader` from 2026-10-08 to 2026-10-17): the app icon
-  (`TbShieldLock`, also the cockpit's), "User Manager", the modules as tabs (Overview, Users, Groups, Roles, Access,
-  Check access, Permissions), Back and Forward; below them the breadcrumb (Home › module › name). See the package's
+  page that scrolls) the app frame's header is sticky.
+- The header (`MicroAppFrame`, the cockpit's app frame since 2026-10-28, its own before; the app's own `AppFrame` from 2026-10-08 to 2026-10-17): the app icon
+  (`TbShieldLock`, also the cockpit's), "User Manager", the modules as tabs (Overview, Users, Groups, Roles, and the folder "Access control" with
+  Access, Check access and Permissions: a tab with a dropdown; in the tree a folder), each with an icon (the tree's
+  rail), Back and Forward; below them the breadcrumb (Home › module › name). See the package's
   `CLAUDE.md`; it switches to a menu below 56rem (60rem with the app's own header, for its seven tabs).
 - Routes: `/`, `/users`, `/users/$userId`, `/groups`, `/groups/$groupId`, `/roles`, `/roles/$roleId`, `/access`,
   `/check`, `/permissions` (an unknown path shows the start page, `notFoundComponent`); mirrored in the hash after

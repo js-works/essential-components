@@ -45,9 +45,9 @@ Started 2026-10-08.
 - `shared/`: `DocumentUpload`, icons, page parts (header, avatar, labels, the pills, the stat card, `Detail`, the
   rating, a progress cell), the translations (with the building blocks' texts), formatting, `useForm`
   (the kit's `useForm`). The tables are `DataTable`s (compact, `footer="auto"`, `showTotal`).
-- Built on `@local/mantine-kit` (2026-10-17, like the other apps; the app's own copies before: the app header, the look,
+- Built on `@local/mantine-kit` (2026-10-17, like the other apps; the app's own copies before: the app frame, the look,
   the Mantine scope, the hash history, the data table's wrapper, the table actions, the saved filters' hook,
-  `FieldError` and the form hook): `MicroAppHeader` (with the user menu as its `actions`), `createLook`,
+  `FieldError` and the form hook): `MicroAppFrame` (with the user menu as its `actions`), `createLook`,
   `MicroApp` (the providers, Mantine on the app's scope, the dialogs, the router), `mirrorInHash`, `DataTable`, `useTableActions`, `useSavedTableFilters`, `useForm` and its field components,
   `AnchorLink`, inside a `MicroAppProvider`. Routing with TanStack Router (React Router before), typed:
   `app/router-types.ts` registers the app's router, only in the app's own check (`demo/human-resources/tsconfig.json`, run by
@@ -71,7 +71,7 @@ Started 2026-10-08.
 
 - Saved filters (2026-10-11, the user's wish) in Employees, Recruiting (the openings) and Checklists, with colleagues'
   shared filters: see "Saved filters in the root's apps" in the root's `CLAUDE.md` (`useSavedTableFilters` of `@local/mantine-kit`).
-- The header (`MicroAppHeader`, the cockpit's app header since 2026-10-28, its own before, since 2026-10-17; the app's own `AppHeader` from 2026-10-08, "top bar" before): the app icon (`TbUsersGroup`; the cockpit's the same Tabler icon), "Human Resources" ("Personal" in German),
+- The header (`MicroAppFrame`, the cockpit's app frame since 2026-10-28, its own before, since 2026-10-17; the app's own `AppFrame` from 2026-10-08, "top bar" before): the app icon (`TbUsersGroup`; the cockpit's the same Tabler icon), "Human Resources" ("Personal" in German),
   the user menu (the viewer's avatar and title, "My page"; the title hidden below 640px of the window), Back and Forward.
   - The modules as tabs (2026-10-08, the user's wish: tried here first, then rolled out to the Board Manager, the User
     Manager and the Time Tracker; before, a menu of the modules on the title, the breadcrumb in the same line):

@@ -25,8 +25,8 @@ import type {
 import type { NavTreeChoices } from '../nav-tree/nav-tree-element-base.js';
 import { embedNavTree } from '../nav-tree/nav-tree-element-base.js';
 import { navTreeTagFor } from '../nav-tree/nav-tree-tag.js';
-import type { AppHeaderConnection, AppHeaderNavigation } from './app-header-connection.js';
-import { APP_HEADER_CONNECT } from './app-header-connection.js';
+import type { AppFrameConnection, AppFrameNavigation } from './app-frame-connection.js';
+import { APP_FRAME_CONNECT } from './app-frame-connection.js';
 import { BottomBar } from './cockpit-bottom-bar.js';
 import type { CockpitContext, CockpitLayout } from './cockpit-context.js';
 import { Footer } from './cockpit-footer.js';
@@ -35,6 +35,7 @@ import { Palette } from './cockpit-palette.js';
 import { PaneMenu } from './cockpit-pane-menu.js';
 import { Sidebar } from './cockpit-sidebar.js';
 import { StartPage } from './cockpit-start-page.js';
+import { statusViewTagFor } from './cockpit-status-view.js';
 import { Tooltip } from './cockpit-tooltip.js';
 import { Topbar } from './cockpit-topbar.js';
 import { fitDialogs } from './dialogs.js';
@@ -52,7 +53,7 @@ const FEW = 8;
 // Narrower than this (the cockpit's own width), the sidebar is always a rail, the topbar too, and `auto` the bottom bar.
 const NARROW = 768;
 // The padding around the open app in a phone's layout (px): less than beside a sidebar, every pixel counts there; an
-// app header in the phone's top bar reaches over it.
+// app frame in the phone's top bar reaches over it.
 const PHONE_PADDING = 12;
 // Narrower than this (a phone), every navigation is a phone's: the topbars a top bar with ☰ (the app's header in it),
 // the others the bottom bar; a rail would take a fifth of the width.
@@ -141,14 +142,15 @@ class CockpitElementBase extends LitElement implements CockpitElement {
   readonly #id = `cockpit${++instances}`;
   readonly #elements = new Map<string, HTMLElement>();
 
-  // The app headers inside the apps (`app-header-connection.ts`), with the app each is in: in the phone's top bar, the
+  // The app frames inside the apps (`app-frame-connection.ts`), with the app each is in: in the phone's top bar, the
   // open app's header has the ☰ (the cockpit's own bar is left out).
-  readonly #headers = new Map<AppHeaderConnection, HTMLElement>();
-  #headersNavigation: AppHeaderNavigation | null = null;
+  readonly #headers = new Map<AppFrameConnection, HTMLElement>();
+  #headersNavigation: AppFrameNavigation | null = null;
   readonly #status = new Map<string, Status>();
 
   // The tag of the taskbar (`taskbar`): an internal one of this cockpit class, registered on first use.
   #taskbarTag: string | undefined;
+  #statusViewTag: string | undefined;
 
   // The choices in the nav trees (their open folders), shared by all of them while the cockpit lives.
   readonly #treeChoices: NavTreeChoices = { open: {}, chosen: undefined };
@@ -184,7 +186,7 @@ class CockpitElementBase extends LitElement implements CockpitElement {
 
   constructor(config: CockpitClassConfig) {
     super();
-    this.addEventListener(APP_HEADER_CONNECT, this.#onHeaderConnect);
+    this.addEventListener(APP_FRAME_CONNECT, this.#onHeaderConnect);
     this.nav = 'side';
     this.navScheme = 'dark';
     this.density = 'normal';
@@ -486,12 +488,16 @@ class CockpitElementBase extends LitElement implements CockpitElement {
   protected override updated(): void {
     // The nav trees take the cockpit's adapter (also one set for this element, e.g. by the React wrapper), and share the
     // user's choices (the open folders: the sidebar's, the sheet's, "Recent", also a tree made again).
+    for (const view of this.renderRoot.querySelectorAll<HTMLElement>('.load-failed')) {
+      setElementI18nAdapter(view, this.#i18n.adapter);
+    }
+
     for (const tree of this.renderRoot.querySelectorAll<HTMLElement>('.nav-tree')) {
       setElementI18nAdapter(tree, this.#i18n.adapter);
       embedNavTree(tree, this.#treeChoices, this.#layout.mobile);
     }
 
-    // The app headers' ☰ and colors: only in the phone's top bar.
+    // The app frames' ☰ and colors: only in the phone's top bar.
     const navigation = this.#headerNavigation;
 
     if (this.#headersNavigation?.scheme !== navigation?.scheme) {
@@ -667,22 +673,22 @@ class CockpitElementBase extends LitElement implements CockpitElement {
     };
   }
 
-  // What the app headers get (`app-header-connection.ts`): in the phone's top bar the ☰ and the navigation's colors.
-  get #headerNavigation(): AppHeaderNavigation | null {
+  // What the app frames get (`app-frame-connection.ts`): in the phone's top bar the ☰ and the navigation's colors.
+  get #headerNavigation(): AppFrameNavigation | null {
     return this.#layout.phoneTop ? { open: this.#bottomBar.open, scheme: this.navScheme, inset: PHONE_PADDING } : null;
   }
 
-  // Whether the open app has an app header (in the phone's top bar it has the ☰).
+  // Whether the open app has an app frame (in the phone's top bar it has the ☰).
   get #activeHeader(): boolean {
     const app = this.#active === undefined ? undefined : this.#elements.get(this.#active);
 
     return app !== undefined && [...this.#headers.values()].includes(app);
   }
 
-  // An app header inside an app: the cockpit takes it (an outer cockpit does not), gives it the ☰ in the phone's top
+  // An app frame inside an app: the cockpit takes it (an outer cockpit does not), gives it the ☰ in the phone's top
   // bar, and forgets it when it is disconnected.
   readonly #onHeaderConnect = (event: Event) => {
-    const connection = (event as CustomEvent<AppHeaderConnection>).detail;
+    const connection = (event as CustomEvent<AppFrameConnection>).detail;
     const app = event.composedPath().find((target): target is HTMLElement =>
       target instanceof HTMLElement && target.parentElement === this
     );
@@ -780,22 +786,14 @@ class CockpitElementBase extends LitElement implements CockpitElement {
         ? nothing
         : this.#sidebar.render(texts, rail)
     }
-          <main class="main" ?data-app-header=${phoneTop && this.#activeHeader}>
+          <main class="main" ?data-app-frame=${phoneTop && this.#activeHeader}>
             <slot></slot>
             ${active === undefined && this.startPage ? this.#startPage.render(texts) : nothing}
             ${
       status === 'loading'
         ? html`<div class="state" role="status"><span class="spinner" aria-hidden="true"></span>${texts.loading}</div>`
         : status === 'failed'
-        ? html`<div class="state" role="alert">
-          <p>${texts.loadFailed}</p>
-          <button type="button" class="retry-button" @click=${() => {
-          if (active !== undefined) {
-            this.#status.delete(active.id);
-            void this.#create(active);
-          }
-        }}>${texts.retry}</button>
-        </div>`
+        ? this.#loadFailed(texts, active)
         : nothing
     }
           </main>
@@ -837,6 +835,25 @@ class CockpitElementBase extends LitElement implements CockpitElement {
       @task-close=${(event: CustomEvent<TaskEventDetail>) => this.close(event.detail.id)}
       @task-move=${(event: CustomEvent<TaskMoveEventDetail>) => this.#moveTask(event.detail.id, event.detail.index)}
     ></${tag}>`;
+  }
+
+  // An item that could not be loaded: the status view's error, "It could not be loaded." and a button to try again.
+  #loadFailed(texts: Texts, item: NavItem | undefined): TemplateResult {
+    const tag = unsafeStatic(this.#statusViewTag ??= statusViewTagFor(this.constructor));
+
+    return staticHtml`<div class="state" role="alert"><${tag}
+      class="load-failed"
+      kind="error"
+      .message=${texts.loadFailed}
+      .actionLabel=${texts.retry}
+      .cockpitTheme=${this.theme}
+      @action=${() => {
+      if (item !== undefined) {
+        this.#status.delete(item.id);
+        void this.#create(item);
+      }
+    }}
+    ></${tag}></div>`;
   }
 
   // A task dragged (or moved by the keys) to another place of the taskbar.

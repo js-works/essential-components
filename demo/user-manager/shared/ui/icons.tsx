@@ -6,6 +6,7 @@ import {
   TbChevronDown,
   TbCopy,
   TbKey,
+  TbLayoutDashboard,
   TbLock,
   TbPencil,
   TbPlus,
@@ -27,6 +28,7 @@ export { appIcons };
 // The icons of the app: the Tabler icons of react-icons, in the current text color.
 const appIcons = {
   app: <TbShieldLock size={22} aria-hidden />,
+  overview: <TbLayoutDashboard size={18} aria-hidden />,
   home: <IoMdHome size={18} aria-hidden />,
   chevronDown: <TbChevronDown size={16} aria-hidden />,
   users: <TbUsers size={18} aria-hidden />,

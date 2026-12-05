@@ -5,31 +5,39 @@ export { startPageStyles };
 // The cockpit's CSS: the start page, the items' ⋯ menus.
 function startPageStyles(v: ThemeValues): string {
   return /* css */ `
-/* The start page (startPage): while no app is open. In the page's scheme: the title, the filter as a large
-   field, and the apps as cards, by folder, in a grid. */
+/* The start page (startPage): while no app is open. In the page's scheme: the title and the subtitle below it, the
+   filter beside them, and the apps as cards, by folder, in a grid. */
 .start-page {
-  padding: 40px 0 56px;
+  padding: 16px 0 40px;
 }
 
 .start-page-inner {
   display: flex;
   flex-direction: column;
-  gap: 36px;
+  gap: 20px;
   max-width: 1080px;
   margin: 0 auto;
 }
 
+/* The titles, then the filter right after them on the same line, at the start, a bit in from the cards' edge; the
+   filter below them when there is no room. */
 .start-page-header {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
+  padding-inline: 40px;
   align-items: center;
-  gap: 6px;
-  text-align: center;
+  gap: 10px 36px;
+}
+
+/* The title, the subtitle below it. */
+.start-page-titles {
+  display: flex;
+  flex-direction: column;
 }
 
 .start-page-title {
   margin: 0;
-  font-size: calc(${v.fontSize} * 28 / 14);
+  font-size: calc(${v.fontSize} * 20 / 14);
   font-weight: 650;
   letter-spacing: -0.02em;
   line-height: 1.2;
@@ -38,7 +46,7 @@ function startPageStyles(v: ThemeValues): string {
 .start-page-subtitle {
   margin: 0;
   color: ${v.muted};
-  font-size: calc(${v.fontSize} * 15 / 14);
+  font-size: calc(${v.fontSize} * 13 / 14);
 }
 
 /* The filter: the icon, the input, a clear
@@ -46,11 +54,11 @@ function startPageStyles(v: ThemeValues): string {
 .start-page-search {
   display: flex;
   align-items: center;
-  gap: 10px;
-  width: min(100%, 36rem);
-  height: 44px;
-  margin-top: 20px;
-  padding: 0 6px 0 14px;
+  gap: 8px;
+  flex: 0 1 360px;
+  min-width: min(100%, 240px);
+  height: 34px;
+  padding: 0 4px 0 10px;
   border: 1px solid ${v.border};
   border-radius: ${v.buttonRadius};
   background: ${v.field};
@@ -68,7 +76,7 @@ function startPageStyles(v: ThemeValues): string {
 
   > svg {
     flex: none;
-    font-size: calc(${v.fontSize} * 18 / 14);
+    font-size: calc(${v.fontSize} * 16 / 14);
   }
 }
 
@@ -82,7 +90,7 @@ function startPageStyles(v: ThemeValues): string {
   background: none;
   color: ${v.text};
   font: inherit;
-  font-size: calc(${v.fontSize} * 15 / 14);
+  font-size: ${v.fontSize};
 
   &::placeholder {
     color: ${v.muted};
@@ -98,8 +106,8 @@ function startPageStyles(v: ThemeValues): string {
   display: grid;
   flex: none;
   place-items: center;
-  width: 30px;
-  height: 30px;
+  width: 26px;
+  height: 26px;
   padding: 0;
   border: 0;
   border-radius: ${v.buttonRadius};
@@ -374,19 +382,6 @@ function startPageStyles(v: ThemeValues): string {
 @keyframes spin {
   to {
     rotate: 1turn;
-  }
-}
-
-.retry-button {
-  height: 32px;
-  padding: 0 14px;
-  border: 1px solid ${v.border};
-  border-radius: ${v.buttonBorderRadius};
-  background: ${v.field};
-  cursor: pointer;
-
-  &:hover {
-    background: ${v.hover};
   }
 }
 `;

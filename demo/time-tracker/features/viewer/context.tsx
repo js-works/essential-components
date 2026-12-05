@@ -6,7 +6,7 @@ export { useViewer, ViewerProvider };
 
 // Who uses the app: the signed-in employee, and the role they look at it with. As an employee they see their own time,
 // requests and sick calls; as a team lead also their team's, the approvals, and the changes of employees. A switch of
-// the demo (in the app header's user menu): a real app would take the role from the user's permissions.
+// the demo (in the app frame's user menu): a real app would take the role from the user's permissions.
 type Role = 'employee' | 'lead';
 
 type Viewer = {

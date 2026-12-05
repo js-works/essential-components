@@ -102,5 +102,5 @@ const ADAPTER: I18nAdapter = {
   },
 };
 
-// The cockpit's and the app header's `i18n` on the demo pages.
+// The cockpit's and the app frame's `i18n` on the demo pages.
 const DEMO_I18N = ADAPTER;

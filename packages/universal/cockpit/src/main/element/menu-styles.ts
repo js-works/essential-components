@@ -22,7 +22,7 @@ type MenuStyleValues = {
 };
 
 // The look of the menus (`menuPopup()` and `menuSections()` of `menu-templates.ts`), the same in every element of the
-// package (the cockpit, the nav tree, the app header); an element adds its own variants after it. Placed by
+// package (the cockpit, the nav tree, the app frame); an element adds its own variants after it. Placed by
 // `MENU_PLACEMENT_STYLES`.
 function menuStyles(v: MenuStyleValues): string {
   return /* css */ `

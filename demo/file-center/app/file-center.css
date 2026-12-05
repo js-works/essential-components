@@ -7,20 +7,14 @@
   font-size: var(--mantine-font-size-sm);
 }
 
-/* The app fills the height of its element (the root page's cockpit gives it its content area): the app header stays, the
+/* The app fills the height of its element (the root page's cockpit gives it its content area): the app frame stays, the
    body below it takes the rest (2026-10-07, the user's wish, like the Board Manager and the Time Tracker). */
 .file-center:has(> .file-center__app),
 .file-center__app {
   height: 100%;
 }
 
-.file-center__app {
-  display: flex;
-  flex-direction: column;
-  gap: var(--mantine-spacing-md);
-}
-
-/* The folder tree on the left, the open folder's contents on the right, both as high as the rest below the app header
+/* The folder tree on the left, the open folder's contents on the right, both as high as the rest below the app frame
    (each scrolls on its own); below 48rem the tree goes (the breadcrumb and the table still lead everywhere). */
 .file-center__body {
   container: file-center-body / inline-size;
@@ -82,11 +76,6 @@
   min-height: 0;
   overflow: auto;
   overscroll-behavior: none;
-}
-
-/* A module without the folder tree (the Overview): its page takes the rest below the app header. */
-.file-center__app > .file-center__main {
-  flex: 1 1 auto;
 }
 
 /* The header line of a page: not selectable, like the toolbars of the tables. */

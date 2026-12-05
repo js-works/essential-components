@@ -5,7 +5,7 @@ export { topLineStyles };
 // The cockpit's CSS: the phone's top bar, the topbar's line, the two-pane menus, the top actions.
 function topLineStyles(v: ThemeValues): string {
   return /* css */ `
-/* The phone's top bar of an app without an app header: ☰, the app's title, the search; the sidebar's colors. */
+/* The phone's top bar of an app without an app frame: ☰, the app's title, the search; the sidebar's colors. */
 .phone-bar {
   display: flex;
   flex: none;

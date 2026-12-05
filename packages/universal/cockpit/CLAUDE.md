@@ -28,8 +28,9 @@ This repository's rules for it (see the root's `CLAUDE.md`):
 - `src/main/api/` holds the draft API types we are discussing: `base.ts` (`CockpitElement`, `CockpitClass`,
   `CockpitClassConfig`, `NavDensity`), `navigation.ts` (`NavItem`, `NavGroup`, `NavSubgroup`,
   `NavLayout`, `NavScheme`, `NavBadge`, `NavBadgeTone`), `menus.ts` (`CockpitAction`, `ActionChoice`, `ActionChoices`, `MenuItem`, `MenuSection`,
-  `SignedInUser`), `header.ts` (the app header's: `AppHeaderElement`, `AppHeaderClass`,
-  `AppHeaderClassConfig`, `AppHeaderLink`, `AppHeaderCrumb`, `AppHeaderStep`, `AppHeaderNavigateDetail`), `theme.ts`
+  `SignedInUser`), `frame.ts` (the app frame's: `AppFrameElement`, `AppFrameClass`,
+  `AppFrameClassConfig`, `AppFrameLink`, `AppFrameFolder`, `AppFrameModule`, `AppFrameNav`, `AppFrameCrumb`, `AppFrameStep`,
+  `AppFrameNavigateDetail`), `theme.ts`
   (`CockpitTheme`: one theme for every element), `nav-tree.ts` (`NavTreeElement`, `NavTreeClass`, `NavTreeClassConfig`, `NavTreeItem`,
   `NavTreeNavigateDetail`), `login.ts` (the login's: `LoginElement`, `LoginClass`,
   `LoginClassConfig`, `LoginProvider`), `status-view.ts` (`StatusViewElement`, `StatusViewClass`,
@@ -71,13 +72,13 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   trigger (`id=${menu.triggerId}`, `aria-haspopup`, `aria-expanded`, `aria-controls`, `data-state`,
   `@click=${menu.toggle}`, `@keydown=${menu.onTriggerKeyDown}`), the popup and each item (`role`,
   `id=${menu.itemId(value)}`, `data-value`, `?data-highlighted`).
-  - One menu for every element of the package (the cockpit, the nav tree, the app header): the behavior `Menu`, the
+  - One menu for every element of the package (the cockpit, the nav tree, the app frame): the behavior `Menu`, the
     popup `menuPopup()` and the items of `MenuSection`s `menuSections()` (`element/menu-templates.ts`), the look
     `menuStyles(values)` (`element/menu-styles.ts`, each element's values from its theme; its own variants after it:
     the cockpit's `menu-popup--drop`, `--flush`, `--sheet`, `--page`, by the flags of `CockpitMenus.popup()`). The positioner is a
     popover (`popover="manual"`, the top layer: above a frame that cuts its content, a sticky header, the banner),
     shown and hidden by the menu itself after each render (`rendered()`); `placement-styles.ts` takes the browser's
-    popover look off. The app header draws its own items (links with descriptions, the check at the end) in the same
+    popover look off. The app frame draws its own items (links with descriptions, the check at the end) in the same
     classes. Not a `Menu`: the two-pane menus (`panel…`), the search and the sheet (`<dialog>`s), the tooltips.
   - A child menu (`parent`): the menu of an item of another menu (see "item's `menu`" below); the parent keeps it
     (`#child`): closing the parent closes it, a pointer down in it is inside the parent.
@@ -98,7 +99,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
     room as high as that room (`position-try-order: most-height`), aligned to the trigger's other edge at the window's
     edge (`flip-inline`). To the right: the other alignment (`flip-block`), else moved into the window, at most as high
     as it. A panel that scrolls shrinks to the room (the positioner a flex column). The gap of the group select and
-    the app header's menus (4px): the positioner's padding. `transform-origin` from the asked placement. No custom
+    the app frame's menus (4px): the positioner's padding. `transform-origin` from the asked placement. No custom
     properties (anchor names are none).
   - A menu whose trigger is gone after a render (another layout) closes; opening the search closes every menu.
 - The dialogs: the search and the bottom bar's sheet are `<dialog>`s, opened with `showModal()` (`syncDialog()` of `element/dialogs.ts` after
@@ -191,7 +192,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   sets `active` itself (so it works without a router); a router cancels it and sets `active` once it has navigated.
   `active` empty or unknown: at the start the default item (`defaultItem`, else the first app, or the start page),
   which `active` then becomes; later the start page (with `startPage`), else the default item. Like the nav tree's
-  and the app header's `navigate`.
+  and the app frame's `navigate`.
 - `routeByHash(cockpit)` (`src/main/routing/route-by-hash.ts`, in the main entry; returns the function that stops it):
   the URL's hash as the router, for a host without one: its first segment is the open app's id, the rest the app's;
   `navigate` becomes a history entry (Back and Forward go through the apps), a change of the hash (Back, Forward, a
@@ -205,8 +206,9 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   startPage })`, the key `demo-page:start-page`; only where `startPage` is given: the root page, on by default; it sets
   the attribute, so the root page sets no `startPage` itself: a stored "Off" must win). Shown while no app is open
   (`active` empty after the start, and when the last one is closed; opening it is a `navigate` with the id `''`). In the
-  main area (the page's scheme), centered, at most 1080px: the title (large) and the subtitle, a filter (36rem; only
-  with the search on), then the apps as cards, the pinned ones first (no heading), then by folder (`StartPage`'s `#folders`: the
+  main area (the page's scheme), centered, at most 1080px: compact on top: the title (20px at 14) with the
+  subtitle (13px, muted) below it, and right beside them (36px apart, centered to them; the two at the start, 40px in from the cards' edge) a filter field 34px high (360px, at
+  least 240px; only with the search on), the filter below them when there is no room, then the apps as cards, the pinned ones first (no heading), then by folder (`StartPage`'s `#folders`: the
   subgroups of all groups, a group's apps without a subgroup as "General"; a folder's name small and uppercase with its
   icon), in a grid (at least 240px a card): the icon on a light accent ground (initials in a frame without one), the
   title (the running dot with the taskbar), the description (two lines at most); hovered: an accent border and the
@@ -221,8 +223,10 @@ This repository's rules for it (see the root's `CLAUDE.md`):
     opens the first card, Escape clears it, Down goes to the first card; Ctrl K still opens the search panel. It gets
     the focus when the start page is opened (the logo, or closing the last app), not on the page's first load; it is
     cleared when an app is opened.
-- An app is created when it is opened the first time (after `load()`; meanwhile a spinner, on an error a message with
-  "Try again"), then kept: the others get `hidden`, so each keeps its state. Its element gets `data-hash-segment` (its
+- An app is created when it is opened the first time (after `load()`; meanwhile a spinner, on an error the status view:
+  `kind="error"`, "It could not be loaded." and "Try again", which loads it again; an internal element of the cockpit
+  class, `internal-cockpit-status-view-<n>`, `element/cockpit-status-view.ts`, its stylesheet built again when the
+  cockpit's theme changes: a status view class's theme is fixed), then kept: the others get `hidden`, so each keeps its state. Its element gets `data-hash-segment` (its
   id): `ui.ts` counts it as a level of the hash, so tabs inside it write `#app/tab`, and restore that when it is shown
   again.
 - The sidebar adapts to the number of apps (`FEW` = 8 in `cockpit-element-base.ts`, `MANY` = 30 in `cockpit-sidebar.ts`):
@@ -378,9 +382,9 @@ This repository's rules for it (see the root's `CLAUDE.md`):
     `hamburgerIcon()`), which opens the sheet as a drawer from the start (`data-side="start"` on the sheet's dialog: as
     high as the window, at most 320px or 85%, sliding in; its brand with the search button before the close button),
     the whole sidebar in it, like the bottom bar's. No bottom bar, no taskbar; the menus are bottom sheets (below).
-    - The open app's header is that bar: an app header of this package (`createAppHeaderClass`, also the React one
-      and `@local/mantine-kit`'s `MicroAppHeader`) inside a cockpit links to it, internally (`element/app-header-connection.ts`): when
-      connected, it fires `internal-cockpit-app-header-connect` (bubbling, composed: out of the app's shadow roots),
+    - The open app's header is that bar: an app frame of this package (`createAppFrameClass`, also the React one
+      and `@local/mantine-kit`'s `MicroAppFrame`) inside a cockpit links to it, internally (`element/app-frame-connection.ts`): when
+      connected, it fires `internal-cockpit-app-frame-connect` (bubbling, composed: out of the app's shadow roots),
       its detail a connection; the cockpit around it takes it (stops the event; the app it is in: the cockpit's child
       on the event's path), keeps it until the header is disconnected (`disconnect`), and gives it the ☰
       (`setNavigation({ open, scheme })`, `null` outside the phone's top bar; `scheme` the cockpit's `nav-scheme`). The
@@ -390,7 +394,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
       cockpit's padding to the edges (`inset`, see `contentPadding`), so the ☰ and the header are one bar like the
       cockpit's own (on desktop and tablet the header keeps its own look) (on a phone, the header's one row: `☰ ‹ Meetings
       Board meeting 12 Modules ▾`). No public API: the contract of a mini-app stays a custom element tag.
-    - An app without an app header (or the start page): the cockpit's own bar (`.phone-bar`, the sidebar's colors,
+    - An app without an app frame (or the start page): the cockpit's own bar (`.phone-bar`, the sidebar's colors,
       48px and the top safe area): ☰, the app's title (the headline on the start page), the search button.
     - Weighed: the cockpit drawing the app's header (each app handing over its modules and crumbs), two bars stacked
       (about 96px of a 667px screen), the ☰ laid over the app's header (its padding and stickiness are the app's).
@@ -499,13 +503,12 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   - Unchanged: the font sizes, the topbar's lines (heights and text), the brand, the user row, the footer, the widths.
 - Touch screens (`@media (pointer: coarse)`, by the pointer, not the width: a tablet in landscape is wide and still
   touch): every row at least 44px high (the sidebar's and the nav tree's items, its folders, the menus' items in every
-  element, the group select's options, the flyouts' items, the two-pane menus' tabs), the group select and "Try again"
-  44px, the nav tree's group toggles 40px; the icon buttons bigger (the search button and the start page's clear
+  element, the group select's options, the flyouts' items, the two-pane menus' tabs), the group select 44px, the nav tree's group toggles 40px; the icon buttons bigger (the search button and the start page's clear
   button 40px, a card's ⋯ 36px, a row's ⋯ and inline buttons 36px, a tab's, a two-pane item's and a menu item's ⋯
   32px), the room kept for them with them. Over the density (`:host([density])`, after its rules): a finger needs
   the room whatever the density. CSS only, at the end of `styles/density.ts`, `nav-tree-styles.ts`, `menu-styles.ts`. Big
   enough already: the topbar's line, the footer, the bottom bar, the user row, the search's options, the start page's
-  filter. Not yet: the app header (its tabs, Back and Forward).
+  filter. Not yet: the app frame (its tabs, Back and Forward).
 - `search`: the search button and Ctrl+K also with few apps (`always`), or never (`never`); `auto` (the default):
   only with more than 8 apps. The root page uses `always`.
 - A subtle line (`--app-cockpit-divider`) below the header (logo, title, search), from edge to edge of the sidebar,
@@ -603,21 +606,20 @@ This repository's rules for it (see the root's `CLAUDE.md`):
     only while scrolling (a script; a mouse user would not see that it scrolls, and a scrollbar cannot fade), a
     scrollbar of our own.
 - The theme: one type for every element of the package, `CockpitTheme` (the cockpit, the taskbar, the nav tree, the
-  app header, the login, the status view): a host makes one object and gives it to each class; each element reads
+  app frame, the login, the status view): a host makes one object and gives it to each class; each element reads
   the keys it needs. The cockpit's property `theme` (no attribute), its first value the class config's `theme`, switchable
   live (a new object).
   - Its keys (what a host can override, and the accent; the colors stay the design language's, a key is added when
     needed). Shared: `accentColor` (one color; lighter in a dark scheme, e.g. the dark navigation, by `color-mix(in
     oklab, <accent> 60%, white)`, `accentOf()`; without it the design language's, `light-dark(#0a5cc2, #78b0ff)`),
     `fontSize` (`14px`), `fontFamily` (`system-ui, sans-serif`), `buttonActiveTransform` (a pressed push
-    button's CSS `transform`, e.g. `translateY(1px)`, `scale(0.96)`; `none` by default; the push buttons: the
-    cockpit's search, footer and topbar icon buttons and "Try again", the app header's switcher, Back and Forward,
+    button's CSS `transform`, e.g. `translateY(1px)`, `scale(0.96)`; `none` by default; the push buttons: the cockpit's search, footer and topbar icon buttons, the app frame's switcher, Back and Forward,
     the login's and the status view's buttons; not tabs, menu items or list entries; one value for all, small and
     wide: a strong scale suits the icon buttons, not the login's full-width one), `buttonBorderRadius` (the corners
-    of the push buttons, `5px` by default: the screens' buttons and "Try again"; not the app header's, which has
+    of the push buttons, `5px` by default: the screens' and the status view's buttons; not the app frame's, which has
     `headerBorderRadius`; the cockpit's icon buttons keep theirs). A part's own keys start with its name (the token
     rule's area): the cockpit's `sidebarWidth` (`256px`), `railWidth` (`68px`), `contentPadding` (`16px 20px`); the
-    nav tree's `navTreeIconColor`; the app header's `header…` (below).
+    nav tree's `navTreeIconColor`; the app frame's `header…` (below).
   - Defaults: `DEFAULT_COCKPIT_THEME` (`themes/default-cockpit-theme.ts`, internal). A host starts from
     `createCockpitTheme(theme?)` (`css.md`: ready themes are functions): the defaults with the given keys on top, a new
     object each call. Not in it: the keys that follow the accent (`AccentKey`: `navTreeIconColor`,
@@ -625,7 +627,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
     `headerFocusRingColor`), so a host's accent reaches them, and `fontFamily`, whose default is each element's own
     (the cockpit's `system-ui`; the nav tree and the inline status view inherit the page's). The default accent given
     explicitly counts as the default (`accentOf()` does not mix it again).
-  - Weighed: a theme type per element (five types, the shared keys given to each class apart, the app header without
+  - Weighed: a theme type per element (five types, the shared keys given to each class apart, the app frame without
     an accent), a shared base extended per element (still five types).
   - No custom properties (they would inherit into the mini-apps): the stylesheet is built from the theme
     (`styles(theme)` in `element/styles/index.ts`, a file per area joined in a fixed order, its values in `themeValues()`: the theme's and the fixed ones of the design
@@ -641,14 +643,14 @@ This repository's rules for it (see the root's `CLAUDE.md`):
     the page (the root page maps it to its apps).
 - Texts (`i18n.md`): English only in the package, as functions of their values and the locale (`src/main/texts/en.ts`,
   the master), the namespace `'cockpit'`; the app gives an `I18nAdapter` in the config (`i18n: i18nAdapter`, of
-  `createCockpitClass` and `createAppHeaderClass`, the same for every element of the class; its `onChange`
+  `createCockpitClass` and `createAppFrameClass`, the same for every element of the class; its `onChange`
   re-renders). `textsOf` (`core/texts.ts`) asks `translate(namespace, key, params)`; `null` (or no adapter): the English
   text, formatted in the adapter's locale (`en-US` without one; the page's language is never read). Params: `items`
   (`{ count }`, the English plural by `count === 1`), `taskbarClose` and `actionsFor` (`{ title }`), `headerBackTo`, `headerForwardTo` (`{ page }`), `menuBackTo` (`{ menu }`).
   - The keys (`i18n.md`: a library's keys flat camelCase, no dots): the cockpit's general ones without a prefix
     (`loading`, `retry`, `items`, `group`, `actionsFor`), the cockpit's areas and the other parts with theirs, like the theme's keys:
     `search…` (with the panel's key hints `searchHintOpen`, `…Move`, `…Close`), `sidebar…`, `taskbar…`, `navTree…`,
-    `header…` (the app header), `login…`, `statusView…`.
+    `header…` (the app frame), `login…`, `statusView…`.
     The taskbar gets the cockpit's texts as a property (`texts`).
   - The translations: MessageFormat 2 messages, `locales/en.json`, `locales/de.json` (exported as
     `@local/cockpit/locales/*.json`), which the app loads into its i18n under the namespace `cockpit`. Derived from
@@ -677,7 +679,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   global CSS (e.g. Mantine's on `body`) does not change them. A host sets (the theme): `fontSize` (the base size of all
   texts and icons, `14px`), `sidebarWidth` (the default width), `railWidth`, `contentPadding` (around the open app;
   `16px 20px`). In the topbars and beside the rail a plain `12px 16px` (less room there), in a phone's layout `12px`
-  (`PHONE_PADDING`; in the phone's top bar none on top when the open app's header is the bar, `.main[data-app-header]`,
+  (`PHONE_PADDING`; in the phone's top bar none on top when the open app's header is the bar, `.main[data-app-frame]`,
   and the header reaches over the sides itself, `margin-inline: -12px` from the connection's `inset`); not the theme's,
   so the host's value counts only beside the expanded sidebar.
 
@@ -837,14 +839,15 @@ This repository's rules for it (see the root's `CLAUDE.md`):
 - The entry `@local/cockpit/react` (`src/main/react/`, an add-on: removable in one piece; React an optional peer
   dependency, `>=19`): one factory per element class, with the class's config and the i18n as a hook (`useI18n`,
   `i18n.md`): `createNavTreeComponent`, `createStatusViewComponent`, `createLoginComponent`,
-  `createAppHeaderComponent`, `createCockpitComponent`, `createSystemBannerComponent` (`onAction`, `onDismiss`). Its types in `src/main/react/api/` (`NavTreeProps`,
+  `createAppFrameComponent`, `createCockpitComponent`, `createSystemBannerComponent` (`onAction`, `onDismiss`). Its types in `src/main/react/api/` (`NavTreeProps`,
   `NavTreeComponentConfig`, …, `CockpitCommonProps`); the entry also exports the main entry's types.
 - One generic wrapper (`define-component.tsx`, `defineComponent(spec, useI18n)`), each factory a spec
   (`components.ts`): the props set as properties (only the changed ones; a missing prop is the element's default,
   `theme` the config's), the callback props and their events (`onNavigate`, `onAction`,
   `onBack`, `onForward`: the DOM event, `preventDefault()` cancels it; the latest callback without listening again),
   the slots (a node per named slot, in a `<span slot="…" style="display: contents">`; `children` straight into the
-  element, its default slot: the login's form in its light DOM; the app header's `crumbLabels` as `crumb-<index>`),
+  element, its default slot: the login's form in its light DOM; the app frame's `crumbLabels` as `crumb-<index>`, its
+  `moduleIcons` as `module-icon-<id>`, its app as children),
   `id`, `className`, `style`, `lang`, `aria-*`, `data-*`, `ref` (the element).
 - No side effect at the call (also on the server): on the first mount on the client the elements' code is loaded
   (`import()` of `client.ts`), the class created and registered under the first free `internal-cockpit-<name>-<n>`;
@@ -855,11 +858,11 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   subscribed to its `onChange` while connected; a new one renders again). The cockpit gives its own to its nav trees.
 - A slotted icon or logo through React sits in that `<span>`: the element's `::slotted(svg)` sizes do not reach it,
   the host sizes its SVG itself.
-- `@local/mantine-kit`'s header (`MicroAppHeader`) is built on `createAppHeaderComponent`.
+- `@local/mantine-kit`'s header (`MicroAppFrame`) is built on `createAppFrameComponent`.
 - The demo: the tab "React" of `src/demo/cockpit-demo.ts` (`src/demo/react-demo.tsx`): the nav tree and the status
   view as React components, a made-up router.
 - Tests: `src/test/react/components.test.tsx` (the placeholder and the tag, props as properties and defaults, the
-  callback, the slots, the ref, the hook's adapter, the login's form as children, the app header's crumbs and events).
+  callback, the slots, the ref, the hook's adapter, the login's form as children, the app frame's crumbs and events).
 
 ## The nav tree
 
@@ -873,7 +876,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   `collapsible-groups`, `density`, `theme` (the `CockpitTheme`: `accentColor`, `fontSize`, `fontFamily`,
   `navTreeIconColor`; live). The grouping is `core/groups.ts` (generic over the item type).
 - The items are links (`<a href>`); a plain click fires the cancelable `navigate` (`{ id, href }`, bubbling, composed),
-  like the app header: a router cancels it and navigates itself; middle and modified clicks stay the browser's.
+  like the app frame: a router cancels it and navigates itself; middle and modified clicks stay the browser's.
 - The groups as headings (the items without a group first, a line in place of their heading); with
   `collapsible-groups` toggles with a count ("Other" for the items without a group), open by default: the active
   item's group, the one without a name, and all when there are at most 30 items. The folders always collapsible,
@@ -976,12 +979,12 @@ This repository's rules for it (see the root's `CLAUDE.md`):
 - `src/demo/`: the package's demo (`npm run dev`), with 3, 30 or 100 apps (the "Apps" choice in the footer; `?apps=some`,
   `?apps=many`); the 100 apps with `groupDisplay` `select`; in the 30 and 100 apps every app has a group and a
   subgroup (no "Other"); `src/demo/ui/`: the design language (a copy, like in every package). Each made-up app
-  (`demo-app.ts`) has an app header (`<demo-app-header>`, registered by `main.ts`): its icon (the item's, by the
+  (`demo-app.ts`) has an app frame (`<demo-app-frame>`, registered by `main.ts`): its icon (the item's, by the
   attribute `icon`), its title, the modules Overview, Entries (two entries with pages of their own), Settings; "Documents"
-  a switcher (Contracts, Templates, Letters). A made-up router answers it (`app-header-demo.ts`, `wireAppHeader()`, shared
+  a switcher (Contracts, Templates, Letters). A made-up router answers it (`app-frame-demo.ts`, `wireAppFrame()`, shared
   with `cockpit-demo.ts`).
 - `src/demo/cockpit-demo.ts` (`CockpitDemo`, light DOM, exported, not registered; its CSS `cockpit-demo.css`): the root
-  page's "Cockpit" (Internals › Components). The app header twice (the default look, an own theme) with a made-up router
+  page's "Cockpit" (Internals › Components). The app frame twice (the default look, an own theme) with a made-up router
   (its own list of paths), switches (the switcher, its descriptions, the width) and a log of the events; a second tab
   the nav tree (see "The nav tree"), a third the status view, a fourth the system banner, a fifth
   the React components; a sixth says where the cockpit is (the page itself, with `routeByHash()`: a second one
@@ -989,7 +992,8 @@ This repository's rules for it (see the root's `CLAUDE.md`):
 - `npm run typecheck`, `npm run build` (library mode; Lit stays outside), `npm run format`.
 - `npm test` (Vitest, in jsdom; `src/test/setup.ts` adds what jsdom lacks: `adoptedStyleSheets`).
   - The cockpit's tests: `src/test/element/`, `cockpit-element.test.ts` (routing, layouts, items' menus) and a file per
-    part (`sidebar`, `footer`, `topbar`, `palette`, `bottom-bar`, `start-page`, `tooltip`), with `fixture.ts`
+    part (`sidebar`, `footer`, `topbar`, `palette`, `bottom-bar`, `start-page`, `tooltip`, `load-failed`), with
+    `fixture.ts`
     (`mount()`, made-up items, keys).
 - `npm run loc` (`src/main`), `npm run loc:all` (all of `src`): the lines (all, code, comments, blank) by kind and by folder,
   with each one's share of the code as a bar (`scripts/loc.mjs`). sloc counts each file; the kind comes from its name,
@@ -998,12 +1002,32 @@ This repository's rules for it (see the root's `CLAUDE.md`):
 
 ## Plans
 
-- The app header: the header of a micro-app as a Lit element of this package, `createAppHeaderClass(config?)`
-  (`element/app-header-element-base.ts`, `AppHeaderElementBase`; its CSS `app-header-styles.ts`), the only
-  implementation. `@local/mantine-kit`'s `MicroAppHeader` is its React wrapper (TanStack Router), used by the root's five apps.
+- The app frame: the frame of a micro-app as a Lit element of this package, `createAppFrameClass(config?)`
+  (`element/app-frame-element-base.ts`, `AppFrameElementBase`; its CSS `app-frame-styles.ts`), the only
+  implementation. `@local/mantine-kit`'s `MicroAppFrame` is its React wrapper (TanStack Router), used by the root's five apps.
+  - It wraps the app: its header, and the app's content in the default slot below it (`.content`, 16px below the
+    header, filling the rest: the host fills its container, `height: 100%`; each slotted child grows, `min-height: 0`,
+    and scrolls itself). Only the header and the tree are not selectable. The header is sticky: in a frame as high as
+    its content (a host page that scrolls) it stays on top.
   - One line (the icon on its tile, the title, the modules as tabs, the slot `end`, Back and Forward), the breadcrumb
     below ("Home", then `crumbs`); narrow (container queries, its own width): the tabs a menu below 896px, Back and
-    Forward hidden below 640px; sticky. The menus are `Menu`s, their positioners popovers (`popover="manual"`, the top
+    Forward hidden below 640px.
+  - Modules (`AppFrameModule`): a link, or a folder of links (`AppFrameFolder`: `children`, no page of its own; two
+    levels at most, enforced by the type). In the tabs a folder is a tab with a dropdown (`.tab--folder`, current
+    while it holds `activeModule`); in the narrow menu its links under its label.
+  - `nav` (`tabs`, the default; `tree`; an invalid attribute is `tabs`, an invalid value a `RangeError`): with `tree`, a
+    column at the start (`.tree`, 232px, a line at its end) with the icon and the title (the switcher) on top, the
+    modules (a folder opens and closes; the folder of the current module is open until the user closes it, a closed
+    one holding it in the accent; a folder's links indented, without icons), at the bottom the toggle; the header's
+    line holds the breadcrumb (first), the slot `end` and Back and Forward. The modules' icons: `icon` (SVG markup) or
+    the slot `module-icon-<id>`.
+  - `collapsed` (an attribute, reflected): the tree as a rail (56px): each module its icon (framed initials without
+    one) with a tooltip at its right, a folder a button with a flyout (a `Menu`, `right-start`). The toggle and the
+    app's icon switch it: the element sets `collapsed` and fires `collapse-change` (an `Event`, bubbling); the host
+    keeps it (the element stores nothing). By its own width (a `ResizeObserver`; a render only when the band changes):
+    below 1024px always a rail (no toggle), below 720px no tree (the tabs' narrow header with its modules menu).
+  - The tree is its own list in the shadow root, not the nav tree (`nav-tree/`): its items are links (`<a href>`,
+    `navigate`); the nav tree's are the cockpit's items. The menus are `Menu`s, their positioners popovers (`popover="manual"`, the top
     layer: above another sticky header and a frame that cuts its content), the Back and Forward tooltips a popover too
     (below the button, CSS anchor positioning). The container of the container queries is the inner `.header` (a container is the containing block
     of `position: fixed` inside it), the popups are rendered after it.
@@ -1019,8 +1043,9 @@ This repository's rules for it (see the root's `CLAUDE.md`):
     page's title (it would have to know each app's pages).
   - The switcher's entries: the icon, the label and, with `description`, a muted line below it (two lines at most, at
     most 280px), the check on the current one; the modules menu shows only the labels.
-  - Slots: `icon`, `end`, `crumb-<index>` (in place of a crumb's label: a framework's content, e.g. a name that is
-    loaded), `back-page` and `forward-page` (their text read when the tooltip shows, "Back to …").
+  - Slots: the default one (the app's content), `icon`, `end`, `crumb-<index>` (in place of a crumb's label: a
+    framework's content, e.g. a name that is loaded), `back-page` and `forward-page` (their text read when the tooltip
+    shows, "Back to …"), `module-icon-<id>`.
   - Not canceled, `navigate` lets the browser follow the link (a menu's choice: `location.assign()`), `back` and
     `forward` call `history.back()` and `forward()`.
 - The ready themes (`src/main/themes/`, its `index.ts`), functions exported by the main entry (not an entry of their
@@ -1035,15 +1060,15 @@ This repository's rules for it (see the root's `CLAUDE.md`):
     radius (`buttonBorderRadius: 'var(--mantine-radius-default)'`), so the elements follow the app's Mantine
     theme. Only inside a Mantine scope, where its variables are defined: an element in an app (`@local/mantine-kit`'s header),
     not the shell above the apps (the root page's are scoped per app).
-  - The name: `AppHeader` (`createAppHeaderClass()`, `AppHeaderElement`; the host chooses the tag). Weighed:
-    `MicroAppHeader` (the other package's name), `CockpitHeader` (reads like the cockpit's own header).
+  - The name: `AppFrame` (`createAppFrameClass()`, `AppFrameElement`; the host chooses the tag). Weighed:
+    `MicroAppFrame` (the other package's name), `CockpitHeader` (reads like the cockpit's own header).
   - Its texts ("Home", "Back", "Forward", "Back to …", "Forward to …", "Modules"): like the cockpit's, through its
     config's `I18nAdapter` (`core/texts.ts`).
   - Its theme: the `CockpitTheme`, its keys `header…` (`headerBackgroundColor`, `headerTabActiveTextColor`, …, the
     token rule's area); without the accent keys, the active tab, the links, the focus ring and the icon's tile follow
     `accentColor`.
   - Router-free: the element never changes the URL; it shows the state (`modules`, `activeModule`, `crumbs`, `back`,
-    `forward`) and fires events. Links are real `<a href>`; a plain click fires the cancelable `navigate` (`{ href }`),
+    `forward`, `nav`, `collapsed`) and fires events. Links are real `<a href>`; a plain click fires the cancelable `navigate` (`{ href }`),
     which a router adapter cancels to navigate itself; `back` and `forward` likewise.
   - The title as a switcher (optional, `switcher`): a dropdown of the other apps of an embedded app made of very
     different ones (expected: a handful; no filter field).
