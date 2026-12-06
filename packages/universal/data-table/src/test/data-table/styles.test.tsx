@@ -4,9 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { selectFilter } from '../../main/core/view/column-filters.js';
 import { STYLE_SOURCE as baseStylesheet } from '../../main/core/view/styles/index.js';
 import { createDataTableComponent } from '../../main/react/create-data-table-component.js';
-import { createAntdDataTableTheme } from '../../main/themes/antd.js';
 import { createDataTableTheme } from '../../main/themes/default.js';
-import { createMantineDataTableTheme } from '../../main/themes/mantine.js';
 import { createSoftDataTableTheme } from '../../main/themes/soft.js';
 import {
   chooseFilterOption,
@@ -70,8 +68,6 @@ describe('theming', () => {
     [
       ['default', createDataTableTheme()],
       ['soft', createSoftDataTableTheme()],
-      ['Mantine', createMantineDataTableTheme()],
-      ['Ant Design', createAntdDataTableTheme()],
     ] as const,
   )(
     'has a value for every design value in the %s theme',
@@ -151,29 +147,12 @@ describe('theming', () => {
   });
 
   it('the ready themes: the given keys on top, an undefined one hides nothing; a new object each call', () => {
-    const theme = createMantineDataTableTheme({ radius: '0px', fontSize: undefined });
+    const theme = createSoftDataTableTheme({ radius: '0px', fontSize: undefined });
 
     expect(theme.radius).toBe('0px');
-    expect(theme.fontSize).toBe(createMantineDataTableTheme().fontSize);
+    expect(theme.fontSize).toBe(createSoftDataTableTheme().fontSize);
     expect(createDataTableTheme()).not.toBe(createDataTableTheme());
   });
-
-  it.each(
-    [['Mantine', createMantineDataTableTheme(), '--mantine-'], [
-      'Ant Design',
-      createAntdDataTableTheme(),
-      '--ant-',
-    ]] as const,
-  )(
-    'maps the design values onto the variables of %s',
-    (_, theme, prefix) => {
-      const values = Object.values(theme).map(String);
-
-      // colors come from the library: no hard-coded color at all
-      expect(values.join(' ')).not.toMatch(/#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(|color-mix\(/i);
-      expect(values.filter((value) => value.includes(prefix)).length).toBeGreaterThan(20);
-    },
-  );
 });
 
 describe('native widgets', () => {

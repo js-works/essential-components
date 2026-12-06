@@ -9,24 +9,28 @@ type Mark = { id: string; index: number; run: number };
 
 let instances = 0;
 
-// The route in the hash after a prefix (`#user-manager/users/u3` gives `/users/u3`), or none for a hash with another
-// start (another app, the page's tabs, a host page's anchors).
+/**
+ * The route in the hash after a prefix (`#user-manager/users/u3` gives `/users/u3`), or none for a hash with another
+ * start (another app, the page's tabs, a host page's anchors).
+ */
 function pathFromHash(prefix: string): string | undefined {
   const { hash } = location;
 
   return hash === prefix ? '/' : hash.startsWith(`${prefix}/`) ? hash.slice(prefix.length) : undefined;
 }
 
-// Mirrors a router on a memory history in the URL hash after a prefix, and keeps the browser's history in step with it,
-// so the browser's Back and Forward step through the micro-app's pages too:
-// - A new page is a new browser entry (`pushState`), a replaced one replaces it.
-// - The browser's Back and Forward move the router by as many entries; an entry that is not the router's own (a typed
-//   hash, an older run) is opened by path.
-// - The app's own Back and Forward move the browser too (`history.go`), unless the entry they go to is not next to the
-//   current one in the browser's history (another app was used in between): then the current one is replaced.
-// - Written only while the element is shown (not inside `[hidden]`), and again when it is shown (a cockpit's app or a
-//   tab panel), which starts a new run unless the browser went back to one of the app's entries.
-// The router's history keeps its index in each entry's state (`__TSR_index`).
+/**
+ * Mirrors a router on a memory history in the URL hash after a prefix, and keeps the browser's history in step with it,
+ * so the browser's Back and Forward step through the micro-app's pages too:
+ * - A new page is a new browser entry (`pushState`), a replaced one replaces it.
+ * - The browser's Back and Forward move the router by as many entries; an entry that is not the router's own (a typed
+ *   hash, an older run) is opened by path.
+ * - The app's own Back and Forward move the browser too (`history.go`), unless the entry they go to is not next to the
+ *   current one in the browser's history (another app was used in between): then the current one is replaced.
+ * - Written only while the element is shown (not inside `[hidden]`), and again when it is shown (a cockpit's app or a
+ *   tab panel), which starts a new run unless the browser went back to one of the app's entries.
+ * The router's history keeps its index in each entry's state (`__TSR_index`).
+ */
 function mirrorInHash(router: AnyRouter, element: HTMLElement, prefix: string): () => void {
   const routerHistory: RouterHistory = router.history;
   const id = `${Date.now()}-${++instances}`;

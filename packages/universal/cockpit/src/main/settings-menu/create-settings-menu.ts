@@ -55,12 +55,14 @@ const DENSITY_TEXTS = Object.freeze(
   { compact: 'settingsMenuCompact', normal: 'settingsMenuNormal', comfortable: 'settingsMenuComfortable' } as const,
 );
 
-// A menu of the user's settings, ready for the cockpit: the color scheme, the accent color (with `accents`), the
-// density (with `densities`) and the language (with `languages`), each one item with its current choice (`detail`)
-// and a submenu of radio items, so the menu stays short however many choices there are. The choice kept (not
-// remembered across visits: a host that wants it saves it in `onChange` and gives it back as `initial`) and given to
-// the host (`onChange`), which applies it. The labels, details and icons are getters, read whenever the menu renders,
-// so a change of the language or a choice shows at once.
+/**
+ * A menu of the user's settings, ready for the cockpit: the color scheme, the accent color (with `accents`), the
+ * density (with `densities`) and the language (with `languages`), each one item with its current choice (`detail`)
+ * and a submenu of radio items, so the menu stays short however many choices there are. The choice kept (not
+ * remembered across visits: a host that wants it saves it in `onChange` and gives it back as `initial`) and given to
+ * the host (`onChange`), which applies it. The labels, details and icons are getters, read whenever the menu renders,
+ * so a change of the language or a choice shows at once.
+ */
 function createSettingsMenu(options: SettingsMenuOptions): SettingsMenu {
   const accents = options.accents ?? [];
   const languages = options.languages ?? [];

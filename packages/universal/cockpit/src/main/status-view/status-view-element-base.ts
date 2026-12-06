@@ -58,6 +58,17 @@ const filled = (slot: HTMLSlotElement) =>
 
 // The status view, a Lit element (see `StatusViewElement`): in its layout (`inline`, `screen`), the parts that are
 // given. Only a shadow root: the element never adds children of its own.
+/**
+ * Why there is nothing (else) to show, inline in a page or as a screen of its own.
+ *
+ * @customElement
+ * @slot - The host's extras, below the message (e.g. an error id).
+ * @slot icon - In place of the kind's icon (an SVG in `currentColor`, drawn in the accent).
+ * @slot logo - With the brand (only with `headline`); default: the cockpit's logo.
+ * @slot footer - Below a line, centered.
+ * @slot hint - A small note at the end; below the card on a screen.
+ * @event action - Its button was clicked (bubbling).
+ */
 class StatusViewElementBase extends LitElement implements StatusViewElement {
   static override properties = {
     layout: { noAccessor: true, reflect: true },

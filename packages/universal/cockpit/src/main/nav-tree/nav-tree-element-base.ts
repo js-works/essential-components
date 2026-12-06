@@ -47,6 +47,14 @@ type NavTreeChoices = { open: Record<string, boolean>; chosen: string | undefine
 const embed = Symbol('embed');
 
 // The navigation tree, a Lit element (see `NavTreeElement`). The grouping is the cockpit's (`core/groups.ts`).
+/**
+ * The navigation tree: groups, folders and their items as links.
+ *
+ * @customElement
+ * @slot top - Fixed above the list (e.g. a title, a filter).
+ * @slot bottom - Fixed below the list (e.g. links, a user row).
+ * @event navigate - A plain click on an item (`detail.id`, `detail.href`; bubbling, composed); cancelable: a router cancels it and navigates itself.
+ */
 class NavTreeElementBase extends LitElement implements NavTreeElement {
   static override properties = {
     items: { attribute: false },

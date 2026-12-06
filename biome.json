@@ -12,7 +12,8 @@
       "!**/dist",
       "!**/dist-board-manager",
       "!**/coverage",
-      "!old-demos"
+      "!old-demos",
+      "!docs-site/.astro"
     ]
   },
   "formatter": {

@@ -11,20 +11,22 @@ export { combineCssVariables, createMantineTheme };
 // How much of the accent each shade has in a mix with white (0 to 5) or black (7 to 9), for the live accent.
 const ACCENT_MIX = [10, 22, 40, 58, 75, 88, 100, 88, 76, 62] as const;
 
-// The theme for a `MantineProvider`, and the CSS variables resolver that goes with it, in the look of this package
-// (`defaults.ts`: smaller corners, Inter, a bit more contrast than Mantine's own):
-//
-//   const { theme, cssVariablesResolver } = createMantineTheme({ colors: 'skyBlue', size: 'compact' });
-//   <MantineProvider theme={theme} cssVariablesResolver={cssVariablesResolver}>
-//
-// - `colors`: a name of `colorSetups`, or `{ primary?, success?, warning?, danger? }` (hex colors). Each is made into
-//   ten shades of Mantine: the theme's colors `accent` (the primary color), `success`, `warning` and `danger`. Not given:
-//   Mantine's indigo, green and orange, and a deeper red than Mantine's (`DEFAULT_DANGER`). An unknown name or an
-//   invalid color throws.
-// - `size`: `compact` is Mantine's scale 0.9 (all its sizes, also the text).
-// - `accentProperty` (e.g. `--app-accent-color`): the accent live from this custom property (any CSS color, set by the
-//   page's CSS, e.g. a menu): its ten shades as `color-mix()` of it with white and black; the shades of `colors` count
-//   where it is not set.
+/**
+ * The theme for a `MantineProvider`, and the CSS variables resolver that goes with it, in the look of this package
+ * (`defaults.ts`: smaller corners, Inter, a bit more contrast than Mantine's own):
+ *
+ *   const { theme, cssVariablesResolver } = createMantineTheme({ colors: 'skyBlue', size: 'compact' });
+ *   <MantineProvider theme={theme} cssVariablesResolver={cssVariablesResolver}>
+ *
+ * - `colors`: a name of `colorSetups`, or `{ primary?, success?, warning?, danger? }` (hex colors). Each is made into
+ *   ten shades of Mantine: the theme's colors `accent` (the primary color), `success`, `warning` and `danger`. Not given:
+ *   Mantine's indigo, green and orange, and a deeper red than Mantine's (`DEFAULT_DANGER`). An unknown name or an
+ *   invalid color throws.
+ * - `size`: `compact` is Mantine's scale 0.9 (all its sizes, also the text).
+ * - `accentProperty` (e.g. `--app-accent-color`): the accent live from this custom property (any CSS color, set by the
+ *   page's CSS, e.g. a menu): its ten shades as `color-mix()` of it with white and black; the shades of `colors` count
+ *   where it is not set.
+ */
 function createMantineTheme(options: Spec.ThemeOptions = {}): Spec.ThemeBundle {
   const { size = 'default', accentProperty } = options;
   const setup = typeof options.colors === 'string' ? setupOf(options.colors) : options.colors ?? {};

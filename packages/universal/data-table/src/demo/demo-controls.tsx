@@ -31,7 +31,7 @@ function DemoControls({ controls }: { controls: Controls }) {
       <Select
         label="Theme"
         value={controls.theme}
-        options={[['default', 'Default'], ['soft', 'Soft'], ['mantine', 'Mantine'], ['antd', 'Ant Design']]}
+        options={[['default', 'Default'], ['soft', 'Soft']]}
         onChange={controls.setTheme}
       />
       <Select

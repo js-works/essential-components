@@ -1,0 +1,149 @@
+---
+title: Cockpit
+description: An admin panel shell for mini-apps, and its parts as elements of their own.
+---
+
+import ApiReference from '@docs/ApiReference.astro';
+import CockpitExample from './cockpit-example.astro';
+import StatusViewExample from './status-view-example.astro';
+
+A shell for office mini-apps (micro-frontends): the navigation of the apps, and the open one beside or below it. Each
+mini-app is a custom element, whatever is inside: React, Lit, plain DOM. The package's other elements work on their
+own too: the frame of a mini-app, a navigation tree, a login screen, a status view and a system banner.
+
+<CockpitExample taskbar start-page />
+
+- Custom elements with Lit inside, in their shadow roots: they fit any stack. A React component for each (`/react`).
+- From a few apps to hundreds: groups, folders, a search (Ctrl K), "Recent", a start page.
+- Several navigations: a sidebar (collapsible to a rail), a topbar, an app switcher, a bottom bar for phones.
+- It never touches the URL itself: the open app is a property, the user's choice an event; a router (or
+  `routeByHash()`) connects them.
+- English and German texts, any other through the app's i18n; a theme of plain CSS values.
+
+## Quick start
+
+The host makes its own class, registers it under a tag of its choice and gives the cockpit its apps:
+
+```ts
+import { createCockpitClass, routeByHash } from '@local/cockpit';
+
+class AppCockpit extends createCockpitClass() {}
+
+customElements.define('app-cockpit', AppCockpit);
+
+const cockpit = document.querySelector<AppCockpit>('app-cockpit')!;
+
+cockpit.headline = 'Back Office';
+cockpit.items = [
+  {
+    id: 'board-manager', // the URL's first hash segment: #board-manager/…
+    title: 'Board Manager',
+    group: 'Main',
+    element: 'board-manager', // the mini-app's tag
+    load: () => import('./board-manager/element.js'), // defines it, when it is opened the first time
+  },
+];
+
+routeByHash(cockpit); // the URL's hash as the router
+```
+
+```html
+<app-cockpit taskbar start-page style="display: block; height: 100dvh"></app-cockpit>
+```
+
+- An app is created when it is opened the first time (after its `load()`), then kept: switching back keeps its state.
+  Closing it (the taskbar) removes it.
+- `items` is the whole navigation: a new array changes it live, like every other property.
+
+## The navigation
+
+`nav`: `side` (the default), `top` (one line, each group a two-pane menu), `top-switcher` (one dropdown with the open
+app), `bottom` (a bar for phones), or `auto` (the sidebar, the bottom bar when narrow). On a phone every value becomes
+a phone's layout by itself. `nav-scheme`: `dark` (the default) or `page` (it follows the page).
+
+<CockpitExample nav="top" nav-scheme="page" />
+
+- **Groups and folders:** an item's `group` (a heading) and `subgroup` (a collapsible folder); `groups` gives the
+  folders their icons and `placement`. An item or a folder can be `pinned` (an entry of its own, first) or an item
+  `hidden` (only opened by its hash or by code).
+- **The search:** `search` (`auto`: with more than a few items).
+- **The taskbar** (`taskbar`): the open apps below the open one, to switch, reorder and close; a context menu on each.
+- **The start page** (`start-page`): every app as a card, with a filter, while no app is open; the logo opens it.
+- **The host's parts:** `actions` (icon buttons, in the footer or the topbar), `menu` (a kebab menu), `user` and
+  `userMenu`; the slots `logo`, `sidebar-end` and `banner`. `createSettingsMenu()` builds a settings menu (the color
+  scheme, the accent, the language) for `actions`.
+
+## Routing
+
+The cockpit fires `navigate` (cancelable, `detail.id`) when the user opens an app. Not canceled, it sets `active`
+itself, so it works without a router. A router cancels the event, navigates, and sets `active`. `routeByHash()` is such
+a router: the URL's first hash segment is the open app, the rest belongs to the app; Back and Forward go through the
+apps.
+
+## The look
+
+The look is a theme: plain CSS values, the same type for every element of the package (each reads its keys).
+
+```ts
+import { createCockpitClass, createCockpitTheme } from '@local/cockpit';
+
+class AppCockpit extends createCockpitClass({ theme: createCockpitTheme({ accentColor: '#7048e8', fontSize: '15px' }) }) {}
+```
+
+`cockpit.theme` changes it live. The elements define no CSS custom properties, so nothing leaks into the mini-apps.
+
+## The other elements
+
+Each has a class factory of its own; the host registers it under a tag of its choice.
+
+- **The app frame** (`createAppFrameClass()`): a mini-app's header (icon, title, modules as tabs or a tree, a
+  breadcrumb, Back and Forward) and its content below. Inside the cockpit on a phone, it becomes the cockpit's top bar.
+- **The nav tree** (`createNavTreeClass()`): the sidebar's tree on its own, for any app.
+- **The login** (`createLoginClass()`): the screen and its buttons; the host's form stays in the light DOM, where
+  password managers find it.
+- **The status view** (`createStatusViewClass()`): why there is nothing to show, inline or as a screen.
+- **The system banner** (`createSystemBannerClass()`): a strip for what every user must see; in the cockpit's slot
+  `banner` it spans everything.
+
+<StatusViewExample element="status-view" kind="no-results" action-label="Clear the filter" />
+
+<StatusViewExample
+  element="system-banner"
+  tone="warning"
+  message="Maintenance on Saturday from 8 to 10 pm."
+  action-label="Details"
+  dismissible
+/>
+
+## React
+
+```tsx
+import { createStatusViewComponent } from '@local/cockpit/react';
+
+const StatusView = createStatusViewComponent();
+
+<StatusView kind="not-found" actionLabel="Back to the start" onAction={() => navigate('/')} />;
+```
+
+One factory per element: the props as properties, the events as `on…` callbacks, the slots as `ReactNode` props, and
+`ref` to the element. The element is registered on the first mount; on the server an empty placeholder.
+
+## Languages
+
+Without an adapter, English and `en-US` formatting. With one, the app's locale and texts: `createCockpitClass({ i18n })`
+(the same for the other factories), or `useI18n` in React. The translations are MessageFormat 2 messages
+(`@local/cockpit/locales/de.json`), under the namespace `cockpit`.
+
+## API
+
+<ApiReference
+  package="cockpit"
+  elements={[
+    'CockpitElement',
+    'AppFrameElement',
+    'NavTreeElement',
+    'LoginElement',
+    'StatusViewElement',
+    'SystemBannerElement',
+  ]}
+/>

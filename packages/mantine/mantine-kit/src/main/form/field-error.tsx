@@ -15,6 +15,7 @@ export { FieldError };
 const GAP = 2;
 const MARGIN = 8;
 
+/** The message of an invalid field as a popover beside it (`mantineInputProps` puts it into the error). */
 function FieldError({ message }: { message: string }) {
   const ref = useRef<HTMLSpanElement>(null);
   const placeRef = useRef<() => void>(undefined);

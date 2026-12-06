@@ -11,4 +11,5 @@ function AnchorBase(props: AnchorProps & ComponentPropsWithRef<'a'>) {
   return <Anchor component="a" {...props} />;
 }
 
+/** Mantine's `Anchor` as a link of TanStack Router: `<AnchorLink to="/projects/$id" params={{ id }}>`. */
 const AnchorLink = /* @__PURE__ */ createLink(AnchorBase);

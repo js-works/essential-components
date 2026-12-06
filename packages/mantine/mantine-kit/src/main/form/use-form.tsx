@@ -13,10 +13,12 @@ export { useForm };
 
 const useCoreForm = /* @__PURE__ */ defineUseForm({ useI18n: useI18nAdapter, useErrorMessage: useFormErrorMessage });
 
-// The form of a micro-app, inside its `MicroAppProvider`: its texts from the app's i18next (the labels by the fields'
-// paths, under `labels`), a failed `submit`'s message from the provider (`formErrorMessage`), and `DialogForm`, the
-// content of a form dialog. The fields are field components (`TextField`, …, `defineField`).
-// biome-ignore lint/suspicious/noExplicitAny: Zod's own constraint for an object schema.
+/**
+ * The form of a micro-app, inside its `MicroAppProvider`: its texts from the app's i18next (the labels by the fields'
+ * paths, under `labels`), a failed `submit`'s message from the provider (`formErrorMessage`), and `DialogForm`, the
+ * content of a form dialog. The fields are field components (`TextField`, …, `defineField`).
+ * biome-ignore lint/suspicious/noExplicitAny: Zod's own constraint for an object schema.
+ */
 function useForm<S extends z.ZodObject<any>>(schema: S, options: UseFormOptions<S>): UseFormReturn<S> {
   const form = useCoreForm(schema, options);
   const { requestSubmit, isDirty } = form;

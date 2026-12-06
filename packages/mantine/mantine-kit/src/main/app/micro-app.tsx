@@ -12,10 +12,12 @@ import { MantineScope, SchemeContext, ScopeNameContext, usePageScheme } from './
 
 export { MicroApp };
 
-// A whole micro-app around its router: the building blocks' provider (its i18next, the saved filters, the message of a
-// failed form), Mantine in the app's look on the app's scope only (its variables and color scheme on the scope's
-// class, not on `:root` or `<html>`: the app shares its page with others), the dialogs and toasts in the app's look and
-// texts, the scope, the router. What is the app's own (TanStack Query, its services) goes around it.
+/**
+ * A whole micro-app around its router: the building blocks' provider (its i18next, the saved filters, the message of a
+ * failed form), Mantine in the app's look on the app's scope only (its variables and color scheme on the scope's
+ * class, not on `:root` or `<html>`: the app shares its page with others), the dialogs and toasts in the app's look and
+ * texts, the scope, the router. What is the app's own (TanStack Query, its services) goes around it.
+ */
 function MicroApp(
   { look, router, i18n, savedFilters, formErrorMessage, tableDefaults, scheme }: MicroAppProps,
 ): ReactElement {

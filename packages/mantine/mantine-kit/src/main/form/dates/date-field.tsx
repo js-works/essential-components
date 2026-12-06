@@ -6,8 +6,10 @@ import { type ControlledProps, mantineInputProps } from '../mantine/input-props.
 
 export { DateField, TimeField };
 
-// A date field of a `z.date()`: Mantine's `DateInput` gives the day as `YYYY-MM-DD`, which the form reads as that day
-// in local time.
+/**
+ * A date field of a `z.date()`: Mantine's `DateInput` gives the day as `YYYY-MM-DD`, which the form reads as that day
+ * in local time.
+ */
 const DateField = defineField<Date, Omit<DateInputProps, ControlledProps>>((f, props) => (
   <DateInput
     {...props}
@@ -17,7 +19,7 @@ const DateField = defineField<Date, Omit<DateInputProps, ControlledProps>>((f, p
   />
 ));
 
-// A time of a string field (`z.string()`): `HH:mm`, Mantine's `TimeInput` (the browser's time input).
+/** A time of a string field (`z.string()`): `HH:mm`, Mantine's `TimeInput` (the browser's time input). */
 const TimeField = defineField<string, Omit<TimeInputProps, ControlledProps>>((f, props) => (
   <TimeInput {...props} {...mantineInputProps(f)} value={f.value ?? ''} onChange={f.onChange} />
 ));

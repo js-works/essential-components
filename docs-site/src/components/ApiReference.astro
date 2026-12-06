@@ -1,0 +1,202 @@
+---
+// The API reference of a package. With `elements` (the names of its elements' types, e.g. `['FileUploadElement']`):
+// first each element, from its type (its properties and methods, TypeDoc) and its Custom Elements Manifest (which
+// properties are attributes, its events, slots and CSS parts). Then each entry of the package (`@local/file-upload/react`): its
+// functions (the signature, the parameters, what they throw), then its types (their properties as a table, else the
+// type).
+import type { ApiDeclaration } from '../lib/api';
+import {
+  anchorOf,
+  commentHtml,
+  entriesOf,
+  isFunction,
+  isMethod,
+  isVariable,
+  kebabOf,
+  loadApi,
+  loadElement,
+  markdownHtml,
+  propertiesOf,
+  signatureHtml,
+  tagHtml,
+  typeHtml,
+} from '../lib/api';
+
+type Props = { package: string; elements?: readonly string[] };
+
+const project = loadApi(Astro.props.package);
+const entries = entriesOf(project);
+const declarations = entries.flatMap((entry) => entry.declarations);
+const elementNames = Astro.props.elements ?? [];
+
+// Each element: its type (TypeDoc: the properties and methods), its manifest (the attributes, events, slots, parts).
+const elements = elementNames.flatMap((name) => {
+  const type = declarations.find((declaration) => declaration.name === name);
+  const manifest = loadElement(Astro.props.package, name);
+  const members = type === undefined ? [] : propertiesOf(type).flatMap((group) => group.properties);
+
+  return type === undefined
+    ? []
+    : [{ type, manifest, members, attributes: new Set((manifest?.attributes ?? []).map((attribute) => attribute.name)) }];
+});
+// A constant's type; an object's literal type (e.g. texts, a table of values) only as `{ … }`: its comment says what it is.
+const constantType = (constant: ApiDeclaration) =>
+  constant.type?.type === 'reflection' && constant.type.declaration?.signatures === undefined
+    ? '{ … }'
+    : typeHtml(constant.type);
+const optional = (property: ApiDeclaration) => (property.flags.isOptional ? '?' : '');
+const memberType = (property: ApiDeclaration) => {
+  const signature = property.type?.declaration?.signatures?.[0];
+
+  return signature === undefined ? typeHtml(property.type) : signatureHtml('', signature);
+};
+---
+
+{
+  elements.map(({ type, manifest, members, attributes }) => (
+    <section class="api-entry">
+      <h3 id={anchorOf(type.name)}><code>{type.name}</code></h3>
+      <p set:html={commentHtml(type.comment)} />
+
+      <h4>Attributes and properties</h4>
+      <table>
+        <thead>
+          <tr><th>Property</th><th>Attribute</th><th>Type</th><th>Description</th></tr>
+        </thead>
+        <tbody>
+          {members.filter((member) => !isMethod(member)).map((member) => (
+            <tr>
+              <td><code>{member.name}</code></td>
+              <td>{attributes.has(kebabOf(member.name)) ? <code>{kebabOf(member.name)}</code> : '–'}</td>
+              <td><code set:html={typeHtml(member.type)} /></td>
+              <td>
+                {member.flags.isReadonly && <em>Read-only. </em>}
+                <span set:html={commentHtml(member.comment)} />
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+
+      {members.some(isMethod) && (
+        <>
+          <h4>Methods</h4>
+          <table>
+            <thead>
+              <tr><th>Method</th><th>Type</th><th>Description</th></tr>
+            </thead>
+            <tbody>
+              {members.filter(isMethod).map((member) => (
+                <tr>
+                  <td><code>{member.name}()</code></td>
+                  <td><code set:html={memberType(member)} /></td>
+                  <td set:html={commentHtml(member.comment)} />
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </>
+      )}
+
+      {[
+        ['Events', 'Event', manifest?.events],
+        ['Slots', 'Slot', manifest?.slots],
+        ['CSS parts', 'Part', manifest?.cssParts],
+      ].map(([title, column, list]) =>
+        Array.isArray(list) && list.length > 0 && (
+          <>
+            <h4>{title}</h4>
+            <table>
+              <thead>
+                <tr><th>{column}</th><th>Description</th></tr>
+              </thead>
+              <tbody>
+                {list.map((item) => (
+                  <tr>
+                    <td>{item.name === '' ? <em>default</em> : <code>{item.name}</code>}</td>
+                    <td set:html={markdownHtml(item.description)} />
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </>
+        )
+      )}
+    </section>
+  ))
+}
+
+{
+  entries.map((entry) => (
+    <>
+      <h3><code>{entry.path}</code></h3>
+      {entry.declarations.filter(isFunction).map((fn) => {
+        const signature = fn.signatures![0]!;
+        const throws = tagHtml(signature.comment, '@throws');
+
+        return (
+          <section class="api-entry">
+            <h4 id={anchorOf(fn.name)}><code>{fn.name}()</code></h4>
+            <pre class="api-signature"><code set:html={signatureHtml(fn.name, signature)} /></pre>
+            <p set:html={commentHtml(signature.comment)} />
+            {throws !== '' && <p><strong>Throws</strong> <span set:html={throws} /></p>}
+          </section>
+        );
+      })}
+      {entry.declarations
+        .filter((declaration) => !isFunction(declaration) && !elementNames.includes(declaration.name))
+        .map((type) => {
+          const variable = isVariable(type);
+          const groups = variable ? [] : propertiesOf(type);
+          const properties = groups.flatMap((group) => group.properties);
+
+          return (
+            <section class="api-entry">
+              <h4 id={anchorOf(type.name)}><code>{type.name}</code></h4>
+              <p set:html={commentHtml(type.comment)} />
+              {properties.length === 0 && (
+                <pre class="api-signature"><code set:html={variable ? `const ${type.name}: ${constantType(type)}` : `type ${type.name} = ${typeHtml(type.type)}`} /></pre>
+              )}
+              {groups.filter((group) => group.from !== undefined).map((group) => (
+                <p>All of <code set:html={group.from} />, and:</p>
+              ))}
+              {properties.length > 0 && (
+                <table>
+                  <thead>
+                    <tr><th>Property</th><th>Type</th><th>Description</th></tr>
+                  </thead>
+                  <tbody>
+                    {properties.map((property) => (
+                      <tr>
+                        <td><code>{property.name}{optional(property)}</code></td>
+                        <td><code set:html={memberType(property)} /></td>
+                        <td set:html={commentHtml(property.comment ?? property.signatures?.[0]?.comment)} />
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+            </section>
+          );
+        })}
+    </>
+  ))
+}
+
+<style>
+  .api-entry {
+    margin-block: 2rem;
+  }
+
+  .api-signature {
+    white-space: pre-wrap;
+  }
+
+  td code {
+    white-space: nowrap;
+  }
+
+  td:last-child {
+    min-width: 16rem;
+  }
+</style>

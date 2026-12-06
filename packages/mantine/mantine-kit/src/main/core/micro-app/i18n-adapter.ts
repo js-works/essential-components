@@ -7,10 +7,12 @@ export { i18nAdapterOf, useI18nAdapter };
 
 const adapters = new WeakMap<I18nInstance, I18nAdapter>();
 
-// The `I18nAdapter` of the tier-1 packages (`frontend/i18n.md`) over an app's i18next instance (with MessageFormat 2): the
-// translation of the key in its namespace, `null` without one (`t()` would give the key itself), so the package uses
-// its English text. Its `onChange` reports a change of the language and the arrival of a namespace loaded later. One
-// per instance, the same object every time.
+/**
+ * The `I18nAdapter` of the tier-1 packages (`frontend/i18n.md`) over an app's i18next instance (with MessageFormat 2): the
+ * translation of the key in its namespace, `null` without one (`t()` would give the key itself), so the package uses
+ * its English text. Its `onChange` reports a change of the language and the arrival of a namespace loaded later. One
+ * per instance, the same object every time.
+ */
 function i18nAdapterOf(i18n: I18nInstance): I18nAdapter {
   let adapter = adapters.get(i18n);
 
@@ -41,8 +43,10 @@ function i18nAdapterOf(i18n: I18nInstance): I18nAdapter {
   return adapter;
 }
 
-// The adapter of the app's i18next instance (its `I18nextProvider`, e.g. `MicroAppProvider`), for a package's
-// `useI18n`: `createDataTableComponent({ useI18n: useI18nAdapter })`.
+/**
+ * The adapter of the app's i18next instance (its `I18nextProvider`, e.g. `MicroAppProvider`), for a package's
+ * `useI18n`: `createDataTableComponent({ useI18n: useI18nAdapter })`.
+ */
 function useI18nAdapter(): I18nAdapter {
   const { i18n } = useTranslation();
 

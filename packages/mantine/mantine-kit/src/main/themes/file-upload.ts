@@ -1,5 +1,6 @@
-import { constant, withoutUndefined } from '../core/utils.js';
-import type { FileUploadTheme } from '../index.js';
+import type { FileUploadTheme } from '@local/file-upload';
+
+import { constant, withoutUndefined } from './utils.js';
 
 export { createMantineFileUploadTheme };
 
@@ -38,7 +39,10 @@ const MANTINE_THEME = constant<FileUploadTheme>({
   tooltipTextColor: 'light-dark(var(--mantine-color-white), var(--mantine-color-black))',
 });
 
-// The Mantine theme with the given keys on top (an `undefined` key hides nothing): a new object each call.
+/**
+ * The theme for an app built on Mantine: the values on Mantine's CSS variables (they follow its color scheme), with
+ * the given keys on top (an `undefined` key hides nothing): a new object each call.
+ */
 function createMantineFileUploadTheme(theme: Partial<FileUploadTheme> = {}): FileUploadTheme {
   return { ...MANTINE_THEME, ...withoutUndefined(theme) };
 }

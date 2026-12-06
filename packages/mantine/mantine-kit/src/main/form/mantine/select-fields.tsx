@@ -268,16 +268,22 @@ function singleOrMultiple<P extends { multiple?: boolean }>(
   return memo(Field) as unknown as NamedExoticComponent<P>;
 }
 
+/** A closed list (`data`): Mantine's `Select`, with `multiple` its `MultiSelect` (a `z.array()` field). */
 const SelectField = singleOrMultiple<SelectFieldProps>(
   defineField<string, SelectProps>((f, props) => <SingleInput {...props} kind="select" field={f} />),
   defineField<string[], MultiSelectProps>((f, props) => <MultiInput {...props} kind="select" field={f} />),
 );
 
+/** The list (`data`) narrowed by typing, "No results" when nothing matches; `multiple` for several values. */
 const ComboField = singleOrMultiple<ComboFieldProps>(
   defineField<string, SelectProps>((f, props) => <SingleInput {...props} kind="combo" field={f} />),
   defineField<string[], MultiSelectProps>((f, props) => <MultiInput {...props} kind="combo" field={f} />),
 );
 
+/**
+ * The options loaded while typing (`load(query, signal)`, 250ms after the last key, a newer text aborts the older
+ * load); `multiple` for several values.
+ */
 const AutocompleteField = singleOrMultiple<AutocompleteFieldProps>(
   defineField<string, SelectProps & AutocompleteOwnProps>((f, props) => <SingleAutocomplete {...props} field={f} />),
   defineField<string[], MultiSelectProps & AutocompleteOwnProps>((f, props) => (

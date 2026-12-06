@@ -10,8 +10,10 @@ import { MentionsContext, schemaOf } from './schema.js';
 
 export { RichText };
 
-// A rich text, read-only (in a table, a detail view): like text, in Mantine's font and size, without the editor's
-// frame; mentions as links where the app gives them (`mentions.hrefOf`). Nothing for an empty value.
+/**
+ * A rich text, read-only (in a table, a detail view): like text, in Mantine's font and size, without the editor's
+ * frame; mentions as links where the app gives them (`mentions.hrefOf`). Nothing for an empty value.
+ */
 function RichText({ value, format = 'blocknote', mentions, className }: RichTextProps): ReactElement | null {
   const blocks = blocksOf(value, format, schemaOf(true));
 

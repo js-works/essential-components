@@ -1,5 +1,6 @@
-import { constant, withoutUndefined } from '../core/utils.js';
-import type { DatePickerTheme } from '../index.js';
+import type { DatePickerTheme } from '@local/date-picker';
+
+import { constant, withoutUndefined } from './utils.js';
 
 export { createMantineDatePickerTheme };
 

@@ -50,8 +50,39 @@ const PROPERTIES = constant(
   ] as const satisfies readonly (keyof FileUploadElement)[],
 );
 
-// The base class of every class that `createFileUploadClass` creates. It is not exported: each app class gets its
-// styles from the factory.
+/**
+ * A file upload: a drop area with "Browse", the list of files with their progress, status and actions, and the
+ * uploads (the app's `upload` function per file, a few at a time). A form field (`name`, `required`, validity). The
+ * base class of every class that `createFileUploadClass` creates (not exported: each app class gets its styles from
+ * the factory); the app registers its class under a tag of its choice.
+ *
+ * @customElement
+ * @slot icon - The icon of the drop area.
+ * @slot prompt - The text of the drop area, before the "Browse" button.
+ * @slot limits - The hints in the drop area (allowed types, sizes, count).
+ * @slot label - The element's own label above it; the `label` attribute by default.
+ * @slot error - An error text below it; the `error` attribute by default.
+ * @csspart label - The element's own label.
+ * @csspart error - The error text below the frame.
+ * @csspart root - The frame around the drop area and the list.
+ * @csspart drop-area - The drop area with its icon, text and "Browse".
+ * @csspart browse-button - The "Browse" button.
+ * @csspart limits - The hints in the drop area.
+ * @csspart upload-all-button - "Upload all" (with `manual-upload`).
+ * @csspart clear-button - "Clear": empties the list (running uploads are aborted).
+ * @csspart list - The list of files.
+ * @csspart row - A file's row; also `row-<status>`, e.g. `row-error`.
+ * @csspart thumbnail - The preview of an image, or the status icon.
+ * @csspart name - The file's name.
+ * @csspart size - The file's size.
+ * @csspart progress - The progress bar.
+ * @csspart status - The status text.
+ * @csspart actions - The row's buttons.
+ * @csspart action-button - A button of a row (upload, stop, retry, remove).
+ * @csspart tooltip - The tooltip of the buttons.
+ * @event change - The list changed (a file added, removed, its progress or status); read `items`. Bubbles, like
+ *   `<input>`'s.
+ */
 class FileUploadElementBase extends HTMLElement implements FileUploadElement {
   static readonly formAssociated = true;
 

@@ -50,5 +50,6 @@
     "react": {
       "optional": true
     }
-  }
+  },
+  "customElements": "../../../docs-site/.generated/cem/cockpit/custom-elements.json"
 }

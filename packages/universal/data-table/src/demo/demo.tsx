@@ -23,12 +23,7 @@ import {
   useDataTableSelection,
   useSavedFilters,
 } from '../main/react/index.js';
-import {
-  createAntdDataTableTheme,
-  createDataTableTheme,
-  createMantineDataTableTheme,
-  createSoftDataTableTheme,
-} from '../main/themes/index.js';
+import { createDataTableTheme, createSoftDataTableTheme } from '../main/themes/index.js';
 import type { Controls, DemoTheme } from './controls.js';
 import type { User } from './data.js';
 import { countries, createUser, fetchNothing, fetchUsers, newUser, roles, saveUser, suggestEmails } from './data.js';
@@ -38,8 +33,6 @@ import { useI18n } from './i18n.js';
 import { icons } from './icons.js';
 import { createActions } from './shared.js';
 import { useToasts } from './toasts.js';
-import antdVariables from './variables/antd.css?inline';
-import mantineVariables from './variables/mantine.css?inline';
 
 export { Demo };
 
@@ -50,17 +43,6 @@ const DEFAULTS: DataTableDefaults = { pageSize: 10, pageSizeOptions: [10, 25, 50
 const tables: Record<DemoTheme, DataTableComponent> = {
   default: createDataTableComponent({ useI18n, theme: createDataTableTheme(), defaults: DEFAULTS }),
   soft: createDataTableComponent({ useI18n, theme: createSoftDataTableTheme(), defaults: DEFAULTS }),
-  mantine: createDataTableComponent({ useI18n, theme: createMantineDataTableTheme(), defaults: DEFAULTS }),
-  antd: createDataTableComponent({ useI18n, theme: createAntdDataTableTheme(), defaults: DEFAULTS }),
-};
-
-// The Mantine and antd themes read the variables of their library, which a real app gets from the library. The demo
-// runs no library code, so it adds static snapshots of them (`variables/`, see scripts/library-variables.mjs).
-const libraryVariables: Record<DemoTheme, string> = {
-  default: '',
-  soft: '',
-  mantine: mantineVariables,
-  antd: antdVariables,
 };
 
 type UserColumn = TableColumn<User>;
@@ -230,7 +212,6 @@ function Demo({ controls }: { controls: Controls }) {
 
   return (
     <div className="ui-stack">
-      <style>{libraryVariables[controls.theme]}</style>
       <DemoControls controls={controls} />
       <div className={controls.height === 'fixed' ? fixedHeight : undefined}>
         <DataTable

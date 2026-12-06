@@ -50,6 +50,16 @@ This repository's rules for it (see the root's `CLAUDE.md`):
     the base of every template and of the rendering. Every decision is checked for that: is it doable without a
     framework with reasonable effort? Say so when a feature would make that much harder.
 
+- The user's documentation: `docs/index.mdx`, its page on the documentation site (see the root's `CLAUDE.md`): what
+  it is, live examples (`docs/cockpit-example.astro`: a cockpit of made-up apps in a box of 460px, its attributes as
+  props; `docs/status-view-example.astro`: a status view or a system banner, their events below), the quick start, the
+  navigation, routing, the look, the other elements, React, languages, and the API tables (`<ApiReference
+  package="cockpit" elements={[…]} />`: TypeDoc's JSON of the two entries, `typedoc.json`; the six elements'
+  attributes, slots and events from their Custom Elements Manifest, `custom-elements-manifest.config.mjs`).
+  - The API types and the exported functions have TSDoc comments; each element class (`…ElementBase`) a JSDoc block
+    with `@customElement`, its `@slot`s and `@event`s: a new slot or event goes there too, in the same step. A change
+    of the public API changes the page and the comments too, in the same step.
+
 ## Decided
 
 - The cockpit is itself a micro-frontend (the top one, with the shell role): a custom element outside, whatever is
@@ -777,7 +787,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   `alert-triangle`; on a light ground of the accent, `error`'s in the error color), each with a heading and a message
   (`statusView<Kind>`, `statusView<Kind>Message`; worded for both layouts: "Not found", not "Page not found").
 - Invalid attributes (`layout`, `kind`) are the default, invalid values a `RangeError`.
-- The button: the element's (like the login's; a theme makes it fit, e.g. `createMantineCockpitTheme()`), a click
+- The button: the element's (like the login's; a theme makes it fit, e.g. the kit's `createMantineCockpitTheme()`), a click
   fires `action` (a plain bubbling `Event`).
 - The demo: the tab "Status view" of `src/demo/cockpit-demo.ts`: switches for the layout (the screen in a frame of
   560px), the kind, the button, the brand, the host's texts and icon, the extras (an error id, a footer, a hint), a
@@ -1059,17 +1069,8 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   - Not canceled, `navigate` lets the browser follow the link (a menu's choice: `location.assign()`), `back` and
     `forward` call `history.back()` and `forward()`.
 - The ready themes (`src/main/themes/`, its `index.ts`), functions exported by the main entry (not an entry of their
-  own like `file-upload`'s `/themes`): `createCockpitTheme(theme?)`, `createMantineCockpitTheme(theme?)`
-  (`themes/mantine-cockpit-theme.ts`).
-  - `createMantineCockpitTheme(theme?)`: a ready theme for an app built on Mantine, like `file-upload`'s (a theme of a
-    tier-1 package may read a UI library's variables; only strings, no dependency): the default theme, Mantine's
-    values on top, then the given keys. Mantine's values: `accentColor` (Mantine's primary color), the font, the
-    `header…` keys, all Mantine's variables, and Mantine's press
-    (`buttonActiveTransform: 'translateY(calc(0.0625rem * var(--mantine-scale)))'`: its `activeClassName`'s global
-    class does not reach into a shadow root, so its transform is copied; an app that turns it off passes `none`), and Mantine's button
-    radius (`buttonBorderRadius: 'var(--mantine-radius-default)'`), so the elements follow the app's Mantine
-    theme. Only inside a Mantine scope, where its variables are defined: an element in an app (`@local/mantine-kit`'s header),
-    not the shell above the apps (the root page's are scoped per app).
+  own like `file-upload`'s `/themes`): `createCockpitTheme(theme?)`. No theme of a UI library: it belongs to that
+  library's kit (Mantine's: `createMantineCockpitTheme()` of `@local/mantine-kit/themes`).
   - The name: `AppFrame` (`createAppFrameClass()`, `AppFrameElement`; the host chooses the tag). Weighed:
     `MicroAppFrame` (the other package's name), `CockpitHeader` (reads like the cockpit's own header).
   - Its texts ("Home", "Back", "Forward", "Back to …", "Forward to …", "Modules"): like the cockpit's, through its

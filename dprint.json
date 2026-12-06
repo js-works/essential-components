@@ -18,7 +18,8 @@
     "package-lock.json",
     "old-demos",
     "packages",
-    "**/.generated"
+    "**/.generated",
+    "docs-site/.astro"
   ],
   "plugins": [
     "npm:@dprint/typescript@0.96.1",

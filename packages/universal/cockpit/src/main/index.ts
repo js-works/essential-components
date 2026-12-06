@@ -6,7 +6,7 @@ import { routeByHash } from './routing/route-by-hash.js';
 import { createSettingsMenu } from './settings-menu/create-settings-menu.js';
 import { createStatusViewClass } from './status-view/create-status-view-class.js';
 import { createSystemBannerClass } from './system-banner/create-system-banner-class.js';
-import { createCockpitTheme, createMantineCockpitTheme } from './themes/index.js';
+import { createCockpitTheme } from './themes/index.js';
 
 export type * from './api/base.js';
 export type * from './api/frame.js';
@@ -25,7 +25,6 @@ export {
   createCockpitClass,
   createCockpitTheme,
   createLoginClass,
-  createMantineCockpitTheme,
   createNavTreeClass,
   createSettingsMenu,
   createStatusViewClass,

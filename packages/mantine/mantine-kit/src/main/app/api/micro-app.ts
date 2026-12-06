@@ -5,6 +5,7 @@ import type { MicroAppLook } from './look.js';
 
 export type { MicroAppProps };
 
+/** The props of `MicroApp`: the provider's, and the look, the router and the color scheme. */
 type MicroAppProps = Omit<MicroAppProviderProps, 'children'> & {
   /** The app's look (`createLook`), made once (a module constant): the dialogs' provider compares its config. */
   look: MicroAppLook;

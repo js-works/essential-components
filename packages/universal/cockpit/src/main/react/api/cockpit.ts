@@ -10,8 +10,10 @@ export type { CockpitComponentConfig, CockpitProps };
 
 type CockpitComponentConfig = Omit<CockpitClassConfig, 'i18n'> & CockpitComponentI18n;
 
-// The element's properties (see `CockpitElement`; a missing prop is the element's default, `theme` the config's), its
-// slots as nodes, its event as a callback. The open app's element is the cockpit's own child, not React's.
+/**
+ * The element's properties (see `CockpitElement`; a missing prop is the element's default, `theme` the config's), its
+ * slots as nodes, its event as a callback. The open app's element is the cockpit's own child, not React's.
+ */
 type CockpitProps = CockpitCommonProps<CockpitElement> & {
   headline?: string;
   subheadline?: string;
@@ -35,6 +37,6 @@ type CockpitProps = CockpitCommonProps<CockpitElement> & {
   theme?: CockpitTheme;
   logo?: ReactNode;
   sidebarEnd?: ReactNode;
-  // The user asks for an item (the DOM event: `preventDefault()` cancels it, then the host sets `active`).
+  /** The user asks for an item (the DOM event: `preventDefault()` cancels it, then the host sets `active`). */
   onNavigate?: (event: CustomEvent<CockpitNavigateDetail>) => void;
 };

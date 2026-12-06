@@ -5,11 +5,13 @@ export { routeByHash };
 // The first segment of the URL's hash (the rest belongs to the open item, e.g. its own pages).
 const segmentOf = (hash: string) => decodeURIComponent(hash.slice(1).split('/')[0] ?? '');
 
-// The cockpit's open item in the URL's hash, for a host without a router of its own: the first segment of the hash is
-// the item's id (none: the start page, or the default item at the start). The cockpit's `navigate` becomes a history
-// entry (Back and Forward go through the items), and a change of the hash (Back, Forward, a link) sets `active`; a
-// segment that is no item (e.g. a host's anchor) is left alone after the start. Called once the cockpit has its
-// `items`; returns the function that stops it. The element itself never touches the URL.
+/**
+ * The cockpit's open item in the URL's hash, for a host without a router of its own: the first segment of the hash is
+ * the item's id (none: the start page, or the default item at the start). The cockpit's `navigate` becomes a history
+ * entry (Back and Forward go through the items), and a change of the hash (Back, Forward, a link) sets `active`; a
+ * segment that is no item (e.g. a host's anchor) is left alone after the start. Called once the cockpit has its
+ * `items`; returns the function that stops it. The element itself never touches the URL.
+ */
 function routeByHash(cockpit: CockpitElement): () => void {
   const fromHash = (start: boolean) => {
     const id = segmentOf(location.hash);

@@ -5,8 +5,10 @@ import { localeFormatterOf } from './format.js';
 
 export { useFormat };
 
-// `Intl`'s formatting in the language of the app's i18next instance (its `I18nextProvider`, e.g. `MicroAppProvider`),
-// following a switch (the component renders again). Without an instance, `en-US`.
+/**
+ * `Intl`'s formatting in the language of the app's i18next instance (its `I18nextProvider`, e.g. `MicroAppProvider`),
+ * following a switch (the component renders again). Without an instance, `en-US`.
+ */
 function useFormat(): LocaleFormatter {
   const { i18n } = useTranslation();
 

@@ -1,0 +1,10 @@
+{
+  "$schema": "https://typedoc.org/schema.json",
+  "name": "@local/cockpit",
+  "entryPoints": ["src/main/index.ts", "src/main/react/index.ts"],
+  "tsconfig": "tsconfig.json",
+  "excludePrivate": true,
+  "excludeInternal": true,
+  "sort": ["source-order"],
+  "intentionallyNotExported": ["EN"]
+}

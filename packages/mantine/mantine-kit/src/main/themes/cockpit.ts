@@ -1,5 +1,7 @@
-import type { CockpitTheme } from '../index.js';
-import { createCockpitTheme, withoutUndefined } from './default-cockpit-theme.js';
+import type { CockpitTheme } from '@local/cockpit';
+import { createCockpitTheme } from '@local/cockpit';
+
+import { withoutUndefined } from './utils.js';
 
 export { createMantineCockpitTheme };
 
@@ -39,8 +41,10 @@ const MANTINE_VALUES: CockpitTheme = Object.freeze({
   headerFocusRingColor: 'var(--mantine-primary-color-filled)',
 });
 
-// The theme for the package's elements in an app built on Mantine: the default theme, Mantine's values on top, then
-// the given keys (`createMantineCockpitTheme({ buttonActiveTransform: 'scale(0.96)' })`); a new object each call.
+/**
+ * The theme for the package's elements in an app built on Mantine: the default theme, Mantine's values on top, then
+ * the given keys (`createMantineCockpitTheme({ buttonActiveTransform: 'scale(0.96)' })`); a new object each call.
+ */
 function createMantineCockpitTheme(theme: CockpitTheme = {}): CockpitTheme {
   return createCockpitTheme({ ...MANTINE_VALUES, ...withoutUndefined(theme) });
 }

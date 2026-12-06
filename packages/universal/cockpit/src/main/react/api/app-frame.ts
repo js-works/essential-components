@@ -17,11 +17,13 @@ export type { AppFrameComponentConfig, AppFrameProps };
 
 type AppFrameComponentConfig = Omit<AppFrameClassConfig, 'i18n'> & CockpitComponentI18n;
 
-// The element's properties (see `AppFrameElement`; a missing prop is the element's default, `theme` the config's),
-// its slots as nodes, its events as callbacks (the DOM events: `preventDefault()` cancels them). `icon` is the slot
-// (the element's `icon` property, SVG markup, stays empty); `crumbLabels` the slots `crumb-<index>` (a crumb's label
-// as a node, e.g. a name that is loaded); `moduleIcons` the slots `module-icon-<id>` (by the module's `id`);
-// `children` the app's content (the default slot).
+/**
+ * The element's properties (see `AppFrameElement`; a missing prop is the element's default, `theme` the config's),
+ * its slots as nodes, its events as callbacks (the DOM events: `preventDefault()` cancels them). `icon` is the slot
+ * (the element's `icon` property, SVG markup, stays empty); `crumbLabels` the slots `crumb-<index>` (a crumb's label
+ * as a node, e.g. a name that is loaded); `moduleIcons` the slots `module-icon-<id>` (by the module's `id`);
+ * `children` the app's content (the default slot).
+ */
 type AppFrameProps = CockpitCommonProps<AppFrameElement> & {
   heading?: string;
   switcher?: readonly AppFrameLink[];

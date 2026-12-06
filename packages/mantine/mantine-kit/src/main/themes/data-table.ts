@@ -1,5 +1,6 @@
-import type { DataTableTheme } from '../api/index.js';
-import { withoutUndefined } from './without-undefined.js';
+import type { DataTableTheme } from '@local/data-table';
+
+import { withoutUndefined } from './utils.js';
 
 export { createMantineDataTableTheme };
 
@@ -45,7 +46,7 @@ const MANTINE_THEME: Required<DataTableTheme> = {
   buttonHeight: 'calc(2.25rem * var(--mantine-scale))',
 };
 
-// The Mantine theme with the given keys on top (an `undefined` key hides nothing): a new object each call.
+/** The Mantine theme with the given keys on top (an `undefined` key hides nothing): a new object each call. */
 function createMantineDataTableTheme(theme: DataTableTheme = {}): Required<DataTableTheme> {
   return { ...MANTINE_THEME, ...withoutUndefined(theme) };
 }

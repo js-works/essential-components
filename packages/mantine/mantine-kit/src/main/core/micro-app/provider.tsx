@@ -12,9 +12,11 @@ type MicroAppContextValue = Pick<MicroAppProviderProps, 'savedFilters' | 'formEr
 
 const MicroAppContext = /* @__PURE__ */ createContext<MicroAppContextValue>({});
 
-// What the building blocks get from the app, around the whole app: its i18next instance (for the texts, `mantineKit`,
-// `dataTable`, `formValidation`, …, and the app's own: the forms' labels), the store of the tables' saved filters, the
-// message of a failed form.
+/**
+ * What the building blocks get from the app, around the whole app: its i18next instance (for the texts, `mantineKit`,
+ * `dataTable`, `formValidation`, …, and the app's own: the forms' labels), the store of the tables' saved filters, the
+ * message of a failed form.
+ */
 function MicroAppProvider(
   { i18n, savedFilters, formErrorMessage, tableDefaults, children }: MicroAppProviderProps,
 ): ReactElement {

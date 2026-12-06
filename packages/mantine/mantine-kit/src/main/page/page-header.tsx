@@ -5,8 +5,10 @@ import type { PageHeaderProps } from './api/page.js';
 
 export { PageHeader };
 
-// The title of a page, with its subtitle below it, its badges after it and its actions at the end of the line; not
-// selectable, like the toolbars of the tables.
+/**
+ * The title of a page, with its subtitle below it, its badges after it and its actions at the end of the line; not
+ * selectable, like the toolbars of the tables.
+ */
 function PageHeader({ title, subtitle, badges, actions }: PageHeaderProps): ReactElement {
   return (
     <Group justify="space-between" align="flex-start" wrap="wrap" gap="sm" className="mantine-kit__page-header">

@@ -74,6 +74,16 @@ let instances = 0;
 //   entry.
 // - An item is created when it is opened the first time (after its `load()`), and then kept: the others get `hidden`.
 //   Its element gets `data-hash-segment` (its id), so tabs inside it know their level.
+/**
+ * The cockpit: the navigation of the mini-apps and the open one.
+ *
+ * @customElement
+ * @slot - The open mini-app (the cockpit puts it there itself).
+ * @slot logo - In place of the default logo (four squares in the accent).
+ * @slot sidebar-end - At the bottom of the sidebar, above the footer (e.g. global switches); not in the rail or the topbar.
+ * @slot banner - Above everything, as wide as the cockpit: system banners (several stack).
+ * @event navigate - The user opens an item (`detail.id`; `''` the start page); cancelable: a router cancels it and sets `active`.
+ */
 class CockpitElementBase extends LitElement implements CockpitElement {
   static override properties = {
     headline: {},

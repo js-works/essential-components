@@ -1,0 +1,45 @@
+---
+// A live status view and system banner on the documentation site (`docs/index.mdx`): the attributes as props, and
+// which element (`element`: `status-view`, `system-banner`); their events below them.
+type Props = { element: 'status-view' | 'system-banner' } & Record<string, string | boolean>;
+
+const { element, ...attributes } = Astro.props;
+const Tag = `docs-${element}`;
+---
+
+<figure class="status-view-example">
+  <Tag {...attributes} />
+  <figcaption>Events: <code class="status-view-example__events">none yet</code></figcaption>
+</figure>
+
+<script>
+  import { createStatusViewClass, createSystemBannerClass } from '@local/cockpit';
+
+  class DocsStatusView extends createStatusViewClass() {}
+  class DocsSystemBanner extends createSystemBannerClass() {}
+
+  customElements.get('docs-status-view') ?? customElements.define('docs-status-view', DocsStatusView);
+  customElements.get('docs-system-banner') ?? customElements.define('docs-system-banner', DocsSystemBanner);
+
+  for (const figure of document.querySelectorAll<HTMLElement>('.status-view-example')) {
+    const output = figure.querySelector('.status-view-example__events')!;
+    const log = (event: Event) => {
+      output.textContent = `${event.type} (${new Date().toLocaleTimeString()})`;
+    };
+
+    figure.addEventListener('action', log);
+    figure.addEventListener('dismiss', (event) => {
+      log(event);
+      event.preventDefault();
+    });
+  }
+</script>
+
+<style>
+  .status-view-example {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin: 1rem 0;
+  }
+</style>

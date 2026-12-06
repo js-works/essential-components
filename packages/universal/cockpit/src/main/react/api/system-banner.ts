@@ -7,8 +7,10 @@ export type { SystemBannerComponentConfig, SystemBannerProps };
 
 type SystemBannerComponentConfig = Omit<SystemBannerClassConfig, 'i18n'> & CockpitComponentI18n;
 
-// The element's properties (see `SystemBannerElement`), `children` the default slot (a message with a link), its
-// events as callbacks (`onDismiss`: the DOM event, `preventDefault()` keeps the banner shown).
+/**
+ * The element's properties (see `SystemBannerElement`), `children` the default slot (a message with a link), its
+ * events as callbacks (`onDismiss`: the DOM event, `preventDefault()` keeps the banner shown).
+ */
 type SystemBannerProps = CockpitCommonProps<SystemBannerElement> & {
   tone?: SystemBannerTone;
   message?: string;

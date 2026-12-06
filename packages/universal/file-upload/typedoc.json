@@ -1,0 +1,10 @@
+{
+  "$schema": "https://typedoc.org/schema.json",
+  "name": "@local/file-upload",
+  "entryPoints": ["src/main/index.ts", "src/main/react/index.ts", "src/main/themes/index.ts"],
+  "tsconfig": "tsconfig.json",
+  "excludePrivate": true,
+  "excludeInternal": true,
+  "sort": ["source-order"],
+  "intentionallyNotExported": ["EN"]
+}

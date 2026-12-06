@@ -2,10 +2,12 @@ import type { ColorSetup } from './api/theme.js';
 
 export { colorSetups };
 
-// Named color setups for `createMantineTheme({ colors: 'skyBlue' })`: the primary color and, where the primary does not
-// go well with Mantine's red, a danger color. The success and the warning colors are Mantine's green and orange unless
-// given. A curated part of the color setups of `shoelace-themes` (looked at 2026-10-04), without the very light ones
-// (aquamarine, turquoise, horizon: a filled button in them has no contrast).
+/**
+ * Named color setups for `createMantineTheme({ colors: 'skyBlue' })`: the primary color and, where the primary does not
+ * go well with Mantine's red, a danger color. The success and the warning colors are Mantine's green and orange unless
+ * given. A curated part of the color setups of `shoelace-themes` (looked at 2026-10-04), without the very light ones
+ * (aquamarine, turquoise, horizon: a filled button in them has no contrast).
+ */
 const colorSetups = {
   blue: { primary: '#1c73e8', danger: '#f15f41' },
   skyBlue: { primary: '#0ea5e9', danger: '#e95420' },

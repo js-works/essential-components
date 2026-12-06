@@ -59,5 +59,6 @@
     "react": {
       "optional": true
     }
-  }
+  },
+  "customElements": "../../../docs-site/.generated/cem/file-upload/custom-elements.json"
 }

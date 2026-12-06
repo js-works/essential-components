@@ -4,8 +4,10 @@ import type { FlowSuccess, MicroAppFlows } from './api/flows.js';
 
 export { useFlows };
 
-// The two shapes most flows have, on the dialogs and toasts: a form dialog then a toast (`formFlow`), and a
-// confirmation that runs the change in its scope then a toast (`confirmFlow`); each resolves whether it was done.
+/**
+ * The two shapes most flows have, on the dialogs and toasts: a form dialog then a toast (`formFlow`), and a
+ * confirmation that runs the change in its scope then a toast (`confirmFlow`); each resolves whether it was done.
+ */
 function useFlows(): MicroAppFlows {
   const dialogs = useDialogs();
   const toasts = useToast();

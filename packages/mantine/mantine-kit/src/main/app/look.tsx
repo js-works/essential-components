@@ -78,6 +78,11 @@ function accentVariables(accent: MantineColorsTuple, token: string | undefined):
   };
 }
 
+/**
+ * A micro-app's whole look, made once (a module constant): Mantine's theme on top of `createMantineTheme()` (the app's
+ * colors as Mantine's ten shades), its CSS variables, and the dialogs' config in Mantine's look; the host page's custom
+ * properties by the names in `tokens`.
+ */
 function createLook(
   {
     accent = DEFAULT_THEME.colors.indigo,

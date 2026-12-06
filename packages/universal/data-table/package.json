@@ -31,7 +31,6 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "loc": "node scripts/loc.mjs",
-    "library-variables": "node scripts/library-variables.mjs",
     "test": "vitest run --passWithNoTests",
     "test:watch": "vitest",
     "coverage": "vitest run --coverage",
@@ -43,7 +42,6 @@
     "@local/date-picker": "*"
   },
   "devDependencies": {
-    "@mantine/core": "^9.6.1",
     "@tanstack/react-query": "^5.104.1",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/react": "^16.3.3",
@@ -52,7 +50,6 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.1.1",
     "@vitest/coverage-v8": "^5.0.1",
-    "antd": "^6.6.5",
     "dprint": "^0.57.4",
     "jsdom": "^30.1.0",
     "preact": "^10.29.8",

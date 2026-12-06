@@ -7,11 +7,13 @@ import { mantineKitResources } from './texts.js';
 
 export { createMicroAppI18n };
 
-// The i18next of a micro-app: its own instance (not the global one), MessageFormat 2 (`i18next-mf2`, no isolation
-// marks), the kit's resources (its own texts and the packages' it wraps) and the app's texts under `app` (the default
-// namespace, flat keys: `keySeparator: false`), in the bundle (`initAsync: false`: the first render is translated).
-// The language: a fixed one, or the page's (`<html lang>`, observed), `en` the fallback. No declaration of i18next's
-// own types (`CustomTypeOptions`, global): the keys are typed by the app's English texts.
+/**
+ * The i18next of a micro-app: its own instance (not the global one), MessageFormat 2 (`i18next-mf2`, no isolation
+ * marks), the kit's resources (its own texts and the packages' it wraps) and the app's texts under `app` (the default
+ * namespace, flat keys: `keySeparator: false`), in the bundle (`initAsync: false`: the first render is translated).
+ * The language: a fixed one, or the page's (`<html lang>`, observed), `en` the fallback. No declaration of i18next's
+ * own types (`CustomTypeOptions`, global): the keys are typed by the app's English texts.
+ */
 function createMicroAppI18n<T extends Readonly<Record<string, string>> = Readonly<Record<string, never>>>(
   { texts, language }: MicroAppI18nOptions<T> = {},
 ): MicroAppI18n<keyof T & string> {

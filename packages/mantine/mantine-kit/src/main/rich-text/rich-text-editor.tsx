@@ -16,9 +16,11 @@ export { RichTextEditor };
 // The height of a row of text (BlockNote's line height), for `minRows` and `maxRows`.
 const ROW = '1.5em';
 
-// A rich-text field (BlockNote) like Mantine's inputs: Mantine's input wrapper (label, description, error) around a
-// Mantine input (its border, focus, error, size, radius, variant, disabled). Its value is a string in `format`. `@`
-// opens the app's mentions (`mentions.suggest`), `/` the blocks: the text blocks, the media ones with `uploadFile`.
+/**
+ * A rich-text field (BlockNote) like Mantine's inputs: Mantine's input wrapper (label, description, error) around a
+ * Mantine input (its border, focus, error, size, radius, variant, disabled). Its value is a string in `format`. `@`
+ * opens the app's mentions (`mentions.suggest`), `/` the blocks: the text blocks, the media ones with `uploadFile`.
+ */
 function RichTextEditor(props: RichTextEditorProps): ReactElement {
   const {
     value,

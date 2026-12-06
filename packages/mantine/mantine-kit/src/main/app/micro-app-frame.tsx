@@ -2,12 +2,12 @@ import { useMatches, useMatchRoute, useRouter } from '@tanstack/react-router';
 import type { ReactElement, ReactNode } from 'react';
 import { useContext, useState, useSyncExternalStore } from 'react';
 
-import { createMantineCockpitTheme } from '@local/cockpit';
 import type { AppFrameNavigateDetail } from '@local/cockpit/react';
 import { createAppFrameComponent } from '@local/cockpit/react';
 
 import { useI18nAdapter } from '../core/micro-app/i18n-adapter.js';
 import { useTexts } from '../core/micro-app/use-texts.js';
+import { createMantineCockpitTheme } from '../themes/cockpit.js';
 import type { MicroAppCrumb, MicroAppFrameProps, MicroAppLink, MicroAppModule } from './api/frame.js';
 import { moduleOf, trimmed, useCrumbOf } from './crumbs.js';
 import { useHistoryPosition } from './history.js';
@@ -61,10 +61,12 @@ function useCollapsed(): [boolean, (collapsed: boolean) => void] {
 // A label as text: the element's tabs and menus take strings (a module's label is one in every app so far).
 const textOf = (node: ReactNode) => (typeof node === 'string' || typeof node === 'number' ? String(node) : '');
 
-// The header of a micro-app: the cockpit's app frame (`createAppFrameComponent`), fed from the router (the modules'
-// hrefs, the active module, the crumbs of the current route's matches, Back and Forward) and answers its events with
-// the router (`navigate`, `back`, `forward`). What is not text is slotted: the icon, the crumbs
-// (their components, e.g. a board's name), the pages of Back and Forward (read for the tooltips), the `actions`.
+/**
+ * The header of a micro-app: the cockpit's app frame (`createAppFrameComponent`), fed from the router (the modules'
+ * hrefs, the active module, the crumbs of the current route's matches, Back and Forward) and answers its events with
+ * the router (`navigate`, `back`, `forward`). What is not text is slotted: the icon, the crumbs
+ * (their components, e.g. a board's name), the pages of Back and Forward (read for the tooltips), the `actions`.
+ */
 function MicroAppFrame(
   { children, icon, title, nav = 'tabs', modules, actions, crumbs, switcher = [], activeSwitcherItem = '' }:
     MicroAppFrameProps,

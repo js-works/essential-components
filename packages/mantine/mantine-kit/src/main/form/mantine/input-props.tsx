@@ -17,8 +17,10 @@ type ControlledProps =
   | 'id'
   | 'required';
 
-// What every Mantine input of a field gets (public, for an app's own field of a Mantine-like input, `defineField`): its id, name, element, label, required, blur, and the error: the message as
-// a popover (`FieldError`, in Mantine's error element), `true` while marked invalid without a message (the red frame).
+/**
+ * What every Mantine input of a field gets (public, for an app's own field of a Mantine-like input, `defineField`): its id, name, element, label, required, blur, and the error: the message as
+ * a popover (`FieldError`, in Mantine's error element), `true` while marked invalid without a message (the red frame).
+ */
 function mantineInputProps<T>(f: FieldRenderProps<T>) {
   return {
     id: f.id,

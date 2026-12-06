@@ -26,9 +26,11 @@ function parseHex(value: string): Oklch | undefined {
   return toOklch(r, g, b);
 }
 
-// Any CSS color (a host page's custom property: `oklch(…)`, `rebeccapurple`, `#4263eb`) as Mantine's ten shades, or
-// `undefined` for none or an invalid one. The browser parses it (a pixel of a canvas, so every syntax works);
-// transparency is ignored.
+/**
+ * Any CSS color (a host page's custom property: `oklch(…)`, `rebeccapurple`, `#4263eb`) as Mantine's ten shades, or
+ * `undefined` for none or an invalid one. The browser parses it (a pixel of a canvas, so every syntax works);
+ * transparency is ignored.
+ */
 function colorShades(value: string | null | undefined): MantineColorsTuple | undefined {
   if (value === null || value === undefined || value.trim() === '' || !CSS.supports('color', value)) {
     return undefined;

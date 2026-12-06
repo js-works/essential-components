@@ -335,6 +335,23 @@ How an app writes a table with the kit (the shape of `PersonTable` of the root's
   not go with it, a danger color. Not the very light ones (no contrast in a filled button).
 - Weighed: variants as separate functions (`createModernMantineTheme`) or as modifiers (`createMantineTheme(options,
   modern, compact)`): one look is enough; a second one that must combine with it would bring the modifiers.
+- The universal packages' themes on Mantine's variables (`./themes`; a universal package ships only its default theme,
+  the mapping onto a UI library is that library's kit's): `createMantineCockpitTheme`, `createMantineDataTableTheme`,
+  `createMantineDatePickerTheme`, `createMantineFileUploadTheme` (`themes/cockpit.ts`, `data-table.ts`,
+  `date-picker.ts`, `file-upload.ts`; `themes/utils.ts`: `constant`, `withoutUndefined`). Each
+  `(theme?) => <Package>Theme`: Mantine's values with the given keys on top (an `undefined` key hides nothing), a new
+  object each call. The kit's own wrappers use them (`MicroAppFrame` and `StatusView`, `DataTable`, `DatePickerField`,
+  `FileUpload`). Only strings (`var(--mantine-…)`, following Mantine's color scheme; they reach a shadow root, as custom
+  properties inherit), so they work only inside a Mantine scope. A new key of a package's theme breaks the kit's type
+  check until its Mantine value is added (`src/test/themes/library-themes.test.ts`: every key, colors only from Mantine).
+  - The cockpit: the default theme, Mantine's values on top: `accentColor` (the primary color), the font, the `header…`
+    keys, Mantine's press (`buttonActiveTransform: 'translateY(calc(0.0625rem * var(--mantine-scale)))'`: its
+    `activeClassName`'s global class does not reach into a shadow root; an app that turns it off passes `none`) and
+    button radius (`var(--mantine-radius-default)`).
+  - The data table: `colorDivider` `gray-3`, dark `dark-4` (lighter than `default-border`); `colorSurfaceStrong`
+    `gray-1`, dark `dark-5`; `colorSelected` in light mode `--mantine-primary-color-0` (one shade lighter than `light`),
+    in dark mode `--mantine-primary-color-light`, so the row hover (`colorHoverAccent`, `--mantine-primary-color-light`,
+    not `light-hover`) stays one step stronger; `buttonRadius` Mantine's normal radius.
 
 ## Rich text
 
@@ -371,6 +388,20 @@ How an app writes a table with the kit (the shape of `PersonTable` of the root's
 - Dependencies: `@local/cockpit`, `@local/data-table`, `@local/file-upload`, `@local/overlays`, `@blocknote/core`,
   `@blocknote/react`, `@blocknote/mantine` (`^0.55.0`), `@fontsource-variable/inter` (`5.3.0`).
 - `tsconfig.json` and the Vite config resolve the repository's packages by their sources (the `source` condition).
+
+## Docs
+
+- The user's documentation: `docs/index.mdx`, its page on the documentation site (see the root's `CLAUDE.md`): what it
+  is, a section per area (the quick start, the micro-app, forms, tables, dialogs and toasts, upload, rich text, the
+  theme, languages), and the API tables of the eight entries (`<ApiReference package="mantine-kit" />`, TypeDoc's JSON,
+  `typedoc.json`; the re-exports of the universal packages left out: `excludeExternals` with `externalPattern`).
+- Live examples, React islands (`client:only="react"`) in a micro-app each (`docs/example-app.tsx`: `ExampleApp` on a
+  memory router, `pageExample(page)` for one page; one i18next in English with the forms' labels; the look on the
+  scope `mantine-kit-docs`, in a `not-content` frame, `docs/example.css`): a made-up micro-app
+  (`micro-app-example.tsx`: the frame, a page header, a table with a form flow and a confirm flow, a record's page),
+  a form of the fields (`form-example.tsx`, with the date picker field and a made-up upload), the rich-text editor
+  (`rich-text-example.tsx`).
+- The API types and the exported functions and components have TSDoc comments.
 
 ## Tests and demo
 

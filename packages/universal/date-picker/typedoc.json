@@ -1,5 +1,5 @@
 {
-  "$schema": "https://typedoc-plugin-markdown.org/schema.json",
+  "$schema": "https://typedoc.org/schema.json",
   "name": "@local/date-picker",
   "entryPoints": [
     "src/main/index.ts"
@@ -7,36 +7,10 @@
   "tsconfig": "tsconfig.json",
   "excludePrivate": true,
   "excludeInternal": true,
-  "sort": [
-    "kind",
-    "source-order"
-  ],
   "intentionallyNotExported": [
     "EN"
   ],
-  "plugin": [
-    "typedoc-plugin-markdown"
-  ],
-  "out": ".generated/api",
-  "readme": "none",
-  "outputFileStrategy": "modules",
-  "disableSources": true,
-  "groupOrder": [
-    "Functions",
-    "Type Aliases",
-    "Interfaces"
-  ],
-  "useCodeBlocks": true,
-  "hidePageHeader": true,
-  "hideBreadcrumbs": true,
-  "parametersFormat": "table",
-  "typeDeclarationFormat": "table",
-  "typeAliasPropertiesFormat": "table",
-  "interfacePropertiesFormat": "table",
-  "propertyMembersFormat": "table",
-  "entryFileName": "API.md",
-  "pageTitleTemplates": {
-    "index": "{projectName}: API reference",
-    "module": "{projectName}: API reference"
-  }
+  "sort": [
+    "source-order"
+  ]
 }

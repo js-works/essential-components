@@ -49,6 +49,10 @@ const mantineKitTexts = {
   },
 } as const;
 
+/**
+ * The i18next resources of the kit in English and German (MessageFormat 2), for the app's instance's `resources`: the
+ * kit's namespace `mantineKit`, and those of the universal packages and the forms.
+ */
 const mantineKitResources = {
   en: {
     mantineKit: mantineKitTexts.en,

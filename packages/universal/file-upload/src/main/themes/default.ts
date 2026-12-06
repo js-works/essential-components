@@ -38,7 +38,10 @@ const DEFAULT_THEME = constant<FileUploadTheme>({
   tooltipTextColor: 'light-dark(#fff, #212529)',
 });
 
-// The default theme with the given keys on top (an `undefined` key hides nothing): a new object each call.
+/**
+ * The default theme (the design language's look) with the given keys on top (an `undefined` key hides nothing): a
+ * new object each call.
+ */
 function createFileUploadTheme(theme: Partial<FileUploadTheme> = {}): FileUploadTheme {
   return { ...DEFAULT_THEME, ...withoutUndefined(theme) };
 }

@@ -10,10 +10,12 @@ export { useTableActions };
 // A label replaces the standard tip (a tip of its own stays).
 const look = (label: string | undefined, tip: string) => (label === undefined ? { tip } : { label });
 
-// The standard actions of a micro-app's tables, built on the data table's builders (`singleRowAction` and the like,
-// also for a table's other actions): "New …" (primary, the plus icon), "Open" (the default action, in the action
-// column), "Edit" (in the action column and the toolbar) and "Delete" (danger, on the selected rows). Their texts
-// follow the language, so the builders come from a hook. An `onClick` may return a promise.
+/**
+ * The standard actions of a micro-app's tables, built on the data table's builders (`singleRowAction` and the like,
+ * also for a table's other actions): "New …" (primary, the plus icon), "Open" (the default action, in the action
+ * column), "Edit" (in the action column and the toolbar) and "Delete" (danger, on the selected rows). Their texts
+ * follow the language, so the builders come from a hook. An `onClick` may return a promise.
+ */
 function useTableActions() {
   const { text } = useTexts();
 

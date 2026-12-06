@@ -14,7 +14,7 @@ export type {
 };
 
 // The theme of the table.
-type DemoTheme = 'default' | 'soft' | 'mantine' | 'antd';
+type DemoTheme = 'default' | 'soft';
 
 type DemoHeight = 'auto' | 'fixed';
 

@@ -42,9 +42,11 @@ const DEFAULT_COCKPIT_THEME: Readonly<Required<Omit<CockpitTheme, AccentKey>>> =
   headerBorderRadius: '5px',
 });
 
-// The default theme with the given keys on top (an `undefined` key does not hide a default): a new object each call.
-// Without `fontFamily`, whose default is the element's own (the cockpit's `system-ui`; the nav tree and the inline status view
-// inherit the page's), unless given.
+/**
+ * The default theme with the given keys on top (an `undefined` key does not hide a default): a new object each call.
+ * Without `fontFamily`, whose default is the element's own (the cockpit's `system-ui`; the nav tree and the inline status view
+ * inherit the page's), unless given.
+ */
 function createCockpitTheme(theme: CockpitTheme = {}): CockpitTheme {
   const { fontFamily: _, ...defaults } = DEFAULT_COCKPIT_THEME;
 

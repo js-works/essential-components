@@ -27,6 +27,10 @@ export {
 // same config, its `i18n` a hook (`useI18n`). Each call makes a component of its own (a class of its own, under an
 // internal tag); the call has no side effect.
 
+/**
+ * A React component of the nav tree (`createNavTreeClass()`): the class's config, its `i18n` a hook (`useI18n`). Each call makes a component
+ * of its own (a class of its own, under an internal tag); the call has no side effect.
+ */
 function createNavTreeComponent(config: NavTreeComponentConfig = {}) {
   const { useI18n, ...classConfig } = config;
 
@@ -48,6 +52,10 @@ function createNavTreeComponent(config: NavTreeComponentConfig = {}) {
   }, useI18n);
 }
 
+/**
+ * A React component of the status view (`createStatusViewClass()`): the class's config, its `i18n` a hook (`useI18n`). Each call makes a component
+ * of its own (a class of its own, under an internal tag); the call has no side effect.
+ */
 function createStatusViewComponent(config: StatusViewComponentConfig = {}) {
   const { useI18n, ...classConfig } = config;
 
@@ -68,6 +76,10 @@ function createStatusViewComponent(config: StatusViewComponentConfig = {}) {
   }, useI18n);
 }
 
+/**
+ * A React component of the system banner (`createSystemBannerClass()`): the class's config, its `i18n` a hook (`useI18n`). Each call makes a component
+ * of its own (a class of its own, under an internal tag); the call has no side effect.
+ */
 function createSystemBannerComponent(config: SystemBannerComponentConfig = {}) {
   const { useI18n, ...classConfig } = config;
 
@@ -80,6 +92,10 @@ function createSystemBannerComponent(config: SystemBannerComponentConfig = {}) {
   }, useI18n);
 }
 
+/**
+ * A React component of the login (`createLoginClass()`): the class's config, its `i18n` a hook (`useI18n`). Each call makes a component
+ * of its own (a class of its own, under an internal tag); the call has no side effect.
+ */
 function createLoginComponent(config: LoginComponentConfig = {}) {
   const { useI18n, ...classConfig } = config;
 
@@ -100,6 +116,10 @@ function createLoginComponent(config: LoginComponentConfig = {}) {
   }, useI18n);
 }
 
+/**
+ * A React component of the app frame (`createAppFrameClass()`): the class's config, its `i18n` a hook (`useI18n`). Each call makes a component
+ * of its own (a class of its own, under an internal tag); the call has no side effect.
+ */
 function createAppFrameComponent(config: AppFrameComponentConfig = {}) {
   const { useI18n, ...classConfig } = config;
 
@@ -133,6 +153,10 @@ function createAppFrameComponent(config: AppFrameComponentConfig = {}) {
   }, useI18n);
 }
 
+/**
+ * A React component of the cockpit (`createCockpitClass()`): the class's config, its `i18n` a hook (`useI18n`). Each call makes a component
+ * of its own (a class of its own, under an internal tag); the call has no side effect.
+ */
 function createCockpitComponent(config: CockpitComponentConfig = {}) {
   const { useI18n, ...classConfig } = config;
 

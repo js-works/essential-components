@@ -11,8 +11,11 @@ type MicroAppTableDefaults = Pick<
   'density' | 'footer' | 'showTotal' | 'defaultPageSize' | 'pageSizeOptions' | 'searchable' | 'reloadable'
 >;
 
+/** The props of `MicroAppProvider`. */
 type MicroAppProviderProps = {
+  /** The app's i18next instance (MessageFormat 2, with `mantineKitResources`). */
   i18n: I18nInstance;
+  /** The store of the tables' saved filters (`useSavedTableFilters`). */
   savedFilters?: SavedFilterStore;
   /**
    * The message of a form whose `submit` threw (the form dialog's note): a text, or a key of the app's namespace.

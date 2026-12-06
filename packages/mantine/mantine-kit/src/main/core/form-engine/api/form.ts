@@ -8,23 +8,29 @@ export type { FormProps, SubmitContext, SubmitOutcome, SubmitResult, UseFormOpti
 
 /* ------------------------------------------------------------------ Form */
 
+/** What `submit` returns for the server's refusals: messages per field and for the whole form. */
 interface SubmitResult {
   /** Field path (e.g. "address.zip") to a message key or text. */
   fieldErrors?: Record<string, string>;
+  /** A message key or text for the whole form. */
   formError?: string;
 }
 
+/** The second argument of `submit`. */
 interface SubmitContext {
   /** The submit event of the `<form>`; absent for `requestSubmit()`. */
   event?: React.FormEvent<HTMLFormElement>;
   /** The button that triggered the submit (the native `SubmitEvent.submitter`). */
   submitter: HTMLButtonElement | HTMLInputElement | null;
+  /** Shows the server's messages (as `SubmitResult` does). */
   setErrors(fieldErrors: Record<string, string>, formError?: string): void;
+  /** Resets the form to its initial values. */
   reset(): void;
 }
 
 type DeepPartial<T> = T extends Date ? T : T extends object ? { [K in keyof T]?: DeepPartial<T[K]> } : T;
 
+/** The options of `useForm`. */
 interface UseFormOptions<S extends z.ZodObject<any>> {
   /** Prefix of the label keys, e.g. "customer" gives "customer.name". */
   labels?: string;
@@ -44,15 +50,19 @@ interface FormProps {
   readonly ref: (el: HTMLFormElement | null) => void;
 }
 
+/** What `useForm` gives. */
 interface UseFormReturn<S extends z.ZodObject<any>> {
+  /** The props of the `<form>`. */
   form: FormProps;
   /** The handles of the fields, for the field components' `bind`; the same objects on every render. */
   field: FormFields<S['shape']>;
+  /** `true` while `submit` runs. */
   submitting: boolean;
   /** `true` if the schema currently reports no errors (regardless of user interaction). */
   valid: boolean;
   /** A form-wide error (server, or an object refinement without a path), already translated. */
   formError: string | undefined;
+  /** Back to the initial values, every message hidden. */
   reset(): void;
   /**
    * Validates and submits like a submit of the `<form>`, without a `<form>` event: for a `<form>` owned by someone else
@@ -74,4 +84,5 @@ interface UseFormReturn<S extends z.ZodObject<any>> {
   DialogForm: ComponentType<{ children?: ReactNode }>;
 }
 
+/** The outcome of `requestSubmit()`. */
 type SubmitOutcome = { ok: true } | { ok: false; error?: string };

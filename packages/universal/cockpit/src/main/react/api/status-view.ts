@@ -12,8 +12,10 @@ export type { StatusViewComponentConfig, StatusViewProps };
 
 type StatusViewComponentConfig = Omit<StatusViewClassConfig, 'i18n'> & CockpitComponentI18n;
 
-// The element's properties (see `StatusViewElement`), its slots as nodes (`children`: the default slot), its event as
-// a callback.
+/**
+ * The element's properties (see `StatusViewElement`), its slots as nodes (`children`: the default slot), its event as
+ * a callback.
+ */
 type StatusViewProps = CockpitCommonProps<StatusViewElement> & {
   layout?: StatusViewLayout;
   kind?: StatusViewKind;

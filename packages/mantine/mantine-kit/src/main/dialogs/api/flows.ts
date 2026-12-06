@@ -19,8 +19,11 @@ type ConfirmFlowOptions = Parameters<Dialogs['confirm']>[0] & {
   success?: FlowSuccess;
 };
 
+/** What `useFlows` gives. */
 type MicroAppFlows = {
+  /** The dialogs (`useDialogs`), for the other flows. */
   dialogs: Dialogs;
+  /** The toasts (`useToast`). */
   toasts: ReturnType<typeof useToast>;
   /** `true` when saved (the form saves itself before the dialog closes), `false` when canceled. */
   formFlow: (options: FormFlowOptions) => Promise<boolean>;

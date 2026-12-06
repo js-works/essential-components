@@ -47,9 +47,11 @@ const placeholderHeight = (density: FileUploadDensity) =>
 
 const useNoI18nAdapter = (): I18nAdapter | undefined => undefined;
 
-// A React component for the file upload element. The call itself has no side effect (it also works on the server): the
-// element class is created and registered on the first mount on the client. Until then (and on the server) the
-// component renders a placeholder with the height of the empty element.
+/**
+ * A React component for the file upload element. The call itself has no side effect (it also works on the server):
+ * the element class is created and registered on the first mount on the client. Until then (and on the server) the
+ * component renders a placeholder with the height of the empty element.
+ */
 function createFileUploadComponent(
   config: FileUploadComponentConfig = {},
 ): (props: FileUploadProps) => ReactNode {

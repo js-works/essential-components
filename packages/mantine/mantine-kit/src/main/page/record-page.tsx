@@ -9,9 +9,11 @@ import { PageHeader } from './page-header.js';
 
 export { RecordPage };
 
-// The page of a record: its header (title, subtitle, badges, actions), then tabs: "Overview" (its fields as labels and
-// values, with "Edit" and "Delete") and the record's own (`tabs`, e.g. its related tables). Nothing while it loads
-// the first time; `notFound` when there is no such record.
+/**
+ * The page of a record: its header (title, subtitle, badges, actions), then tabs: "Overview" (its fields as labels and
+ * values, with "Edit" and "Delete") and the record's own (`tabs`, e.g. its related tables). Nothing while it loads
+ * the first time; `notFound` when there is no such record.
+ */
 function RecordPage<R>(
   { record, isPending, notFound, title, subtitle, badges, actions, fields, onEdit, onDelete, tabs = [] }:
     RecordPageProps<R>,

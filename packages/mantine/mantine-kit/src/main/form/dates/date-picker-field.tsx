@@ -2,12 +2,13 @@ import { CloseButton, Input, InputBase, Popover } from '@mantine/core';
 import { useEffect, useRef, useState } from 'react';
 
 import type { DatePickerProperties, DatePickerSelectionMode } from '@local/date-picker';
-import { createDatePicker, createMantineDatePickerTheme } from '@local/date-picker';
+import { createDatePicker } from '@local/date-picker';
 
 import type { FieldRenderProps } from '../../core/form-engine/api/fields.js';
 import { defineField } from '../../core/form-engine/define-field.js';
 import { useI18nAdapter } from '../../core/micro-app/i18n-adapter.js';
 import { useTexts } from '../../core/micro-app/use-texts.js';
+import { createMantineDatePickerTheme } from '../../themes/date-picker.js';
 import type { DatePickerFieldProps } from '../api/dates.js';
 import { mantineInputProps } from '../mantine/input-props.js';
 import { formatPickerValue } from './format-picker-value.js';
@@ -19,9 +20,11 @@ const MULTI_MODES: readonly DatePickerSelectionMode[] = ['dates', 'weeks', 'mont
 
 type OwnProps = Omit<DatePickerFieldProps, 'bind' | 'label' | 'labelKey' | 'validateOn'>;
 
-// The field: Mantine's `InputBase` as a button with the value formatted in the locale (`formatPickerValue`), which opens
-// a Mantine `Popover` with the date picker. Like the kit's selects, the popover is inside the app (a dialog's focus
-// stays in it) and fixed (a dialog's scrolling body does not clip it), and Escape closes only the popover.
+/**
+ * The field: Mantine's `InputBase` as a button with the value formatted in the locale (`formatPickerValue`), which opens
+ * a Mantine `Popover` with the date picker. Like the kit's selects, the popover is inside the app (a dialog's focus
+ * stays in it) and fixed (a dialog's scrolling body does not clip it), and Escape closes only the popover.
+ */
 const DatePickerField = defineField<string, OwnProps>((f, props) => <PickerInput field={f} {...props} />);
 
 type PickerInputProps = OwnProps & {

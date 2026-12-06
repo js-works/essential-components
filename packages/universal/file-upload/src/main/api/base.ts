@@ -13,63 +13,109 @@ export type {
   UploadParams,
 };
 
+/** The config of `createFileUploadClass()`: the same for every element of the class. */
 type FileUploadClassConfig = {
+  /** The look; the design language's by default (`createFileUploadTheme()` of `/themes`). */
   theme?: FileUploadTheme;
+  /** CSS after the element's own, in its shadow root. */
   styles?: string;
+  /** The locale and the texts; en-US and English without one. */
   i18n?: I18nAdapter;
 };
 
+/** An element class made by `createFileUploadClass()`, to register under a tag of the app's choice. */
 type FileUploadClass = {
   new(): FileUploadElement;
   readonly prototype: FileUploadElement;
 };
 
+/** The vertical room of the list's rows. */
 type FileUploadDensity = 'compact' | 'normal' | 'comfortable';
 
+/** The file upload element: its properties (most also as attributes) and its form field methods. */
 type FileUploadElement = HTMLElement & {
-  upload: UploadFunction | null; // uploads one file; files wait as queued while it is null
-  accept: string; // allowed types, like a file input's: '.pdf, image/*'; '' allows all
-  maxFiles: number; // at most this many files in the list (rejected ones do not count); Infinity by default
-  maxFileSize: number; // at most this many bytes per file; Infinity by default
-  maxParallel: number; // uploads at a time, at least 1; 3 by default
-  multiple: boolean; // several files; else a new file replaces the current one
-  manualUpload: boolean; // files wait as ready until the user starts them
-  previews: boolean; // thumbnails of images
-  density: FileUploadDensity; // the vertical room of the rows; 'normal' by default
-  disabled: boolean; // nothing can be added or changed
-  name: string; // the form field's name; '' submits nothing
-  required: boolean; // invalid until a file is done
-  label: string; // our own label above the element; '' shows none
-  error: string; // an error text below the element; '' shows none
-  readonly items: readonly FileItem[]; // the list, a new array on every change
-  readonly form: HTMLFormElement | null; // the form the element belongs to
-  readonly labels: NodeList; // the <label>s of the element
-  readonly validity: ValidityState; // like <input>'s
-  readonly validationMessage: string; // why it is invalid; '' when valid
-  readonly willValidate: boolean; // false while disabled
-  checkValidity: () => boolean; // like <input>'s
-  reportValidity: () => boolean; // like <input>'s, the message shown as the error
-  setCustomValidity: (message: string) => void; // like <input>'s; '' clears it
+  /** Uploads one file; files wait as queued while it is null. */
+  upload: UploadFunction | null;
+  /** Allowed types, like a file input's: '.pdf, image/*'; '' allows all. */
+  accept: string;
+  /** At most this many files in the list (rejected ones do not count); Infinity by default. */
+  maxFiles: number;
+  /** At most this many bytes per file; Infinity by default. */
+  maxFileSize: number;
+  /** Uploads at a time, at least 1; 3 by default. */
+  maxParallel: number;
+  /** Several files; else a new file replaces the current one. */
+  multiple: boolean;
+  /** Files wait as ready until the user starts them. */
+  manualUpload: boolean;
+  /** Thumbnails of images. */
+  previews: boolean;
+  /** The vertical room of the rows; 'normal' by default. */
+  density: FileUploadDensity;
+  /** Nothing can be added or changed. */
+  disabled: boolean;
+  /** The form field's name; '' submits nothing. */
+  name: string;
+  /** Invalid until a file is done. */
+  required: boolean;
+  /** Our own label above the element; '' shows none. */
+  label: string;
+  /** An error text below the element; '' shows none. */
+  error: string;
+  /** The list, a new array on every change. */
+  readonly items: readonly FileItem[];
+  /** The form the element belongs to. */
+  readonly form: HTMLFormElement | null;
+  /** The <label>s of the element. */
+  readonly labels: NodeList;
+  /** Like <input>'s. */
+  readonly validity: ValidityState;
+  /** Why it is invalid; '' when valid. */
+  readonly validationMessage: string;
+  /** False while disabled. */
+  readonly willValidate: boolean;
+  /** Like <input>'s. */
+  checkValidity: () => boolean;
+  /** Like <input>'s, the message shown as the error. */
+  reportValidity: () => boolean;
+  /** Like <input>'s; '' clears it. */
+  setCustomValidity: (message: string) => void;
 };
 
+/** What `upload` gets for one file: the file, a signal that aborts it, and a callback for its progress (0 to 1). */
 type UploadParams = {
   file: File;
   signal: AbortSignal;
   onProgress: (fraction: number) => void;
 };
 
+/**
+ * Uploads one file; its result (e.g. the server's id of the file) becomes the item's `result` and the form value. A
+ * rejected promise marks the file as failed.
+ */
 type UploadFunction = (params: UploadParams) => Promise<string | void>;
 
+/**
+ * Where a file is: `ready` (waits for the user, with `manualUpload`), `queued`, `uploading`, `done`, `error`,
+ * `aborted`, `rejected`.
+ */
 type FileStatus = 'ready' | 'queued' | 'uploading' | 'done' | 'error' | 'aborted' | 'rejected';
 
+/** Why a file was not taken: its type, its size, or one file too many. */
 type FileRejection = 'type' | 'size' | 'count';
 
+/** A file in the list (`items`). */
 type FileItem = {
+  /** Unique within the list. */
   id: string;
   file: File;
   status: FileStatus;
+  /** From 0 to 1. */
   progress: number;
+  /** Why it was rejected (`status: 'rejected'`). */
   rejection?: FileRejection;
+  /** What `upload` threw (`status: 'error'`). */
   error?: unknown;
+  /** What `upload` returned (`status: 'done'`). */
   result?: string;
 };

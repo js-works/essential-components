@@ -25,9 +25,8 @@ This repository's rules for it (see the root's `CLAUDE.md`):
 
 ## Working rules
 
-- `src/main/api/` holds the API types. Types only, no comments for now (comments come later); except
-  `FileUploadElement`, with a short comment after each member (what it is, its "none" value or default), and `i18n.ts`,
-  a verbatim copy of the types in `frontend/i18n.md` (with their comments).
+- `src/main/api/` holds the API types, types only, with TSDoc comments (`typescript.md`): read by the documentation
+  site's API tables (the root's `CLAUDE.md`); `i18n.ts` a verbatim copy of the types in `frontend/i18n.md`.
   - Each API decision changes only these files.
   - `base.ts` (`FileUploadElement`, `FileUploadClass`, `FileUploadClassConfig`, `FileUploadDensity`,
     `UploadFunction`, `UploadParams`, `FileItem`, `FileStatus`, `FileRejection`), `theme.ts` (`FileUploadTheme`), `texts.ts` (`FileUploadTextKey`, `FileUploadParams`, read from the English texts), `i18n.ts` (`I18nAdapter`, `TextParams`); no barrel: the entries list them.
@@ -41,7 +40,16 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   - Both entries export the types flat (`typescript.md`): `import type { FileItem } from '@local/file-upload'`;
     `/react` has the React types too.
     - Do not use namespaces.
-- Do not update `README.md` for now: nobody reads it yet, so it would be wasted time.
+- The user's documentation: `docs/index.mdx`, its page on the documentation site (see the root's `CLAUDE.md`): what it
+  is, live examples (`docs/file-upload-example.astro`, the element with its attributes as props;
+  `docs/file-upload-react-example.tsx`, the React component; both with the made-up upload of `docs/fake-upload.ts`),
+  the quick start, uploading, limits, forms, the look, React, languages, and the API tables (`<ApiReference
+  package="file-upload" elements={['FileUploadElement']} />`: TypeDoc's JSON of the three entries, `typedoc.json`; the
+  element's attributes, events, slots and parts from its Custom Elements Manifest).
+  - The element class's JSDoc (`FileUploadElementBase`) lists its slots (`@slot`), parts (`@csspart`) and events
+    (`@event`): a new slot, part or event goes there too, in the same step. `custom-elements-manifest.config.mjs`:
+    the analyzer's config, with a small plugin for the `as const` list of `observedAttributes`.
+  - A change of the public API changes the page and the TSDoc comments too, in the same step.
 - Always add behavior details we decide (also small ones) to this spec, in the same step as the code.
 
 ## Stack (decided)
@@ -101,19 +109,12 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   element and the React component. Their values are internal constants (`constant<FileUploadTheme>({ … })`).
   - `index.ts` exports them; `default.ts`: `createFileUploadTheme()` (its values `DEFAULT_THEME`, the theme without a
     config, also used by the element and the React placeholder).
-  - `mantine.ts`: `createMantineFileUploadTheme()`, the values as Mantine's CSS variables (inherited into the shadow DOM), so it follows
-    Mantine's color scheme and the app's Mantine theme. The root's apps with an upload use it.
-  - `antd.ts`: `createAntdFileUploadTheme()`, the values as antd 6's CSS variables (`--ant-…`, inherited into the shadow DOM), so it
-    follows the app's antd theme; the tooltip and the progress track like antd's own `Tooltip` and `Progress`. antd sets
-    its variables on a class of its own (`css-var-root`), which its components carry: the upload sits inside one of them
-    (a `Form`, `Modal`, `Drawer`, `Card`), as it almost always does; not directly in plain markup.
-  - No XWiki theme: an app embedded in XWiki follows the wiki through its own library's theme (e.g. a Mantine theme on
-    XWiki's CSS properties), and so does the upload through `createMantineFileUploadTheme()`. Only an upload directly in a wiki page
-    would need one.
+  - No theme of a UI library: it belongs to that library's tier-2 package (the Mantine one:
+    `createMantineFileUploadTheme()` of `@local/mantine-kit/themes`). An app on another library maps the theme object
+    itself.
   - An entry for i18next: not here (a tier-1 package names no i18n library, `i18n.md`); an adapter over the app's
     i18next for every tier-1 package belongs to `@local/mantine-kit`.
-  - The Mantine and the antd theme are not in the package's demo: it has neither; the root's apps use the first. The
-    demo's `acme-upload` is `createFileUploadTheme({ … })`.
+  - The demo's `acme-upload` is `createFileUploadTheme({ … })`.
 - `src/test/`: the tests, in the folders of what they test.
   - `core/accept.test.ts`, `themes/themes.test.ts`, `texts/texts.test.ts` (the JSON's keys and placeholders against
     the master, the English functions).
@@ -219,8 +220,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   - Styling config (per class):
     - `theme` (type `FileUploadTheme`): typed values (colors, radius, fonts) that are put straight into our CSS when
       the class is created. Always complete (every token required): an app's theme starts from a ready one,
-      `createFileUploadTheme({ progressColor: '…' })` or `createMantineFileUploadTheme({ … })` (both from
-      `@local/file-upload/themes`); without a `theme`, the default. So the base is explicit and the config's theme is
+      `createFileUploadTheme({ progressColor: '…' })` (`@local/file-upload/themes`), or a UI library's from its kit; without a `theme`, the default. So the base is explicit and the config's theme is
       not merged inside the element; a new token comes with the ready theme. Weighed: optional tokens merged over the
       defaults (one type for two jobs), the config taking a `Partial<FileUploadTheme>`. Our themes' values are written `constant<FileUploadTheme>({ … })`: the literal is checked against the type,
       a misspelled key too. No public CSS custom properties, so no token names and no prefix. Every color is a

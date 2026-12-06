@@ -58,6 +58,22 @@ const isFolder = (module: AppFrameModule): module is AppFrameFolder => 'children
 // place of the `icon` markup, e.g. a framework's icon), `end` (the host's parts, e.g. a user menu),
 // `crumb-<index>` (in place of a crumb's `label`), `back-page` and `forward-page` (their text in place of the step's
 // `page`, read when the tooltip shows), `module-icon-<id>` (in place of a module's `icon`, in the tree and the rail).
+/**
+ * The frame of a mini-app: its header (icon, title, modules, breadcrumb, Back and Forward) and its content.
+ *
+ * @customElement
+ * @slot - The app's content, below the header; it fills the rest and scrolls itself.
+ * @slot icon - In place of the `icon` markup (e.g. a framework's icon).
+ * @slot end - The host's parts at the end of the header (e.g. a user menu).
+ * @slot crumb-<index> - In place of a crumb's `label` (e.g. a name that is loaded).
+ * @slot back-page - The text of "Back to …", in place of the step's `page`.
+ * @slot forward-page - The text of "Forward to …", in place of the step's `page`.
+ * @slot module-icon-<id> - In place of a module's `icon`, in the tree and the rail.
+ * @event navigate - A plain click on a link (`detail.href`); cancelable: a router cancels it and navigates itself.
+ * @event back - Back was clicked; cancelable: not canceled, `history.back()`.
+ * @event forward - Forward was clicked; cancelable: not canceled, `history.forward()`.
+ * @event collapse-change - The user collapsed or expanded the tree (`collapsed` changed); the host keeps it.
+ */
 class AppFrameElementBase extends LitElement implements AppFrameElement {
   static override properties = {
     nav: { noAccessor: true, reflect: true },

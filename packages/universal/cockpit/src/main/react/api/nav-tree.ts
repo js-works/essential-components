@@ -16,8 +16,10 @@ export type { NavTreeComponentConfig, NavTreeProps };
 
 type NavTreeComponentConfig = Omit<NavTreeClassConfig, 'i18n'> & CockpitComponentI18n;
 
-// The element's properties (see `NavTreeElement`; a missing prop is the element's default, `theme` the config's), its
-// slots as nodes, its event as a callback (the DOM event: `preventDefault()` cancels it).
+/**
+ * The element's properties (see `NavTreeElement`; a missing prop is the element's default, `theme` the config's), its
+ * slots as nodes, its event as a callback (the DOM event: `preventDefault()` cancels it).
+ */
 type NavTreeProps = CockpitCommonProps<NavTreeElement> & {
   items?: readonly NavTreeItem[];
   groups?: readonly NavGroup[];

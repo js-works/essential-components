@@ -26,6 +26,14 @@ const isTone = (value: unknown): value is SystemBannerTone => TONES.includes(val
 
 // The system banner, a Lit element (see `SystemBannerElement`). Only a shadow root: the element never adds children of
 // its own.
+/**
+ * A strip for what every user must see: maintenance, a test environment, acting as another user.
+ *
+ * @customElement
+ * @slot - The message, in place of `message` (e.g. one with a link).
+ * @event action - Its button was clicked (bubbling).
+ * @event dismiss - Its close button was clicked (bubbling); cancelable: not canceled, the banner hides itself.
+ */
 class SystemBannerElementBase extends LitElement implements SystemBannerElement {
   static override properties = {
     tone: { noAccessor: true, reflect: true },

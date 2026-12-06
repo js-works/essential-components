@@ -5,8 +5,9 @@
     plain values or a local calc.
   - A value only known at run time is set as the real CSS property inline (`style.gridColumn = '3 / span 2'`), never as
     a custom property that the stylesheet reads back.
-  - A theme made for a UI library may read that library's own custom properties (e.g. `var(--mantine-…)`,
-    `var(--ant-color-text)`). Never new ones of our own.
+  - A package for any stack ships only its default theme. A theme on a UI library's own custom properties (e.g.
+    `var(--mantine-…)`) belongs to the package built for that library, never to the component's package. Never new
+    custom properties of our own.
   - Apps may have a handful of their own, each only with explicit permission (ask first, with the name and why nothing
     else does), always with the app's prefix (`--user-manager-accent-color`), never a generic name like `--shadow`:
     they inherit into everything inside and collide with other libraries.

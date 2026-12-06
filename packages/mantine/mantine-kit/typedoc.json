@@ -1,0 +1,36 @@
+{
+  "$schema": "https://typedoc.org/schema.json",
+  "name": "@local/mantine-kit",
+  "entryPoints": [
+    "src/main/index.ts",
+    "src/main/form/index.ts",
+    "src/main/form/dates/index.ts",
+    "src/main/table/index.ts",
+    "src/main/dialogs/index.ts",
+    "src/main/upload/index.ts",
+    "src/main/themes/index.ts",
+    "src/main/rich-text/index.ts"
+  ],
+  "tsconfig": "tsconfig.json",
+  "excludePrivate": true,
+  "excludeInternal": true,
+  "excludeExternals": true,
+  "externalPattern": [
+    "**/node_modules/**",
+    "**/packages/universal/**"
+  ],
+  "sort": [
+    "source-order"
+  ],
+  "intentionallyNotExported": [
+    "Dialogs",
+    "ControlledProps",
+    "OwnProps",
+    "Unwrap",
+    "EN",
+    "SingleOrMultiple",
+    "LoadedProps",
+    "AutocompleteOwnProps",
+    "DeepPartial"
+  ]
+}

@@ -205,7 +205,7 @@ the root's `CLAUDE.md` apply.
   each dialog through `wrapContent`), following the CSS `color-scheme` (see the element); its popups without portal.
 - The components' themes follow Mantine as closely as possible (their values are Mantine's variables): the data
   table's `createMantineDataTableTheme()`, the file upload's `createMantineFileUploadTheme()`
-  (`@local/file-upload/themes`). More contrast
+  (`@local/mantine-kit/themes`). More contrast
   comes from the app's Mantine theme instead (`cssVariablesResolver`, 2026-09-30): `dimmed` `gray.7` (dark `dark.1`) and `placeholder` `gray.6` (dark `dark.2`),
   one step darker than Mantine's (lighter in dark mode); the text and the lines stay Mantine's.
 - The look is made per element (`createBoardManagerLook()` in `board-manager-app.tsx`, 2026-10-01): the theme, the CSS variables

@@ -40,14 +40,17 @@ function subscribeScheme(onChange: () => void): () => void {
   };
 }
 
+/** The color scheme of the page (`<html>`'s computed `color-scheme`, else the system's), followed while it changes. */
 function usePageScheme(): 'light' | 'dark' {
   return useSyncExternalStore(subscribeScheme, currentScheme);
 }
 
-// A scope of Mantine: its variables and color scheme are set on the app's class (`className`, given to the
-// `MantineProvider` as `cssVariablesSelector`), not on `:root`, as the app shares its page with others. The app is one
-// scope, the content of each dialog another (the dialogs are not inside the app's element). Its color scheme is the
-// page's, unless the app gives one (`scheme`, or `MicroApp`'s around it: e.g. an element's own in a shadow root).
+/**
+ * A scope of Mantine: its variables and color scheme are set on the app's class (`className`, given to the
+ * `MantineProvider` as `cssVariablesSelector`), not on `:root`, as the app shares its page with others. The app is one
+ * scope, the content of each dialog another (the dialogs are not inside the app's element). Its color scheme is the
+ * page's, unless the app gives one (`scheme`, or `MicroApp`'s around it: e.g. an element's own in a shadow root).
+ */
 function MantineScope({ className, scheme, children }: {
   className: string;
   scheme?: 'light' | 'dark';

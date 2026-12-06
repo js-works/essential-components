@@ -16,6 +16,15 @@ export { LoginElementBase };
 // content (its forms, their logic): the element never adds children of its own, so the host's inputs are in the light
 // DOM, where password managers and autofill find them. The buttons are the element's, in its shadow root: the submit
 // button (it submits the host's form) and the providers'.
+/**
+ * The login screen: its layout and its buttons; the host gives the content (its forms) in the light DOM.
+ *
+ * @customElement
+ * @slot - The view: the host's form (the submit button submits it), notes.
+ * @slot logo - In place of the default logo (four squares in the accent).
+ * @slot footer - Below a line, centered (e.g. "Not yet registered? Create an account").
+ * @slot hint - A small note below the card.
+ */
 class LoginElementBase extends LitElement implements LoginElement {
   static override properties = {
     headline: {},

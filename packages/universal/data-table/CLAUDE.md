@@ -55,7 +55,8 @@ This repository's rules for it (see the root's `CLAUDE.md`):
 ## Theming (decided)
 
 - One generic React implementation, customized by the theme (its values go into the stylesheet, see Configuration). One
-  theme per UI library (Mantine, Ant Design, ...) makes it look "good enough" there.
+  theme on a UI library's variables makes it look "good enough" there; such a theme belongs to that library's tier-2
+  package (the Mantine one: `createMantineDataTableTheme()` of `@local/mantine-kit/themes`), never to this one.
 - Widgets: native HTML elements with our own CSS, no UI library. Selects, menus and tooltips come from a headless
   library, Base UI.
   - Checkbox, radio, button, text input: native elements (`<input type="checkbox">`, `<button>`, ...).
@@ -102,31 +103,22 @@ This repository's rules for it (see the root's `CLAUDE.md`):
     form and empty rows), the header's line, the line at the bottom of the rows and the one before the action column. The
     frame of a hovered or selected row, the dragged row, the inputs, buttons and popups keep `colorBorder`. Like the design language's `--ui-color-divider` next to `--ui-color-border`. Default `#e0e0e0`, dark
     `#363636` (pure grays, like the rest of the default theme; `#dee2e6` of `ui.css` is bluish); soft `#ececec`, dark
-    `#2e2e2e`; Mantine `gray-3`, dark `dark-4` (lighter than `default-border`, which `modernTheme` makes `gray-5`); antd
-    `--ant-color-border-secondary` (antd's own table lines). Why not `colorSurfaceStrong`: in Mantine (`gray-1`) the
+    `#2e2e2e`; the kit's Mantine theme `gray-3`, dark `dark-4` (lighter than `default-border`, which `modernTheme` makes
+    `gray-5`). Why not `colorSurfaceStrong`: in Mantine (`gray-1`) the
     lines almost vanished; why not a lighter `colorBorder`: the inputs would lose their contrast.
   - `colorSurfaceStrong`: default `#eee`, dark `#262626`, soft `#f0f0f0` (dark `#262626`), Mantine `gray-1`
-    (`#f1f3f5`, dark `dark-5`; Mantine's light grays are all slightly bluish, and it has no neutral light gray), antd
-    `--ant-color-fill-secondary`.
+    (`#f1f3f5`, dark `dark-5`; Mantine's light grays are all slightly bluish, and it has no neutral light gray).
   - Every color is its own value, mapped by the theme. No colors derived with `color-mix()` (except pressed states).
   - `selectionAppearance` stays. `'neutral'` uses `colorSurfaceStrong` and a gray selection border (`colorBorder`).
   - More specific values (per part) may be added later if a library needs them (not breaking: all are optional).
-  - `colorSelected` in the Mantine theme: in light mode `--mantine-primary-color-0` (shade 0, the
-    next lighter value than `light`, shade 1), in dark mode `--mantine-primary-color-light`. So the row hover
-    (`colorHoverAccent`, shade 1) stays one step stronger than the selected rows. Only the Mantine theme: the default
-    theme's `#e2f1ff` is light enough.
-  - `colorHoverAccent` (the row hover with `selectionAppearance="accent"`, stronger than the selection): Mantine
-    `--mantine-primary-color-light` (not `light-hover`, a clear lavender in the apps; the same color as the selected
-    rows: a hovered selected row shows no change, the selection is told by its lines and checkbox), antd
-    `--ant-color-primary-bg-hover`.
-  - antd: `colorBorder` is `--ant-color-border` (the border of antd's inputs, `#d9d9d9`), not
-    `--ant-color-border-secondary` (`#f0f0f0`, almost invisible on inputs and buttons).
+  - `colorHoverAccent`: the row hover with `selectionAppearance="accent"`, stronger than the selection. (The kit's
+    Mantine theme: see `packages/mantine/mantine-kit/CLAUDE.md`.)
   - Sizes that have no value of their own are derived with `calc()` (e.g. the title is `1.25 * fontSize`, a row button
     is `0.75 * controlHeight`).
   - The tooltip turns the colors around: `colorText` as background, `colorSurface` as text.
 - Themes are objects in the configuration, not CSS files (see Configuration). The ready ones are functions (`css.md`):
-  `createDataTableTheme`, `createSoftDataTableTheme`, `createMantineDataTableTheme`, `createAntdDataTableTheme`, each `(theme?: DataTableTheme)`: the variant's values with the given keys on top (an `undefined`
-  key hides nothing), a new object each call (`createMantineDataTableTheme({ radius: '0px' })`). Their values are
+  `createDataTableTheme`, `createSoftDataTableTheme`, each `(theme?: DataTableTheme)`: the variant's values with the given keys on top (an `undefined`
+  key hides nothing), a new object each call (`createSoftDataTableTheme({ radius: '0px' })`). Their values are
   internal constants (`DEFAULT_THEME`, … in `src/main/themes/`).
 - The soft theme (`src/main/themes/soft.ts`): the look of the design spec of the filter popup and the
   selection bar, for apps without a UI library that want it instead of the neutral default. Hard-coded values like the
@@ -135,17 +127,12 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   (`fontWeightBold: '500'`). The spacing and the control height are the default's.
   - Not covered by it (no theme values): the outer border with the 12px corner radius of the spec, a stronger line
     under the header, the footer of the spec (see Todo).
-  - The Mantine and antd themes map the values onto the CSS variables of their library (`var(--mantine-…)`,
-    `var(--ant-…)`), which already adapt to dark mode.
-  - antd 6 does not set its variables on `:root`, but on a class of its own (`cssVar.key` of its theme config,
-    `css-var-root` by default), which only its own components carry. The table must sit inside an element with that
-    class.
-- The default theme (`src/main/themes/default.ts`) is the neutral look, for apps without a UI library that has a theme here.
+- The default theme (`src/main/themes/default.ts`) is the neutral look.
   - All its grays are pure grays (equal red, green and blue). It has a high contrast, for readability: text `#111`,
     dimmed text `#555`, borders `#c6c6c6`, a row hover of `#e4e4e4` (dark `#303030`) over a lighter neutral selection (`#eee`), a soft
     zebra (`#f8f8f8`), and a light control hover (`#f9f9f9`). Primary and danger are deep enough for 6:1 against
     white. Radius 2px, buttons 5px (the `--ui-radius-sm` and `--ui-radius-md` of the design language of the demos, see the
-    root `CLAUDE.md`). Mantine and antd map `buttonRadius` onto their normal radius (their buttons use it).
+    root `CLAUDE.md`).
   - Its colors have a light and a dark value (`{ light, dark }`), which follow the color scheme of the page. Dark mode:
     text `#f5f5f5`, borders `#474747`, and a lighter primary with dark text on it.
   - It and the soft theme are the only places with hard-coded colors (besides the demo).
@@ -173,7 +160,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   - `@local/data-table/react`: `createDataTableComponent`, the hooks, the
     React column filters and their types (flat, with the React types), with the app's React (an
     optional peer dependency).
-  - `@local/data-table/themes`: `createDataTableTheme`, `createSoftDataTableTheme`, `createMantineDataTableTheme`, `createAntdDataTableTheme`
+  - `@local/data-table/themes`: `createDataTableTheme`, `createSoftDataTableTheme`
     (used by both; no React, no element). The other entries export no themes.
   - `@local/data-table/react-query`: `useQuerySource(key, fetch, watch)`, a source through
     the app's TanStack Query. Each page the table loads is a query (`key(query)`, `fetchQuery` with a `staleTime` of 30
@@ -378,7 +365,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
     - The few lengths the view computes inline (the pager's slots, the filter view, the edit form) use the same
       placeholders, through `useThemed()` (`config.ts`).
     - Apps configure only through `theme`.
-  - The ready themes are exported functions: `createDataTableTheme`, `createSoftDataTableTheme`, `createMantineDataTableTheme`, `createAntdDataTableTheme`
+  - The ready themes are exported functions: `createDataTableTheme`, `createSoftDataTableTheme`
     (`src/main/themes/*.ts`). No CSS theme files.
   - Without `theme`: the default theme, so the table always has its colors.
 - The public API of the React entry (`@local/data-table/react`): `createDataTableComponent`, `useDataTableController`,
@@ -386,7 +373,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   `autocompleteFilter`, `textColumnEditor`, `selectColumnEditor`, `dateColumnEditor`, `criteriaOf`, `pagingOf`,
   `sortOf`, `localPage`, `localSource`, `oneOf`, `matchesText`, `inDateRange`, and the types
   (`DataTableComponentConfig`, `DataTableTheme`, `I18nAdapter`, `DataTableComponent`, `.Controller`, `.Props`, ...). The
-  ready themes (`createDataTableTheme`, `createSoftDataTableTheme`, `createMantineDataTableTheme`, `createAntdDataTableTheme`) come from `@local/data-table/themes`.
+  ready themes (`createDataTableTheme`, `createSoftDataTableTheme`) come from `@local/data-table/themes`.
 
 ## Safepoints
 
@@ -402,9 +389,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
 
 - TypeScript (strict), Vite (library mode), React 19, npm
 - Tests: Vitest with jsdom and Testing Library
-- One generic implementation with native elements. Themes for Mantine 9 and Ant Design 6. `@mantine/core` and `antd`
-  are dev dependencies only, for `scripts/library-variables.mjs` (the variable snapshots of the demo); no library code
-  runs in the demo.
+- One generic implementation with native elements; no UI library, also not in the demo.
 - i18n: no library. The app gives an `I18nAdapter`: a value in the element's setup, a hook in the component's config (namespace
   `dataTable`, see Configuration).
 - npm never runs install scripts of dependencies: `.npmrc` has `ignore-scripts=true`. (Our own `npm run` scripts are
@@ -487,8 +472,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
     - `styles/`: the one stylesheet, a file per part (all rules, no values of its own: the theme's placeholders), and
       `classes.ts`, its class names.
 - `src/main/themes/`: the theme objects: `default.ts` (the neutral look, with hard-coded values, light and dark), `soft.ts`
-  (the look of the design spec, hard-coded too) and one per
-  UI library (`mantine.ts`, `antd.ts`).
+  (the look of the design spec, hard-coded too). No theme of a UI library (see Theming).
 - `src/test/data-table/`: the tests of the component, a file per topic (`rows-and-paging`, `filters`, `selection`,
   `actions`, `header`, `row-editing`, `styles` with the theming tests: every theme has every value, they end up in the
   stylesheet of the theme, the stylesheet reads only known ones; `texts` with the i18n tests, …).
@@ -534,20 +518,10 @@ This repository's rules for it (see the root's `CLAUDE.md`):
     follow the language.
   - One plain demo (`demo.tsx`) for all themes, with no UI library: plain elements, a small toast for the actions
     (`toasts.tsx`) and inline SVG icons (`icons.tsx`, Tabler paths).
-  - The Theme selector at the top switches between Default, Soft, Mantine and Ant Design. It starts with Default.
+  - The Theme selector at the top switches between Default and Soft. It starts with Default.
     - The demo creates one data table per theme at module level (`createDataTableComponent({ useI18n, theme })`,
       all with the same adapter: `src/demo/i18n.ts` exports it as `i18n`, and `useI18n` returning it) and
       shows the one of the chosen theme.
-    - The Mantine and antd themes read the variables of their library, which a real app gets from the library at
-      runtime. The demo runs no library code, so it adds static snapshots of exactly the variables the two themes read
-      (`src/demo/variables/mantine.css`, `src/demo/variables/antd.css`), light and dark (`prefers-color-scheme`), rendered as a
-      `<style>` element for the chosen theme.
-      - They are generated by `scripts/library-variables.mjs` (`npm run library-variables`) from the installed
-        libraries: Mantine's `default-css-variables.css`, antd's `theme.getDesignToken()` (with and without the dark
-        algorithm). It follows `var()` references, so every value is complete. Do not edit them by hand.
-      - So `@mantine/*` and `antd` are only needed to regenerate the snapshots. No demo code imports them.
-      - Their dark values apply with the system's dark scheme (unless the page chose light, `data-scheme='light'` on
-        `<html>`) and when the page chose dark (`data-scheme='dark'`), so they follow the color scheme switch.
   - The settings of the component are plain native `<select>` elements with a label (`demo-controls.tsx`).
     - They are not part of the component and do not follow the theme: they, the buttons below the table and the page
       are styled by the design language in `src/demo/ui/` (`ui-toolbar`, `ui-field`, `ui-select`, `ui-button`,
@@ -588,7 +562,6 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   - It assumes this folder is the root of the repository `js-works/data-table` (workflows must live in the
     repository root's `.github/`).
 - `src/test/setup.ts`: jsdom polyfills (`matchMedia`, `ResizeObserver`, `scrollIntoView`) and cleanup.
-- `scripts/library-variables.mjs`: writes the snapshots of the library variables for the demo (see the demo).
 - `scripts/loc.mjs`: the lines-of-code report (`npm run loc`), built on the `sloc` dev dependency.
   - Every file lands in exactly one area: public API, component, themes, demo, tests, build and setup.
   - It also breaks the count down by language and says what the component costs against what one theme costs.
@@ -603,8 +576,6 @@ This repository's rules for it (see the root's `CLAUDE.md`):
     into `demo-dist/`)
   - `npm run typecheck`
   - `npm run loc`: lines of code by area and by language
-  - `npm run library-variables`: regenerate the library variable snapshots of the demo (after a library update, or
-    when a theme reads other variables)
   - `npm test`: Vitest (once). `npm run test:watch`: watch mode
   - `npm run format`: dprint. `npm run format:check`
 - Run `npm run format` and `npm run typecheck` after changes.
@@ -715,7 +686,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
     shape `--param-color-hover-accent` (the tint of the hovered rows). The neutral appearance
     keeps the grays (`--param-color-surface-strong`).
   - The hover shape of a sortable header (`--param-color-surface-strong`) lies on the surface, so a theme may map it onto
-    a translucent color (antd does).
+    a translucent color.
   - `--param-color-surface-strong` is used for other soft gray areas (the item highlight of menus and selects,
     the hover of the ghost buttons, the track of the segmented control, the role badges of the demo).
 - Tooltips: Base UI's `Tooltip` (`WithTip` in `widgets/basics.tsx`), shown on hover and on keyboard focus, hidden on leave,
@@ -2365,7 +2336,6 @@ This repository's rules for it (see the root's `CLAUDE.md`):
 - Look at the demo in a real browser and polish the styling (group headers, spacing, dark mode, the native widgets,
   the popovers, both themes).
   - Not verified visually yet: only the tests and the build were run.
-  - Check that the antd variables really reach the table through the `cssVar.key` class.
 
 - Combobox and autocomplete (Base UI), when a filter needs one. Select and multiple select are unified already.
 

@@ -15,11 +15,13 @@ import { coerce, readValue } from './values.js';
 
 export { defineField };
 
-// A field component from a render function, written once per kind of UI component: the render function maps the
-// field (`FieldRenderProps<T>`) onto its component (the prop names, the value's conversion, where the label and the
-// message go); the component takes the render function's other props plus `bind` and its options. It renders again
-// only on a change of its own field (its value, its error, the language), not with the form (`memo`: its `bind` and
-// options stay the same).
+/**
+ * A field component from a render function, written once per kind of UI component: the render function maps the
+ * field (`FieldRenderProps<T>`) onto its component (the prop names, the value's conversion, where the label and the
+ * message go); the component takes the render function's other props plus `bind` and its options. It renders again
+ * only on a change of its own field (its value, its error, the language), not with the form (`memo`: its `bind` and
+ * options stay the same).
+ */
 function defineField<T, P extends object = object>(render: FieldRender<T, P>): FieldComponent<T, P> {
   function Field(props: Omit<P, keyof FieldComponentProps<T>> & FieldComponentProps<T>): ReactNode {
     const { bind, label, labelKey, validateOn = 'blur', ...rest } = props;
