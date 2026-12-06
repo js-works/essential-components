@@ -48,7 +48,7 @@ describe('render: the first time', () => {
     expect(input.dataset['key']).toBe('h');
   });
 
-  it('sets class as className and style as the attribute', () => {
+  it('sets class and style as attributes', () => {
     const container = mount(h('div', { class: 'a b', style: 'color: red' }));
 
     expect(container.firstElementChild?.className).toBe('a b');
@@ -85,13 +85,41 @@ describe('render: the first time', () => {
     expect(container.querySelector('circle')?.namespaceURI).toBe('http://www.w3.org/2000/svg');
   });
 
-  it('sets on… as event handlers', () => {
-    const onclick = vi.fn();
+  it('sets on… as event handlers, also of a more specific event', () => {
+    const onclick = vi.fn((event: MouseEvent) => event.button);
     const container = mount(h('button', { onclick }));
 
     container.querySelector('button')!.click();
 
+    expect(onclick).toHaveReturnedWith(0);
+  });
+
+  it('sets an event handler on an SVG element as a handler', () => {
+    const onclick = vi.fn();
+    const container = mount(h('svg', null, h('circle', { onclick })));
+    const circle = container.querySelector('circle')!;
+
+    circle.dispatchEvent(new Event('click'));
+
     expect(onclick).toHaveBeenCalledOnce();
+    expect(circle.hasAttribute('onclick')).toBe(false);
+  });
+
+  it('sets a read-only property as an attribute', () => {
+    const container = mount(h('div', null, h('button', { form: 'f' }), h('input', { list: 'l' })));
+
+    expect(container.innerHTML).toBe('<div><button form="f"></button><input list="l"></div>');
+  });
+
+  it('renders boolean children as empty texts', () => {
+    const container = mount(h('p', null, false, 'a', true));
+
+    expect(container.firstElementChild?.childNodes).toHaveLength(3);
+    expect(container.textContent).toBe('a');
+  });
+
+  it('throws for a function in a prop that is no event handler', () => {
+    expect(() => mount(h('input', { ref: () => {} }))).toThrow(TypeError);
   });
 
   it('never sets key', () => {
@@ -134,6 +162,17 @@ describe('render: again', () => {
     const container = mount(h('div', { title: 't', role: 'r', hidden: true }), h('div', { role: null, hidden: false }));
 
     expect(container.innerHTML).toBe('<div></div>');
+  });
+
+  it('resets a property whose prop is gone', () => {
+    const container = mount(
+      h('div', null, h('input', { type: 'checkbox', checked: true }), h('input', { value: 'a' })),
+      h('div', null, h('input', { type: 'checkbox', checked: false }), h('input', null)),
+    );
+    const [checkbox, text] = container.querySelectorAll('input');
+
+    expect(checkbox?.checked).toBe(false);
+    expect(text?.value).toBe('');
   });
 
   it('keeps a property the user changed when its prop did not change', () => {
@@ -286,6 +325,95 @@ describe('render: keys', () => {
 
     expect(container.innerHTML).toBe('<p><i>k</i>c<b>y</b></p>');
     expect(container.querySelector('b')).not.toBe(bold);
+  });
+
+  it('inserts and removes in the middle, keeping the nodes before and after', () => {
+    const list = (...keys: string[]) => h('ul', null, keys.map((key) => h('li', { key }, key)));
+    const container = mount(list('a', 'b', 'c', 'd'));
+    const [a, , , d] = container.querySelectorAll('li');
+
+    render(list('a', 'x', 'c', 'y', 'd'), container);
+
+    expect(container.textContent).toBe('axcyd');
+    expect(container.querySelector('li')).toBe(a);
+    expect(container.querySelector('li:last-child')).toBe(d);
+  });
+
+  it('grows and shrinks children without keys at the end', () => {
+    const container = mount(h('p', null, 'a', h('b', null, 'b')));
+    const bold = container.querySelector('b');
+
+    render(h('p', null, 'a', h('b', null, 'b2'), h('i', null, 'c')), container);
+    expect(container.innerHTML).toBe('<p>a<b>b2</b><i>c</i></p>');
+    expect(container.querySelector('b')).toBe(bold);
+
+    render(h('p', null, 'a'), container);
+    expect(container.innerHTML).toBe('<p>a</p>');
+  });
+
+  it('replaces an element of another tag at the end, beside unchanged ones', () => {
+    const list = (last: string) => h('ul', null, h('li', { key: 'a' }, 'a'), h(last, { key: 'z' }, 'z'));
+
+    expect(mount(list('li'), list('p')).innerHTML).toBe('<ul><li>a</li><p>z</p></ul>');
+  });
+
+  it('moves only the children that left their order: a swap is two moves', () => {
+    const list = (...keys: string[]) => h('ul', null, keys.map((key) => h('li', { key }, key)));
+    const container = mount(list('a', 'b', 'c', 'd', 'e', 'f'));
+    const ul = container.querySelector('ul')!;
+    const insertBefore = vi.spyOn(ul, 'insertBefore');
+
+    render(list('a', 'e', 'c', 'd', 'b', 'f'), container);
+
+    expect(container.textContent).toBe('aecdbf');
+    expect(insertBefore).toHaveBeenCalledTimes(2);
+  });
+
+  it('moving one child to the end moves only it: a focused sibling keeps its focus', () => {
+    const list = (...keys: string[]) => h('div', null, keys.map((key) => h('input', { key, name: key })));
+    const container = mount(list('a', 'b', 'c', 'd'));
+    const insertBefore = vi.spyOn(container.firstElementChild!, 'insertBefore');
+
+    document.body.append(container);
+    container.querySelector<HTMLInputElement>('[name=c]')!.focus();
+    render(list('b', 'c', 'd', 'a'), container);
+
+    expect(insertBefore).toHaveBeenCalledOnce();
+    expect(document.activeElement).toBe(container.querySelector('[name=c]'));
+    container.remove();
+  });
+
+  it('puts children in any new order, with new and removed ones', () => {
+    const list = (keys: string) => h('ul', null, [...keys].map((key) => h('li', { key }, key)));
+    const orders = ['abcdefgh', 'hgfedcba', 'cxaegbzh', 'bdfhaceg', 'yzx', '', 'gfeabcd', 'abcdefgh'];
+    const container = mount(list(orders[0]!));
+
+    for (const order of orders) {
+      const nodes = new Map([...container.querySelectorAll('li')].map((li) => [li.textContent, li]));
+
+      render(list(order), container);
+
+      expect(container.textContent).toBe(order);
+
+      for (const li of container.querySelectorAll('li')) {
+        expect(nodes.get(li.textContent) ?? li).toBe(li);
+      }
+    }
+  });
+
+  it('removes old children of a duplicate key', () => {
+    const container = mount(
+      h('ul', null, h('li', { key: 'a' }, 'a1'), h('li', { key: 'a' }, 'a2')),
+      h('ul', null, h('li', { key: 'b' }, 'b')),
+    );
+
+    expect(container.innerHTML).toBe('<ul><li>b</li></ul>');
+  });
+
+  it('a boolean child becomes an element and back', () => {
+    const container = mount(h('p', null, false, 'x'), h('p', null, h('b', null, 'y'), 'x'), h('p', null, true, 'x'));
+
+    expect(container.innerHTML).toBe('<p>x</p>');
   });
 
   it('a key never clashes with a position', () => {

@@ -11,9 +11,9 @@ describe('renderToString', () => {
     );
   });
 
-  it('renders nothing for null and undefined', () => {
+  it('renders nothing for null, undefined and booleans', () => {
     expect(renderToString(null)).toBe('');
-    expect(renderToString(h('p', null, null, 'a', undefined))).toBe('<p>a</p>');
+    expect(renderToString(h('p', null, null, 'a', undefined, false, true))).toBe('<p>a</p>');
   });
 
   it('escapes texts and attributes', () => {
@@ -28,6 +28,10 @@ describe('renderToString', () => {
     );
 
     expect(html).toBe('<div hidden></div>');
+  });
+
+  it('throws for a function in a prop that is no event handler', () => {
+    expect(() => renderToString(h('input', { ref: () => {} }))).toThrow(TypeError);
   });
 
   it('writes numbers as attribute values', () => {
