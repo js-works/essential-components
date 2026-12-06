@@ -86,7 +86,8 @@ function useDeleteRolesFlow() {
   return async (roles: readonly Role[]): Promise<boolean> => {
     using scope = dialogs.open();
     const [first] = roles;
-    const result = await scope.confirmCritical({
+    const result = await scope.confirm({
+      critical: true,
       title: roles.length === 1 ? 'Delete role' : 'Delete roles',
       content: roles.length === 1 && first !== undefined
         ? `Delete "${first.name}"?`

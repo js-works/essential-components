@@ -3,11 +3,10 @@
 // -------------------------------------------------------------------
 //
 // The core describes a dialog (see dialogs/adapter.ts) and this renders it — as React
-// elements, through a portal the provider owns. That inversion is what makes a React
-// dialog possible at all: under the old one-shot contract the core asked for a detached
-// `Node`, which React cannot produce synchronously, and every update rebuilt the content
-// and discarded whatever the user had typed into it. Here an update is an ordinary
-// re-render, so React reconciles and the DOM (and its state) survives.
+// elements, through a portal the provider owns. A core that asked for a detached `Node`
+// would not work with React (it cannot produce one synchronously), and every update would
+// rebuild the content and discard whatever the user had typed into it. Here an update is
+// an ordinary re-render, so React reconciles and the DOM (and its state) survives.
 
 import type { ReactElement, ReactNode } from "react";
 import { createContext, createElement, Fragment, useContext, useLayoutEffect, useRef } from "react";
@@ -21,7 +20,11 @@ import type {
 import type { OverlayContent } from "../../api/dialogs/content.js";
 import type { FormConfirm } from "../../api/dialogs/dialog.js";
 import type { FormProps, ReactContent } from "../../api/react/content.js";
+import { constant } from "../../internal/constant.js";
 import type { PortalStore } from "./portals.js";
+
+export type { ReactDialogAdapter };
+export { createDialogAdapter, Form };
 
 /**
  * The factory, plus a `refresh()` that asks the core for a fresh spec for every dialog
@@ -33,7 +36,7 @@ import type { PortalStore } from "./portals.js";
  * into the core from a render would loop. So the provider calls it when its `i18n`
  * changes (a change the adapter reports itself, the core follows).
  */
-export interface ReactDialogAdapter {
+interface ReactDialogAdapter {
   factory: DialogAdapterFactory<ReactContent>;
   refresh(): void;
 }
@@ -55,7 +58,7 @@ const FormDialogContext = createContext<FormBox | null>(null);
  * `confirm` (and `dirty`) with the dialog. Outside the content of a form dialog it throws:
  * there is no dialog to confirm.
  */
-export function Form({ confirm, dirty, children }: FormProps): ReactElement {
+function Form({ confirm, dirty, children }: FormProps): ReactElement {
   const box = useContext(FormDialogContext);
   if (!box) {
     throw new Error("<Form> is only for the content of a form dialog (dialogs.form).");
@@ -75,7 +78,7 @@ export function Form({ confirm, dirty, children }: FormProps): ReactElement {
   return createElement(Fragment, null, children);
 }
 
-export function createDialogAdapter(store: PortalStore): ReactDialogAdapter {
+function createDialogAdapter(store: PortalStore): ReactDialogAdapter {
   // One per mounted scope; a scope removes its own on destroy.
   const pending = new Set<() => void>();
 
@@ -118,7 +121,7 @@ export function createDialogAdapter(store: PortalStore): ReactDialogAdapter {
 // a child (it throws "Objects are not valid as a React child"), so a node is mounted into
 // an anchor instead. `display: contents` keeps the anchor out of the layout, leaving the
 // glyph exactly where the shadow chrome expects it.
-const anchorStyle = { display: "contents" } as const;
+const ANCHOR_STYLE = constant({ display: "contents" });
 
 function RawNode({ node }: { node: Node }): ReactElement {
   const anchor = useRef<HTMLSpanElement>(null);
@@ -128,7 +131,7 @@ function RawNode({ node }: { node: Node }): ReactElement {
     el.replaceChildren(node);
     return () => el.replaceChildren();
   }, [node]);
-  return createElement("span", { ref: anchor, style: anchorStyle });
+  return createElement("span", { ref: anchor, style: ANCHOR_STYLE });
 }
 
 function content(value: OverlayContent<ReactContent>): ReactNode {
@@ -231,7 +234,7 @@ function closeButton(props: DialogProps<ReactContent>): ReactNode {
   return createElement(
     "span",
     { slot: "close", key: "close" },
-    content(render({ onClose: props.onClose })),
+    content(render({ label: props.closeLabel, onClose: props.onClose })),
   );
 }
 
@@ -277,6 +280,7 @@ function actionButtons(props: DialogProps<ReactContent>): ReactNode[] {
           text: button.text,
           variant: button.type,
           loading: button.loading,
+          disabled: button.disabled,
           onClick: button.onClick,
         }),
       ),

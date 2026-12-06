@@ -221,8 +221,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
     - `theme` (type `FileUploadTheme`): typed values (colors, radius, fonts) that are put straight into our CSS when
       the class is created. Always complete (every token required): an app's theme starts from a ready one,
       `createFileUploadTheme({ progressColor: '…' })` (`@local/file-upload/themes`), or a UI library's from its kit; without a `theme`, the default. So the base is explicit and the config's theme is
-      not merged inside the element; a new token comes with the ready theme. Weighed: optional tokens merged over the
-      defaults (one type for two jobs), the config taking a `Partial<FileUploadTheme>`. Our themes' values are written `constant<FileUploadTheme>({ … })`: the literal is checked against the type,
+      not merged inside the element; a new token comes with the ready theme. Our themes' values are written `constant<FileUploadTheme>({ … })`: the literal is checked against the type,
       a misspelled key too. No public CSS custom properties, so no token names and no prefix. Every color is a
       string, for both color schemes: `light-dark()` where they differ (no `{ light, dark }` object: one form, and a
       design system's variables follow the color scheme already). Values may be `var(...)`:

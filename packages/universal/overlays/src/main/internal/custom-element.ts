@@ -2,7 +2,10 @@
 // skipping any name already taken — e.g. by a second copy of this library on the same
 // page. Returns the chosen tag plus its index; the index doubles as a per-load id seed
 // (used to scope one library load's styles apart from another's).
-export function registerFirstFreeTag(
+
+export { registerFirstFreeTag };
+
+function registerFirstFreeTag(
   prefix: string,
   ctor: CustomElementConstructor,
 ): { tag: string; index: number } {

@@ -11,6 +11,8 @@ import type { DomToastContent } from "../../api/dom/content.js";
 import type { ToastAdapterFactory } from "../../api/toasts/adapter.js";
 import { h } from "../../internal/dom.js";
 
+export { domToastAdapter };
+
 function setAttrIfChanged(el: Element, name: string, value: string) {
   // Avoid re-triggering attributeChangedCallback (e.g. re-injecting the icon)
   // when nothing actually changed.
@@ -53,7 +55,7 @@ function buildActions(actions: { label: DomToastContent }[]): HTMLElement[] {
  * Framework-free adapter. Content is a plain string or a DOM `Node`. Does its
  * own keyed reconciliation of the host list.
  */
-export const domToastAdapter: ToastAdapterFactory<DomToastContent> = ({
+const domToastAdapter: ToastAdapterFactory<DomToastContent> = ({
   container,
   tag,
 }) => {

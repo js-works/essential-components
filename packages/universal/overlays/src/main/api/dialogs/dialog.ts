@@ -11,24 +11,62 @@ import type { DialogAdapterFactory } from "./adapter.js";
 import type { OverlayContent } from "./content.js";
 import type { DialogTheme } from "./theme.js";
 
-export type DialogType =
+export type {
+  ActionButtonRender,
+  ActionButtonType,
+  AnyDialogResult,
+  ButtonRole,
+  CloseButtonRender,
+  ConfirmDialogConfig,
+  ConfirmDialogResult,
+  DecideDialogResult,
+  DialogAborted,
+  DialogAction,
+  DialogActions,
+  DialogAnswered,
+  DialogConfig,
+  DialogDismissed,
+  DialogHandle,
+  DialogInfo,
+  DialogRenderOverrides,
+  DialogScope,
+  DialogSurface,
+  DialogsController,
+  DialogsControllerConfig,
+  DialogType,
+  DialogViewConfig,
+  DialogWidth,
+  FormAskChoicesOptions,
+  FormAskOptions,
+  FormAttempt,
+  FormAttemptOf,
+  FormCloseAttempt,
+  FormConfirm,
+  FormConfirmResult,
+  FormDialogConfig,
+  FormDialogHandle,
+  FormDialogResult,
+  FormValidator,
+  MaximizeButtonRender,
+  MessageDialogResult,
+  NoteRender,
+};
+
+type DialogType =
   | "info"
   | "success"
   | "warn"
   | "error"
   | "confirm"
-  | "confirmCritical"
   | "decide"
-  | "decideCritical"
-  | "form"
-  | "formCritical";
+  | "form";
 
 /**
  * Where a dialog is shown, independent of its type (see {@link DialogConfig.surface}):
  * `"dialog"` is the centered box, `"drawer"` a full-height panel sliding in from the
  * inline-end edge.
  */
-export type DialogSurface = "dialog" | "drawer";
+type DialogSurface = "dialog" | "drawer";
 
 /**
  * How wide a dialog or a drawer is (see {@link DialogConfig.width}): `"default"` the
@@ -36,16 +74,16 @@ export type DialogSurface = "dialog" | "drawer";
  * `"wide"` 48em, `"extraWide"` 64em, `"full"` the whole viewport but a margin (2em on each
  * side of a dialog, 2em on the open side of a drawer). Never wider than the viewport.
  */
-export type DialogWidth = "default" | "wide" | "extraWide" | "full";
+type DialogWidth = "default" | "wide" | "extraWide" | "full";
 
 /** A button's look. `"link"` only for an action (see {@link DialogAction.variant}). */
-export type ActionButtonType = "primary" | "secondary" | "danger" | "link";
+type ActionButtonType = "primary" | "secondary" | "danger" | "link";
 
 /**
  * A button of its own, beside the built-in ones (see {@link DialogConfig.actions}). Like
  * them it ends the dialog: the result's `action` is its id.
  */
-export interface DialogAction {
+interface DialogAction {
   text: string;
   /**
    * Default `"secondary"`: with the built-in buttons. `"danger"` (e.g. "Delete" in an edit
@@ -63,7 +101,7 @@ export interface DialogAction {
 }
 
 /** The buttons of its own a dialog adds, by id: the text, or a {@link DialogAction}. */
-export type DialogActions<A extends string> = { [K in A]: string | DialogAction };
+type DialogActions<A extends string> = { [K in A]: string | DialogAction };
 
 /**
  * Which button this is, semantically. Also the key a caller overrides its label under
@@ -71,10 +109,10 @@ export type DialogActions<A extends string> = { [K in A]: string | DialogAction 
  * `decline` with different default text, not roles of their own — the four values here
  * are exactly the outcomes a click can produce.
  */
-export type ButtonRole = "ok" | "confirm" | "decline" | "cancel";
+type ButtonRole = "ok" | "confirm" | "decline" | "cancel";
 
 /** Descriptor passed to a custom action-button renderer. */
-export interface ActionButtonRender {
+interface ActionButtonRender {
   /** A built-in button's role, or `"action"` for one of {@link DialogConfig.actions}. */
   role: ButtonRole | "action";
   /** The id of an action (`role: "action"`). */
@@ -82,11 +120,19 @@ export interface ActionButtonRender {
   text: string;
   variant: ActionButtonType;
   loading: boolean;
+  /**
+   * The dialog has an answer already, but stays on screen while its scope works (e.g. a
+   * critical confirm while the app deletes): the buttons do nothing any more and should
+   * look so. A loading button keeps its spinner instead.
+   */
+  disabled: boolean;
   onClick: () => void;
 }
 
 /** Descriptor passed to a custom close-button renderer. */
-export interface CloseButtonRender {
+interface CloseButtonRender {
+  /** The button's accessible name, already translated: "Close". */
+  label: string;
   onClose: () => void;
 }
 
@@ -95,7 +141,7 @@ export interface CloseButtonRender {
  * {@link DialogConfig.maximizable}). One button with two states, like the button of a
  * window: it maximizes the dialog, and restores it while maximized.
  */
-export interface MaximizeButtonRender {
+interface MaximizeButtonRender {
   /** Whether the dialog fills the viewport now. */
   maximized: boolean;
   /** The button's text for its state, already translated: "Maximize" or "Restore". */
@@ -108,7 +154,7 @@ export interface MaximizeButtonRender {
  * strings, because the library's own note box is shadow chrome and can only be filled
  * with data — an override replaces the whole box, so it gets the same values.
  */
-export interface NoteRender {
+interface NoteRender {
   title?: string;
   message: string;
   /**
@@ -129,7 +175,7 @@ export interface NoteRender {
  * Overrides return `C` — real framework content, nothing else. `null` or a bare string
  * would be a half-override, and "render nothing here" is said by leaving the override out.
  */
-export interface DialogRenderOverrides<C extends object> {
+interface DialogRenderOverrides<C extends object> {
   actionButton?(button: ActionButtonRender): C;
   closeButton?(close: CloseButtonRender): C;
   /** Only rendered for a dialog with {@link DialogConfig.maximizable}. */
@@ -137,7 +183,7 @@ export interface DialogRenderOverrides<C extends object> {
   note?(note: NoteRender): C;
 }
 
-export interface DialogsControllerConfig<C extends object> {
+interface DialogsControllerConfig<C extends object> {
   /**
    * Renders this controller's dialogs, and is the source `C` is inferred from: pass
    * `litDialogAdapter` and every `content`/`title`/override-return on this controller is
@@ -170,10 +216,11 @@ export interface DialogsControllerConfig<C extends object> {
   /**
    * Header-icon policy for this controller's dialogs, overridden per dialog by
    * {@link DialogViewConfig.icon}. `true` uses the built-in icon for each type, `false`
-   * shows none, a function decides per type — returning `true` for the built-in one,
-   * `false` for none, or content of its own.
+   * shows none, a function decides per type (and whether the dialog is
+   * {@link ConfirmDialogConfig.critical}) — returning `true` for the built-in one, `false`
+   * for none, or content of its own.
    */
-  icons?: boolean | ((dialogType: DialogType) => C | boolean);
+  icons?: boolean | ((dialogType: DialogType, critical: boolean) => C | boolean);
   render?: DialogRenderOverrides<C>;
   /**
    * Put something around every dialog's content before it is rendered. Unlike
@@ -199,8 +246,10 @@ export interface DialogsControllerConfig<C extends object> {
 }
 
 /** What {@link DialogsControllerConfig.wrapContent} is told about the dialog it is wrapping. */
-export interface DialogInfo {
+interface DialogInfo {
   dialogType: DialogType;
+  /** See {@link ConfirmDialogConfig.critical}. */
+  critical: boolean;
   /** Whether the content slot is wrapped in a <form> (form dialogs). */
   hasForm: boolean;
   surface: DialogSurface;
@@ -215,7 +264,7 @@ export interface DialogInfo {
  * names. Add a behavioural field there and it is excluded from updates automatically —
  * there is no list to keep in sync.
  */
-export interface DialogViewConfig<C extends object> {
+interface DialogViewConfig<C extends object> {
   title?: OverlayContent<C>;
   subtitle?: OverlayContent<C>;
   /**
@@ -237,7 +286,7 @@ export interface DialogViewConfig<C extends object> {
  * A dialog's view plus the wiring that is fixed for its lifetime. Everything added here
  * (rather than to {@link DialogViewConfig}) is settable only when the dialog opens.
  */
-export interface DialogConfig<C extends object, A extends string = never>
+interface DialogConfig<C extends object, A extends string = never>
   extends DialogViewConfig<C> {
   /**
    * Buttons of its own, beside the built-in ones (whose labels `buttons` changes), by id:
@@ -303,7 +352,7 @@ export interface DialogConfig<C extends object, A extends string = never>
  * further capabilities can be added without breaking the signature - and so ready-made
  * validators (for a schema library, say) have a natural shape.
  */
-export interface FormValidator {
+interface FormValidator {
   /**
    * Run when a confirm-type button is clicked, after native constraint validation
    * (`reportValidity()`) passes and before the attempt is submitted. Return `false` to
@@ -357,7 +406,7 @@ export interface FormValidator {
  * - `{ ok: false, error }`: failed (e.g. the save) — the dialog stays open and shows `error`
  *   as its note.
  */
-export type FormConfirmResult = { ok: true } | { ok: false; error?: string };
+type FormConfirmResult = { ok: true } | { ok: false; error?: string };
 
 /**
  * A form's own confirmation: run on the confirm click of a form dialog instead of the
@@ -366,10 +415,23 @@ export type FormConfirmResult = { ok: true } | { ok: false; error?: string };
  * pending, the button shows its spinner. A framework binding registers it from the
  * dialog's content (React: `<Form confirm={…}>`).
  */
-export type FormConfirm = () => FormConfirmResult | Promise<FormConfirmResult>;
+type FormConfirm = () => FormConfirmResult | Promise<FormConfirmResult>;
 
-export interface FormDialogConfig<C extends object, A extends string = never>
+/** The config of the dialogs that confirm something: `confirm`, `decide` and `form`. */
+interface ConfirmDialogConfig<C extends object, A extends string = never>
   extends DialogConfig<C, A> {
+  /**
+   * For a destructive action (e.g. "Delete"). Default `false`. The confirming button is in
+   * the danger style, the icon in the danger color, and Enter triggers no button, so it
+   * cannot be confirmed by accident.
+   *
+   * Behavioural, so it is not part of {@link DialogViewConfig}: fixed once the dialog is open.
+   */
+  critical?: boolean;
+}
+
+interface FormDialogConfig<C extends object, A extends string = never>
+  extends ConfirmDialogConfig<C, A> {
   validator?: FormValidator;
   /**
    * Whether the browser validates the form itself. Default `true`: constraint attributes
@@ -409,7 +471,7 @@ export interface FormDialogConfig<C extends object, A extends string = never>
   guardClose?: boolean;
 }
 
-// Not exported: the ten methods exist so DialogScope and DialogsController can
+// Not exported: the seven methods exist so DialogScope and DialogsController can
 // share them. Code that wants to accept either writes the union of those two.
 //
 // `A` is the ids of the dialog's own actions (see DialogConfig.actions), inferred from
@@ -428,16 +490,10 @@ interface DialogMethods<C extends object> {
     config: DialogConfig<C, A>,
   ): DialogHandle<MessageDialogResult<A>, C>;
   confirm<A extends string = never>(
-    config: DialogConfig<C, A>,
-  ): DialogHandle<ConfirmDialogResult<A>, C>;
-  confirmCritical<A extends string = never>(
-    config: DialogConfig<C, A>,
+    config: ConfirmDialogConfig<C, A>,
   ): DialogHandle<ConfirmDialogResult<A>, C>;
   decide<A extends string = never>(
-    config: DialogConfig<C, A>,
-  ): DialogHandle<DecideDialogResult<A>, C>;
-  decideCritical<A extends string = never>(
-    config: DialogConfig<C, A>,
+    config: ConfirmDialogConfig<C, A>,
   ): DialogHandle<DecideDialogResult<A>, C>;
   /**
    * A form dialog. One method covers both submission styles, because
@@ -474,21 +530,17 @@ interface DialogMethods<C extends object> {
   form<A extends string = never, G extends boolean = false>(
     config: FormDialogConfig<C, A> & { guardClose?: G },
   ): FormDialogHandle<C, A, FormAttemptOf<G, A>>;
-  /** {@link DialogMethods.form} with destructive styling and no Enter-to-confirm. */
-  formCritical<A extends string = never, G extends boolean = false>(
-    config: FormDialogConfig<C, A> & { guardClose?: G },
-  ): FormDialogHandle<C, A, FormAttemptOf<G, A>>;
 }
 
 /**
  * What a form dialog's loop gets: submits only, or with `guardClose: true` (or a `boolean`
  * that may be true) the requests to close too. Not distributed, so `boolean` gives the union.
  */
-export type FormAttemptOf<G extends boolean, A extends string = never> = [G] extends [false]
+type FormAttemptOf<G extends boolean, A extends string = never> = [G] extends [false]
   ? FormAttempt<A>
   : FormAttempt<A> | FormCloseAttempt;
 
-export interface DialogsController<C extends object> extends DialogMethods<C> {
+interface DialogsController<C extends object> extends DialogMethods<C> {
   /**
    * Open a scope whose dialogs share one modal surface (the backdrop stays up for the
    * whole scope). An optional `signal` aborts every dialog opened in the scope.
@@ -506,38 +558,45 @@ export interface DialogsController<C extends object> extends DialogMethods<C> {
   abortAll(): void;
 }
 
-export interface DialogScope<C extends object> extends DialogMethods<C> {
+interface DialogScope<C extends object> extends DialogMethods<C> {
   /**
    * Close the scope: tear down the shared modal surface and cancel anything still
    * pending in it. Call this directly when you aren't using a `using` declaration.
    */
   dispose(): void;
-  /**
-   * Alias of {@link close} so a scope works with `using`. Only present when the runtime
-   * provides `Symbol.dispose`; otherwise call {@link dispose} directly.
-   */
+  /** The same as {@link dispose}, so a scope works with `using`. */
   [Symbol.dispose](): void;
 }
 
 // The three ways a dialog can end, named separately so each kind of dialog can say which
-// of them it is actually able to produce. `canceled` discriminates answer from no-answer;
-// `aborted` says why there was no answer.
+// of them it is actually able to produce. `canceled` tells a called-off dialog from one
+// that goes on; `aborted` says who called it off.
 
-/** The user answered. `A` is which answers this kind allows, `T` any data it carries. */
-export interface DialogAnswered<A extends string, T = undefined> {
+/**
+ * Not canceled: the dialog goes on with an action (`ok`, `confirm`, `decline` or one of
+ * its own). `A` is which actions this kind allows, `T` any data it carries.
+ */
+interface DialogAnswered<A extends string, T = undefined> {
+  /**
+   * Called off, by the user (Cancel, Escape, the close button) or by the system
+   * (`abort()`, an `abortSignal`, a disposed scope: then `aborted: true`). One check for
+   * the early return: `if (result.canceled) return;`.
+   */
   canceled: false;
   action: A;
   data: T;
 }
 
-/** The user made it go away without answering: cancel button, close button, Escape. */
-export interface DialogDismissed {
+/** Canceled by the user: the Cancel button, the close button, Escape. */
+interface DialogDismissed {
+  /** See {@link DialogAnswered.canceled}. */
   canceled: true;
   aborted: false;
 }
 
-/** It was taken away programmatically: `abort()`, an `abortSignal`, a disposed scope. */
-export interface DialogAborted {
+/** Canceled by the system: `abort()`, an `abortSignal`, a disposed scope. */
+interface DialogAborted {
+  /** See {@link DialogAnswered.canceled}. */
   canceled: true;
   aborted: true;
 }
@@ -551,22 +610,22 @@ export interface DialogAborted {
  *
  * `A` in each: the ids of the dialog's own actions (see {@link DialogConfig.actions}).
  */
-export type MessageDialogResult<A extends string = never> = DialogAnswered<"ok" | A> | DialogAborted;
-export type ConfirmDialogResult<A extends string = never> =
+type MessageDialogResult<A extends string = never> = DialogAnswered<"ok" | A> | DialogAborted;
+type ConfirmDialogResult<A extends string = never> =
   | DialogAnswered<"confirm" | A>
   | DialogDismissed
   | DialogAborted;
-export type DecideDialogResult<A extends string = never> =
+type DecideDialogResult<A extends string = never> =
   | DialogAnswered<"confirm" | "decline" | A>
   | DialogDismissed
   | DialogAborted;
-export type FormDialogResult<A extends string = never> =
+type FormDialogResult<A extends string = never> =
   | DialogAnswered<"confirm" | A, FormDialogData>
   | DialogDismissed
   | DialogAborted;
 
 /** One submission of a form dialog while iterating for retry (see {@link DialogMethods.form}). */
-export interface FormAttempt<A extends string = never> {
+interface FormAttempt<A extends string = never> {
   /** Tells it apart from a {@link FormCloseAttempt} in a loop with `guardClose`. */
   readonly kind: "submit";
   /** The button that submitted: the confirm button, or one of the dialog's own actions. */
@@ -605,7 +664,7 @@ export interface FormAttempt<A extends string = never> {
  * when the dialog goes away meanwhile. The form is hidden, not removed, so nothing typed
  * is lost.
  */
-export interface FormAskOptions {
+interface FormAskOptions {
   /** The confirming button's text. Default: the dialog's "OK". */
   confirm?: string;
   /** The other button's text. Default: the dialog's "Cancel". */
@@ -631,7 +690,7 @@ export interface FormAskOptions {
  * }); // "save" | "discard" | "keep"
  * ```
  */
-export interface FormAskChoicesOptions<K extends string> {
+interface FormAskChoicesOptions<K extends string> {
   /** The answers by id: the button's text, or `critical` for the danger style. At least two. */
   choices: Record<K, string | { text: string; critical?: boolean }>;
   /** The header title in place of the dialog's own (see {@link FormAskOptions.title}). */
@@ -643,7 +702,7 @@ export interface FormAskChoicesOptions<K extends string> {
  * with {@link FormDialogConfig.guardClose}. Until it is answered, further requests to close
  * are dropped; a submit still works.
  */
-export interface FormCloseAttempt {
+interface FormCloseAttempt {
   readonly kind: "close";
   /** Close the dialog: it resolves `{ canceled: true, aborted: false }`. */
   accept(): void;
@@ -676,7 +735,7 @@ export interface FormCloseAttempt {
  * promise with properties bolted on. A dialog never rejects: cancelling and aborting are
  * results, not errors, so there is no `catch` to promise.
  */
-export interface DialogHandle<R, C extends object> extends PromiseLike<R> {
+interface DialogHandle<R, C extends object> extends PromiseLike<R> {
   /** True while the dialog can still be answered. Goes false the moment it settles. */
   readonly pending: boolean;
   /**
@@ -701,7 +760,7 @@ export interface DialogHandle<R, C extends object> extends PromiseLike<R> {
  * submit attempts. `for await` it to intercept each submit and accept/reject (retry with
  * a note); await it for the final result once the loop ends.
  */
-export type FormDialogHandle<
+type FormDialogHandle<
   C extends object,
   A extends string = never,
   T extends FormAttempt<string> | FormCloseAttempt = FormAttempt<A>,
@@ -723,4 +782,4 @@ export type FormDialogHandle<
  * it: `MessageDialogResult | ConfirmDialogResult | DecideDialogResult | FormDialogResult`
  * says the same thing more precisely and needs no declaration of its own.
  */
-export type AnyDialogResult = DialogAnswered<string, unknown> | DialogDismissed | DialogAborted;
+type AnyDialogResult = DialogAnswered<string, unknown> | DialogDismissed | DialogAborted;

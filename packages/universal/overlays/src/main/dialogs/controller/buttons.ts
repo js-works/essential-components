@@ -6,8 +6,24 @@ import type { ActionButtonType, ButtonRole, DialogAction } from "../../api/dialo
 import type { TextKey } from "../texts.js";
 
 export type { ButtonRole } from "../../api/dialogs/dialog.js";
+export type { ButtonConfig };
+export {
+  cancelBtn,
+  confirmBtn,
+  confirmBtnDanger,
+  noBtn,
+  okBtn,
+  okBtnDanger,
+  symbolCancel,
+  symbolConfirm,
+  symbolDecline,
+  symbolOk,
+  withActions,
+  yesBtn,
+  yesBtnDanger,
+};
 
-export interface ButtonConfig {
+interface ButtonConfig {
   /** Result identity. `cancel` resolves the canceled branch; the others map to actions. */
   id: symbol;
   /** Which `config.buttons.*` entry overrides this button's text; `null` for an action. */
@@ -25,7 +41,7 @@ export interface ButtonConfig {
 
 // The dialog's own actions as buttons, in the order given: after the primary button,
 // the separate ones (danger, link) last, which the footer puts on its other side.
-export function withActions(
+function withActions(
   buttons: ButtonConfig[],
   actions: Record<string, string | DialogAction> | undefined,
 ): ButtonConfig[] {
@@ -55,10 +71,10 @@ export function withActions(
   ];
 }
 
-export const symbolOk = Symbol("ok");
-export const symbolCancel = Symbol("cancel");
-export const symbolConfirm = Symbol("confirm");
-export const symbolDecline = Symbol("decline");
+const symbolOk = Symbol("ok");
+const symbolCancel = Symbol("cancel");
+const symbolConfirm = Symbol("confirm");
+const symbolDecline = Symbol("decline");
 
 // All button configurations, built by one small factory: btn(id, overrideKey,
 // type, defaultTextKey). Buttons that submit + validate the form are exactly the
@@ -78,11 +94,11 @@ function btn(
   };
 }
 
-export const okBtn = btn(symbolOk, "ok", "primary", "buttonOk");
-export const okBtnDanger = btn(symbolOk, "ok", "danger", "buttonOk");
-export const confirmBtn = btn(symbolConfirm, "confirm", "primary", "buttonOk");
-export const confirmBtnDanger = btn(symbolConfirm, "confirm", "danger", "buttonOk");
-export const cancelBtn = btn(symbolCancel, "cancel", "secondary", "buttonCancel");
-export const yesBtn = btn(symbolConfirm, "confirm", "primary", "buttonYes");
-export const yesBtnDanger = btn(symbolConfirm, "confirm", "danger", "buttonYes");
-export const noBtn = btn(symbolDecline, "decline", "secondary", "buttonNo");
+const okBtn = btn(symbolOk, "ok", "primary", "buttonOk");
+const okBtnDanger = btn(symbolOk, "ok", "danger", "buttonOk");
+const confirmBtn = btn(symbolConfirm, "confirm", "primary", "buttonOk");
+const confirmBtnDanger = btn(symbolConfirm, "confirm", "danger", "buttonOk");
+const cancelBtn = btn(symbolCancel, "cancel", "secondary", "buttonCancel");
+const yesBtn = btn(symbolConfirm, "confirm", "primary", "buttonYes");
+const yesBtnDanger = btn(symbolConfirm, "confirm", "danger", "buttonYes");
+const noBtn = btn(symbolDecline, "decline", "secondary", "buttonNo");

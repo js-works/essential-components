@@ -213,7 +213,8 @@ function useRemoveDocumentsFlow() {
 
   return async (documents: readonly EmployeeDocument[]) => {
     const [first] = documents;
-    const result = await dialogs.confirmCritical({
+    const result = await dialogs.confirm({
+      critical: true,
       title: t('documents.deleteTitle'),
       content: documents.length === 1 && first !== undefined
         ? t('documents.deleteOne', { name: first.name })

@@ -14,7 +14,9 @@ import type { ReactToastContent } from "../../api/react/content.js";
 import type { ToastAdapterFactory, ToastView } from "../../api/toasts/adapter.js";
 import type { PortalStore } from "./portals.js";
 
-export function createToastAdapter(
+export { createToastAdapter };
+
+function createToastAdapter(
   store: PortalStore,
 ): ToastAdapterFactory<ReactToastContent> {
   return ({ container, tag }) => {

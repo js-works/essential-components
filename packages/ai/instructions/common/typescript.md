@@ -8,8 +8,7 @@
     always files of their own: the same in every package, found by their names.
   - The rest in `base.ts` (the component, its class, its config, the items): the base that the theme, the texts and
     i18n build on, a generic name like theirs. A package with several topics there splits it by topic (`columns.ts`,
-    `filters.ts`, …). Weighed: the package's name (not generic), `component.ts` (theme, texts and i18n are the
-    component's too), `core.ts` (clashes with `src/core/`), `main.ts` (reads like an entry).
+    `filters.ts`, …).
   - The entry exports them, one line per file: `export type * from './api/theme.js'`. A barrel (`src/api/index.ts`,
     only re-exports) where it is reasonable, e.g. when several entries share the types.
   - An add-on entry (e.g. `/react`) keeps its own API types in its folder (`src/react/api.ts`): the add-on can be
@@ -53,9 +52,6 @@
     ```
   - camelCase for the rest: functions (also as a `const`), symbols (used like names), objects with behavior (an
     adapter, a context, a DOM element), local variables.
-  - Weighed: CONSTANT_CASE only for primitives (a list of defaults beside its single default would differ), Google's
-    "deeply immutable" by intent (`as const` is only a type: the objects stay mutable at run time); the name
-    `deepFreeze` ("deep" looks odd at a flat list).
 - "Not set" (a missing value) in plain objects (configs, items) and React props: an optional field, left out
   (`maxFiles?: number`), so `undefined`. `null` there only for an argument that is always passed and explicitly has no
   value (`params` of the i18n adapter's `translate`).

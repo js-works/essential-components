@@ -27,6 +27,8 @@ import type {
 } from "./dialog.js";
 import type { DialogTheme } from "./theme.js";
 
+export type { DialogAdapter, DialogAdapterFactory, DialogProps, DialogSlots, DialogSpec };
+
 /**
  * Data for the dialog element, as plain values. Framework content never appears here —
  * it goes in {@link DialogSlots}.
@@ -35,8 +37,10 @@ import type { DialogTheme } from "./theme.js";
  * lets an adapter use one fixed template with static bindings. In particular `lit-html`
  * has no spread directive, so a variable-shaped record would force one.
  */
-export interface DialogProps<C extends object> {
+interface DialogProps<C extends object> {
   dialogType: DialogType;
+  /** See ConfirmDialogConfig.critical. */
+  critical: boolean;
   surface: DialogSurface;
   /** The named width of the dialog or drawer. */
   width: DialogWidth;
@@ -49,6 +53,9 @@ export interface DialogProps<C extends object> {
   maximized: boolean;
   /** The text of that button for its state, translated ("Maximize" or "Restore"). */
   maximizeLabel: string;
+  /** The close button's name, translated ("Close"); also the loading placeholder's ("Loading"). */
+  closeLabel: string;
+  loadingLabel: string;
   onToggleMaximize: () => void;
   /** The theme: the caller's tokens merged over the defaults. */
   theme: DialogTheme;
@@ -116,7 +123,7 @@ export interface DialogProps<C extends object> {
  * `null` for absent — so an adapter renders a fixed set of slots and lets the framework
  * diff their contents.
  */
-export interface DialogSlots<C extends object> {
+interface DialogSlots<C extends object> {
   icon: OverlayContent<C>;
   title: OverlayContent<C>;
   subtitle: OverlayContent<C>;
@@ -131,7 +138,7 @@ export interface DialogSlots<C extends object> {
 }
 
 /** Everything an adapter needs to render one dialog element. */
-export interface DialogSpec<C extends object> {
+interface DialogSpec<C extends object> {
   props: DialogProps<C>;
   slots: DialogSlots<C>;
 }
@@ -146,7 +153,7 @@ export interface DialogSpec<C extends object> {
  * exactly the state we are trying to preserve. Holding the container lets it diff instead
  * — and gives React somewhere to keep its root.
  */
-export type DialogAdapterFactory<C extends object> = (context: {
+type DialogAdapterFactory<C extends object> = (context: {
   container: HTMLElement;
   /** Tag the dialog element is registered under; unique per library load. */
   tag: string;
@@ -159,7 +166,7 @@ export type DialogAdapterFactory<C extends object> = (context: {
   requestRender(): void;
 }) => DialogAdapter<C>;
 
-export interface DialogAdapter<C extends object> {
+interface DialogAdapter<C extends object> {
   /**
    * Render the spec into the bound container, reusing whatever is already there.
    *

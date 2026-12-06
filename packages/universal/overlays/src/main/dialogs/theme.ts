@@ -7,14 +7,17 @@
 // -------------------------------------------------------------------
 
 import type { DialogTheme } from "../api/dialogs/theme.js";
+import { constant } from "../internal/constant.js";
 import { withoutUndefined } from "../themes/without-undefined.js";
+
+export { createDialogTheme, DEFAULT_DIALOG_THEME };
 
 /**
  * Built-in dialog defaults — dark-mode-aware surface via `light-dark(...)`. Plain values:
  * the library reads no custom properties of the page; a host sets its colors through the
  * theme.
  */
-export const defaultDialogTheme: DialogTheme = {
+const DEFAULT_DIALOG_THEME: DialogTheme = constant({
   background: "light-dark(white, #333)",
   text: "light-dark(black, white)",
   radius: "6px",
@@ -35,11 +38,11 @@ export const defaultDialogTheme: DialogTheme = {
   fontFamily:
     '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
   spinner: "#444",
-};
+});
 
 /**
  * The default dialog theme with the given tokens on top (an `undefined` token hides nothing): a new object each call.
  */
-export function createDialogTheme(theme: Partial<DialogTheme> = {}): DialogTheme {
-  return { ...defaultDialogTheme, ...withoutUndefined(theme) };
+function createDialogTheme(theme: Partial<DialogTheme> = {}): DialogTheme {
+  return { ...DEFAULT_DIALOG_THEME, ...withoutUndefined(theme) };
 }

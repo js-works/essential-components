@@ -66,8 +66,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
     select-all box while some rows are selected) shows a short dash. Disabled ones are half transparent.
   - Selects (single and multiple): Base UI's `Select` (`@base-ui/react`, MIT), unstyled, styled by us with the theme values.
     - Not native selects: they cannot be made to look and behave the same in every browser (`::picker(select)` has no Firefox support and no dropdown for `<select multiple>`).
-    - Base UI was chosen over React Aria Components (Apache-2.0, more dependencies, its own API), Headless UI, Ariakit
-      and Downshift: it has all the parts we may need (Select, Combobox, Autocomplete, Menu, Tooltip, Popover), is
+    - Base UI: it has all the parts we may need (Select, Combobox, Autocomplete, Menu, Tooltip, Popover), is
       MIT and version 1.x.
   - Menu buttons: Base UI's `Menu`.
   - Segmented controls (`Segmented`, the boolean filter's All/Yes/No): Base UI's `RadioGroup` with `Radio.Root` as
@@ -104,8 +103,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
     frame of a hovered or selected row, the dragged row, the inputs, buttons and popups keep `colorBorder`. Like the design language's `--ui-color-divider` next to `--ui-color-border`. Default `#e0e0e0`, dark
     `#363636` (pure grays, like the rest of the default theme; `#dee2e6` of `ui.css` is bluish); soft `#ececec`, dark
     `#2e2e2e`; the kit's Mantine theme `gray-3`, dark `dark-4` (lighter than `default-border`, which `modernTheme` makes
-    `gray-5`). Why not `colorSurfaceStrong`: in Mantine (`gray-1`) the
-    lines almost vanished; why not a lighter `colorBorder`: the inputs would lose their contrast.
+    `gray-5`).
   - `colorSurfaceStrong`: default `#eee`, dark `#262626`, soft `#f0f0f0` (dark `#262626`), Mantine `gray-1`
     (`#f1f3f5`, dark `dark-5`; Mantine's light grays are all slightly bluish, and it has no neutral light gray).
   - Every color is its own value, mapped by the theme. No colors derived with `color-mix()` (except pressed states).
@@ -283,10 +281,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   nav.getSelectedRows(); // readonly User[], read at the moment of the call
   const selected = useDataTableSelection(nav); // the same, re-renders when the selection changes
   ```
-  - The same pattern as MUI X's `apiRef` (a hook creates the object, a prop connects it). Other options were weighed
-    and dropped: a source hook with `reload` (covers only the reload), a ref handle (the same sharing problem, and
-    `null` before the mount), a hook that returns a bound component (fragile), helpers in the action callbacks (no
-    triggers from outside the table), controlled props (more wiring, and still no reload).
+  - The same pattern as MUI X's `apiRef` (a hook creates the object, a prop connects it).
   - `TableController<Row>` (of `/react`) has exactly these methods, and `editRow(row)` and `addRow(template)` (see "Row
     editing and new rows"). The `controller` prop is optional: the table works without it.
 - The framework-free core is `createDataTableController()` (`src/main/core/controller.ts`, no React). The hooks only
@@ -862,15 +857,13 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   before the first paint), not the window's: a table in a drawer or a narrow column gets cards too. Without a width (not
   laid out, jsdom) it is a table.
   - The view renders a list instead of the grid (`renderCard`, `renderCardGroup`; the root carries `data-cards`), with
-    the same hook, actions, handlers and texts. Chosen over a CSS-only change of the grid (a container query): every
-    cell would need a hidden copy of its header as its label, and the roles of the grid would not match what is shown.
+    the same hook, actions, handlers and texts: the grid's roles match what is shown, and no cell needs a hidden copy
+    of its header as its label.
   - The list (`role="list"`, the trigger of the context menu like the grid) has as many columns of cards as fit, each
     card at least 20rem wide (`repeat(auto-fill, minmax(min(100%, 20rem), 1fr))`): one in a
     narrow table, two or more with "Cards" chosen in a wide one. The cards fill a line from left to right; the cards of
     a line are equally high; group headers and the empty state span all columns. Each card has its own two columns,
-    the labels (as wide as its widest) and the values. (Labels lined up across cards by a subgrid of the list cannot
-    work with several columns of cards; at most two columns with lined-up labels was weighed: four tracks and a fixed
-    switch point, more rigid.)
+    the labels (as wide as its widest) and the values.
   - A card (`role="listitem"`, `data-row-key`, `data-selected`): a bar on top (only when there is something for it):
     the selection checkbox (its free space a click on it, like the selection cell), the details toggle (only
     for a row with details) and the row actions at the end (`rowActionLook`); then one line per shown column, its
@@ -899,9 +892,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   - The layout can be chosen in the column menu: a group "Layout" (`Texts.layout`) at its top, radio
     items "Automatic" (the default: cards below the breakpoint), "Table" (always; a narrow table scrolls sideways) and
     "Cards" (always), with a check at the chosen one; the menu stays open. Not kept after a remount (like the hidden
-    columns). While the rows are cards, "Optimize column widths" and "Reset column widths" are disabled. (Weighed: one
-    checkbox "Show as cards", which could not tell automatic from always a table; an icon button of its own in the bar,
-    one more button.) The menu widget: `choice` of `ToggleMenu` (Base UI's `Menu.RadioGroup` in a `Menu.Group` with
+    columns). While the rows are cards, "Optimize column widths" and "Reset column widths" are disabled. The menu widget: `choice` of `ToggleMenu` (Base UI's `Menu.RadioGroup` in a `Menu.Group` with
     its label; `.menuGroup` has no box, so the items line up with the others).
 - Fixed header and footer: the toolbar, the column headers and the footer stay fixed.
   - When the data table gets less height than it needs, the rows area shows a vertical scrollbar and only the
@@ -927,15 +918,14 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   - The widgets in `widgets/` are leaves: they take what they need in neutral terms and never know about rows,
     queries, selection or loading. Everything else belongs in the view.
 - Icons: our own inline SVGs (`view/icons.tsx`, the paths of the Tabler icons), drawn in the current text color and
-  `aria-hidden`. The pager buttons: `chevron-left`, `chevron-right`. The filled Material arrows were tried and dropped: they did not match the line style of the other icons.
+  `aria-hidden`. The pager buttons: `chevron-left`, `chevron-right`.
   - The filter button's icon is `VscFilter` (react-icons, the Codicons of VS Code, filled, 16×16). Codicons are CC BY 4.0 (attribution required, unlike the MIT Tabler and Bootstrap icons).
   - The filled icons (`filledIcon` in `icons.tsx`: the sort arrows, the calendar, the filter, the column menu) have
     `overflow="visible"`: their shapes reach the very edge of their grid, and at a fractional position (a
     display scaling of 125%) the SVG's box cut their outer line (the date range filter's calendar looked clipped).
   - The sort icons: for a sortable column that is not sorted, only the two heads of the arrows, without a shaft
     (`sortHeads` in `icons.tsx`: the path of the double arrow with the shaft taken out, so the heads are exactly the
-    arrows' and as high; lines of our own render differently from the filled arrows). Weighed and dropped: one arrow
-    with a head at both ends, two arrows side by side, two filled triangles (▲▼) in every state. The sorted column has
+    arrows' and as high; lines of our own render differently from the filled arrows). The sorted column has
     the filled Bootstrap arrows (MIT, 16×16), `BsArrowUp` and `BsArrowDown`.
 - Data comes from exactly one prop: `source`, a function `(query, signal) => Promise<{ rows, total }>`.
   - The table itself never sorts, filters or pages. It delegates everything to `source`.
@@ -960,16 +950,14 @@ This repository's rules for it (see the root's `CLAUDE.md`):
       new filter.
     - While the edit form or the filter view is open, the reload waits until both are closed, then comes once: the
       draft and the user's place are not lost.
-    - Weighed: a prop of its own (`subscribe` next to `source`: two things that belong together), leaving it to the app.
     - Demo: the "Row reordering" tab (`taskSource` in `src/demo/tasks.ts`: "Mark as done" changes the tasks and reports it).
       Tests: "a source that reports its changes" (`src/test/data-table/table-controller.test.tsx`), and one of the element.
 - Helpers for a source that asks a server, in both entries, without React (`src/main/core/query-helpers.ts`, tests `query-helpers.test.ts`):
   - `pagingOf(query)`: the page as a window of rows, `RowPaging` (`{ offset, limit }`).
   - `sortOf(query, keys)`: the sort, `RowSort<K>` (`{ key, direction }`), if its key is one of `keys` (what the source
     can sort by), else `undefined`.
-  - `criteriaOf<C>(search, filters?)` and `criteriaOf<C>(filters?)` (two overloads; one object `{ search, filters }` was
-    weighed: each call two lines longer) return `(query) => C`: the search (trimmed; left out when empty) under the key `search`
-    (without it, the search is left out: no convention of ours in the app's domain; a fixed `text` was weighed), every
+  - `criteriaOf<C>(search, filters?)` and `criteriaOf<C>(filters?)` (two overloads) return `(query) => C`: the search (trimmed; left out when empty) under the key `search`
+    (without it, the search is left out: no convention of ours in the app's domain), every
     filter under its key, or under the one `filters` gives it (`FilterRenames<C>`). A string first is the search key,
     an object the renames. The keys are checked against `C`, the values are not (they are taken as they are):
     `criteriaOf<BoardMemberCriteria>('text', { name: 'names' })`.
@@ -1150,7 +1138,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
     `selection` prop back then is not a breaking change.
   - The table owns the selection. There is no `selected` prop for now. Actions receive the selected rows.
   - The selection is cleared when the page, the page size, the sorting, the search or the filters change, and on a
-    reload. So the selection never spans pages (a selection across pages was tried and dropped).
+    reload. So the selection never spans pages.
     The table keeps the row objects of the selected rows (a newer object from a later load replaces the older one).
   - Multi-row actions receive the selected row objects of the current page, in the order they were selected.
   - The select-all checkbox: empty, partial (–) or full for the rows of the page; a click selects them all or none.
@@ -1233,16 +1221,14 @@ This repository's rules for it (see the root's `CLAUDE.md`):
     page). `auto`: only when there is something to page or to choose: more than one page, or more rows (`total`) than
     the smallest page size option. So a short list (a dialog's list, an agenda) ends with its last row.
   - Decided from the last load (the result stays while a new one runs), so the footer does not flicker during a load;
-    a search or a filter that shrinks the result to one page does take it away with `auto` (accepted: the trade-off
-    against `paging={false}`, a list without paging, which was weighed).
+    a search or a filter that shrinks the result to one page does take it away with `auto` (accepted).
   - The demo has a "Footer" selector (always, auto, never).
 - The default footer (navigation bar) looks like this:
   - `1-50 of 1350        ‹ 1 … 17 (18) 19 … 27 › │ 50 per page ⌄`
   - The item range is only the numbers (`Texts.itemRange`, `{from}-{to} of {total}`, German `{from}-{to} von {total}`).
     A range of one item has a text of its own
     (`Texts.itemSingle`, `{item} of {total}`): "1 of 1", "21 of 21" on a last page with
-    one row, not "1-1 of 1" (one text with a MessageFormat `select` was weighed: the default texts and the demo's adapter only
-    replace `{name}` placeholders). In a narrow footer the item range ("11-20 of 57") and the pager ("2 of 6", the pages)
+    one row, not "1-1 of 1". In a narrow footer the item range ("11-20 of 57") and the pager ("2 of 6", the pages)
     read alike; accepted for now.
   - Between the pager and the page size the toolbar's divider (`.toolbarDivider`, 1px, `--param-color-border`), also with the narrow pager. Lower than in the toolbar (0.4 × the control height,
     half of it there) and without its side margin; the right side of the footer is `spacingXs` apart, so the line
@@ -1265,8 +1251,6 @@ This repository's rules for it (see the root's `CLAUDE.md`):
     - Choosing the current size changes nothing and keeps the menu open (`closeOnClick` only on the other sizes). Base UI
       reports it as a change, which would clear the selection and go back to page 1: checked in `PageSizeField` and in
       `changePageSize` (the same size returns at once). The current size has the normal cursor.
-    - Weighed and dropped: an outlined select with a label, a ghost select, the list of a single select, the sizes in
-      one row like the page numbers, the sizes directly in the footer as a segmented row (too wide).
   - The page numbers (not "Page [18] of 27" with a field: numbers are nicer):
     - Always seven slots once there are more than seven pages (`pagerSlots` in `core/pager.ts`, with its unit test), so
       the pager keeps its width while paging: `[1] 2 3 4 5 … 27` near the start (the current page up to 4),
@@ -1323,8 +1307,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   - The filter view (`FilterView` in `view/filter-view.tsx`): it takes the place of the column headers, the rows and
     the footer while it is shown; the toolbar stays above it, with the pill row too: disabled (`inert`) and faded like
     the bar's other parts, so the toolbar keeps its height. It has at most as much room as the table, and works the
-    same on a page, in a drawer and in a narrow column. (Weighed and dropped: a popup below the filter button, a
-    drawer of the viewport.)
+    same on a page, in a drawer and in a narrow column.
     - The height of the table does not change when the view opens or closes: the grid with the footer (`.tableArea`)
       and the view lie in one grid cell (`.stack`), so the height is the larger of the two. While the view is shown,
       the table area stays mounted below it, `inert`, and its contents are faded and gray: the contents of the cells
@@ -1370,13 +1353,12 @@ This repository's rules for it (see the root's `CLAUDE.md`):
       primary button. `FilterView` listens for `pointerdown` on the document (capture) while it is open and unchanged.
   - It is a `<section>` named `Texts.filters` (no headline), with a line all around, rounded at all four corners
     (`calc(2 * --param-radius)`), 1px, gray: the color of the lines (`--param-color-border`), the nose too, on the
-    surface color as its background (white in the default theme). Weighed and dropped: darker grays (a theme value
-    `colorBorderStrong`), the accent, 2px, a tint of the accent in the background ("try grayish"). It is at least
+    surface color as its background (white in the default theme). It is at least
     `calc(6 * --param-spacing-md)` high; in a table of a limited height only its filters scroll, the footer stays. The
     footer follows right after the filters and ends the sheet.
     - The search is not part of the filters: filters describe a subset worth coming back to (and worth saving as a
       view, together with the sorting and the visible columns), the search is a quick, one-off lookup. So the search
-      box stays in the toolbar (the search as a draft field of the filter view was tried and dropped for that reason).
+      box stays in the toolbar.
     - While the view is shown, everything of the toolbar's bar but the filter button is disabled (`inert`) and faded
       like the table's contents (`opacity: 0.4` in grayscale; the dividers between them too,
       `.toolbarBar[data-filtering] > [inert]`): the Reload button, the search box, the general actions and the column
@@ -1426,8 +1408,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
     Enter opens the list) apply the draft, all filters at once (one load), and close the view. "Reset" puts the draft
     back to the applied filters (it undoes the changes in the view), "Clear" empties it; neither applies anything,
     "Apply" does. "Cancel", Escape and the filter button close the view and throw the draft away.
-    - "Apply" applies at once (a delay between closing the view and applying, so the table is seen before its new load
-      starts, was tried and dropped).
+    - "Apply" applies at once.
     - The draft starts with the applied filters on every opening (the view is mounted anew).
     - The select lists and the date popover are popups of their own (in the layer; their keys bubble up to the view
       through the portal): an Enter or an Escape there belongs to them and does not apply or close the view.
@@ -1469,9 +1450,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
     - A label of its own: an entry `{ label, filter }` in place of the filter (`LabeledFilter`; React `label:
       ReactNode`, the element's `TextContent<C>`, so a function follows the language): `nickname: { label:
       t('people.nickname'), filter: textFilter() }`. The same for built-in filters, custom ones and an app's helpers
-      (`personFilter(…)`), which need no option. Weighed: a `label` option of the factories (a custom filter, a plain
-      function, would need a wrapper; each helper of an app would pass it on), a prop `filterLabels` (the label away
-      from its filter). It shows in the filter view (or drawer) and the pill; the saved filters and the query use the
+      (`personFilter(…)`), which need no option. It shows in the filter view (or drawer) and the pill; the saved filters and the query use the
       key only. Demo: the React tab's `city` (the users have a city, the table no column). Tests: "labels a filter by
       its own label" (React and the element).
   - The filter factories and types without "Column" (the filters are not on the columns): `textFilter`,
@@ -1493,9 +1472,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
       `SelectField` with its chevron, named `Texts.textMatch` "Match"). The wrapper (`.prefixedField`) is the field,
       with the border and the focus outline of the input; the select is a chip in it, 2px from its top, start and
       bottom edge, that looks like the knob of the segmented control (flat, `--param-color-surface`, a thin
-      `--param-color-border`, the text color); the input fills the rest without a border. (Weighed and dropped: the
-      chip in the light accent, the select at the end of the field as quiet text, the select in front of the input
-      with overlapping borders, a segmented control below the input.) The modes: `contains` (default), `starts with`,
+      `--param-color-border`, the text color); the input fills the rest without a border. The modes: `contains` (default), `starts with`,
       `ends with` (`Texts.textContains`, ...). When the view opens, the text input (not the select) gets the focus.
       The value is `{ text, match }` (`TextFilterValue`, `match`: `'contains' | 'startsWith' | 'endsWith'`), the text
       trimmed; an empty text removes the filter. The placeholder is `Texts.filterPlaceholder` ("Filter") or
@@ -1679,7 +1656,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   - If there is no title, no subtitle, no bar and no pill, the toolbar is not rendered.
   - While loading, everything is blocked (`inert`), except the search box and the filter button.
   - The actions (of the bar and of the selection bar, `data-placement="toolbar"`): the standard buttons: secondary outlined (`--param-color-border` on the surface), primary and danger filled (see Action
-    variants), `--param-control-height` high, normal weight, `calc(--param-spacing-xs / 2)` apart. (Ghost buttons, as the spec wanted, were tried and dropped.)
+    variants), `--param-control-height` high, normal weight, `calc(--param-spacing-xs / 2)` apart.
     Their menus open aligned to the end of the
     button.
   - The view controls (the filter button, the Reload button, `data-placement="tool"`): ghost buttons: no border and
@@ -1727,8 +1704,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
       with a tip) always shows its icon.
     - The toolbar and the selection bar show an action as it is (icon and label, or what it has).
     - So one action can be shown in both places (`show: 'both'`), with a label in the toolbar and only an icon in the
-      rows. The rows look uniform. (Weighed: a per-action `iconOnlyIn`; dropping `show: 'both'` for two actions
-      per place.)
+      rows. The rows look uniform.
     - The type cannot check that every action of the column has an icon when the table shows icons.
     - Later (a separate step): make the label required and the icon optional in `ActionLook` (the label is then always
       there for the name, the tooltip and the menus).
@@ -1753,8 +1729,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
     - Ghost buttons (`data-placement="tool"`, like Reload and the column menu) and a divider after them (as
       standard buttons at the start they look odd), only when something follows on the left
       (Reload or the search box; in the selection bar the pill). A `primary` or `danger` variant is the filled button of
-      that variant, like the other actions (whoever pins one gets that). Weighed: right of the search box (it would jump to the start when rows are
-      selected: the selection bar has no Reload and no search box), before the title (not every table has one).
+      that variant, like the other actions (whoever pins one gets that).
   - They are described declaratively (a list of actions), not by hand-written render functions.
   - Actions are native buttons, and a menu is Base UI's `Menu` (`role="menu"`, items `role="menuitem"`).
     - Opened from the keyboard (Enter, Space or ArrowDown on the button), the first item has the focus. Opened with the
@@ -1824,8 +1799,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
     - The chevron of a menu button: always with a label; an icon-only menu has one in the
       toolbar and the selection bar (a 12px chevron after the icon, the button then as wide as its content,
       `data-chevron`), not in the action column (tight room). `chevron?: boolean` on a menu decides instead (React and
-      the element), e.g. `false` for a "⋯" menu, where a chevron would say "more" twice. (Weighed: on every icon-only menu,
-      the rows' too; only by `chevron: true`.)
+      the element), e.g. `false` for a "⋯" menu, where a chevron would say "more" twice.
   - A single-row action can be the default action: `default?: boolean` on `RowAction`.
     - A double click on a row runs it, with that row. The same area as the single click: all of a data cell but its
       controls, the free space and plain text of a detail cell (and its layout elements), never a control cell.
@@ -1942,7 +1916,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   - `Result.groups?: readonly ResultGroup[]` (optional), `ResultGroup = { key, total }`: the
     total of every group on the page. Without it, a group counts only its rows on the page. Paging stays over rows.
   - Groups come from the rows, as in data grids, and the order of the groups is the order of the source (its
-    sorting). No dragging of whole groups (built and dropped for it).
+    sorting). No dragging of whole groups.
   - Empty groups from the source (e.g. an agenda section without items): a group of `Result.groups`
     with `total: 0` that has no rows on the page gets its header (count `0`, no checkbox), at its place in the order of
     `groups`: right before the next group of that order that is on the page, else right after the one before it; none
@@ -1954,8 +1928,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
     - A group whose last row is moved out collapses (nothing left to show).
     - A collapsed empty group a row is moved into expands (the row is its only content).
     - A collapsed group that has rows stays collapsed when a row is moved into it (the row lands at its end; its count
-      changes): opening a long list would push everything down and lose the user's place. Expanding it, or scrolling
-      the row into view, was considered and dropped for that reason.
+      changes): opening a long list would push everything down and lose the user's place.
   - `renderGroup?: (group: RowGroup<Row>) => ReactNode` (the element: `string | C`), `RowGroup = { key, rows (of the
     page), total (from the source, or undefined) }`: the content of the group header. It replaces the default (the key
     and the count). Plain content only: it is inside the toggle button.
@@ -1978,9 +1951,6 @@ This repository's rules for it (see the root's `CLAUDE.md`):
       part of them).
     - The band spans the whole width: with a checkbox and a handle column (`reorder`), an empty band cell sits in the
       handle column, so the checkbox stays in line with the rows' checkboxes.
-    - Weighed and dropped: gray bands (too close to the neutral selection, the row hover and the stripes, almost white
-      in the Mantine theme), a dark band with light text, a section heading with a dimmed line on top and a larger
-      title (taller rows), a caret in the primary color.
     - The default content: the key, then the count, dimmed and small: `Texts.groupCount` ("37"), or
       `Texts.groupPartial` ("5 of 37") when the source's total is larger than the rows on the page (a group that runs
       over a page break; which side it continues on is not known, so there is no "continued").
@@ -1995,8 +1965,8 @@ This repository's rules for it (see the root's `CLAUDE.md`):
     starts in the first column, over the handle and selection columns (not after an empty cell in the selection
     column).
   - Group actions: `type: 'group'` in `actions` (`GroupAction`, `onClick(group: RowGroup<Row>)`),
-    the same on the element's controller. Chosen over a separate `groupActions` prop: `actions` describes everything
-    the table offers, and menus and the context menu work the same.
+    the same on the element's controller: `actions` describes everything the table offers, and menus and the context
+    menu work the same.
     - At the end of every group header, in the action column (the band's toggle ends before it), in the look of the
       row actions (`rowActionLook`), in the normal weight. They may sit in a menu (`type: 'menu'`). The action column
       is there as soon as a group has a header, also without rows or row actions.
@@ -2208,8 +2178,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
 
 - Pinned actions: replace the boolean `pinned` of a `general` action by an enumerated value, e.g. `placement: 'start'
   | …`? A boolean for now (nobody needs a second position yet; the cockpit's `placement: 'pinned'` has the same
-  meaning). Weighed: a type of its own (`type: 'navigation'`: `type` says what `onClick` gets, not where the button
-  is), the names `navigation` and `sticky`.
+  meaning).
 - Decide between the filter view and the filter drawer ("finally decide some day"). The filter view is the default:
   the filters are a draft, so the drawer's main advantage, the results beside it, does not count; two columns show
   more at once; the nose ties it to the filter button; in narrow places it becomes one column. The drawer stays
@@ -2263,8 +2232,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
       round chip with an icon and a word (`.saved-filter-chip`, the small size, a 1px line in its color): "🔒 Private"
       (Tabler's `lock`, `Texts.privateFilter`, dimmed) or "👥 Shared" (`users`, `Texts.sharedFilter`, in the primary
       color; the icon alone does not say which state is which); a click switches it; the menu stays open; a rejection
-      is only logged. It replaces the plain mark on those lines; another user's keeps the mark. (Weighed: "Save as…"
-      for a saved filter again, replacing it by name.) Not done: sorting the menu into own and shared ones.
+      is only logged. It replaces the plain mark on those lines; another user's keeps the mark. Not done: sorting the menu into own and shared ones.
     - `useSavedFilters(store, table)` (in `./react`, not `./react-query`: the cache adds little here): the
       `savedFilters` of a table from a store of the app (`SavedFilterStore`: `list`, `save`, `remove`, `setShared` by
       the table's name; its items `StoredFilter`, filters as plain JSON), with sharing; the list is loaded on mount and

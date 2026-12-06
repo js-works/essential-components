@@ -1,0 +1,302 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import { domDialogAdapter, domToastAdapter } from "../../main/bindings/dom/index.js";
+import type { ToastsController, ToastsControllerOptions } from "../../main/index.js";
+import { createDialogsController, createToastController } from "../../main/index.js";
+import { openDialog, press } from "../dialogs/helpers.js";
+
+let current: ToastsController<string | Node> | null = null;
+
+afterEach(() => {
+  current?.destroy();
+  current = null;
+});
+
+const controller = (options: Omit<ToastsControllerOptions<string | Node>, "adapter"> = {}) => {
+  current = createToastController({ adapter: domToastAdapter, ...options });
+  return current;
+};
+
+const container = () => document.querySelector<HTMLElement>(".toasts-container");
+
+// The toasts in the DOM, oldest first (a leaving one stays there for its exit animation).
+const hosts = () => [...(container()?.querySelectorAll<HTMLElement>("[data-id]") ?? [])];
+
+const messages = () => hosts().map((host) => host.querySelector('[slot="content"]')?.textContent ?? "");
+
+const closeButton = (host: HTMLElement) => host.shadowRoot!.querySelector<HTMLButtonElement>("button.close")!;
+
+// Longer than a toast's exit animation (700 ms): a toast that went is gone by then.
+const stays = async (expected: string[]) => {
+  await new Promise((resolve) => setTimeout(resolve, 1000));
+  expect(messages()).toEqual(expected);
+};
+
+const settle = async (expected: string[]) => {
+  await vi.waitFor(() => expect(messages()).toEqual(expected), { timeout: 3000 });
+};
+
+describe("toasts", () => {
+  it("liveRegion: false: a message, of a type, with a role by severity", async () => {
+    const toasts = controller({ liveRegion: false });
+
+    toasts.info("Saved");
+    toasts.error("Failed");
+    await settle(["Saved", "Failed"]);
+
+    const [info, error] = hosts();
+    expect(info!.getAttribute("type")).toBe("info");
+    expect(info!.getAttribute("role")).toBe("status");
+    expect(error!.getAttribute("role")).toBe("alert");
+  });
+
+  it("dismiss themselves after their duration", async () => {
+    const toasts = controller();
+
+    toasts.success({ message: "Done", duration: 100 });
+    await settle(["Done"]);
+    await settle([]);
+  });
+
+  it("stay with duration 0, and loading ones by default", async () => {
+    const toasts = controller();
+
+    toasts.info({ message: "Sticky", duration: 0 });
+    toasts.loading("Working");
+    await settle(["Sticky", "Working"]);
+    await stays(["Sticky", "Working"]);
+  });
+
+  it("the handle: set() changes a toast in place, dismiss() removes it", async () => {
+    const toasts = controller();
+    const handle = toasts.loading("Uploading");
+
+    await settle(["Uploading"]);
+    const host = hosts()[0];
+    handle.set({ type: "success", message: "Uploaded", duration: 0 });
+    await settle(["Uploaded"]);
+    expect(hosts()[0]).toBe(host);
+    expect(host!.getAttribute("type")).toBe("success");
+
+    handle.dismiss();
+    await settle([]);
+  });
+
+  it("the close button dismisses", async () => {
+    const toasts = controller();
+
+    toasts.info({ message: "A", duration: 0 });
+    await settle(["A"]);
+    closeButton(hosts()[0]!).click();
+    await settle([]);
+  });
+
+  it("dismissible: false has no close button and stays on Escape", async () => {
+    const toasts = controller();
+
+    toasts.info({ message: "A", duration: 0, dismissible: false });
+    await settle(["A"]);
+    document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    await stays(["A"]);
+  });
+
+  it("Escape dismisses the newest dismissible toast", async () => {
+    const toasts = controller();
+
+    toasts.info({ message: "A", duration: 0 });
+    toasts.info({ message: "B", duration: 0 });
+    await settle(["A", "B"]);
+    document.body.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    await settle(["A"]);
+  });
+
+  it("an Escape that something else handled leaves the toasts alone (e.g. a dialog's)", async () => {
+    const toasts = controller();
+
+    toasts.info({ message: "A", duration: 0 });
+    await settle(["A"]);
+
+    const handled = new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true });
+    document.body.addEventListener("keydown", (event) => event.preventDefault(), { once: true });
+    document.body.dispatchEvent(handled);
+    await stays(["A"]);
+  });
+
+  it("an action runs its onClick and dismisses, unless it returns false", async () => {
+    const toasts = controller();
+    const undo = vi.fn();
+    const keep = vi.fn(() => false);
+
+    toasts.info({ message: "A", duration: 0, actions: [{ label: "Keep", onClick: keep }, { label: "Undo", onClick: undo }] });
+    await settle(["A"]);
+    const [keepButton, undoButton] = [...hosts()[0]!.querySelectorAll<HTMLButtonElement>('[slot="action"]')];
+
+    keepButton!.click();
+    expect(keep).toHaveBeenCalledOnce();
+    await stays(["A"]);
+
+    undoButton!.click();
+    expect(undo).toHaveBeenCalledOnce();
+    await settle([]);
+  });
+
+  it("an action whose promise rejects keeps the toast, and the error is rethrown", async () => {
+    const toasts = controller();
+    const failure = new Error("offline");
+    const errors: unknown[] = [];
+    const onError = (event: ErrorEvent) => {
+      errors.push(event.error);
+      event.preventDefault();
+    };
+    window.addEventListener("error", onError);
+
+    toasts.info({ message: "A", duration: 0, actions: [{ label: "Retry", onClick: () => Promise.reject(failure) }] });
+    await settle(["A"]);
+    hosts()[0]!.querySelector<HTMLButtonElement>('[slot="action"]')!.click();
+
+    await vi.waitFor(() => expect(errors).toEqual([failure]));
+    window.removeEventListener("error", onError);
+    await stays(["A"]);
+  });
+
+  it("an async action dismisses when its promise resolves, not with false", async () => {
+    const toasts = controller();
+    let release!: (value: boolean | void) => void;
+
+    toasts.info({
+      message: "A",
+      duration: 0,
+      actions: [{ label: "Retry", onClick: () => new Promise((resolve) => (release = resolve)) }],
+    });
+    await settle(["A"]);
+    hosts()[0]!.querySelector<HTMLButtonElement>('[slot="action"]')!.click();
+    await stays(["A"]);
+
+    release();
+    await settle([]);
+  });
+
+  it("maxVisible with overflow evict: the oldest goes", async () => {
+    const toasts = controller({ maxVisible: 2 });
+
+    for (const message of ["1", "2", "3"]) {
+      toasts.info({ message, duration: 0 });
+    }
+    await settle(["2", "3"]);
+  });
+
+  it("maxVisible with overflow queue: the next waits for a free place", async () => {
+    const toasts = controller({ maxVisible: 2, overflow: "queue" });
+
+    const first = toasts.info({ message: "1", duration: 0 });
+    toasts.info({ message: "2", duration: 0 });
+    toasts.info({ message: "3", duration: 0 });
+    await settle(["1", "2"]);
+
+    first.dismiss();
+    await settle(["2", "3"]);
+  });
+
+  it("promise(): loading, then success with the value", async () => {
+    const toasts = controller();
+    let resolve!: (value: number) => void;
+    const work = new Promise<number>((r) => (resolve = r));
+
+    const result = toasts.promise(work, {
+      loading: "Saving",
+      success: (count) => ({ message: `Saved ${count}`, duration: 0 }),
+      error: "Failed",
+    });
+    await settle(["Saving"]);
+    resolve(3);
+
+    expect(await result).toBe(3);
+    await settle(["Saved 3"]);
+    expect(hosts()[0]!.getAttribute("type")).toBe("success");
+  });
+
+  it("promise(): an error, rethrown to the caller", async () => {
+    const toasts = controller();
+    const failure = new Error("nope");
+
+    const result = toasts.promise(Promise.reject(failure), {
+      loading: "Saving",
+      success: "Saved",
+      error: (error) => ({ message: `Failed: ${(error as Error).message}`, duration: 0 }),
+    });
+
+    await expect(result).rejects.toBe(failure);
+    await settle(["Failed: nope"]);
+    expect(hosts()[0]!.getAttribute("type")).toBe("error");
+  });
+
+  it("clear() removes all; destroy() removes the stack", async () => {
+    const toasts = controller();
+
+    toasts.info({ message: "A", duration: 0 });
+    toasts.info({ message: "B", duration: 0 });
+    await settle(["A", "B"]);
+    toasts.clear();
+    await settle([]);
+
+    toasts.destroy();
+    current = null;
+    await vi.waitFor(() => expect(container()).toBeNull());
+  });
+
+  it("configure() changes the placement of the live stack", async () => {
+    const toasts = controller({ placement: "top-start" });
+
+    toasts.info({ message: "A", duration: 0 });
+    await settle(["A"]);
+    const host = hosts()[0];
+    const top = container()!.getBoundingClientRect().top;
+
+    toasts.configure({ placement: "bottom-end" });
+    await vi.waitFor(() => expect(container()!.getBoundingClientRect().top).toBeGreaterThan(top));
+    expect(hosts()[0]).toBe(host);
+  });
+
+  it("by default, announced in a persistent region, by severity", async () => {
+    const toasts = controller();
+
+    toasts.error({ message: "Disk full", duration: 0 });
+    await settle(["Disk full"]);
+
+    const assertive = container()!.querySelector('[aria-live="assertive"]');
+    await vi.waitFor(() => expect(assertive?.textContent).toContain("Disk full"));
+    expect(hosts()[0]!.getAttribute("role")).toBe("none");
+  });
+});
+
+describe("toasts and dialogs", () => {
+  it("Escape in a dialog closes the dialog only", async () => {
+    const toasts = controller();
+    const dialogs = createDialogsController({ adapter: domDialogAdapter });
+
+    toasts.info({ message: "A", duration: 0 });
+    await settle(["A"]);
+    const result = dialogs.confirm({ content: "?" });
+    const dialog = await openDialog();
+    press("Escape", dialog);
+
+    expect(await result).toEqual({ canceled: true, aborted: false });
+    await stays(["A"]);
+  });
+});
+
+describe("toasts and the keyboard", () => {
+  it("a toast with the focus does not go away; it runs on when the focus leaves", async () => {
+    const toasts = controller();
+    const outside = document.createElement("button");
+    document.body.append(outside);
+
+    toasts.info({ message: "A", duration: 300, actions: [{ label: "Undo" }] });
+    await settle(["A"]);
+    hosts()[0]!.querySelector<HTMLButtonElement>('[slot="action"]')!.focus();
+
+    await stays(["A"]);
+    outside.focus();
+    await settle([]);
+  });
+});

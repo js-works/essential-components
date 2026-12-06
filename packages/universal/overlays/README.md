@@ -20,7 +20,7 @@ The idea is modest: most apps need a handful of well-behaved dialogs and a decen
 
 ### Dialogs
 
-A single controller exposes one-shot methods for the common modal patterns — `info`, `success`, `warn`, `error`, `confirm`, `decide`, and `form` — each with a `*Critical` variant for destructive actions (no accidental Enter-to-confirm, danger styling).
+A single controller exposes one-shot methods for the common modal patterns — `info`, `success`, `warn`, `error`, `confirm`, `decide`, and `form` — the last three with `critical: true` for destructive actions (danger styling, no accidental Enter-to-confirm).
 
 A few things it takes care of for you:
 
@@ -67,8 +67,9 @@ if (!result.canceled && result.action === "confirm") {
   // ...proceed
 }
 
-// A destructive action gets the critical variant.
-await dialogs.confirmCritical({
+// A destructive action is critical.
+await dialogs.confirm({
+  critical: true,
   title: "Delete user",
   content: "This cannot be undone.",
   buttons: { confirm: "Delete" },
@@ -169,6 +170,21 @@ The core describes a dialog (or a list of toasts) and the adapter renders it int
 An adapter is required: choosing how content is rendered is a decision no default can make
 for you, and a silent fallback only made that decision invisible.
 
+## Accessibility
+
+- Dialogs are modal `<dialog>`s: the focus is trapped inside, the page behind is inert, and the focus returns to where it
+  was when the dialog closes. Escape cancels (or acknowledges a message); Enter in a field triggers the primary button,
+  never in a critical dialog.
+- Every button has a visible focus ring for the keyboard; the icon-only buttons (close, maximize) have names ("Close",
+  "Maximize", translated).
+- An answered dialog that stays on screen while its scope works (e.g. a confirm while the app deletes) disables its
+  buttons, and tells a custom button renderer so (`ActionButtonRender.disabled`).
+- With reduced motion (`prefers-reduced-motion`), the dialogs fade instead of growing or sliding, and the toasts do not
+  slide.
+- Toasts are announced through two persistent live regions of the stack (polite: info, success, loading; assertive:
+  warn, error). With `liveRegion: false`, each toast is `status` or `alert` itself instead. A toast pauses its countdown while the pointer is on it and while it has the
+  keyboard focus. Escape dismisses the newest toast, unless something else has handled that Escape (a dialog).
+
 ## Theming
 
 Theming is split per feature — dialogs and toasts genuinely speak different visual vocabularies, so each has its own theme type, defaults, and a small factory to build one. You build a theme with the factory, naming only the tokens you want to change, and pass it to the controller; the defaults are dark-mode aware out of the box.
@@ -199,18 +215,23 @@ The package root re-exports both features, and there are subpath exports:
 
 ```bash
 npm run dev        # Vite dev server serving the demo — the easiest way to try things by hand
-npm run typecheck  # type-check everything; this is also the lint gate
+npm run typecheck  # type-check everything
+npm test           # the tests (Vitest): Node, and Chromium for the dialogs and toasts
+npm run coverage   # the tests with coverage, into .generated/coverage
 npm run build      # emit the library to dist/
+npm run size       # build, then check the bundle sizes against their limits (.size-limit.json)
 npm run preview    # preview the built demo
 ```
 
-There's a hands-on demo under `src/demo/` that wires both features up with the Lit adapters and a component library, which is also the reference for the intended integration pattern.
+The tests are in `src/test/`, by feature (`dialogs/`, `toasts/`, `react/`, `lit/`, …). Those that need a browser (the
+top layer, `showModal()`, animations, focus) are `*.browser.test.ts(x)` and run in a headless Chromium (Playwright);
+the rest, e.g. that every entry imports without a DOM, run in Node (`npx vitest run --project node`).
 
-There's intentionally no separate linter and no test runner yet — a clean type-check is currently the bar for "it passes". Tests are on the list.
+There's a hands-on demo under `src/demo/` that wires both features up with the Lit adapters and a component library, which is also the reference for the intended integration pattern.
 
 ## Status & caveats
 
-- No published release, no stable API, and essentially no automated tests yet.
+- No published release; the public API is still to be reviewed before `1.0`.
 - Names, defaults, and theming details are actively changing.
 - It's being built for a real use case first and generalised as it goes, so some rough edges are expected.
 

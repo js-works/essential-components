@@ -60,3 +60,7 @@ Thumbs.db
 
 # Demo build output (GitHub Pages artifact)
 dist-demo/
+
+# What tools write for developers (coverage, failure screenshots)
+.generated/
+.vitest/

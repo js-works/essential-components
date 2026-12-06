@@ -10,13 +10,16 @@
 import type { ReactNode } from "react";
 import { useSyncExternalStore } from "react";
 
-export interface PortalEntry {
+export type { PortalEntry, PortalStore };
+export { createPortalStore, usePortalEntries };
+
+interface PortalEntry {
   id: number;
   container: Element;
   node: ReactNode;
 }
 
-export interface PortalStore {
+interface PortalStore {
   /** Register or replace what is rendered into one container. */
   set(id: number, container: Element, node: ReactNode): void;
   remove(id: number): void;
@@ -26,7 +29,7 @@ export interface PortalStore {
   snapshot(): readonly PortalEntry[];
 }
 
-export function createPortalStore(): PortalStore {
+function createPortalStore(): PortalStore {
   // Replaced, never mutated: useSyncExternalStore compares snapshots by identity, so an
   // in-place edit would not re-render.
   let entries: readonly PortalEntry[] = [];
@@ -63,6 +66,6 @@ export function createPortalStore(): PortalStore {
   };
 }
 
-export function usePortalEntries(store: PortalStore): readonly PortalEntry[] {
+function usePortalEntries(store: PortalStore): readonly PortalEntry[] {
   return useSyncExternalStore(store.subscribe, store.snapshot, store.snapshot);
 }

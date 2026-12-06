@@ -1,8 +1,7 @@
 # cockpit
 
 `@local/cockpit`: an admin panel shell for office mini-apps (micro-frontends): a navigation on the left, the chosen
-mini-app on the right. The host chooses the tag, so the name needs no hyphen (`app-shell` weighed and dropped:
-Mantine's `AppShell`). The root's demo page is its first user. The rules of the root's `CLAUDE.md` apply.
+mini-app on the right. The host chooses the tag, so the name needs no hyphen. The root's demo page is its first user. The rules of the root's `CLAUDE.md` apply.
 
 ## Conventions
 
@@ -145,9 +144,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   (`recent-count`, 5; 0: no "Recent"), `taskbar` (boolean), `startPage` (`start-page`), `nav`, `navScheme`,
   `density`, `theme`. The routing waits for the first `items` (`#sync()`: on connect, else in `willUpdate` when they
   come); an open item no longer in `items` is closed (its element removed; the open one: the one used before it,
-  else the default). The taskbar's tag is registered on first use. Weighed: the data in the class config (a class per
-  set of data; nothing changeable at run time; a host's callback had to look the element up, and the theme and the
-  start page were in two places). `groups`: `{ name, subgroups?: { name, icon?, placement? }[] }[]`, extra data of
+  else the default). The taskbar's tag is registered on first use. `groups`: `{ name, subgroups?: { name, icon?, placement? }[] }[]`, extra data of
   the groups and their subgroups (by the `group` and `subgroup` of the items), for now the icons of the subgroups (a
   group has no icon).
 - `NavItem`: `id` (the first hash segment), `title`, `description?` (search, sidebar tooltip), `icon?` (SVG markup,
@@ -165,14 +162,12 @@ This repository's rules for it (see the root's `CLAUDE.md`):
     and a start page card's title; at the end of a two-pane menu's title line. Where there is no room (the rail, the
     bottom bar): a dot on the icon's top corner (none for `neutral`), its label (else its text) in the entry's name.
   - Not in the search, not on folders (a closed folder or a subgroup's rail button does not show its items' badges).
-  - Weighed: two flat fields (`badge`, `badgeTone`: no room for a dot or a label), a plain string (no tones).
   - The demos: the package's apps (a count, "New", unread mails in red; a few of the 30 and 100 apps, one of each
     tone), the nav tree tab's items.
 - `placement?: 'pinned' | 'hidden'` (one field, not two flags: "pinned and hidden" would make no sense): where the item
   is in the navigation; without it, in its group.
   - `pinned`: an entry of its own, first, and not in its group: the first tabs of the topbar's line (their icons in the
-    accent color; text only, white, and white with the accent on a light line were tried and dropped; with them, the
-    groups are entries too, even only one), the first icons of the rail (a section without a heading; not in its
+    accent color; with them, the groups are entries too, even only one), the first icons of the rail (a section without a heading; not in its
     subgroup's flyout), the first cards of the start page (no heading). The expanded sidebar and the bottom bar's sheet
     ignore it: they show every item in its group anyway. The search keeps it in its group. The root page pins the three
     apps of its folder "Apps".
@@ -207,8 +202,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   the URL's hash as the router, for a host without one: its first segment is the open app's id, the rest the app's;
   `navigate` becomes a history entry (Back and Forward go through the apps), a change of the hash (Back, Forward, a
   link, a typed hash) sets `active`; a first segment that is no item later (a host's anchor) is left alone. Both
-  demos use it. Weighed: the hash routing in the element (the cockpit owned the URL: two cockpits, or a host's own
-  router, could not coexist), an opt-in attribute for it (`routing="hash"`).
+  demos use it.
 - The start page (the root page has it, with Human Resources as its `defaultItem`, so the start page shows only when
   every app is closed, or by the logo): the attribute and property `start-page` / `startPage` (boolean, reflected,
   switchable live; not `home`: vague, the apps' breadcrumbs say "Home"). Switched off while it is shown: `defaultItem`,
@@ -270,8 +264,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   hash and query).
 - The host's buttons are the config's `actions` (`CockpitAction`) and its kebab menu the config's `menu`, named for
   every layout: in the sidebar they sit in its footer, in the topbar on the right of its line, with the bottom bar in
-  its sheet's footer. Weighed: `footer: { actions, menu }` and `FooterAction` (only the sidebar has a footer),
-  `toolbar` and `ToolbarAction`.
+  its sheet's footer.
 - Footer: a dark gray bar at the bottom of the sidebar (a bit lighter than the dark sidebar), flush with its edges, in
   segments (`role="toolbar"`): on the left the sidebar's toggle, in the middle the host's actions (the config's
   `actions`, `CockpitAction`: `{ id, label, icon, badge?, onSelect?, choices?, menu? }`; icon buttons with a tooltip
@@ -282,9 +275,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   section (`MenuSection`) is an array of items, or `{ label?, items }` with a small uppercase label on top; an item with
   `checked` (a function, read whenever the menu renders, so the host keeps the state) is a radio option: the check (on
   the checked one) in a column of its own, then its icon when it has one (4px closer to the check than to the label),
-  then the label (also in `userMenu`). Weighed: the check in place of the icon (a color swatch as the icon disappeared
-  on the chosen one), a field `color` for a swatch (only colors would use it), the swatch as the marker (a choice marked
-  differently from the other sections of the same menu). An item with `menu` (sections) has a submenu (see "Submenus").
+  then the label (also in `userMenu`). An item with `menu` (sections) has a submenu (see "Submenus").
   `detail`: a muted text before the end (a getter, read whenever the menu renders), e.g. a submenu's current choice.
   A footer action can have such a menu too
   (`menu`, sections, in place of `choices`), e.g. several settings behind one button. With the sidebar expanded, the
@@ -349,8 +340,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
     the panel stays open (a pointer down there is inside, the focus stays in the topbar), Escape closes the item's menu
     first (`#onShortcut` skips an Escape a menu has handled), then the panel. A pinned tab: the ⋯ at the tab's end
     (`tab-menu`), in room the tab keeps for it (`data-menu`, so the tabs keep their widths and the title stays whole),
-    shown on hover and with the focus in it, always on a touch screen. Weighed: the ⋯ only on the open tab (the
-    others' menus only by the right click), the ⋯ over the title's end, faded out, without room. The trigger: that button; the anchor the tab's `li`, the focus back on the
+    shown on hover and with the focus in it, always on a touch screen. The trigger: that button; the anchor the tab's `li`, the focus back on the
     tab; the right click and the keys on the tab too; a click on the tab still opens the item and closes the menu. The
     menu a dropdown of the line (`menu-popup--drop`, at `.top-line`).
 - With `nav="side"`, the cockpit uses only the left column: no top bar; the right side is the open app alone. The
@@ -405,8 +395,6 @@ This repository's rules for it (see the root's `CLAUDE.md`):
       Board meeting 12 Modules ▾`). No public API: the contract of a mini-app stays a custom element tag.
     - An app without an app frame (or the start page): the cockpit's own bar (`.phone-bar`, the sidebar's colors,
       48px and the top safe area): ☰, the app's title (the headline on the start page), the search button.
-    - Weighed: the cockpit drawing the app's header (each app handing over its modules and crumbs), two bars stacked
-      (about 96px of a 667px screen), the ☰ laid over the app's header (its padding and stickiness are the app's).
   - Menus as bottom sheets: in a phone's layout (`layout.mobile`: the bottom bar, `auto` when narrow, the phone's top bar), every
     menu of the cockpit (the footer's, the kebab's, the choices, the user's, the start page cards', the settings) and
     of its nav trees (the rows' menus, `embedNavTree(…, bottomSheets)`) is a sheet at the bottom of the window, as wide
@@ -416,12 +404,10 @@ This repository's rules for it (see the root's `CLAUDE.md`):
     look (the navigation's, the page's for the cards; not `flush`, `sheet`, `nested`, `drop`). A submenu is a sheet
     over its parent (the parent hidden meanwhile, `data-covered`, `Menu.childOpen`), its first entry "Back to {menu}"
     (`menuBack()`, the value `MENU_BACK`: it closes the submenu, the focus back on the parent; `menuBackTo`, the
-    submenu item's label), then a line. Not the group select (a list below its button). Weighed: the popups at their
-    anchors (on a phone the side menus covered their parents and left little room), a sheet with a drill-down inside
-    one popup (one element for two menus, its own keys).
+    submenu item's label), then a line. Not the group select (a list below its button).
   - The topbar (`nav="top"`, and `top-switcher`): one line over the open app, with the same data:
   - The line, dark like the sidebar (`--app-cockpit-topbar-height`, 3.25rem): logo and title (and subtitle), the pinned
-    apps as tabs (their icons in the accent, 15px at 14; no lines between the entries: tried and dropped, not calm),
+    apps as tabs (their icons in the accent, 15px at 14; no lines between the entries),
     the groups as entries (below), then on the right the search button, the footer's actions and kebab (icon buttons;
     their menus plain dropdowns below them; no sidebar toggle), and the user's avatar (its menu below it, with the name
     and the second line on top). The open app bright, bold and underlined in the accent; the group that has it bright
@@ -466,10 +452,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
       the open entry turns up. Nothing with reduced motion.
     - With one group or none, and no pinned apps: its items and subgroups are the entries (a subgroup a dropdown of
       its items, a `Menu`).
-    - Weighed and dropped: a group select (a compact button after the title) with the chosen group's apps as tabs in
-      the same line; a mega menu (a full-width panel below the line with the group's items in columns, one per
-      subgroup): the two-pane menus do the same job, scale better (one subgroup at a time) and are calmer. Its shared
-      parts (the entries, opening and closing, the item look) are named `panel…`.
+    - Its shared parts (the entries, opening and closing, the item look) are named `panel…`.
   - "App switcher" (`nav="top-switcher"`), in the topbar only. The top line: the logo and title, one dropdown button
     with the open app (its icon and title, a selector icon; the tooltip "Switch app (Ctrl K)"), the host's actions and
     the user. No tabs, no separate search button (the switcher is it); also with one group or none (it helps with many
@@ -478,9 +461,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
     corners): the search field, "Recent", then all apps by group and subgroup (the sections "Group › Subgroup"; the
     plain palette has the groups only), up and down, Enter, Escape as there. Ctrl+K opens the same panel. Escape gives
     the focus back to the button. It is always available with the switcher (also with `search: false`: it is its list).
-  - Why not a menu with an input of its own: the search panel has the search, the ranking, the recent apps and the
-    keys already; one UI for finding and switching apps.
-  - Not built: a menubar (each group a dropdown of its apps, subgroups as labeled sections).
+  - One UI for finding and switching apps: the search panel has the search, the ranking, the recent apps and the keys.
 - All icons are 1em wide and high: `width="1em" height="1em"` on the cockpit's own SVGs (`icons.ts`), and the CSS gives
   the same to the SVG markup of the host (the icons of apps, groups, subgroups, actions and menu items: they need no
   size of their own). The size is the `font-size` of the icon (the cockpit's stylesheet: 18px at 14 by default,
@@ -531,8 +512,6 @@ This repository's rules for it (see the root's `CLAUDE.md`):
     right border of the title and subtitle, as high as their line, the muted color at 50%). The subtitle is cut first
     when there is no room (the brand at most 360px). 20px before the divider, 8px after it plus the first entry's
     padding (12px): about 40px from the subtitle to the first entry's text, clearly more than between the entries.
-    Tried and dropped: the subtitle in the title's size, thin (200), after the title, then before it (the thin weight
-    also needs a font that has it).
 - The sidebar is dark in both color schemes of the page: it has `color-scheme: dark`, so every `light-dark()` color
   inside it (also the slotted parts) takes its dark side; so do the popups opened from it (the group select, the
   footer's menus). The search is a dark panel: as high as the cockpit, right next to the rail (while it is open, the
@@ -572,9 +551,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
     to 200px (at least 96px; then it scrolls sideways, the active one kept in view): the item's icon in the accent
     (without one: the first letters of its title, `initialsOf()` like the rail, in a rounded square drawn like the line
     icons, `initialsIcon()` in `icons.ts`: the square nearly as big as the icon (21 of 24), the letters bold, 11 of
-    24, readable at 1x; framed, so they look like an icon; not a filled square (heavier than the line icons) nor a
-    window outline (one letter only); 5 generic icons picked by a hash of the id were dropped too: they would look
-    meaningful without being so), the title (an ellipsis, the full title as `title`), a close button (×, on the active
+    24, readable at 1x; framed, so they look like an icon), the title (an ellipsis, the full title as `title`), a close button (×, on the active
     task, on hover and when focused). The rail's own buttons keep their plain initials for now (the frame there: a
     later step, proposed). The active task like a tab hanging from the open item: its background, a 2px accent line
     on top. A thin line between two tasks: half the bar's height, the divider color; not next to the active or a
@@ -621,9 +598,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
     inside it (a 3px transparent border, `background-clip: padding-box`), wider while the pointer is on it (a 1px
     border): no standard CSS can widen it on hover, and a change of the width would shift the content. Firefox
     stays thin.
-  - The menus and the search list keep theirs (open only briefly: they show at once that there is more). Weighed:
-    only while scrolling (a script; a mouse user would not see that it scrolls, and a scrollbar cannot fade), a
-    scrollbar of our own.
+  - The menus and the search list keep theirs (open only briefly: they show at once that there is more).
 - The theme: one type for every element of the package, `CockpitTheme` (the cockpit, the taskbar, the nav tree, the
   app frame, the login, the status view): a host makes one object and gives it to each class; each element reads
   the keys it needs. The cockpit's property `theme` (no attribute), its first value the class config's `theme`, switchable
@@ -646,8 +621,6 @@ This repository's rules for it (see the root's `CLAUDE.md`):
     `headerFocusRingColor`), so a host's accent reaches them, and `fontFamily`, whose default is each element's own
     (the cockpit's `system-ui`; the nav tree and the inline status view inherit the page's). The default accent given
     explicitly counts as the default (`accentOf()` does not mix it again).
-  - Weighed: a theme type per element (five types, the shared keys given to each class apart, the app frame without
-    an accent), a shared base extended per element (still five types).
   - No custom properties (they would inherit into the mini-apps): the stylesheet is built from the theme
     (`styles(theme)` in `element/styles/index.ts`, a file per area joined in a fixed order, its values in `themeValues()`: the theme's and the fixed ones of the design
     language), a `CSSStyleSheet` adopted in the shadow root, rewritten in `willUpdate` when the theme changes. The
@@ -682,9 +655,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   The recent items, the rail, the sidebar's width, the open groups and folders last while the element lives; a new
   visit starts fresh. A host that wants more keeps it itself. Inside the cockpit its nav trees (the sidebar's, the
   sheet's, "Recent", one made again for another layout) share the user's choices in memory
-  (`embedNavTree()`, internal). Weighed: a `storageKey` (storage in the element), the state as properties
-  with events (`statechange`, or `toggle` like `<details>`) for a host to save (a menu or navigation reports what the
-  user does, not its state).
+  (`embedNavTree()`, internal).
 - No `rem` in the cockpit's CSS: a page's root font size must not change the shell. Every length is in `px` (a `rem`
   quoted in this file is 16px). Every `font-size` (the texts and the icons, which are sized by it) is a multiple of
   the theme's `fontSize` (default `14px`, the apps' normal text: Mantine's `sm`): `calc(${v.fontSize} * N / 14)` with N
@@ -772,8 +743,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   suggested `<app-status-view>`): why there is nothing (else) to show, inline in a page (an empty list, no results, a
   record that does not exist, a panel without access) or as a screen of its own (not found, no access, an expired
   session, maintenance, an error). One element for both (`src/main/status-view/`, in the main entry): the layout
-  only decides the frame. Weighed: two elements, a status screen and an empty state (every part is optional, so nothing
-  of one would be dead in the other, and most kinds are useful in both layouts).
+  only decides the frame.
 - Every part only when given: the brand (`headline`, `subheadline`, the slot `logo`; only with `headline`), the icon
   (the kind's or the slot `icon`'s; its ground only with one), the heading and the message (the kind's or the host's),
   the host's extras (the default slot), the button (`action-label`), the footer (the slot `footer`, below a line), the
@@ -835,8 +805,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   choices are radio items (the check, then the icon): the schemes with Tabler's `sun`, `device-desktop`, `moon`, each
   accent with a filled circle in its color (a thin ring in the text color, so a light one shows; the color escaped, it
   goes into SVG markup). Labels, details and icons are getters (`settingsMenu…` texts through the adapter), read
-  whenever the menu renders, so a change of the language or a choice shows at once. Weighed: flat sections (about 25
-  rows with a dozen accents), the accents as one row of swatches (a kind of item only this menu would use).
+  whenever the menu renders, so a change of the language or a choice shows at once.
 - `onChange` once at the start (in a microtask: after the module's code, so the host's elements are defined), then
   after every choice. A value not offered (e.g. one the host kept, then taken out) is the default (`system`, the first
   accent, `normal`, the first language; `''` without accents or languages). Nothing is remembered: a host that wants
@@ -911,8 +880,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   `1fr`, 180 ms, the items fading in; nothing with reduced motion), the chevron turns (150 ms). Closed, the items are
   `inert` and `aria-hidden` (not `hidden`, which could not animate); the inner box (`.collapse-inner`) cuts them off
   while it slides, 12px out on both sides, so the active item's mark and the focus rings stay whole. The arrow keys
-  (the tree's and the cockpit's) skip what is inside `[inert]`. Weighed: a height transition to `auto`
-  (`interpolate-size`: only Chrome and Edge animate it).
+  (the tree's and the cockpit's) skip what is inside `[inert]`.
 - Up and Down (Home, End) move between its links and toggles; at an end the key is left to the host (the cockpit
   goes on to its next tree).
 - The rows' menus: `menu` of an item (`NavTreeItem`) or a folder (`groups[].subgroups[].menu`), sections of
@@ -935,8 +903,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   the room of all (`data-buttons`: 58px, 84px; the title cut a bit more), and with a pointer (`hover: hover`) the
   badge is hidden then (`data-inline`). When every item of the menu is an inline one, the ⋯ is `hidden` (still the
   menu's trigger: the right click, the ContextMenu key and Shift+F10 open it). Only in the nav tree (the cockpit's
-  expanded sidebar and sheet); not on the start page's cards, the tabs or in menus. Weighed: a separate `actions` list on
-  the item (written twice, as buttons and in the menu, or not reachable from the keyboard). The demo: the nav tree tab
+  expanded sidebar and sheet); not on the start page's cards, the tabs or in menus. The demo: the nav tree tab
   ("Add to favorites" on every row, "New item" on the folders).
 - Right and Left as in a tree (the WAI-ARIA tree pattern; in a right-to-left page the other way round, by the
   element's computed `direction`): on a closed group or folder Right opens it, Left goes to its parent's toggle; on an
@@ -1059,8 +1026,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
     breadcrumb (it would only say "Home"). CSS
     only (a container query): the breadcrumb's own crumbs (their slots `crumb-<index>` too) shown in the row (`.line`
     `display: contents` in a `.bar`: a container query cannot style its container). The title's switcher is hidden
-    there too. Weighed: hiding the header on scrolling (keeps two lines and a cut breadcrumb), the cockpit showing the
-    page's title (it would have to know each app's pages).
+    there too.
   - The switcher's entries: the icon, the label and, with `description`, a muted line below it (two lines at most, at
     most 280px), the check on the current one; the modules menu shows only the labels.
   - Slots: the default one (the app's content), `icon`, `end`, `crumb-<index>` (in place of a crumb's label: a
@@ -1071,8 +1037,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
 - The ready themes (`src/main/themes/`, its `index.ts`), functions exported by the main entry (not an entry of their
   own like `file-upload`'s `/themes`): `createCockpitTheme(theme?)`. No theme of a UI library: it belongs to that
   library's kit (Mantine's: `createMantineCockpitTheme()` of `@local/mantine-kit/themes`).
-  - The name: `AppFrame` (`createAppFrameClass()`, `AppFrameElement`; the host chooses the tag). Weighed:
-    `MicroAppFrame` (the other package's name), `CockpitHeader` (reads like the cockpit's own header).
+  - The name: `AppFrame` (`createAppFrameClass()`, `AppFrameElement`; the host chooses the tag).
   - Its texts ("Home", "Back", "Forward", "Back to …", "Forward to …", "Modules"): like the cockpit's, through its
     config's `I18nAdapter` (`core/texts.ts`).
   - Its theme: the `CockpitTheme`, its keys `header…` (`headerBackgroundColor`, `headerTabActiveTextColor`, …, the

@@ -5,7 +5,7 @@ import { useFlows } from '../../main/dialogs/index.js';
 
 const dialogs = { form: vi.fn(), open: vi.fn() };
 const toasts = { success: vi.fn() };
-const scope = { confirm: vi.fn(), confirmCritical: vi.fn(), [Symbol.dispose]: vi.fn() };
+const scope = { confirm: vi.fn(), [Symbol.dispose]: vi.fn() };
 
 vi.mock('@local/overlays/react', () => ({ useDialogs: () => dialogs, useToast: () => toasts }));
 
@@ -35,8 +35,9 @@ describe('useFlows', () => {
     const { confirmFlow } = renderHook(useFlows).result.current;
     const run = vi.fn(async () => {});
 
-    scope.confirmCritical.mockResolvedValueOnce({ canceled: false });
+    scope.confirm.mockResolvedValueOnce({ canceled: false });
     expect(await confirmFlow({ title: 'Delete', critical: true, run, success: 'Deleted' })).toBe(true);
+    expect(scope.confirm).toHaveBeenCalledWith({ title: 'Delete', critical: true });
     expect(run).toHaveBeenCalled();
     expect(scope[Symbol.dispose]).toHaveBeenCalled();
     expect(toasts.success).toHaveBeenCalledWith('Deleted');

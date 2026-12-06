@@ -5,8 +5,10 @@
 
 import type { ToastType } from "../api/toasts/toast.js";
 
+export { policyEnabled, roleFor };
+
 // Shared per-severity opt-in check used by both the title and icon policies.
-export function policyEnabled(
+function policyEnabled(
   policy: boolean | ToastType[] | undefined,
   type: ToastType,
 ): boolean {
@@ -14,6 +16,6 @@ export function policyEnabled(
 }
 
 // error/warn interrupt (assertive); info/success/loading wait their turn (polite).
-export function roleFor(type: ToastType): "alert" | "status" {
+function roleFor(type: ToastType): "alert" | "status" {
   return type === "error" || type === "warn" ? "alert" : "status";
 }

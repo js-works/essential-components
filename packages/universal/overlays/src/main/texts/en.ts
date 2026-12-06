@@ -1,8 +1,8 @@
-export { EN };
 
 // The English (en-US) texts of the dialogs and the toasts: the default when the adapter has no translation, and the
-// master of the MessageFormat 2 messages in `locales/`. None has values. The `*Critical` titles repeat their siblings in English
-// on purpose: separate keys, so a translation can tell them apart.
+// master of the MessageFormat 2 messages in `locales/`. None has values.
+
+export { EN };
 
 const EN = {
   // The dialogs'.
@@ -15,11 +15,9 @@ const EN = {
   titleWarn: () => "Warning",
   titleError: () => "Error",
   titleConfirm: () => "Confirmation",
-  titleConfirmCritical: () => "Confirmation",
   titleDecide: () => "Please decide",
-  titleDecideCritical: () => "Please decide",
   titleForm: () => "Form",
-  titleFormCritical: () => "Form",
+  labelClose: () => "Close",
   labelMaximize: () => "Maximize",
   labelRestore: () => "Restore",
   questionDiscard: () => "Discard your changes?",

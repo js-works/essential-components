@@ -5,59 +5,72 @@
 import type { DialogTheme } from "../../api/dialogs/theme.js";
 import { css } from "../../internal/css.js";
 
+export {
+  BACKDROP_FADE_IN_ANIM_MS,
+  BACKDROP_FADE_OUT_ANIM_MS,
+  BUTTON_SPINNER_DELAY_MS,
+  CLOSE_ANIMATION_FALLBACK_MS,
+  DIALOG_CLOSE_ANIM_MS,
+  DIALOG_GROW_ANIM_MS,
+  QUESTION_MORPH_ANIM_MS,
+  REJECT_MESSAGE_ANIM_MS,
+  SPINNER_DIALOG_DELAY_MS,
+  SPINNER_DROP_ANIM_MS,
+  SPINNER_SWAP_OUT_MS,
+  SWAP_OUT_MS,
+  styleText,
+};
+
 // Duration of the note appear/disappear (collapse) animation. Drives both the
 // CSS transition and the JS timer that removes the element after the collapse finishes.
-export const REJECT_MESSAGE_ANIM_MS = 450;
+const REJECT_MESSAGE_ANIM_MS = 450;
 
 // Duration of the real dialog's grow-in (entrance) animation — used for the first real
 // dialog in a scope and every in-scope swap (see #growIn in element.ts).
-export const DIALOG_GROW_ANIM_MS = 200;
+const DIALOG_GROW_ANIM_MS = 200;
 
 // Duration of the change between the form and a question in its place (FormAttempt.ask):
 // the box takes its new size at once, its content is gone for a moment (the first 30%) and
 // then fades in: like a fade out and in, without delaying the change (see #morphQuestion in
-// element.ts; 2026-10-11, the user's wish: the box morphed to its new size in 220 ms before,
-// which did not look good; then a fade alone, 150 ms, hardly seen; then a fade rising 6px,
-// 250 ms).
-export const QUESTION_MORPH_ANIM_MS = 300;
+// element.ts).
+const QUESTION_MORPH_ANIM_MS = 300;
 
 // Duration of the spinner placeholder's drop-in animation (see #growIn in element.ts).
-export const SPINNER_DROP_ANIM_MS = 500;
+const SPINNER_DROP_ANIM_MS = 500;
 
 // Duration of the dialog's fade-out (close) animation.
-export const DIALOG_CLOSE_ANIM_MS = 200;
+const DIALOG_CLOSE_ANIM_MS = 200;
 
 // Duration of the backdrop's fade-in animation (dialog opening).
-export const BACKDROP_FADE_IN_ANIM_MS = 200;
+const BACKDROP_FADE_IN_ANIM_MS = 200;
 
 // Duration of the backdrop's fade-out animation (dialog closing).
-export const BACKDROP_FADE_OUT_ANIM_MS = 200;
+const BACKDROP_FADE_OUT_ANIM_MS = 200;
 
 // Duration of the quick fade-out when swapping one on-screen dialog for the next within
 // a scope (the backdrop stays up; only the box content changes, then grows back in).
-export const SWAP_OUT_MS = 140;
+const SWAP_OUT_MS = 140;
 
 // Fade-out for the spinner placeholder when the real dialog is ready. Longer than
 // SWAP_OUT_MS: the placeholder is a small circle handing off to a much larger box, and a
 // swap that quick reads as a cut rather than a dissolve.
-export const SPINNER_SWAP_OUT_MS = 300;
+const SPINNER_SWAP_OUT_MS = 300;
 
 // If nothing opens within this delay, a round spinner dialog is shown as a placeholder.
-export const SPINNER_DIALOG_DELAY_MS = 300;
+const SPINNER_DIALOG_DELAY_MS = 300;
 
 // Delay before an action button's inline spinner appears once its handler is running.
-export const BUTTON_SPINNER_DELAY_MS = 150;
+const BUTTON_SPINNER_DELAY_MS = 150;
 
 // Belt-and-braces close timeout in case the close animation's `animationend` never fires.
-export const CLOSE_ANIMATION_FALLBACK_MS = DIALOG_CLOSE_ANIM_MS + 100;
+const CLOSE_ANIMATION_FALLBACK_MS = DIALOG_CLOSE_ANIM_MS + 100;
 
 const dialogStyles = (theme: DialogTheme): string => css`
   dialog {
     outline: none;
     position: fixed;
-    /* Horizontally centered; vertically a bit above the middle (2026-10-08, the user's
-       wish; a top anchor at 12dvh for most dialogs and exact centering for forms before):
-       the top edge at the middle, then up by 40% of the dialog's own height (a percentage
+    /* Horizontally centered; vertically a bit above the middle (not anchored near the top,
+       where a tall dialog ran past the bottom): the top edge at the middle, then up by 40% of the dialog's own height (a percentage
        of translate is the element's own size) plus 10dvh, so the free space is split
        40/60 above and below it. Never closer than 2em to the top (max()), and with the
        max-height below never past the bottom. translate is its own property: the open
@@ -88,7 +101,7 @@ const dialogStyles = (theme: DialogTheme): string => css`
     padding: 0;
     overflow: auto;
     /* No bounce at the ends of a scroll area (Firefox's elastic overscroll), here and in
-       the bodies below (2026-10-08). */
+       the bodies below. */
     overscroll-behavior: none;
     box-shadow: 0 10px 30px -5px rgba(0,0,0,0.25), 0 4px 10px -4px rgba(0,0,0,0.15);  
   }
@@ -112,8 +125,7 @@ const dialogStyles = (theme: DialogTheme): string => css`
   /* Form dialogs get a bit more room so labelled fields aren't cramped. Placed like every
      centered dialog (above); a note added to a form (a failed save) moves it up by 40% of
      the note's height. */
-  :host([data-dialog-type="form"]) dialog,
-  :host([data-dialog-type="formCritical"]) dialog {
+  :host([data-dialog-type="form"]) dialog {
     min-width: 26em;
   }
 
@@ -190,8 +202,8 @@ const dialogStyles = (theme: DialogTheme): string => css`
 
   /* The morph between the form and a question (data-morphing, see #morphQuestion in
      element.ts): no scrollbars while the box changes its size, and nothing outside the box
-     (2026-10-10, the user's wish: the open dialog no longer clips, see below, and the
-     content, kept at its final size meanwhile, stuck out of the morphing box).
+     (the open dialog does not clip, see below, and the content, kept at its final size
+     meanwhile, would stick out of the morphing box).
      ([data-surface] is always on the host, and \`dialog[open]:not(.spinner-dialog)\`
      matches the open dialog's rule: together they outweigh it and the body's rules below,
      which come later.) */
@@ -230,7 +242,7 @@ const dialogStyles = (theme: DialogTheme): string => css`
      maximized dialog: the part is a column at least as high as the body's free room, and
      the slotted content grows with it. The page takes it from there with CSS keyed on
      [data-maximized], which is on the dialog element, an ancestor of the content in the
-     light DOM. Not shrinking: longer content still scrolls the body, as before. */
+     light DOM. Not shrinking: longer content still scrolls the body. */
   :host([data-maximized]) .dialog-content .body > .part[data-part="content"] {
     flex: 1 0 auto;
     display: flex;
@@ -247,7 +259,7 @@ const dialogStyles = (theme: DialogTheme): string => css`
      (not a max-height of its own: the content's em may differ from the dialog's, e.g. with
      a theme's fontSize, and the few pixels between them gave the dialog a second scroll
      bar). Not the spinner placeholder, which centers its spinner itself.
-     Not clipping (2026-10-10; hidden before): its body scrolls, the dialog never does. The
+     Not clipping: its body scrolls, the dialog never does. The
      dialog's \`translate\` (its vertical position) makes it the containing block of the
      fixed popups inside it (a date picker's calendar, a select's list: \`floatingStrategy:
      "fixed"\`, meant to escape the scrolling body), so its own overflow clipped them at its
@@ -341,8 +353,7 @@ const dialogStyles = (theme: DialogTheme): string => css`
 
   :host([data-dialog-type="warn"]) #icon,
   :host([data-dialog-type="error"]) #icon,
-  :host([data-dialog-type="confirmCritical"]) #icon,
-  :host([data-dialog-type="decideCritical"]) #icon {
+  :host([data-critical]) #icon {
     color: ${theme.dangerBackground};
   }
 
@@ -434,8 +445,8 @@ const dialogStyles = (theme: DialogTheme): string => css`
   :host([data-asking]) #icon {
     display: none;
   }
-  /* No close button (and no maximize button) while a question is asked (2026-10-10, the
-     user's wish): its two buttons are the answers; Escape still gives the one it gives. */
+  /* No close button (and no maximize button) while a question is asked: its buttons are the
+     answers; Escape still gives the one it gives. */
   :host([data-asking]) .header-buttons {
     display: none;
   }
@@ -493,7 +504,7 @@ const dialogStyles = (theme: DialogTheme): string => css`
     display: flex;
     flex-direction: row-reverse;
     gap: 0.4em;
-    /* A little more room above and below the buttons (2026-10-06, the user's wish; 0.6em before). */
+    /* A little more room above and below the buttons. */
     padding: 0.8em 1.5em;
   }
 
@@ -523,6 +534,20 @@ const dialogStyles = (theme: DialogTheme): string => css`
 
   .action-button:active {
     transform: scale(${theme.buttonActiveScale});
+  }
+
+  /* Answered, while the dialog stays on screen (see ActionButtonRender.disabled). */
+  .action-button:disabled {
+    opacity: 0.5;
+    cursor: default;
+    transform: none;
+  }
+
+  /* The focus ring of the keyboard (the buttons have no outline of their own otherwise). */
+  .action-button:focus-visible,
+  .close-button:focus-visible {
+    outline: 2px solid ${theme.primaryBackground};
+    outline-offset: 2px;
   }
 
   .action-button .spinner {
@@ -742,6 +767,14 @@ const dialogStyles = (theme: DialogTheme): string => css`
   }
 
 
+  /* Reduced motion: no slide, no scale; a fade stays (it moves nothing). */
+  @media (prefers-reduced-motion: reduce) {
+    :host([data-surface="drawer"]) dialog[open].closing,
+    :host([data-surface="drawer"]:dir(rtl)) dialog[open].closing {
+      animation-name: dialog-fade-out;
+    }
+  }
+
   @keyframes drawer-slide-out {
     to {
       transform: translateX(100%);
@@ -811,7 +844,7 @@ const placeholderStyles = (theme: DialogTheme): string => css`
 // inherits into the slotted content). Built once per theme object.
 const styleTexts = new WeakMap<DialogTheme, string>();
 
-export function styleText(theme: DialogTheme): string {
+function styleText(theme: DialogTheme): string {
   let text = styleTexts.get(theme);
   if (text === undefined) {
     text = dialogStyles(theme) + placeholderStyles(theme);

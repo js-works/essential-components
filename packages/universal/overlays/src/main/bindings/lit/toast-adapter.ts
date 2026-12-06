@@ -12,13 +12,15 @@ import { html, unsafeStatic } from "lit-html/static.js";
 import type { LitContent } from "../../api/lit/content.js";
 import type { ToastAdapterFactory } from "../../api/toasts/adapter.js";
 
+export { litToastAdapter };
+
 /**
  * lit-html adapter. Content is a lit `TemplateResult` or a plain string. The
  * keyed `repeat` is essential: an unkeyed list would let lit reuse DOM nodes by
  * position, leaking the imperative slide-out transform onto whichever
  * toast lands in that slot after a re-render.
  */
-export const litToastAdapter: ToastAdapterFactory<LitContent> = ({
+const litToastAdapter: ToastAdapterFactory<LitContent> = ({
   container,
   tag,
 }) => {

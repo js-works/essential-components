@@ -35,7 +35,7 @@ function useFlows(): MicroAppFlows {
     confirmFlow: async ({ critical = false, run, success, ...options }) => {
       {
         using scope = dialogs.open();
-        const result = await (critical ? scope.confirmCritical(options) : scope.confirm(options));
+        const result = await scope.confirm({ ...options, critical });
 
         if (result.canceled) {
           return false;

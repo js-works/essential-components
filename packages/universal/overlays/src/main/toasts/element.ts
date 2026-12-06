@@ -9,12 +9,14 @@ import type { ToastTheme } from "../api/toasts/theme.js";
 import type { ToastType } from "../api/toasts/toast.js";
 import { css } from "../internal/css.js";
 import { registerFirstFreeTag } from "../internal/custom-element.js";
-import { toastIcons } from "./icons.js";
-import { defaultToastTheme } from "./theme.js";
+import { TOAST_ICONS } from "./icons.js";
+import { DEFAULT_TOAST_THEME } from "./theme.js";
+
+export { DISMISS_EVENT, darkAccent, ensureElementRegistered, setToastsPaused, setToastTheme };
 
 // Fired by the shadow-DOM close button and by swipe-to-dismiss; caught (composed +
 // bubbling) on the container, which maps event.target (retargeted to the host) to an id.
-export const DISMISS_EVENT = "internal-toast:dismiss";
+const DISMISS_EVENT = "internal-toast:dismiss";
 
 // Size of the close/countdown affordance, and the single lever for it (see .close-wrap).
 const AFFORDANCE_SIZE = "1.9em";
@@ -22,7 +24,7 @@ const AFFORDANCE_SIZE = "1.9em";
 // The 600-level accents go muddy against the dark card, so the "dark" appearance lifts them
 // toward white. Mixing rather than hard-coding lighter hexes means a caller's own accent
 // gets the same lift.
-export const darkAccent = (accent: string): string => `color-mix(in oklab, ${accent} 65%, white)`;
+const darkAccent = (accent: string): string => `color-mix(in oklab, ${accent} 65%, white)`;
 
 const shadowStyles = (theme: ToastTheme, scale: string): string => css`
 :host {
@@ -259,8 +261,10 @@ slot {
   stroke: ${theme.progressColor ?? theme.errorAccent};
 }
 
-/* Freezes together with the JS auto-dismiss timer, which also pauses on hover. */
-:host(:hover) .progress-ring__value {
+/* Freezes together with the JS auto-dismiss timer, which also pauses on hover and while
+   the toast has the focus (a keyboard user on its way to an action). */
+:host(:hover) .progress-ring__value,
+:host(:focus-within) .progress-ring__value {
   animation-play-state: paused;
 }
 
@@ -514,12 +518,12 @@ function shadowText(theme: ToastTheme, scale: string): string {
   return text;
 }
 
-const defaultShadowText = (): string => shadowText(defaultToastTheme, "1");
+const defaultShadowText = (): string => shadowText(DEFAULT_TOAST_THEME, "1");
 
 // Called by the controller whenever its theme or card scale (the `size` option) is
 // (re)applied: the toasts already in the stack take the new stylesheet at once, later ones
 // on connect.
-export function setToastTheme(container: Element, theme: ToastTheme, scale: string): void {
+function setToastTheme(container: Element, theme: ToastTheme, scale: string): void {
   containerStyles.set(container, { theme, scale, text: shadowText(theme, scale) });
   if (tagCache) {
     container
@@ -530,7 +534,7 @@ export function setToastTheme(container: Element, theme: ToastTheme, scale: stri
 
 // Pauses or resumes the countdown rings of a stack (the tab hidden or shown): the toasts in
 // it at once, later ones on connect.
-export function setToastsPaused(container: Element, paused: boolean): void {
+function setToastsPaused(container: Element, paused: boolean): void {
   container.toggleAttribute("data-paused", paused);
   if (tagCache) {
     container
@@ -539,38 +543,38 @@ export function setToastsPaused(container: Element, paused: boolean): void {
   }
 }
 
-export function ensureElementRegistered(): string {
+function ensureElementRegistered(): string {
   if (tagCache) {
     return tagCache;
   }
 
   class ToastElement extends HTMLElement {
-    private button: HTMLButtonElement | null = null;
-    private styleEl: HTMLStyleElement | null = null;
-    private styleText: string | null = null;
-    private iconEl: HTMLElement | null = null;
-    private ringEl: SVGElement | null = null;
+    #button: HTMLButtonElement | null = null;
+    #styleEl: HTMLStyleElement | null = null;
+    #styleText: string | null = null;
+    #iconEl: HTMLElement | null = null;
+    #ringEl: SVGElement | null = null;
 
     // Swipe state.
-    private dragging = false;
-    private dragStartX = 0;
-    private dx = 0;
-    private swipeDir: "left" | "right" | null = null;
+    #dragging = false;
+    #dragStartX = 0;
+    #dx = 0;
+    #swipeDir: "left" | "right" | null = null;
 
     constructor() {
       super();
       const root = this.attachShadow({ mode: "open" });
       root.innerHTML = SHADOW_HTML;
-      this.styleEl = root.querySelector<HTMLStyleElement>("style");
-      this.button = root.querySelector<HTMLButtonElement>("button.close");
-      this.iconEl = root.querySelector<HTMLElement>(".icon");
-      this.ringEl = root.querySelector<SVGElement>(".progress-ring__value");
-      this.button?.addEventListener("click", () => this.emitDismiss());
+      this.#styleEl = root.querySelector<HTMLStyleElement>("style");
+      this.#button = root.querySelector<HTMLButtonElement>("button.close");
+      this.#iconEl = root.querySelector<HTMLElement>(".icon");
+      this.#ringEl = root.querySelector<SVGElement>(".progress-ring__value");
+      this.#button?.addEventListener("click", () => this.#emitDismiss());
 
-      this.addEventListener("pointerdown", this.onPointerDown);
-      this.addEventListener("pointermove", this.onPointerMove);
-      this.addEventListener("pointerup", this.onPointerUp);
-      this.addEventListener("pointercancel", this.onPointerUp);
+      this.addEventListener("pointerdown", this.#onPointerDown);
+      this.addEventListener("pointermove", this.#onPointerMove);
+      this.addEventListener("pointerup", this.#onPointerUp);
+      this.addEventListener("pointercancel", this.#onPointerUp);
     }
 
     connectedCallback(): void {
@@ -582,14 +586,14 @@ export function ensureElementRegistered(): string {
     syncTheme(): void {
       const container = this.closest(".toasts-container");
       const text = (container && containerStyles.get(container)?.text) ?? defaultShadowText();
-      if (text !== this.styleText && this.styleEl) {
-        this.styleText = text;
-        this.styleEl.textContent = text;
+      if (text !== this.#styleText && this.#styleEl) {
+        this.#styleText = text;
+        this.#styleEl.textContent = text;
       }
       this.toggleAttribute("paused", container?.hasAttribute("data-paused") ?? false);
     }
 
-    private emitDismiss(): void {
+    #emitDismiss(): void {
       this.dispatchEvent(
         new CustomEvent(DISMISS_EVENT, { bubbles: true, composed: true }),
       );
@@ -605,27 +609,27 @@ export function ensureElementRegistered(): string {
       value: string | null,
     ): void {
       if (name === "dismiss-label") {
-        this.button?.setAttribute("aria-label", value ?? "");
+        this.#button?.setAttribute("aria-label", value ?? "");
       } else if (name === "duration") {
         // A duration change on a persistent host (e.g. loading -> success via
         // update/promise) must restart the countdown from full, otherwise the
         // already-"finished" forwards animation leaves an empty ring.
-        if (value && value !== "0" && this.ringEl) {
-          this.ringEl.style.animation = "none";
-          void this.ringEl.getBoundingClientRect();
-          this.ringEl.style.animation = "";
+        if (value && value !== "0" && this.#ringEl) {
+          this.#ringEl.style.animation = "none";
+          void this.#ringEl.getBoundingClientRect();
+          this.#ringEl.style.animation = "";
         }
         // The ring's duration, inline on the ring in the shadow root (after the restart,
         // which clears the inline animation): it never meets the slide transform the
         // controller writes to the host's style.
-        this.ringEl?.style.setProperty("animation-duration", `${value ?? "0"}ms`);
-      } else if (name === "type" && this.iconEl) {
+        this.#ringEl?.style.setProperty("animation-duration", `${value ?? "0"}ms`);
+      } else if (name === "type" && this.#iconEl) {
         // Swap in the severity icon. Decorative only (aria-hidden), since the
         // severity is already conveyed by role + the sr-only prefix.
         const icon = value
-          ? toastIcons[value as ToastType]
+          ? TOAST_ICONS[value as ToastType]
           : undefined;
-        this.iconEl.innerHTML = icon ?? "";
+        this.#iconEl.innerHTML = icon ?? "";
       }
     }
 
@@ -635,7 +639,7 @@ export function ensureElementRegistered(): string {
     // exempt. On release past threshold we just emit the dismiss event and let
     // the core run its normal slide-out from wherever the finger left off.
 
-    private onPointerDown = (event: PointerEvent): void => {
+    #onPointerDown = (event: PointerEvent): void => {
       if (event.button !== 0 && event.pointerType === "mouse") {
         return;
       }
@@ -659,37 +663,37 @@ export function ensureElementRegistered(): string {
       if (dir !== "left" && dir !== "right") {
         return;
       }
-      this.swipeDir = dir;
-      this.dragging = true;
-      this.dx = 0;
-      this.dragStartX = event.clientX;
+      this.#swipeDir = dir;
+      this.#dragging = true;
+      this.#dx = 0;
+      this.#dragStartX = event.clientX;
       this.style.transition = "none";
       this.setPointerCapture(event.pointerId);
     };
 
-    private onPointerMove = (event: PointerEvent): void => {
-      if (!this.dragging) {
+    #onPointerMove = (event: PointerEvent): void => {
+      if (!this.#dragging) {
         return;
       }
-      let dx = event.clientX - this.dragStartX;
+      let dx = event.clientX - this.#dragStartX;
       // Clamp to the anchored direction so an "away" drag doesn't pull it out.
-      dx = this.swipeDir === "right" ? Math.max(0, dx) : Math.min(0, dx);
-      this.dx = dx;
+      dx = this.#swipeDir === "right" ? Math.max(0, dx) : Math.min(0, dx);
+      this.#dx = dx;
       const width = this.offsetWidth || 1;
       const progress = Math.min(1, Math.abs(dx) / width);
       this.style.transform = `translateX(${dx}px)`;
       this.style.opacity = String(1 - progress * 0.6);
     };
 
-    private onPointerUp = (): void => {
-      if (!this.dragging) {
+    #onPointerUp = (): void => {
+      if (!this.#dragging) {
         return;
       }
-      this.dragging = false;
+      this.#dragging = false;
       const width = this.offsetWidth || 1;
       const threshold = Math.max(60, width * 0.3);
-      if (Math.abs(this.dx) > threshold) {
-        this.emitDismiss();
+      if (Math.abs(this.#dx) > threshold) {
+        this.#emitDismiss();
       } else {
         // Snap back.
         this.style.transition = "transform 200ms ease, opacity 200ms ease";

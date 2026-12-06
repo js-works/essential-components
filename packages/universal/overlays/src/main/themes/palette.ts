@@ -16,6 +16,8 @@ import type { ToastTheme } from "../api/toasts/theme.js";
 import { createDialogTheme } from "../dialogs/theme.js";
 import { createToastTheme } from "../toasts/theme.js";
 
+export { createThemes };
+
 /**
  * Build both themes from one set of colours.
  *
@@ -31,7 +33,7 @@ import { createToastTheme } from "../toasts/theme.js";
  * For anything the palette does not cover, keep using {@link createToastTheme} and
  * {@link createDialogTheme} — spread a generated theme and override single tokens.
  */
-export function createThemes(palette: ThemePalette = {}): OverlayThemes {
+function createThemes(palette: ThemePalette = {}): OverlayThemes {
   const { primary, success, warning, danger, surface, text, onAccent, radius } =
     palette;
 

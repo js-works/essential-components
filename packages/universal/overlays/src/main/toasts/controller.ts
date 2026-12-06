@@ -23,8 +23,10 @@ import { textOf } from "../i18n/texts.js";
 import { DISMISS_EVENT, ensureElementRegistered, setToastsPaused, setToastTheme } from "./element.js";
 import { applyPlacement, splitPlacement } from "./placement.js";
 import { injectContainerStyles, TOAST_GAP_PX, themedContainerStyles } from "./styles.js";
-import { defaultToastTheme } from "./theme.js";
+import { DEFAULT_TOAST_THEME } from "./theme.js";
 import { policyEnabled, roleFor } from "./view.js";
+
+export { createToastController };
 
 // Entering and leaving are not mirror images here, because they do not cover the same
 // ground. A toast arrives by rising its own height and fading in — a short, calm move that
@@ -97,7 +99,17 @@ interface Toast<C> {
   queued: boolean;
 }
 
-export function createToastController<C>(
+// Duck-typed rather than `instanceof Promise`: a thenable from another realm or a promise
+// library takes the async path too.
+function isPromiseLike(value: unknown): value is PromiseLike<unknown> {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    typeof (value as PromiseLike<unknown>).then === "function"
+  );
+}
+
+function createToastController<C>(
   options: ToastsControllerOptions<C>,
 ): ToastsController<C> {
   // The adapter is fixed for the controller's life — it is bound to this container below,
@@ -114,7 +126,7 @@ export function createToastController<C>(
   const overflow = (): ToastOverflow => opts.overflow ?? "evict";
   const dismissOnSwipe = (): boolean => opts.dismissOnSwipe ?? true;
   const pauseOnHidden = (): boolean => opts.pauseOnHidden ?? true;
-  const liveRegion = (): boolean => opts.liveRegion ?? false;
+  const liveRegion = (): boolean => opts.liveRegion ?? true;
   const size = (): ToastSize => opts.size ?? "medium";
   const autoTitles = (): boolean | ToastType[] | undefined => opts.autoTitles;
   const maxVisible = (): number | undefined => opts.maxVisible;
@@ -178,8 +190,7 @@ export function createToastController<C>(
   }
 
   // Everything that lives on the container rather than on a toast. Split out (and called
-  // again by configure) because these are exactly the settings that were previously baked
-  // in at construction: the theme is re-merged over the defaults every time, so a token
+  // again by configure), because these settings can change on the live stack: the theme is re-merged over the defaults every time, so a token
   // that is dropped from the theme goes back to its default rather than lingering.
   function applyContainerOptions(): void {
     applyPlacement(container, placement());
@@ -187,7 +198,7 @@ export function createToastController<C>(
     // Merge over the defaults and put the values straight into the stylesheets: the
     // toasts' shadow CSS (setToastTheme) and the action buttons' <style> in the container.
     // No custom properties, so nothing inherits into the slotted content.
-    const theme: ToastTheme = { ...defaultToastTheme };
+    const theme: ToastTheme = { ...DEFAULT_TOAST_THEME };
     if (opts.theme) {
       for (const [key, value] of Object.entries(opts.theme)) {
         if (value != null) {
@@ -314,12 +325,21 @@ export function createToastController<C>(
       return;
     }
     const result = action.onClick?.();
-    if (result instanceof Promise) {
-      void result.then((keepOpen) => {
-        if (keepOpen !== false) {
-          remove(id);
-        }
-      });
+    if (isPromiseLike(result)) {
+      // A rejection keeps the toast (the action failed, the user may try again) and is
+      // rethrown from a fresh task, so it is seen rather than an unhandled rejection.
+      Promise.resolve(result).then(
+        (keepOpen) => {
+          if (keepOpen !== false) {
+            remove(id);
+          }
+        },
+        (error: unknown) => {
+          queueMicrotask(() => {
+            throw error;
+          });
+        },
+      );
     } else if (result !== false) {
       remove(id);
     }
@@ -345,7 +365,24 @@ export function createToastController<C>(
     const host = (event.target as HTMLElement | null)?.closest<HTMLElement>(
       "[data-id]",
     );
+    if (host && !host.matches(":focus-within")) {
+      resume(Number(host.dataset.id));
+    }
+  });
+
+  // The same for the keyboard: a toast with the focus does not go away under it (WCAG's
+  // "timing adjustable"), and runs on when the focus leaves it (not while the pointer is on it).
+  container.addEventListener("focusin", (event) => {
+    const host = (event.target as HTMLElement | null)?.closest<HTMLElement>("[data-id]");
     if (host) {
+      pause(Number(host.dataset.id));
+    }
+  });
+
+  container.addEventListener("focusout", (event) => {
+    const host = (event.target as HTMLElement | null)?.closest<HTMLElement>("[data-id]");
+    const next = event.relatedTarget as Node | null;
+    if (host && !(next && host.contains(next)) && !host.matches(":hover")) {
       resume(Number(host.dataset.id));
     }
   });
@@ -456,9 +493,10 @@ export function createToastController<C>(
   };
   document.addEventListener("pointerdown", onPointerDownOutside);
 
-  // Escape dismisses the most recent still-present, dismissible toast.
+  // Escape dismisses the most recent still-present, dismissible toast. Not an Escape that
+  // something else has handled already (a dialog's, an open dropdown's): one key, one effect.
   function onKeyDown(event: KeyboardEvent) {
-    if (event.key !== "Escape") {
+    if (event.key !== "Escape" || event.defaultPrevented || event.isComposing) {
       return;
     }
 

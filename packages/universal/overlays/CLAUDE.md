@@ -45,8 +45,38 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   - Public: all exports of `api/dialogs/dialog.ts` (`DialogAborted`, `DialogAnswered`, `DialogDismissed`,
     `AnyDialogResult`, the parts of the result types).
   - `OverlaysConfig` keeps its name.
-- Not yet following the conventions (older than them; to be discussed, not changed on the side):
-  - Exports on the declarations (`export function …`) and TypeScript `private` in places (`typescript.md`).
+- The dialogs' methods: `info`, `success`, `warn`, `error` (the messages), `confirm`, `decide`, `form`.
+  - Destructive is an option, `critical: true` (`ConfirmDialogConfig`, of `confirm`, `decide` and `form`): a second
+    axis across three kinds of dialogs, and it can be computed. On the host `data-critical`; the `icons` policy and
+    `wrapContent` get it. No title text of its own (a critical dialog has its own title, e.g. "Delete user").
+  - The messages' severity is the kind itself: four methods, the same four names as the toasts'.
+- The result's `canceled`: the dialog was called off, by the user (Cancel, Escape, ×) or by the system (`abort()`, a
+  signal, a disposed scope: then `aborted: true`), so `if (result.canceled) return;` is always the early return. A
+  click on Cancel is an answer too.
+- Tests (`vitest.config.ts`, apart from the demo's `vite.config.js`): `src/test/`, by feature. `*.browser.test.ts(x)`
+  run in a headless Chromium (the project `browser`): the dialogs and toasts need the top layer, `showModal()`, the Web
+  Animations API and real focus, which jsdom lacks. They drive the public API (`createDialogsController` with
+  `domDialogAdapter`, the React provider, the Lit adapters) and find the parts in the shadow DOM
+  (`src/test/dialogs/helpers.ts`). The rest runs in Node (the project `node`, also in the root's CI): the texts, the
+  themes, `FormDialogData`, and that every entry imports without a DOM (`src/test/server/`).
+- `.size-limit.json`: each bundle's limit about 10% above its size; raise it on purpose, not on the side.
+- Data constants through `constant(…)` (`src/main/internal/constant.ts`, `typescript.md`).
+- An answered dialog that stays on screen (a scope's, until its next dialog or its end, e.g. a critical confirm while
+  the app deletes): its buttons are disabled (`DialogButtonView.disabled`, `ActionButtonRender.disabled` for a custom
+  renderer), but the loading one, which keeps its spinner; Escape and the close button do nothing. Enter neither.
+- Keyboard focus: the dialogs' buttons and the close and maximize buttons have a `:focus-visible` ring in the theme's
+  `primaryBackground` (they have no outline of their own). The default close button is named by the text
+  `labelClose` (`aria-label` and `title`; `CloseButtonRender.label` for a custom one); the loading placeholder by
+  `loading`.
+- Reduced motion: the dialogs fade only (no grow, no slide, no drop, no swap scale; `reducedMotion()` in
+  `src/main/dialogs/element/element.ts`, the drawer's exit in `styles.ts`).
+- The toasts' Escape (a `keydown` on the document) ignores an Escape that something else handled
+  (`defaultPrevented`, e.g. a dialog's), so one key never closes a dialog and a toast. A toast pauses its countdown
+  while it has the focus (`focusin`/`focusout` on the container, the ring by `:focus-within`), like while hovered.
+- `liveRegion` is on by default: a screen reader may miss a `role="status"`/`"alert"` on a toast that has just been
+  inserted, but announces a change in a live region that was there before.
+- An action's `onClick` may return a promise (duck-typed, any thenable): `false` keeps the toast; a rejection keeps it
+  too and is rethrown from a fresh task (seen, not an unhandled rejection), like a dialog's validator.
 - Texts (`frontend/i18n.md`): the English ones of both features in `src/main/texts/en.ts` (the master; no values),
   the namespace `'overlays'`; `textOf(i18n, key)` (`src/main/i18n/texts.ts`) asks the adapter's `translate`, `null`
   (or no adapter): English. The page's language is never read.
@@ -61,9 +91,9 @@ This repository's rules for it (see the root's `CLAUDE.md`):
     derived from the master by hand (or the AI); `src/test/texts/texts.test.ts` checks them (`npm test`, Vitest).
 - The dialogs' theme: its values are put straight into the dialog's stylesheet (`styleText(theme)` in
   `src/main/dialogs/element/styles.ts`, built once per theme), no `--dialog-*` custom properties on the host (they
-  would inherit into the slotted content). The controller merges the caller's tokens over `defaultDialogTheme` once
+  would inherit into the slotted content). The controller merges the caller's tokens over `DEFAULT_DIALOG_THEME` once
   per scope. The template string's `${…}` stay in value positions, so the CSS tooling of `` css`…` `` keeps working.
-- The toasts' theme: the same way. The controller merges the caller's tokens over `defaultToastTheme` and gives the
+- The toasts' theme: the same way. The controller merges the caller's tokens over `DEFAULT_TOAST_THEME` and gives the
   theme to its stack container (`setToastTheme` in `src/main/toasts/element.ts`): each toast takes the shadow
   stylesheet of its stack's theme on connect (and at once on a `configure()`). The colors of the slotted action
   buttons (light DOM) are in a `<style>` inside the container (`themedContainerStyles` in `src/main/toasts/styles.ts`),
@@ -71,7 +101,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   app's button styles. No custom properties on the container.
 - The ready themes are functions (`css.md`), each taking the tokens to put on top (an `undefined` token hides
   nothing), a new object each call: `createToastTheme(theme?)`, `createDialogTheme(theme?)` (the defaults,
-  `defaultToastTheme`, `defaultDialogTheme`: internal), `createWebawesomeToastTheme(theme?)`,
+  `DEFAULT_TOAST_THEME`, `DEFAULT_DIALOG_THEME`: internal), `createWebawesomeToastTheme(theme?)`,
   `createWebawesomeDialogTheme(theme?)` (`@local/overlays/themes/webawesome`). `createThemes(palette)` stays: it builds
   both themes from a palette, not from a theme. Tests: `src/test/themes/themes.test.ts`.
 - No internal helper properties: a value used several times is a JS constant or function in the template string
@@ -96,8 +126,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
 - The change between a form and its question in place (`FormAttempt.ask`, e.g. the discard question): the box takes
   its new size at once, its content is gone for a moment and then fades in, like a fade out and in without delaying
   the change (300 ms, `ease-out`, the first 30% empty; `#morphQuestion` in `src/main/dialogs/element/element.ts`).
-  Weighed and dropped: a morph of the box from the form's size to the question's (did not look good), a fade alone
-  (hardly seen), a fade rising 6px. None with reduced motion.
+  None with reduced motion.
 - The form's scroll position survives its question: the body, hidden while the question shows (`display: none` drops
   a scroll position), gets its `scrollTop` back when the form returns, and the focus goes back without scrolling
   (`preventScroll`; scrolling the focused field into view lands near, but not at the same place). `#syncQuestion` in
@@ -105,3 +134,16 @@ This repository's rules for it (see the root's `CLAUDE.md`):
 - A click on a button of a question (`FormAttempt.ask`, e.g. Discard) does not collapse the note: the note is the
   question itself, and its text must not vanish while the dialog fades out. A click in a form still dismisses its note
   first (an error note). (`#asking` in the click handlers of `src/main/dialogs/element/element.ts`.)
+
+## Todo (later)
+
+- The dialogs' modality, only if an app needs it: popups of components that append themselves to `document.body`
+  (not a popover, not inside the dialog) open behind a modal `<dialog>` (top layer) and are inert there; today the
+  fix is per library (`wrapContent` with a portal target). The way proposed (about 150 lines, 120 of tests): our own
+  modality on our own DOM only, no `inert` or `aria-hidden` on foreign elements. `dialog.show()` with `aria-modal`, our
+  own backdrop (`z-index`), focus guards before and after the dialog (Tab wraps), a `focusin` on the document that
+  takes the focus back from the page (not from elements added after the opening: a popup, the toast stack), the newest
+  of several open dialogs on top.
+- The toasts behind an open dialog: the stack is in `<body>`, so a toast shown while a modal dialog is open lies behind
+  its backdrop and is inert (an "Undo" cannot be clicked). Possible: the stack as a popover (`popover="manual"`, top
+  layer); first check in the browser whether a popover opened after a modal dialog is clickable or inert.

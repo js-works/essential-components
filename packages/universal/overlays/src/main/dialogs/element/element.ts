@@ -18,7 +18,7 @@ import type {
 import type { DialogTheme } from "../../api/dialogs/theme.js";
 import { registerFirstFreeTag } from "../../internal/custom-element.js";
 import { deepActiveElement, h, parseSvg } from "../../internal/dom.js";
-import { defaultDialogTheme } from "../theme.js";
+import { DEFAULT_DIALOG_THEME } from "../theme.js";
 import type { DialogButtonView, DialogMount } from "../view.js";
 import {
   alertIconSvg,
@@ -38,6 +38,8 @@ import {
   SWAP_OUT_MS,
   styleText,
 } from "./styles.js";
+
+export { Dialog, mountDialog };
 
 // How many frames focusFirstInvalid() lets the caller's re-render settle before reading
 // aria-invalid off the form. Three is a frame past where React lands in practice, and
@@ -89,6 +91,10 @@ function unlockBackgroundScroll(): void {
 //
 // Emptiness has to tolerate a framework's own bookkeeping nodes: lit-html leaves marker
 // comments inside an empty wrapper, and comments are neither elements nor text.
+function reducedMotion(): boolean {
+  return matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
 function slotWrapper(host: Element, name: string): Element | null {
   return host.querySelector(`:scope > [slot="${name}"]`);
 }
@@ -141,7 +147,7 @@ let scopeInstanceCounter = 0;
 // a browser; when this module is merely *imported* during a server/SSR pass (e.g. Next.js
 // evaluating the module graph), it's undefined, so fall back to a dummy base. The dialog is
 // never instantiated server-side — this only keeps `import` from throwing. In a browser the
-// real `HTMLElement` is used, so registration and instantiation work exactly as before.
+// real `HTMLElement` is used.
 // (The toast element is already import-safe: its class is defined lazily inside
 // ensureElementRegistered.)
 const DialogElementBase: typeof HTMLElement =
@@ -213,7 +219,7 @@ class Dialog extends DialogElementBase {
   #headerButtonsEl!: HTMLElement;
   #actionsSlotted = false;
 
-  #buttonEls: HTMLElement[] = [];
+  #buttonEls: HTMLButtonElement[] = [];
   #buttonViews: readonly DialogButtonView[] = [];
 
   #defaultButtonIndex: number | null = null;
@@ -256,8 +262,8 @@ class Dialog extends DialogElementBase {
   #focusBeforeBusy: HTMLElement | null = null;
   #styleEl: HTMLStyleElement | null = null;
   // The chrome's stylesheet, with the theme's values in it (see styles.ts).
-  #theme: DialogTheme = defaultDialogTheme;
-  readonly #themeStyle = h("style", null, styleText(defaultDialogTheme)) as HTMLStyleElement;
+  #theme: DialogTheme = DEFAULT_DIALOG_THEME;
+  readonly #themeStyle = h("style", null, styleText(DEFAULT_DIALOG_THEME)) as HTMLStyleElement;
 
   constructor() {
     super();
@@ -354,10 +360,12 @@ class Dialog extends DialogElementBase {
     }
     return new Promise<void>((resolve) => {
       const exit = dialog.animate(
-        [
-          { opacity: 1, transform: "scale(1)" },
-          { opacity: 0, transform: "scale(0.97)" },
-        ],
+        reducedMotion()
+          ? [{ opacity: 1 }, { opacity: 0 }]
+          : [
+              { opacity: 1, transform: "scale(1)" },
+              { opacity: 0, transform: "scale(0.97)" },
+            ],
         {
           duration: this.#spinnerOnly ? SPINNER_SWAP_OUT_MS : SWAP_OUT_MS,
           easing: "ease-in",
@@ -414,19 +422,17 @@ class Dialog extends DialogElementBase {
 
     if (props.spinnerOnly) {
       this.#applyTheme(props.theme);
-      this.#showSpinner();
+      this.#showSpinner(props.loadingLabel);
     } else {
-      // A question comes or goes: the box's size before the change (see #morphQuestion).
-      const morphFrom = this.#dialog.open && props.asking !== this.#asking
-        ? this.#dialog.getBoundingClientRect()
-        : null;
+      // A question comes or goes (see #morphQuestion).
+      const morph = this.#dialog.open && props.asking !== this.#asking;
       this.#applyProps(props);
       this.#syncChrome(props);
       if (this.#dialog.firstChild !== this.#contentEl) {
         this.#dialog.replaceChildren(this.#contentEl!);
       }
-      if (morphFrom) {
-        this.#morphQuestion(morphFrom);
+      if (morph) {
+        this.#morphQuestion();
       }
     }
 
@@ -442,18 +448,18 @@ class Dialog extends DialogElementBase {
   // The round placeholder shown while a scope has nothing to display yet. It goes through
   // props like everything else, so the same element (and the same open <dialog>, and so
   // the same backdrop) carries on into the first real dialog.
-  #showSpinner(): void {
+  #showSpinner(label: string): void {
     this.#spinnerOnly = true;
     this.removeAttribute("data-maximized");
     this.#dialog.classList.add("spinner-dialog");
-    this.#dialog.setAttribute("aria-label", "Loading");
+    this.#dialog.setAttribute("aria-label", label);
     this.#dialog.removeAttribute("aria-labelledby");
     this.#dialog.removeAttribute("aria-describedby");
     this.#dialog.replaceChildren(
       h("div", {
         class: "dialog-spinner",
         role: "status",
-        "aria-label": "Loading",
+        "aria-label": label,
       }),
     );
   }
@@ -482,22 +488,9 @@ class Dialog extends DialogElementBase {
         getComputedStyle(this).direction === "rtl" ? "-100%" : "100%";
     }
     // The spinner placeholder drops in from slightly above and settles; real dialogs
-    // (and in-scope swaps) grow in from nothing as before. A drawer is a pure slide — no
+    // (and in-scope swaps) grow in from nothing. A drawer is a pure slide — no
     // fade, so it reads as a panel arriving rather than a box appearing.
-    const keyframes = this.#isDrawer
-      ? [
-          { transform: `translateX(${offscreen})` },
-          { transform: "translateX(0)" },
-        ]
-      : this.#spinnerOnly
-        ? [
-            { transform: "translateY(-3em)", opacity: 0 },
-            { transform: "translateY(0)", opacity: 1 },
-          ]
-        : [
-            { transform: "scale(0)", opacity: 0 },
-            { transform: "scale(1)", opacity: 1 },
-          ];
+    const keyframes = this.#growKeyframes(offscreen);
     box.animate(keyframes, {
       duration: this.#spinnerOnly ? SPINNER_DROP_ANIM_MS : DIALOG_GROW_ANIM_MS,
       easing: "cubic-bezier(0.2, 0, 0, 1)",
@@ -508,17 +501,34 @@ class Dialog extends DialogElementBase {
     this.#exitAnim = null;
   }
 
+  #growKeyframes(offscreen: string): Keyframe[] {
+    // Reduced motion: a fade only, nothing grows, slides or drops.
+    if (reducedMotion()) {
+      return [{ opacity: 0 }, { opacity: 1 }];
+    }
+    if (this.#isDrawer) {
+      return [{ transform: `translateX(${offscreen})` }, { transform: "translateX(0)" }];
+    }
+    if (this.#spinnerOnly) {
+      return [
+        { transform: "translateY(-3em)", opacity: 0 },
+        { transform: "translateY(0)", opacity: 1 },
+      ];
+    }
+    return [
+      { transform: "scale(0)", opacity: 0 },
+      { transform: "scale(1)", opacity: 1 },
+    ];
+  }
+
   // The change between the form and a question in its place (both ways): the box takes its
   // new size at once, its content is gone for a moment and then fades in, like a fade out and
-  // in (2026-10-11, the user's wish: a simple change; the box morphed from its old size to the
-  // new one before; then a fade, then a fade rising 6px). No
-  // scrollbars while it runs (data-morphing, see the styles). None with reduced motion.
-  // (`from`, the box's size before the change, is no longer used for an animation.)
-  #morphQuestion(_from: DOMRect): void {
+  // in. No scrollbars while it runs (data-morphing, see the styles). None with reduced motion.
+  #morphQuestion(): void {
     this.#morphAnims.forEach((anim) => anim.cancel());
     this.#morphAnims = [];
     this.removeAttribute("data-morphing");
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (reducedMotion()) {
       return;
     }
     const content = this.#contentEl!;
@@ -553,6 +563,7 @@ class Dialog extends DialogElementBase {
     this.#dialog.removeAttribute("aria-label");
 
     this.setAttribute("data-dialog-type", props.dialogType);
+    this.toggleAttribute("data-critical", props.critical);
     this.#defaultButtonIndex = props.defaultButtonIndex;
     this.#hasForm = props.hasForm;
     this.setAttribute("data-surface", props.surface);
@@ -703,8 +714,8 @@ class Dialog extends DialogElementBase {
   #syncQuestion(props: DialogProps<any>): void {
     const asking = props.asking;
     // The body is hidden while the question shows (display: none drops its scroll position):
-    // its position is kept, and set again when the form comes back (2026-10-11, the user's
-    // wish), before the focus returns (which then does not scroll).
+    // its position is kept, and set again when the form comes back, before the focus returns
+    // (which then does not scroll).
     if (asking && !this.#asking) {
       this.#scrollBeforeQuestion = this.#bodyEl.scrollTop;
     }
@@ -741,6 +752,7 @@ class Dialog extends DialogElementBase {
   #syncCloseButton(props: DialogProps<any>): void {
     const slotted = props.render?.closeButton != null;
     if (this.#closeEl && slotted === this.#closeSlotted) {
+      this.#labelCloseButton(props);
       return;
     }
     const next: HTMLElement = slotted
@@ -761,6 +773,18 @@ class Dialog extends DialogElementBase {
     }
     this.#closeEl = next;
     this.#closeSlotted = slotted;
+    this.#labelCloseButton(props);
+  }
+
+  // The default close button is an icon only: its name for assistive technology, and its tooltip.
+  #labelCloseButton(props: DialogProps<any>): void {
+    if (this.#closeSlotted || !this.#closeEl) {
+      return;
+    }
+    if (this.#closeEl.getAttribute("aria-label") !== props.closeLabel) {
+      this.#closeEl.setAttribute("aria-label", props.closeLabel);
+      this.#closeEl.setAttribute("title", props.closeLabel);
+    }
   }
 
   // Same split as the close button: an override is framework content in the `maximize`
@@ -845,6 +869,7 @@ class Dialog extends DialogElementBase {
         this.#actionsEl.append(el);
       }
       el.classList.toggle("loading", button.loading);
+      el.disabled = button.disabled;
       // The first separate one keeps the free space between it and the others.
       el.classList.toggle(
         "separate-first",
@@ -862,7 +887,7 @@ class Dialog extends DialogElementBase {
 
   // The click handler reads the *current* button view rather than closing over one, so
   // the node survives every render — including a swap to the next dialog of a scope.
-  #createButton(index: number): HTMLElement {
+  #createButton(index: number): HTMLButtonElement {
     return h(
       "button",
       {
@@ -870,8 +895,8 @@ class Dialog extends DialogElementBase {
         type: "button",
         onclick: () => {
           // Not while a question is asked: its note is the question itself, which stays until
-          // the dialog is gone or the form is back (2026-10-11, the user's wish: after Discard
-          // its text vanished at once while the rest faded out).
+          // the dialog is gone or the form is back (else, after Discard, its text would vanish
+          // at once while the rest of the dialog fades out).
           if (!this.#asking) {
             this.#dismissNote();
           }
@@ -1243,8 +1268,6 @@ class Dialog extends DialogElementBase {
   };
 }
 
-export { Dialog };
-
 // -------------------------------------------------------------------
 // # Mount layer
 // -------------------------------------------------------------------
@@ -1259,7 +1282,7 @@ function dialogElement(container: HTMLElement, tag: string): Dialog | null {
   return container.querySelector<Dialog>(tag);
 }
 
-export function mountDialog(
+function mountDialog(
   id: string,
   adapterFactory: DialogAdapterFactory<any>,
   requestRender: () => void,

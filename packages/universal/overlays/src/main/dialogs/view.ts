@@ -7,7 +7,9 @@
 import type { DialogSpec } from "../api/dialogs/adapter.js";
 import type { ActionButtonType, ButtonRole, FormConfirm } from "../api/dialogs/dialog.js";
 
-export interface DialogButtonView {
+export type { DialogButtonView, DialogMount, ResolvedNote };
+
+interface DialogButtonView {
   role: ButtonRole | "action";
   /** The id of one of the dialog's own actions (`role: "action"`). */
   action?: string;
@@ -16,18 +18,20 @@ export interface DialogButtonView {
   type: ActionButtonType;
   /** Busy state, owned by the controller so an adapter can build a render descriptor. */
   loading: boolean;
+  /** See ActionButtonRender.disabled. */
+  disabled: boolean;
   text: string;
   onClick: () => void;
 }
 
-export interface ResolvedNote {
+interface ResolvedNote {
   title?: string;
   message: string;
   /** See NoteRender.tone. */
   tone: "error" | "question";
 }
 
-export interface DialogMount {
+interface DialogMount {
   /**
    * Put a dialog on screen. Whatever is there already (the spinner placeholder, or the
    * previous dialog of a scope) fades out first and the new one grows in — without ever

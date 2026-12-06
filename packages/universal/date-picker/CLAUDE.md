@@ -64,8 +64,6 @@ This repository's rules for it (see the root's `CLAUDE.md`):
     elements say what they are by `data-action`, `data-index`, `data-slot` and `data-part`.
   - A focused digit box keeps its focus, its selection and its typed text not yet taken (a draft) across a render; a
     step or a taken number shows the new time.
-  - Weighed: a small virtual DOM (`@local/vdom`, about 200 lines; it keeps nodes, but the server and the browser
-    take different paths), building once and updating by hand (a second renderer for the server).
 - Tests: Vitest with jsdom (`src/test/`).
 - `.npmrc`, `.editorconfig`, dprint (`dprint.json`, line width 120, single quotes) as in the other packages.
 - `npm run loc`: the lines of code per part (`scripts/loc.ts`, with `sloc`); `npm run loc:files`: per file.
@@ -135,9 +133,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   week where weeks start on Monday; where they start on Sunday, the row is one day before it (Sunday to Saturday), the
   number the one of the ISO week that holds most of its days. No property for another numbering (see the todo).
 - The year view: each month (and quarter) has its year small and lighter above it, both centred (`.cal-cell-year`):
-  easier to read with several sheets, where each cell says its year without a look at the title. Weighed: the
-  year in the same line in the locale's form ("Sept. 2026": did not look good, tight in the cells), a two-digit year
-  ("Jan 27" reads like a day), no year (the title has it).
+  easier to read with several sheets, where each cell says its year without a look at the title.
 - `maxSheetCount`: the most sheets side by side, a whole number from 1 to 3 (1 by default): consecutive sheets of the
   view (two months, two years, two decades), the first at the view's position (`value` sets it); the time rows go
   under all of them.
@@ -146,8 +142,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
     wrapped). Each sheet is at least that wide (`min-width`), so a picker without a width of its own (in a popover)
     is as wide as its sheets and keeps them. The view only knows the number shown (its `sheetCount`), so the arrows, the keyboard and the live region
     follow it. Without a measurement (the server, `renderToString`; no `ResizeObserver`) the most; the first
-    measurement in the browser reduces them. Weighed: CSS container queries only (the hidden sheets would stay in the
-    DOM, with the next arrow on a hidden last one), wrapping below each other.
+    measurement in the browser reduces them.
   - No gap between them, but a thin line (`borderColor`), none before the first sheet (the line lies outside
     and is clipped, CSS only); across an accentuated header a darker accent
     (`headerAccentuatedActiveBackgroundColor`).
@@ -200,18 +195,15 @@ This repository's rules for it (see the root's `CLAUDE.md`):
 - The time rows: a mode with a date and a time has them under the sheet (no view of its own): "Time" for one, "From"
   and "To" for a range (under the sheet side by side with a dash between, the labels only for assistive tech, so the
   two fit with AM/PM in the picker's width; each time with its date small below it, the label until the date is
-  chosen, so it is clear which time belongs to which date; weighed: the labels above the boxes, the dash alone (which
-  time is whose is unclear before the second date), two rows with the date on the left (one row taller)); under the
+  chosen, so it is clear which time belongs to which date); under the
   sheet the boxes are smaller and AM/PM horizontal; a time mode shows only its rows (no label for one time), with larger boxes. The rows can be
-  used before a date is chosen: the time is kept and enters the value with the date. Chosen over a time view of its own
-  behind a link (more clicks, date and time never seen together) and over the time beside the sheet (much wider).
+  used before a date is chosen: the time is kept and enters the value with the date.
 - The time: two digit boxes, hour and minute (Material's digital input), and an AM/PM switch for a 12-hour
   locale, its two names the locale's own from `Intl` (the `dayPeriod` of 9:00 and 21:00: "AM", "a.m.", "오전"). A box accepts digits only (typed, pasted or dropped; anything else is not inserted) and takes them on `change` (Enter or leaving it; an out-of-range number is put back, a 12-hour hour
   keeps the half of the day) and the arrow keys Up and Down (both ends wrap; the minutes by `minuteStep`, to the next
   value on its grid, also from a minute off it), and the mouse wheel like them, only while the box has the focus (so
   scrolling the page never changes the time; one step per 50px, about a notch; a trackpad's small deltas add up). Every
-  change of the time calls `onChange`. Chosen over scroll wheels
-  (about 250 lines more: looping, centring, resize) and native selects (the operating system's look).
+  change of the time calls `onChange`.
 - Renders are batched in a microtask; the one of `render` is synchronous.
 - A building block, not a form field: no name, hidden input, `required` or validity. A field of the library that wraps
   the picker (an input with it in a popover) has them, in that library's way.

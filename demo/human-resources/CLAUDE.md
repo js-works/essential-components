@@ -108,8 +108,6 @@ Started 2026-10-08.
   (the kit's `useForm`) passes the form's `isDirty` to the overlays' `<Form dirty>`. Cancel, Escape and the close
   button of a form dialog then ask in place of the dialog's content, "Discard your changes?" (Discard, Keep editing; the overlays'
   own texts, English and German), when a value differs from its initial one; without changes they close at once. Escape there answers Discard (2026-10-09, the user's wish: Escape, Escape leaves a changed form), said in a line below the question ("Press Esc to discard them.", the overlays' text; only with a keyboard).
-  (An `openForm` helper with a `guardClose` loop per call was tried first and dropped the same day: the library does
-  it now.)
 - The selects of the forms are the kit's: `SelectField` for a short list, `ComboField` (typing narrows it) for the
   employees and the departments (their list as wide as its longest option, in the dialog, Escape closing only the list:
   see the kit's `CLAUDE.md`); a field that may stay empty (a manager, a head, the department above) is `clearable`

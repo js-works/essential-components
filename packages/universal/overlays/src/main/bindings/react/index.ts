@@ -8,8 +8,7 @@
 // has typed into a form survives an update.
 //
 // `react` and `react-dom` are peer dependencies here (and only here — the main entry
-// stays framework-free). Nothing is injected at runtime any more: this module imports
-// React itself, so the hooks can share a single provider-owned portal registry.
+// stays framework-free). This module imports React itself, so the hooks can share a single provider-owned portal registry.
 
 // The types, with all of the main entry's.
 export type * from "../../api/react/index.js";

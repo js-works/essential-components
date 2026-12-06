@@ -13,12 +13,15 @@
 // No default for `C`: the adapter is required, so `C` is always inferred from it and a
 // default would be unreachable. Writing `OverlayContent` bare is a compile error, which is
 // what we want — "renderable content" with no content type is not a meaningful thing.
-export type OverlayContent<C extends object> = C | string | null | undefined;
 
-// Nothing in the core turns an OverlayContent into DOM any more: the configured adapter renders
-// every slot straight into the element's light DOM (see adapter.ts). That inversion is
-// what makes an open dialog updatable — the framework diffs its own output instead of
-// being asked for a detached blob the core then inserts.
+export type { OverlayContent };
+
+type OverlayContent<C extends object> = C | string | null | undefined;
+
+// Nothing in the core turns an OverlayContent into DOM: the configured adapter renders every
+// slot straight into the element's light DOM (see adapter.ts). That is what makes an open
+// dialog updatable — the framework diffs its own output instead of being asked for a
+// detached blob the core then inserts.
 
 // The dialog element can't be generic (custom elements have no type parameter), so it and
 // the internal plumbing reuse the public types at `OverlayContent<any>` rather than a separate

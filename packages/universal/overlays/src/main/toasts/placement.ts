@@ -4,7 +4,9 @@
 
 import type { ToastPlacement } from "../api/toasts/toast.js";
 
-export function splitPlacement(placement: ToastPlacement): {
+export { applyPlacement, splitPlacement };
+
+function splitPlacement(placement: ToastPlacement): {
   vertical: "top" | "bottom";
   horizontal: "start" | "center" | "end";
 } {
@@ -18,7 +20,7 @@ export function splitPlacement(placement: ToastPlacement): {
 // Anchor the container. Applied as inline styles so two controllers can live in
 // different corners; the newest toast always sits nearest the anchored
 // edge (column for bottom, column-reverse for top).
-export function applyPlacement(container: HTMLElement, placement: ToastPlacement) {
+function applyPlacement(container: HTMLElement, placement: ToastPlacement) {
   const { vertical, horizontal } = splitPlacement(placement);
   const s = container.style;
 

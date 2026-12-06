@@ -83,7 +83,8 @@ function useDeleteDepartmentFlow() {
 
   return async (department: Department) => {
     using scope = dialogs.open();
-    const result = await scope.confirmCritical({
+    const result = await scope.confirm({
+      critical: true,
       title: t('departments.deleteTitle'),
       content: t('departments.deleteText', { name: department.name }),
       buttons: { confirm: t('common.delete') },

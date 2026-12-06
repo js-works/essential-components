@@ -92,8 +92,6 @@ The rules of this repository on top of them:
   - `docs/`: no component: the documentation site (`@local/docs`), which finds the packages next to it and combines
     their pages; optional in a copy (see its `CLAUDE.md`).
   - A package that changes its kind moves to the other folder.
-  - Weighed: `vanilla` (none of them is), one flat folder (what a package needs was not visible).
-    The packages:
   - `data-table` (`@local/data-table`, 2026-10-10; the data navigator, `@local/data-navigator`, before: it was planned
     for npm): a data table: a custom element, and a React component (`/react`). Not "data grid": that means a
     spreadsheet (cell-by-cell editing, the ARIA `grid` role).
@@ -248,8 +246,7 @@ The rules of this repository on top of them:
   before): `@local/data-table/react`, `@local/overlays/react`, … The packages' `exports` have a `source` condition
   (their files in `src/`) before `dist/`; `vite.config.ts` and `vite.board-manager.config.ts` resolve it
   (`resolve.conditions: ['source', ...defaultClientConditions]`), `tsconfig.json` too (`customConditions`). So no
-  package needs a build for the demo. Weighed: an alias per package and entry in the Vite config and `paths` (two
-  places to keep in sync). The package demos (`packages/*/*/demo/…`, their `i18n.js` too) stay relative: they are no
+  package needs a build for the demo. The package demos (`packages/*/*/demo/…`, their `i18n.js` too) stay relative: they are no
   entries.
 - `tsconfig.json` (`resolveJsonModule`: the root login's import of the kit's `locales/*.json`): `tsc` also checks the imported demo files, so the compiler options are the loosest common set: like
   `data-table`/`file-upload`, but with `experimentalDecorators`, `ES2025`/`ESNext`, and without
@@ -260,7 +257,7 @@ The rules of this repository on top of them:
   registration is global, one per TypeScript program).
 
 - `.github/workflows/deploy-demo.yml`: on every push to `main` (and by hand), on Node 26 (the date picker needs Temporal), runs `npm ci`, the tests of
-  `data-table`, `date-picker`, `vdom`, `combo-kit`, `menu-kit` and `file-upload` (without its browser-mode project, which needs Chromium), builds the page
+  `data-table`, `date-picker`, `vdom`, `combo-kit`, `menu-kit`, `file-upload` and `overlays` (both without their browser-mode projects, which need Chromium), builds the page
   (`build:pages`) and publishes it on GitHub Pages: https://js-works.github.io/essential-components/
   - The repository needs "Settings → Pages → Build and deployment → Source: GitHub Actions".
   - Workflows only run from the root: the one inside `packages/universal/data-table/.github/` does nothing here (it is kept for
@@ -309,10 +306,8 @@ The rules of this repository on top of them:
     (`criteriaOf<C>('text')`); a filter whose key is not its column's has a label of its own (`{ label, filter }`).
   - What the actions do lives outside the component, in flows. The target (2026-10-15, the user's decisions, worked out
     on the Board Manager's `MemberTable`, the rollout to the other tables later):
-    - One hook per flow, a use case each (separation of concerns; a hook per subject, `useMemberFlows`, was proposed and
-      dropped): `useAddMemberFlow(boardId)` gives the function the action calls (`features/<x>/flows/use…Flow.tsx`). A
-      hook, not a plain function with a context (that was the state for a few hours: plain flows in `<x>Flows.tsx` with
-      `TableContext<Row>` of `shared/lib/flows.ts`): it takes the dialogs, toasts and `t` itself.
+    - One hook per flow, a use case each (separation of concerns): `useAddMemberFlow(boardId)` gives the function the action calls (`features/<x>/flows/use…Flow.tsx`). A
+      hook: it takes the dialogs, toasts and `t` itself.
     - Early returns: `const result = await dialogs.form(…); if (result.canceled) { return; }`.
     - A flow does not know a table: the table follows the data itself (its queries through TanStack Query: a flow calls `changed()`, the
       tables reload; the Board Manager's `useReloadOnChange(tableCtrl)`, a subscription to its store, until 2026-10-16),
@@ -345,8 +340,7 @@ The rules of this repository on top of them:
   lists without a type annotation (2026-10-15, the user's wish): `defineColumns<Row>([…])`, `defineActions<Row>([…])`,
   `defineFilters({…})` of the data table (a single column, e.g. one shared by two tables, keeps its `TableColumn<Row>`). The same
   file in each of the five apps (a change goes into all five), except the texts (i18n or English) and the Board
-  Manager's look (Edit with its label, Delete not red, as before). Weighed: one `crudActions({ … })` call per table
-  (extra actions harder to fit in), presets in `@local/data-table` (the icons and rules are the apps').
+  Manager's look (Edit with its label, Delete not red, as before).
 - Saved filters in the root's apps (2026-10-11, the user's wish; the data table's `savedFilters`): only in the main
   tables of the modules with at least two filters, never on a record's page (e.g. a meeting's documents, a board's
   meetings), nor in Trash. Board Manager: Boards, Meetings, Members, Organizations; File Center: Files, Recent,
@@ -436,9 +430,7 @@ The rules of this repository on top of them:
 - The look of the data table (the user does not like it yet; details in its `CLAUDE.md`, "Todo (later)").
 - Maybe rename the file upload to file uploader (2026-10-06, the user's idea; not decided): `@local/file-uploader`,
   `<file-uploader>`, stressing that the component does the uploading (queue, the app's `upload` per file, progress,
-  cancel, retry, statuses, results), not only the choosing. "File dropzone" was weighed and dropped: a dropzone
-  elsewhere only hands over files (Mantine's `Dropzone`, react-dropzone), so half of the component would be missed.
-  Keeping "file upload" is fine too (the common name for this scope: Ant Design's `Upload`, FilePond). If done: the
+  cancel, retry, statuses, results), not only the choosing. Keeping "file upload" is fine too (the common name for this scope: Ant Design's `Upload`, FilePond). If done: the
   package and folder, the element (`createFileUploadClass`), the React wrapper, the CSS custom properties, the i18n
   namespace, the demos, the Board Manager and the File Center (their upload drawers) and the docs.
 - Discuss the CSS rules in more detail (2026-10-07, the user's wish; later): BEM for CSS without shadow DOM and
@@ -448,20 +440,17 @@ The rules of this repository on top of them:
   global, and its error badge of Mantine's `TextInput` (red, with a warning triangle and a nose) appeared in the
   Board Manager's validation popovers once "Dialogs + Toasts" had been opened. Fixed 2026-10-07: its rules are
   scoped to the block `overlays-react-demo-fields`, the wrapper of the dialog's fields (`display: contents`).
-- The overlays' dialogs: a dead "Cancel" (2026-10-08, the user's decision: ignored for now). A dialog of a scope that
-  has settled (e.g. a critical confirm, while the app deletes) stays on screen with the spinner on its button; its
-  "Cancel" (and Escape, ×) still looks usable but does nothing (seen in Human Resources, deleting a department). Fix
-  proposed: the controller ignores them once settled and the buttons look disabled, which needs a new field
-  `disabled: boolean` in `ActionButtonRender` (the root's five apps draw the buttons themselves, `render.actionButton`
-  in their `look.tsx`, and would pass it on).
+- `@local/mantine-kit`'s dialog buttons (`render.actionButton` in `src/main/app/look.tsx`): pass `disabled` on to
+  Mantine's `Button` (`ActionButtonRender.disabled` of the overlays: an answered dialog that stays on screen, e.g. a
+  critical confirm while the app deletes: its buttons do nothing then, and must look so).
 - The overlays' dialogs: a Reset button for forms (2026-10-08, the user's wish; later, apart from the custom
   `actions`): a built-in role `reset` (`buttons: { reset: 'Reset' }`, forms only, shown only when given; the dialog
   stays open, the form is reset natively, the note removed). Needs the kit's forms to follow the form's `reset` event
   (controlled components ignore a native reset).
 - The overlays' dialogs: review "buttons vs. actions" some day (2026-10-08, the user's wish): two fields now,
   `buttons` (relabels the built-in buttons, changeable by `update()`) and `actions` (buttons of the dialog's own, by id,
-  fixed once open). One combined `buttons` was weighed (a role's key relabels, any other key adds a button, which must
-  then be an object) and left for later.
+  fixed once open). Open: one combined `buttons` (a role's key relabels, any other key adds a button, which must then
+  be an object).
 - The overlays' dialogs: a submit from the content as Confirm (2026-10-08, dropped for now: no app needs it). For
   dialogs where one click decides ("Choose a template", "Open recent" with a double click, an action sheet): a submit
   of the dialog's form from its content (`<button type="submit" name value>`, `form.requestSubmit()`) would count like

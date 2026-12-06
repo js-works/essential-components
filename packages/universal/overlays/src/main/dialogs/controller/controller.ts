@@ -38,7 +38,7 @@ import { defaultDialogIcon } from "../element/icons.js";
 import { BUTTON_SPINNER_DELAY_MS, SPINNER_DIALOG_DELAY_MS } from "../element/styles.js";
 import { FormDialogData } from "../form-data.js";
 import type { TextKey } from "../texts.js";
-import { defaultDialogTheme } from "../theme.js";
+import { DEFAULT_DIALOG_THEME } from "../theme.js";
 import type {
   DialogButtonView,
   DialogMount,
@@ -60,6 +60,8 @@ import {
   yesBtn,
   yesBtnDanger,
 } from "./buttons.js";
+
+export { createDialogsController };
 
 // Combine any number of (optional) signals into one. Returns undefined when none are
 // present, the single signal when exactly one is, else an `AbortSignal.any` of all.
@@ -169,7 +171,7 @@ interface FormFlow {
 // # Controller
 // -------------------------------------------------------------------
 
-export function createDialogsController<C extends object>(
+function createDialogsController<C extends object>(
   config: DialogsControllerConfig<C>,
 ): DialogsController<C> {
   // Every live scope, so `abortAll()` can reach them. A scope takes itself out on dispose,
@@ -213,11 +215,8 @@ export function createDialogsController<C extends object>(
     warn: (c) => oneShot((s) => s.warn(c)),
     error: (c) => oneShot((s) => s.error(c)),
     confirm: (c) => oneShot((s) => s.confirm(c)),
-    confirmCritical: (c) => oneShot((s) => s.confirmCritical(c)),
     decide: (c) => oneShot((s) => s.decide(c)),
-    decideCritical: (c) => oneShot((s) => s.decideCritical(c)),
     form: (c) => oneShot((s) => s.form(c)),
-    formCritical: (c) => oneShot((s) => s.formCritical(c)),
   };
 }
 
@@ -227,6 +226,8 @@ export function createDialogsController<C extends object>(
 
 interface OpenDialogSpec {
   dialogType: DialogType;
+  /** See ConfirmDialogConfig.critical; `false` for the message dialogs. */
+  critical: boolean;
   defaultTitle: TextKey;
   config: DialogConfig<any>;
   buttons: ButtonConfig[];
@@ -254,7 +255,7 @@ function createDialogScope<C extends object>(
 
   // The caller's tokens merged over the defaults, once per scope: the element puts them
   // straight into its stylesheet (no custom properties). A missing token keeps its default.
-  const theme: DialogTheme = { ...defaultDialogTheme };
+  const theme: DialogTheme = { ...DEFAULT_DIALOG_THEME };
   if (config.theme) {
     for (const [key, value] of Object.entries(config.theme)) {
       if (value != null) {
@@ -328,11 +329,14 @@ function createDialogScope<C extends object>(
       ensureHandle().show({
         props: {
           dialogType: "info",
+          critical: false,
           surface: "dialog",
           width: "default",
           maximizable: false,
           maximized: false,
           maximizeLabel: "",
+          closeLabel: getText("labelClose"),
+          loadingLabel: getText("loading"),
           onToggleMaximize: noop,
           theme,
           styles: null,
@@ -394,17 +398,15 @@ function createDialogScope<C extends object>(
 
   // A per-dialog `icon` wins over the controller's `icons` policy; both speak the same
   // three-value language, so resolving them is the same step twice.
-  function iconFor(
-    dialogType: DialogType,
-    dialogConfig: DialogConfig<any>,
-  ): OverlayContent<any> {
-    const perDialog = resolveIcon(dialogType, dialogConfig.icon);
+  function iconFor(spec: OpenDialogSpec): OverlayContent<any> {
+    const { dialogType } = spec;
+    const perDialog = resolveIcon(dialogType, spec.config.icon);
     if (perDialog !== undefined) return perDialog;
 
     const policy = config.icons;
     const fromPolicy =
       typeof policy === "function"
-        ? resolveIcon(dialogType, policy(dialogType))
+        ? resolveIcon(dialogType, policy(dialogType, spec.critical))
         : resolveIcon(dialogType, policy);
     return fromPolicy ?? null;
   }
@@ -652,6 +654,7 @@ function createDialogScope<C extends object>(
       separate: button.separate ?? false,
       type: button.type,
       loading: false,
+      disabled: false,
       text: button.text ?? getText(button.defaultTextKey),
       onClick: () => {
         // Claimed before the spinner timer even starts, so the guard covers the window
@@ -802,6 +805,7 @@ function createDialogScope<C extends object>(
             separate: false,
             type: a.type,
             loading: false,
+            disabled: false,
             text: a.text,
             onClick: () => answer(a.value),
           })),
@@ -816,9 +820,21 @@ function createDialogScope<C extends object>(
         rerender();
       })) as Ask;
 
-    cleanupSignal?.addEventListener("abort", () => question?.dismiss(), {
-      once: true,
-    });
+    // Answered, but still on screen: a dialog of a scope stays until the next one or the
+    // scope's end (e.g. a critical confirm while the app deletes). Its buttons, Escape and
+    // the close button do nothing any more, so they say so: the buttons are disabled, but
+    // the one with the spinner (the answer that is being worked on).
+    let answered = false;
+
+    cleanupSignal?.addEventListener(
+      "abort",
+      () => {
+        question?.dismiss();
+        answered = true;
+        rerender();
+      },
+      { once: true },
+    );
 
     // Whether the content says it has changes (React: `<Form dirty>`).
     const isDirty = (): boolean => handle?.isDirty() ?? false;
@@ -848,6 +864,7 @@ function createDialogScope<C extends object>(
           key: raw,
           value: config.wrapContent(raw, {
             dialogType: spec.dialogType,
+            critical: spec.critical,
             hasForm: spec.allowsForm,
             surface: spec.config.surface ?? "dialog",
           }),
@@ -859,7 +876,7 @@ function createDialogScope<C extends object>(
     const resolveIcon = (): OverlayContent<any> => {
       const key = spec.config.icon;
       if (!iconCache || iconCache.key !== key) {
-        iconCache = { key, value: iconFor(spec.dialogType, spec.config) };
+        iconCache = { key, value: iconFor(spec) };
       }
       return iconCache.value;
     };
@@ -869,30 +886,37 @@ function createDialogScope<C extends object>(
     const buildSpec = (): DialogSpec<any> => ({
       props: {
         dialogType: spec.dialogType,
+        critical: spec.critical,
         surface: spec.config.surface ?? "dialog",
         width: spec.config.width ?? "default",
         maximizable: spec.config.maximizable ?? false,
         maximized,
         maximizeLabel: getText(maximized ? "labelRestore" : "labelMaximize"),
+        closeLabel: getText("labelClose"),
+        loadingLabel: getText("loading"),
         onToggleMaximize: toggleMaximize,
         theme,
         styles: getStyles(spec),
         hasForm: spec.allowsForm,
         nativeValidation: nativeValidation(spec),
-        buttons: question ? question.views : buttonViews,
+        buttons: question
+          ? question.views
+          : answered
+            ? buttonViews.map((view) => ({ ...view, disabled: !view.loading }))
+            : buttonViews,
         // Enter triggers the primary (first) button — except on critical dialogs, where
         // there's no default so a destructive action can't be confirmed by accident.
         // Nothing while asking: Enter must not answer a question like "Discard?".
         defaultButtonIndex:
-          question || spec.dialogType.endsWith("Critical") ? null : 0,
+          answered || question || spec.critical ? null : 0,
         spinnerOnly: false,
         // A question is shown in the note's box (and replaces a note shown before).
         note: question?.note ?? note,
         asking: question !== null,
         askTitle: question?.title,
         render: config.render,
-        onClose: closeAsCancel,
-        onCancel: () => (question ? question.escape() : closeAsCancel()),
+        onClose: answered ? noop : closeAsCancel,
+        onCancel: answered ? noop : () => (question ? question.escape() : closeAsCancel()),
         onNoteDismiss: dismissNote,
       },
       slots: {
@@ -1126,30 +1150,38 @@ function createDialogScope<C extends object>(
   // Every dialog type maps to its button row; the title key ("titleInfo", ...)
   // and form-ness derive from the type name, so one small spec builder replaces
   // ten hand-written openDialog/openForm blocks.
-  const dialogButtons: Record<DialogType, ButtonConfig[]> = {
-    info: [okBtn],
-    success: [okBtn],
-    warn: [okBtnDanger],
-    error: [okBtnDanger],
-    confirm: [confirmBtn, cancelBtn],
-    confirmCritical: [confirmBtnDanger, cancelBtn],
-    decide: [yesBtn, noBtn, cancelBtn],
-    decideCritical: [yesBtnDanger, noBtn, cancelBtn],
-    form: [confirmBtn, cancelBtn],
-    formCritical: [confirmBtnDanger, cancelBtn],
+  // The buttons of each type: plain, and critical (only the dialogs that confirm something).
+  const dialogButtons = (dialogType: DialogType, critical: boolean): ButtonConfig[] => {
+    switch (dialogType) {
+      case "info":
+      case "success":
+        return [okBtn];
+      case "warn":
+      case "error":
+        return [okBtnDanger];
+      case "confirm":
+      case "form":
+        return [critical ? confirmBtnDanger : confirmBtn, cancelBtn];
+      case "decide":
+        return [critical ? yesBtnDanger : yesBtn, noBtn, cancelBtn];
+    }
   };
 
   const spec = (
     dialogType: DialogType,
-    config: DialogConfig<any>,
-  ): OpenDialogSpec => ({
-    dialogType,
-    defaultTitle:
-      `title${dialogType[0].toUpperCase()}${dialogType.slice(1)}` as TextKey,
-    config,
-    buttons: withActions(dialogButtons[dialogType], config.actions),
-    allowsForm: dialogType.startsWith("form"),
-  });
+    config: DialogConfig<any> & { critical?: boolean },
+  ): OpenDialogSpec => {
+    const critical = config.critical === true;
+    return {
+      dialogType,
+      critical,
+      defaultTitle:
+        `title${dialogType[0].toUpperCase()}${dialogType.slice(1)}` as TextKey,
+      config,
+      buttons: withActions(dialogButtons(dialogType, critical), config.actions),
+      allowsForm: dialogType === "form",
+    };
+  };
 
   const scope = {
     info: (c) => openDialog(spec("info", c)) as DialogHandle<MessageDialogResult, C>,
@@ -1159,13 +1191,8 @@ function createDialogScope<C extends object>(
     error: (c) => openDialog(spec("error", c)) as DialogHandle<MessageDialogResult, C>,
     confirm: (c) =>
       openDialog(spec("confirm", c)) as DialogHandle<ConfirmDialogResult, C>,
-    confirmCritical: (c) =>
-      openDialog(spec("confirmCritical", c)) as DialogHandle<ConfirmDialogResult, C>,
     decide: (c) => openDialog(spec("decide", c)) as DialogHandle<DecideDialogResult, C>,
-    decideCritical: (c) =>
-      openDialog(spec("decideCritical", c)) as DialogHandle<DecideDialogResult, C>,
     form: (c) => openForm(spec("form", c)),
-    formCritical: (c) => openForm(spec("formCritical", c)),
 
     dispose(): void {
       // Aborting first is what settles any dialog still pending (see scopeLifetime); its

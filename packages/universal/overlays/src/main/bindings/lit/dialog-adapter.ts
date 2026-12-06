@@ -24,7 +24,9 @@ import type {
   DialogSlots,
 } from "../../api/dialogs/adapter.js";
 
-export const litDialogAdapter: DialogAdapterFactory<TemplateResult> = ({
+export { litDialogAdapter };
+
+const litDialogAdapter: DialogAdapterFactory<TemplateResult> = ({
   container,
   tag,
 }) => {
@@ -90,7 +92,7 @@ function closeButton(props: DialogProps<TemplateResult>): unknown {
   if (!render) {
     return nothing;
   }
-  return html`<span slot="close">${render({ onClose: props.onClose })}</span>`;
+  return html`<span slot="close">${render({ label: props.closeLabel, onClose: props.onClose })}</span>`;
 }
 
 // Same split for the maximize button, and only for a maximizable dialog.
@@ -126,6 +128,7 @@ function actionButtons(props: DialogProps<TemplateResult>): unknown {
           text: button.text,
           variant: button.type,
           loading: button.loading,
+          disabled: button.disabled,
           onClick: button.onClick,
         })}
       </span>

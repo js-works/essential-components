@@ -88,7 +88,8 @@ function useDeleteChecklistsFlow() {
 
   return async (checklists: readonly Checklist[], data: HrData) => {
     const [first] = checklists;
-    const result = await dialogs.confirmCritical({
+    const result = await dialogs.confirm({
+      critical: true,
       title: t('checklists.deleteTitle'),
       content: checklists.length === 1 && first !== undefined
         ? t('checklists.deleteOne', {
@@ -159,7 +160,8 @@ function useRemoveTaskFlow() {
   const changed = useChanged();
 
   return async (checklist: Checklist, task: ChecklistTask, title: string) => {
-    const result = await dialogs.confirmCritical({
+    const result = await dialogs.confirm({
+      critical: true,
       title: t('checklists.removeTaskTitle'),
       content: t('checklists.removeTaskText', { title }),
       buttons: { confirm: t('common.delete') },

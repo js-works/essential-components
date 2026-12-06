@@ -41,7 +41,6 @@ const CHROME: Record<Lang, Partial<Record<OverlaysTextKey, string>>> = {
   de: {
     buttonOk: "Ok",
     buttonCancel: "Abbrechen",
-    titleConfirmCritical: "Bestätigung",
   },
 };
 
@@ -102,7 +101,7 @@ function Page() {
   // stale line; resolving on render instead means the log re-translates with everything
   // else. That is the same rule the dialog content follows.
   async function remove() {
-    const result = await dialogs.confirmCritical({ content: <Question /> });
+    const result = await dialogs.confirm({ critical: true, content: <Question /> });
     setLog((prev) =>
       [result.canceled ? "canceled" : "confirmed", ...prev].slice(0, 6),
     );

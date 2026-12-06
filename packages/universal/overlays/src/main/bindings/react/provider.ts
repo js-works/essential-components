@@ -31,6 +31,8 @@ import type { PortalStore } from "./portals.js";
 import { createPortalStore, usePortalEntries } from "./portals.js";
 import { createToastAdapter } from "./toast-adapter.js";
 
+export { OverlaysProvider, useDialogs, useToast };
+
 interface Overlays {
   dialogs: DialogsController<ReactContent>;
   toasts: ToastsController<ReactToastContent>;
@@ -148,7 +150,7 @@ function createToastHolder(
   };
 }
 
-export function OverlaysProvider({
+function OverlaysProvider({
   config,
   children,
 }: OverlaysProviderProps): ReactElement {
@@ -264,11 +266,11 @@ function useOverlays(hook: string): Overlays {
  * The dialogs controller for the surrounding provider. Stable for the provider's
  * lifetime, so it is safe in a dependency array.
  */
-export function useDialogs(): DialogsController<ReactContent> {
+function useDialogs(): DialogsController<ReactContent> {
   return useOverlays("useDialogs()").dialogs;
 }
 
 /** The toast controller for the surrounding provider. Stable, like {@link useDialogs}. */
-export function useToast(): ToastsController<ReactToastContent> {
+function useToast(): ToastsController<ReactToastContent> {
   return useOverlays("useToast()").toasts;
 }

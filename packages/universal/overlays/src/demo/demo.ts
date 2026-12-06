@@ -255,7 +255,10 @@ const formStyles = `
   }
 `;
 
-async function openByType(type: DialogType): Promise<void> {
+// The demo's buttons: each dialog type, and the critical variants of those that confirm something.
+type DemoDialog = DialogType | "confirmCritical" | "decideCritical" | "formCritical";
+
+async function openByType(type: DemoDialog): Promise<void> {
   switch (type) {
     case "info":
       log(
@@ -305,7 +308,8 @@ async function openByType(type: DialogType): Promise<void> {
     case "confirmCritical":
       log(
         "Confirm critical result",
-        await dialogs.confirmCritical({
+        await dialogs.confirm({
+          critical: true,
           title: "Delete user",
           subtitle: "User: superuser",
           content:
@@ -324,7 +328,8 @@ async function openByType(type: DialogType): Promise<void> {
     case "decideCritical":
       log(
         "Decide critical result",
-        await dialogs.decideCritical({
+        await dialogs.decide({
+          critical: true,
           content: "Discard unsaved changes before leaving?",
         }),
       );
@@ -359,7 +364,8 @@ async function openByType(type: DialogType): Promise<void> {
       break;
     }
     case "formCritical": {
-      const result = await dialogs.formCritical({
+      const result = await dialogs.form({
+        critical: true,
         intro: "Confirm the destructive form.",
         content: formContent(),
         styles: formStyles,
@@ -573,7 +579,7 @@ const placementPicker = () => html`
 `;
 
 // A demo trigger button; native <button> in the look of the design language (ui/ui.css).
-const trigger = (type: DialogType) => html`
+const trigger = (type: DemoDialog) => html`
   <button class="ui-button" @click=${() => void openByType(type)}>
     ${humanize(type)}
   </button>
@@ -616,7 +622,8 @@ async function runSlow(): Promise<void> {
   const scope = dialogs.open();
   try {
     await new Promise((r) => setTimeout(r, 2000));
-    const result = await scope.confirmCritical({
+    const result = await scope.confirm({
+      critical: true,
       title: "Delete directory",
       content:
         'Do you really want to the delete the directory "/var/app/data"?\nIt contains 125 files which will also be deleted.',
@@ -890,7 +897,8 @@ async function runAskOverwrite(): Promise<void> {
 // no Enter-to-confirm — so an irreversible save can't be triggered by a stray Return in
 // one of the fields. Awaited rather than iterated, which is all the short form is.
 async function runDrawerCritical(): Promise<void> {
-  const result = await dialogs.formCritical({
+  const result = await dialogs.form({
+    critical: true,
     surface: "drawer",
     title: "Delete customer",
     intro:

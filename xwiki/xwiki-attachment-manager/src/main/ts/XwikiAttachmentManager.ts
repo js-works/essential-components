@@ -170,7 +170,8 @@ class XwikiAttachmentManager extends LitElement {
     let failed: string | undefined;
 
     try {
-      const result = await scope.confirmCritical({
+      const result = await scope.confirm({
+        critical: true,
         title: names.length === 1 ? 'Delete file' : 'Delete files',
         content: names.length === 1
           ? `Delete "${names[0]}"?\nThis cannot be undone.`

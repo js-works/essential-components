@@ -1,3 +1,5 @@
+export { css };
+
 /**
  * Marks a template literal as CSS. At runtime it only joins the pieces — the point is the
  * tag itself, which `scripts/strip-css-comments.mts` looks for after the build to drop the
@@ -7,7 +9,7 @@
  * CSS before touching it, and because a stylesheet may live in a module that also holds
  * ordinary strings (see toasts/element.ts).
  */
-export function css(
+function css(
   strings: TemplateStringsArray,
   ...values: unknown[]
 ): string {

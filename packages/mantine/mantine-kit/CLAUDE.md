@@ -61,8 +61,6 @@ This repository's rules for it (see the root's `CLAUDE.md`):
 - The prefix `MicroApp` where the thing is the micro-app's own: `MicroApp` (the whole app), `MicroAppFrame`,
   `MicroAppProvider`, the types `MicroAppLook`, `MicroAppFrameProps`, …; the others are named for what they are
   (`DataTable`, `useForm`, `TextField`, `createLook`, `MantineScope`).
-- Weighed: `app-kit` (its generic BEM block and namespace would collide in customers' code), `micro-app` (the kit is
-  more than the micro-app's building blocks).
 
 ## Texts
 
@@ -102,8 +100,6 @@ This repository's rules for it (see the root's `CLAUDE.md`):
     shortcut beyond `Intl`.
   - `''` gives `''` (`dateTime`, `day`): the apps keep empty values as `''`.
   - Nothing of a domain (a file size, money, durations): the app builds those on `number` and `dateTime`.
-  - Weighed: ready formats (`date`, `size`, …: the kit would decide a matter of taste; the apps' sizes already
-    differed), plain functions with the locale as an argument (every call passes it).
 
 ## The micro-app
 
@@ -180,8 +176,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
     ctx)` (`ctx`: `event`, `submitter`, `setErrors`, `reset`; it returns `{ fieldErrors?, formError? }` for the
     server's refusals).
   - No setup per app: its texts come from the provider's i18next, the message of a failed `submit` from the provider's
-    `formErrorMessage`. Weighed: a `defineForm(config)` once per app (one line of boilerplate in every app for what the
-    provider has anyway).
+    `formErrorMessage`.
 - `DatePickerField` (`form/dates/date-picker-field.tsx`): the date picker (`@local/date-picker`) in a Mantine `Popover`,
   opened by Mantine's `InputBase` as a button, for a `z.string()`: the picker's value text (`2026-12-04`, `2026-W49`,
   `2026-Q4`, a range `a,b`). Its props: the picker's properties (`selectionMode`, `date` by default, `maxSheetCount`,
@@ -280,9 +275,6 @@ How an app writes a table with the kit (the shape of `PersonTable` of the root's
   builders cannot take it from the table.
 - What every table of the app shares is the app's `tableDefaults` (`MicroApp`), not a prop of each table; a table
   sets only what differs (`searchable={false}`).
-- Weighed: four hooks per table (`useSource`, `useColumns`, `useFilters`, `useActions`: their frames, calls and the
-  props passed on were a quarter of a table), one component with everything (one function of about 70 lines), a hook
-  returning all props, a `defineTable` factory (a second way to write a component, for 5 lines).
 
 ## Tables, dialogs, upload
 
@@ -333,8 +325,6 @@ How an app writes a table with the kit (the shape of `PersonTable` of the root's
 - `colorSetups`: `blue`, `skyBlue`, `pacificBlue`, `bostonBlue`, `teal`, `violet`, `orchid`, `cranberry`, `pink`,
   `orange`, `coral`, `tomato`, `bootstrap` (all four colors), `baseweb`: a primary color and, where Mantine's red does
   not go with it, a danger color. Not the very light ones (no contrast in a filled button).
-- Weighed: variants as separate functions (`createModernMantineTheme`) or as modifiers (`createMantineTheme(options,
-  modern, compact)`): one look is enough; a second one that must combine with it would bring the modifiers.
 - The universal packages' themes on Mantine's variables (`./themes`; a universal package ships only its default theme,
   the mapping onto a UI library is that library's kit's): `createMantineCockpitTheme`, `createMantineDataTableTheme`,
   `createMantineDatePickerTheme`, `createMantineFileUploadTheme` (`themes/cockpit.ts`, `data-table.ts`,

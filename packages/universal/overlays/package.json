@@ -15,10 +15,12 @@
       "import": "./dist/index.js"
     },
     "./dom": {
+      "source": "./src/main/bindings/dom/index.ts",
       "types": "./dist/bindings/dom/index.d.ts",
       "import": "./dist/bindings/dom/index.js"
     },
     "./lit": {
+      "source": "./src/main/bindings/lit/index.ts",
       "types": "./dist/bindings/lit/index.d.ts",
       "import": "./dist/bindings/lit/index.js"
     },
@@ -28,6 +30,7 @@
       "import": "./dist/bindings/react/index.js"
     },
     "./themes/webawesome": {
+      "source": "./src/main/themes/webawesome.ts",
       "types": "./dist/themes/webawesome.d.ts",
       "import": "./dist/themes/webawesome.js"
     },
@@ -48,7 +51,9 @@
     "loc": "sloc src/main",
     "loc:src": "sloc . --exclude 'node_modules|coverage|dist|\\.test\\.|\\.config\\.'",
     "loc:json": "sloc src/main --format json",
-    "test": "vitest run --root ."
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "coverage": "vitest run --coverage"
   },
   "devDependencies": {
     "@mantine/core": "9.5.1",
@@ -59,9 +64,12 @@
     "@types/archiver": "8.0.0",
     "@types/react": "19.2.18",
     "@types/react-dom": "19.2.4",
+    "@vitest/browser-playwright": "^5.0.1",
+    "@vitest/coverage-v8": "^5.0.1",
     "archiver": "8.0.0",
     "dayjs": "1.11.23",
     "lit": "3.3.3",
+    "playwright": "^1.63.0",
     "react": "19.2.8",
     "react-dom": "19.2.8",
     "size-limit": "13.0.3",

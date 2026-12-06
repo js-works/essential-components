@@ -22,5 +22,3 @@
   - An object or a function: `null` for none (`upload: UploadFunction | null`, like `onclick` and `form`).
   - Never a magic number (`-1`, `NaN`) for "not set".
   - An invalid value: the setter throws a `RangeError` (a negative limit), like `input.maxLength = -3`.
-  - Weighed: `undefined` (TypeScript's own guideline, but an element's API is the DOM's); `-1` like `input.maxLength`
-    (a value to translate).

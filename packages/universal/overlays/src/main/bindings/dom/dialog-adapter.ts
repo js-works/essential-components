@@ -19,9 +19,12 @@ import type {
 } from "../../api/dialogs/adapter.js";
 import type { OverlayContent } from "../../api/dialogs/content.js";
 import type { DomDialogContent } from "../../api/dom/content.js";
+import { constant } from "../../internal/constant.js";
+
+export { domDialogAdapter };
 
 /** Wrapper element per slot, matching what the dialog element's shadow chrome expects. */
-const slotTags: Record<keyof DialogSlots<any>, string> = {
+const SLOT_TAGS: Record<keyof DialogSlots<any>, string> = constant({
   icon: "span",
   title: "span",
   subtitle: "span",
@@ -29,10 +32,10 @@ const slotTags: Record<keyof DialogSlots<any>, string> = {
   content: "div", // replaced by a <form> when props.hasForm — see below
   outro: "div",
   note: "span",
-};
+});
 
 /** DOM attribute name per slot key. */
-const slotNames: Record<keyof DialogSlots<any>, string> = {
+const SLOT_NAMES: Record<keyof DialogSlots<any>, string> = constant({
   icon: "icon",
   title: "title",
   subtitle: "subtitle",
@@ -40,11 +43,11 @@ const slotNames: Record<keyof DialogSlots<any>, string> = {
   content: "content",
   outro: "outro",
   note: "note",
-};
+});
 
-const slotKeys = Object.keys(slotTags) as (keyof DialogSlots<any>)[];
+const SLOT_KEYS = Object.keys(SLOT_TAGS) as (keyof DialogSlots<any>)[];
 
-export const domDialogAdapter: DialogAdapterFactory<DomDialogContent> = ({
+const domDialogAdapter: DialogAdapterFactory<DomDialogContent> = ({
   container,
   tag,
 }) => {
@@ -97,11 +100,11 @@ export const domDialogAdapter: DialogAdapterFactory<DomDialogContent> = ({
       const noteOverride =
         custom && props.note ? custom(props.note) : undefined;
 
-      for (const key of slotKeys) {
+      for (const key of SLOT_KEYS) {
         let wrapper = wrappers.get(key);
         if (!wrapper) {
-          wrapper = document.createElement(slotTags[key]);
-          wrapper.setAttribute("slot", slotNames[key]);
+          wrapper = document.createElement(SLOT_TAGS[key]);
+          wrapper.setAttribute("slot", SLOT_NAMES[key]);
           wrappers.set(key, wrapper);
         }
         if (wrapper.parentNode !== host) {
@@ -168,7 +171,7 @@ function renderCloseButton(
   }
   const wrapper = document.createElement("span");
   wrapper.setAttribute("slot", "close");
-  wrapper.append(...toNodes(render({ onClose: props.onClose })));
+  wrapper.append(...toNodes(render({ label: props.closeLabel, onClose: props.onClose })));
   host.append(wrapper);
 }
 
@@ -229,6 +232,7 @@ function renderActionButtons(
           text: button.text,
           variant: button.type,
           loading: button.loading,
+          disabled: button.disabled,
           onClick: button.onClick,
         }),
       ),

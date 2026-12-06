@@ -5,11 +5,13 @@
 // A child may be an array of children, which appendChildren flattens.
 import type { DomAttrs, DomChild } from "../api/dom/content.js";
 
+export { appendChildren, deepActiveElement, doubleRaf, h, parseSvg };
+
 // Build an element. Props: `class` sets className; `on*` function props add listeners
 // (onClick -> "click"); `true` sets a boolean attribute; other values set attributes.
 // Children: Nodes are appended, strings/numbers become text nodes, arrays are flattened,
 // null/false/undefined are skipped. No parsing, so nothing here is an injection surface.
-export function h<K extends keyof HTMLElementTagNameMap>(
+function h<K extends keyof HTMLElementTagNameMap>(
   tag: K,
   props?: DomAttrs | null,
   ...children: DomChild[]
@@ -40,7 +42,7 @@ export function h<K extends keyof HTMLElementTagNameMap>(
   return el;
 }
 
-export function appendChildren(parent: Node, children: DomChild[]): void {
+function appendChildren(parent: Node, children: DomChild[]): void {
   for (const child of children) {
     if (child == null || child === false || child === true) continue;
     if (Array.isArray(child)) {
@@ -55,19 +57,19 @@ export function appendChildren(parent: Node, children: DomChild[]): void {
 
 // Parse a static SVG markup string into a fresh element (safe: it's our own markup, and
 // a fresh node is produced each call so the same icon can appear in multiple places).
-export function parseSvg(markup: string): SVGElement {
+function parseSvg(markup: string): SVGElement {
   const tpl = document.createElement("template");
   tpl.innerHTML = markup.trim();
   return tpl.content.firstElementChild as SVGElement;
 }
 
-export function doubleRaf(fn: () => void): void {
+function doubleRaf(fn: () => void): void {
   requestAnimationFrame(() => requestAnimationFrame(fn));
 }
 
 // The deep active element, piercing open shadow roots (a focused light-DOM form field
 // inside a web component reports the host as document.activeElement, so walk inward).
-export function deepActiveElement(): HTMLElement | null {
+function deepActiveElement(): HTMLElement | null {
   let el = document.activeElement as HTMLElement | null;
   while (el?.shadowRoot?.activeElement) {
     el = el.shadowRoot.activeElement as HTMLElement;

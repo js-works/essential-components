@@ -7,10 +7,13 @@
 // -------------------------------------------------------------------
 
 import type { ToastTheme } from "../api/toasts/theme.js";
+import { constant } from "../internal/constant.js";
 import { withoutUndefined } from "../themes/without-undefined.js";
 
+export { createToastTheme, DEFAULT_TOAST_THEME };
+
 /** Built-in toast defaults (light card; dark mode is opt-in via `appearance: "dark"`). */
-export const defaultToastTheme: ToastTheme = {
+const DEFAULT_TOAST_THEME: ToastTheme = constant({
   background: "#ffffff",
   text: "#111827",
   radius: "5px",
@@ -37,11 +40,11 @@ export const defaultToastTheme: ToastTheme = {
   darkBackground: "#1f2937",
   darkText: "#f9fafb",
   darkCloseColor: "#9ca3af",
-};
+});
 
 /**
  * The default toast theme with the given tokens on top (an `undefined` token hides nothing): a new object each call.
  */
-export function createToastTheme(theme: Partial<ToastTheme> = {}): ToastTheme {
-  return { ...defaultToastTheme, ...withoutUndefined(theme) };
+function createToastTheme(theme: Partial<ToastTheme> = {}): ToastTheme {
+  return { ...DEFAULT_TOAST_THEME, ...withoutUndefined(theme) };
 }

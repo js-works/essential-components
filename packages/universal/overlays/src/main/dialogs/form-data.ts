@@ -1,9 +1,13 @@
+import { constant } from "../internal/constant.js";
+
 // -------------------------------------------------------------------
 // # FormDialogData
 // -------------------------------------------------------------------
 
+export { FormDialogData };
+
 /** Values treated as `false` by `boolean()`, compared case-insensitively. */
-const falsyFormValues = new Set(["", "0", "false", "off", "no"]);
+const FALSY_FORM_VALUES: readonly string[] = constant(["", "0", "false", "off", "no"]);
 
 /** True if `value` is a File. Guards against `File` being undefined off the DOM. */
 function isFile(value: unknown): value is File {
@@ -15,7 +19,7 @@ function isFile(value: unknown): value is File {
  * native API (`get`, `getAll`, `has`, `entries`, …) is available, and adds small typed
  * accessors that handle missing values and coercion for the common cases.
  */
-export class FormDialogData extends FormData {
+class FormDialogData extends FormData {
   /** First value for `key` as a string; `null` if absent (or the field is a File). */
   string(key: string): string | null;
   /** First value for `key` as a string; `fallback` if absent. */
@@ -64,7 +68,7 @@ export class FormDialogData extends FormData {
     const value = this.get(key);
     if (value == null) return false;
     if (typeof value !== "string") return true; // a submitted File counts as present
-    return !falsyFormValues.has(value.trim().toLowerCase());
+    return !FALSY_FORM_VALUES.includes(value.trim().toLowerCase());
   }
 
   /** First value for `key` as an integer; `null` if absent, blank, or not a whole number. */

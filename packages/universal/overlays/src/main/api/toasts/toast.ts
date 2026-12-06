@@ -96,6 +96,13 @@ interface ToastsControllerOptions<C> {
   stacked?: boolean;
   dismissOnSwipe?: boolean;
   pauseOnHidden?: boolean;
+  /**
+   * Default `true`: the toasts are announced through two persistent live regions of the
+   * stack (`aria-live` polite for info, success and loading; assertive for warn and error),
+   * which screen readers announce reliably, and the toasts themselves have `role="none"`.
+   * `false`: each toast is `role="status"` or `role="alert"` itself, which a screen reader
+   * may miss on an element that has just been inserted.
+   */
   liveRegion?: boolean;
   appearance?: ToastAppearance | Partial<Record<ToastType, ToastAppearance>>;
 }

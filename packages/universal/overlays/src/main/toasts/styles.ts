@@ -8,16 +8,18 @@ import type { ToastTheme } from "../api/toasts/theme.js";
 import { css } from "../internal/css.js";
 import { darkAccent } from "./element.js";
 
+export { injectContainerStyles, STACK_SHUFFLE_MS, STACK_TOGGLE_MS, TOAST_GAP_PX, themedContainerStyles };
+
 // The one source of truth for the space between cards: the flat list's `gap` (below) and
 // the offsets an expanding stack animates to (the controller) have to agree exactly, or the
 // two layouts land in different places.
-export const TOAST_GAP_PX = 8;
+const TOAST_GAP_PX = 8;
 
 // Re-stacking that accompanies an arriving toast travels with it, so it borrows the
 // entrance's timing and the two read as one movement. Expanding the stack on hover or a tap
 // is a direct answer to the user's own pointer and wants to be quicker still.
-export const STACK_SHUFFLE_MS = 400;
-export const STACK_TOGGLE_MS = 200;
+const STACK_SHUFFLE_MS = 400;
+const STACK_TOGGLE_MS = 200;
 
 
 // Global chrome + anything targeting the slotted action buttons. ToastPlacement is
@@ -183,7 +185,7 @@ const containerStyles = css`
 // (no custom properties).
 const themedTexts = new WeakMap<ToastTheme, string>();
 
-export function themedContainerStyles(theme: ToastTheme): string {
+function themedContainerStyles(theme: ToastTheme): string {
   let text = themedTexts.get(theme);
   if (text === undefined) {
     text = themedStyles(theme);
@@ -248,7 +250,7 @@ const themedStyles = (theme: ToastTheme): string => css`
 const styledShadowRoots = new WeakSet<ShadowRoot>();
 
 // Into the root the stack is mounted in: its shadow root, or the document's head.
-export function injectContainerStyles(target: ParentNode) {
+function injectContainerStyles(target: ParentNode) {
   const root = (target as Node).getRootNode();
   const shadowRoot = root instanceof ShadowRoot ? root : null;
 

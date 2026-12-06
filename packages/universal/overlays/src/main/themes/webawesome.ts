@@ -21,6 +21,8 @@ import { createDialogTheme } from "../dialogs/theme.js";
 import { createToastTheme } from "../toasts/theme.js";
 import { withoutUndefined } from "./without-undefined.js";
 
+export { createWebawesomeDialogTheme, createWebawesomeToastTheme };
+
 // Through the factories rather than spreading the defaults by hand: that is the documented
 // way to build a theme, and it keeps working if the merge ever stops being a plain spread.
 // Internal: the ready themes are the functions at the end (a new object each call).
@@ -104,11 +106,11 @@ const WEBAWESOME_DIALOG_THEME = createDialogTheme({
 });
 
 /** Web Awesome's toast theme with the given tokens on top (an `undefined` token hides nothing). */
-export function createWebawesomeToastTheme(theme: Partial<ToastTheme> = {}): ToastTheme {
+function createWebawesomeToastTheme(theme: Partial<ToastTheme> = {}): ToastTheme {
   return { ...WEBAWESOME_TOAST_THEME, ...withoutUndefined(theme) };
 }
 
 /** Web Awesome's dialog theme with the given tokens on top (an `undefined` token hides nothing). */
-export function createWebawesomeDialogTheme(theme: Partial<DialogTheme> = {}): DialogTheme {
+function createWebawesomeDialogTheme(theme: Partial<DialogTheme> = {}): DialogTheme {
   return { ...WEBAWESOME_DIALOG_THEME, ...withoutUndefined(theme) };
 }
