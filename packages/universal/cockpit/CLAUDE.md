@@ -50,7 +50,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
     the base of every template and of the rendering. Every decision is checked for that: is it doable without a
     framework with reasonable effort? Say so when a feature would make that much harder.
 
-- The user's documentation: `docs/index.mdx`, its page on the documentation site (see the root's `CLAUDE.md`): what
+- The user's documentation: `docs/index.mdx`, its page on the documentation site (see `packages/docs/CLAUDE.md`): what
   it is, live examples (`docs/cockpit-example.astro`: a cockpit of made-up apps in a box of 460px, its attributes as
   props; `docs/status-view-example.astro`: a status view or a system banner, their events below), the quick start, the
   navigation, routing, the look, the other elements, React, languages, and the API tables (`<ApiReference

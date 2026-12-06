@@ -1,0 +1,18 @@
+---
+title: Tables
+description: The data table in Mantine's look and the app's texts.
+---
+
+import ApiReference from '@docs/ApiReference.astro';
+import { TableExample } from './table-example';
+
+`DataTable` (`/table`): the data table in Mantine's look and the app's texts; the app's `tableDefaults` (`MicroApp`)
+for every table. `useTableActions()` gives the standard actions (`newAction`, `openAction`, `editAction`,
+`deleteAction`) with the kit's texts and icons; `useSavedTableFilters(table)` the saved filters over the app's store.
+Everything else is the data table's own, re-exported as it is.
+
+<TableExample client:only="react" />
+
+## API
+
+<ApiReference package="mantine-kit" entries={['./table']} />

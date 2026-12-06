@@ -5,10 +5,10 @@ import { z } from 'zod';
 import type { AutocompleteOption } from '@local/mantine-kit/form';
 import { AutocompleteField, CheckboxField, SelectField, TextField, useForm } from '@local/mantine-kit/form';
 import { DatePickerField } from '@local/mantine-kit/form/dates';
-import type { UploadFunction } from '@local/mantine-kit/upload';
 import { FileUploadField } from '@local/mantine-kit/upload';
 
 import { pageExample } from './example-app';
+import { fakeUpload } from './fake-upload';
 
 export { FormExample };
 
@@ -46,27 +46,6 @@ async function findPeople(query: string, signal: AbortSignal): Promise<readonly 
 
   return PEOPLE.filter((person) => `${person.label} ${person.description}`.toLowerCase().includes(text));
 }
-
-// A made-up upload: nothing is sent, the progress is made up, the result a made-up id.
-const fakeUpload: UploadFunction = ({ file, signal, onProgress }) =>
-  new Promise((resolve, reject) => {
-    let progress = 0;
-
-    const timer = setInterval(() => {
-      progress = Math.min(1, progress + 0.1);
-      onProgress(progress);
-
-      if (progress === 1) {
-        clearInterval(timer);
-        resolve(`id-${file.name}`);
-      }
-    }, 150);
-
-    signal.addEventListener('abort', () => {
-      clearInterval(timer);
-      reject(signal.reason);
-    });
-  });
 
 // A form of the kit's fields: the schema gives the types, required, the limits and the messages.
 function SignUpForm() {

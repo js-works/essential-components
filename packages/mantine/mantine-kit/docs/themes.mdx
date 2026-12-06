@@ -1,0 +1,19 @@
+---
+title: Themes
+description: The Mantine theme, and the universal packages' themes on Mantine's variables.
+---
+
+import ApiReference from '@docs/ApiReference.astro';
+
+`createMantineTheme(options?)` (`/themes`): `{ theme, cssVariablesResolver }` for a `MantineProvider`, in the kit's
+look (smaller corners, Inter, a bit more contrast). `colors`: a ready set (`colorSetups`) or your own, each made into
+Mantine's ten shades; `size: 'compact'`; `accentProperty`, a custom property the accent follows live. `createLook()`
+builds on it.
+
+The universal packages' themes on Mantine's variables are here too: `createMantineCockpitTheme()`,
+`createMantineDataTableTheme()`, `createMantineDatePickerTheme()`, `createMantineFileUploadTheme()`. The kit's own
+wrappers use them.
+
+## API
+
+<ApiReference package="mantine-kit" entries={['./themes']} />

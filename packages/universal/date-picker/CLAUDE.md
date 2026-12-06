@@ -31,7 +31,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   `DatePickerSelectionMode`, `DatePickerCalendarSize`), `texts.ts` (`DatePickerTextKey`, `DatePickerParams`),
   `i18n.ts` (a verbatim copy of the types in `frontend/i18n.md`), `theme.ts` (`DatePickerTheme`).
 - The license: MIT (`LICENSE`).
-- The user's documentation: `docs/index.mdx`, its page on the documentation site (see the root's `CLAUDE.md`): what
+- The user's documentation: `docs/index.mdx`, its page on the documentation site (see `packages/docs/CLAUDE.md`): what
   it is, live examples (`docs/date-picker-example.astro`: a picker with its config as props, its value below it), the
   requirements, a quick start, the selection modes, the look, the languages, server-side rendering, and the API
   tables (`<ApiReference package="date-picker" />`, from TypeDoc's JSON of the entry; `typedoc.json`, the properties

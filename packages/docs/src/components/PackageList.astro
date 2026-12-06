@@ -1,0 +1,31 @@
+---
+// The packages of the site, one section per kind (in the order of `docs.config.mjs`'s `kinds`), each package a card
+// with its page's title and description: generated, so a copy lists the packages it has.
+import { CardGrid, LinkCard } from '@astrojs/starlight/components';
+import { getCollection } from 'astro:content';
+
+import config from '../../docs.config.mjs';
+
+// A package's first page: its id is `<kind>/<name>`.
+const pages = (await getCollection('docs')).filter((page) => page.id.split('/').length === 2);
+const rank = (kind: string) => (config.kinds.includes(kind) ? config.kinds.indexOf(kind) : config.kinds.length);
+const kinds = [...new Set(pages.map((page) => page.id.split('/')[0] ?? ''))]
+  .sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+
+{
+  kinds.map((kind) => (
+    <>
+      <h2>{kind[0]?.toUpperCase() + kind.slice(1)}</h2>
+      <CardGrid>
+        {pages
+          .filter((page) => page.id.startsWith(`${kind}/`))
+          .sort((a, b) => a.data.title.localeCompare(b.data.title))
+          .map((page) => (
+            <LinkCard title={page.data.title} description={page.data.description} href={`${base}/${page.id}/`} />
+          ))}
+      </CardGrid>
+    </>
+  ))
+}

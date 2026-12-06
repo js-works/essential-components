@@ -13,7 +13,7 @@
       "!**/dist-board-manager",
       "!**/coverage",
       "!old-demos",
-      "!docs-site/.astro"
+      "!packages/docs/.astro"
     ]
   },
   "formatter": {

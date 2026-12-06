@@ -1,0 +1,17 @@
+---
+title: Rich text
+description: A rich-text editor and its read-only view, built on BlockNote.
+---
+
+import ApiReference from '@docs/ApiReference.astro';
+import { RichTextExample } from './rich-text-example';
+
+`RichTextEditor` (a field like Mantine's inputs) and `RichText` (the read-only view), built on BlockNote: `/` for the
+blocks, `@` for the app's mentions. The value is a string: BlockNote's JSON (lossless), HTML or Markdown (`format`). The
+app imports `@local/mantine-kit/rich-text/styles.css`.
+
+<RichTextExample client:only="react" />
+
+## API
+
+<ApiReference package="mantine-kit" entries={['./rich-text']} />

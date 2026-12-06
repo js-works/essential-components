@@ -40,7 +40,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   - Both entries export the types flat (`typescript.md`): `import type { FileItem } from '@local/file-upload'`;
     `/react` has the React types too.
     - Do not use namespaces.
-- The user's documentation: `docs/index.mdx`, its page on the documentation site (see the root's `CLAUDE.md`): what it
+- The user's documentation: `docs/index.mdx`, its page on the documentation site (see `packages/docs/CLAUDE.md`): what it
   is, live examples (`docs/file-upload-example.astro`, the element with its attributes as props;
   `docs/file-upload-react-example.tsx`, the React component; both with the made-up upload of `docs/fake-upload.ts`),
   the quick start, uploading, limits, forms, the look, React, languages, and the API tables (`<ApiReference

@@ -60,5 +60,5 @@
       "optional": true
     }
   },
-  "customElements": "../../../docs-site/.generated/cem/file-upload/custom-elements.json"
+  "customElements": ".generated/custom-elements.json"
 }

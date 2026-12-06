@@ -1,0 +1,26 @@
+---
+title: Dialogs and toasts
+description: The dialogs and toasts in Mantine's look, and the flows on them.
+---
+
+import ApiReference from '@docs/ApiReference.astro';
+import { DialogsExample } from './dialogs-example';
+
+`/dialogs` is the overlays' React API as it is, in the look of `createLook()`. `useFlows()` adds the two shapes most
+flows have:
+
+```tsx
+const { formFlow, confirmFlow } = useFlows();
+
+await formFlow({ title: 'New project', content: <ProjectForm save={create} />, success: 'Created.' });
+await confirmFlow({ title: 'Delete?', critical: true, run: () => remove(id), success: 'Deleted.' });
+```
+
+Both resolve `true` when done, `false` when canceled. The confirmation stays open, its button spinning, while `run`
+runs.
+
+<DialogsExample client:only="react" />
+
+## API
+
+<ApiReference package="mantine-kit" entries={['./dialogs']} />

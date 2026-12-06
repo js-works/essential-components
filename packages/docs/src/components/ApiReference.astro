@@ -1,5 +1,5 @@
 ---
-// The API reference of a package. With `elements` (the names of its elements' types, e.g. `['FileUploadElement']`):
+// The API reference of a package (with `entries`, of some of its entries: `['.', './react']`). With `elements` (the names of its elements' types, e.g. `['FileUploadElement']`):
 // first each element, from its type (its properties and methods, TypeDoc) and its Custom Elements Manifest (which
 // properties are attributes, its events, slots and CSS parts). Then each entry of the package (`@local/file-upload/react`): its
 // functions (the signature, the parameters, what they throw), then its types (their properties as a table, else the
@@ -22,10 +22,18 @@ import {
   typeHtml,
 } from '../lib/api';
 
-type Props = { package: string; elements?: readonly string[] };
+type Props = { package: string; elements?: readonly string[]; entries?: readonly string[] };
 
 const project = loadApi(Astro.props.package);
-const entries = entriesOf(project);
+// `entries`: only these entries, in this order, by their subpaths in the package's `exports` (`'.'`, `'./form'`);
+// without it, all.
+const subpathOf = (path: string) => `.${path.slice(project.name.length)}`;
+const wanted = Astro.props.entries;
+const entries = wanted === undefined
+  ? entriesOf(project)
+  : entriesOf(project)
+    .filter((entry) => wanted.includes(subpathOf(entry.path)))
+    .sort((a, b) => wanted.indexOf(subpathOf(a.path)) - wanted.indexOf(subpathOf(b.path)));
 const declarations = entries.flatMap((entry) => entry.declarations);
 const elementNames = Astro.props.elements ?? [];
 

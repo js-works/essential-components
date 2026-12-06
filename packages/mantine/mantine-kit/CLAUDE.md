@@ -391,16 +391,20 @@ How an app writes a table with the kit (the shape of `PersonTable` of the root's
 
 ## Docs
 
-- The user's documentation: `docs/index.mdx`, its page on the documentation site (see the root's `CLAUDE.md`): what it
-  is, a section per area (the quick start, the micro-app, forms, tables, dialogs and toasts, upload, rich text, the
-  theme, languages), and the API tables of the eight entries (`<ApiReference package="mantine-kit" />`, TypeDoc's JSON,
-  `typedoc.json`; the re-exports of the universal packages left out: `excludeExternals` with `externalPattern`).
+- The user's documentation: one page per entry on the documentation site (see `packages/docs/CLAUDE.md`), a group of its
+  own in the sidebar, each page with its live example and its entries' API tables (`<ApiReference
+  package="mantine-kit" entries={[…]} />`, TypeDoc's JSON, `typedoc.json`; the re-exports of the universal packages
+  left out: `excludeExternals` with `externalPattern`):
+  - `docs/index.mdx` ("Overview"): what it is, the quick start, the micro-app, languages, the links to the others; `.`;
+  - `form.mdx` (`./form`, `./form/dates`), `table.mdx`, `dialogs.mdx`, `upload.mdx`, `rich-text.mdx`, `themes.mdx`
+    (no example).
 - Live examples, React islands (`client:only="react"`) in a micro-app each (`docs/example-app.tsx`: `ExampleApp` on a
   memory router, `pageExample(page)` for one page; one i18next in English with the forms' labels; the look on the
   scope `mantine-kit-docs`, in a `not-content` frame, `docs/example.css`): a made-up micro-app
   (`micro-app-example.tsx`: the frame, a page header, a table with a form flow and a confirm flow, a record's page),
-  a form of the fields (`form-example.tsx`, with the date picker field and a made-up upload), the rich-text editor
-  (`rich-text-example.tsx`).
+  a form of the fields (`form-example.tsx`, with the date picker field), a table with filters (`table-example.tsx`),
+  the flows (`dialogs-example.tsx`), the upload (`upload-example.tsx`; both uploads `fake-upload.ts`), the rich-text
+  editor (`rich-text-example.tsx`).
 - The API types and the exported functions and components have TSDoc comments.
 
 ## Tests and demo

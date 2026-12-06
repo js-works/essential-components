@@ -1,12 +1,12 @@
 ---
 title: Mantine kit
+sidebar:
+  label: Overview
 description: Everything a Mantine app with i18next and Zod needs from these components, in Mantine's look and the app's texts.
 ---
 
 import ApiReference from '@docs/ApiReference.astro';
-import { FormExample } from './form-example';
 import { MicroAppExample } from './micro-app-example';
-import { RichTextExample } from './rich-text-example';
 
 The kit for apps built on Mantine, i18next and Zod: the frame of a micro-app (an app of the
 [cockpit](/essential-components/docs/universal/cockpit/), or a page of its own), forms, the data table, dialogs and
@@ -57,83 +57,6 @@ it.
 - **Formatting:** `useFormat()`, `Intl` in the app's language (`number`, `dateTime`, `relativeTime`, `day`).
 - **Links:** `AnchorLink`, Mantine's `Anchor` as a router link.
 
-## Forms
-
-`useForm(schema, options)`: a form of a Zod object schema. The schema gives the types, what is required, the limits and
-the messages; the field components bind to its fields.
-
-```tsx
-import { TextField, useForm } from '@local/mantine-kit/form';
-
-const form = useForm(SCHEMA, { labels: 'signup', submit: async (data) => save(data) });
-
-<form {...form.form}>
-  <TextField bind={form.field.name} />
-</form>;
-```
-
-<FormExample client:only="react" />
-
-- **The fields:** `TextField`, `TextareaField`, `PasswordField`, `NumberField`, `NativeSelectField`, `CheckboxField`,
-  `SwitchField`; the choices `SelectField`, `ComboField` and `AutocompleteField` (options loaded while typing), each of
-  one value or, with `multiple`, of several. In `/form/dates`: `DatePickerField` (the
-  [date picker](/essential-components/docs/universal/date-picker/), every selection mode), `DateField` and `TimeField`
-  (Mantine's). In `/upload`: `FileUploadField`. Every other prop goes to the Mantine input.
-- **When a field shows as invalid:** not while untouched; marked while typing, its message on blur (or while typing
-  with `validateOn="change"`); every message on submit, the focus on the first invalid field. The message is a popover
-  beside the field.
-- **The labels:** the app's texts (`labels: 'signup'` gives `signup.name`).
-- **The server's refusals:** `submit` returns `{ fieldErrors, formError }`.
-- **In a dialog:** `DialogForm` in place of the `<form>`: the dialog's Confirm submits it, and closing a changed form
-  asks first.
-- **Another input:** `defineField(render)` makes a field component of it.
-
-## Tables
-
-`DataTable` (`/table`): the data table in Mantine's look and the app's texts; the app's `tableDefaults` (`MicroApp`)
-for every table. `useTableActions()` gives the standard actions (`newAction`, `openAction`, `editAction`,
-`deleteAction`) with the kit's texts and icons; `useSavedTableFilters(table)` the saved filters over the app's store.
-Everything else is the data table's own, re-exported as it is.
-
-## Dialogs and toasts
-
-`/dialogs` is the overlays' React API as it is, in the look of `createLook()`. `useFlows()` adds the two shapes most
-flows have:
-
-```tsx
-const { formFlow, confirmFlow } = useFlows();
-
-await formFlow({ title: 'New project', content: <ProjectForm save={create} />, success: 'Created.' });
-await confirmFlow({ title: 'Delete?', critical: true, run: () => remove(id), success: 'Deleted.' });
-```
-
-Both resolve `true` when done, `false` when canceled. The confirmation stays open, its button spinning, while `run`
-runs.
-
-## Upload
-
-`FileUpload` (`/upload`): the [file upload](/essential-components/docs/universal/file-upload/) in Mantine's look and the
-app's texts; `FileUploadField` the same as a form field (its value the files, `{ status, result }`).
-
-## Rich text
-
-`RichTextEditor` (a field like Mantine's inputs) and `RichText` (the read-only view), built on BlockNote: `/` for the
-blocks, `@` for the app's mentions. The value is a string: BlockNote's JSON (lossless), HTML or Markdown (`format`). The
-app imports `@local/mantine-kit/rich-text/styles.css`.
-
-<RichTextExample client:only="react" />
-
-## The theme
-
-`createMantineTheme(options?)` (`/themes`): `{ theme, cssVariablesResolver }` for a `MantineProvider`, in the kit's
-look (smaller corners, Inter, a bit more contrast). `colors`: a ready set (`colorSetups`) or your own, each made into
-Mantine's ten shades; `size: 'compact'`; `accentProperty`, a custom property the accent follows live. `createLook()`
-builds on it.
-
-The universal packages' themes on Mantine's variables are here too: `createMantineCockpitTheme()`,
-`createMantineDataTableTheme()`, `createMantineDatePickerTheme()`, `createMantineFileUploadTheme()`. The kit's own
-wrappers use them.
-
 ## Languages
 
 `createMicroAppI18n({ texts, language? })` makes the app's i18next instance: MessageFormat 2, the kit's texts
@@ -141,8 +64,15 @@ wrappers use them.
 namespace `app`). Without `language`, it follows `<html lang>`. An app with its own instance adds
 `mantineKitResources` to it.
 
+## The areas
+
+- [Forms](/essential-components/docs/mantine/mantine-kit/form/) (`/form`, `/form/dates`)
+- [Tables](/essential-components/docs/mantine/mantine-kit/table/) (`/table`)
+- [Dialogs and toasts](/essential-components/docs/mantine/mantine-kit/dialogs/) (`/dialogs`)
+- [Upload](/essential-components/docs/mantine/mantine-kit/upload/) (`/upload`)
+- [Rich text](/essential-components/docs/mantine/mantine-kit/rich-text/) (`/rich-text`)
+- [Themes](/essential-components/docs/mantine/mantine-kit/themes/) (`/themes`)
+
 ## API
 
-The re-exports of the universal packages are on their own pages.
-
-<ApiReference package="mantine-kit" />
+<ApiReference package="mantine-kit" entries={['.']} />

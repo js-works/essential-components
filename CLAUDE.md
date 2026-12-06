@@ -89,6 +89,8 @@ The rules of this repository on top of them:
     may use Lit or React; a `/react` entry is an add-on.
   - `mantine/`: for Mantine apps with i18next and Zod (tier 2): `mantine-kit`.
   - `ai/`: no component: the AI-agnostic instructions (see "Conventions").
+  - `docs/`: no component: the documentation site (`@local/docs`), which finds the packages next to it and combines
+    their pages; optional in a copy (see its `CLAUDE.md`).
   - A package that changes its kind moves to the other folder.
   - Weighed: `vanilla` (none of them is), one flat folder (what a package needs was not visible).
     The packages:
@@ -384,43 +386,9 @@ The rules of this repository on top of them:
 - `npm run build:pages`: the same for GitHub Pages (`vite build --mode pages`, base `/essential-components/`).
 - `npm run build:board-manager`: the `<board-manager>` element as one module into `dist-board-manager/`.
 - `npm run typecheck`: first `npm run routes` (the apps' route trees, `tsr generate`), then `tsc` for the root and each app.
-- `npm run docs`: the documentation site on its dev server (http://localhost:4321/essential-components/docs/).
-  `build:pages` builds it into `dist/docs/`, published with the demo:
-  https://js-works.github.io/essential-components/docs/
-  - `docs-site/`: Starlight (Astro, with its React and MDX integrations), a project of its own (its `package.json`,
-    lock and `node_modules`, outside the workspaces: Astro brings its own Vite), installed by the scripts.
-  - The pages: the site's own in `docs-site/src/content/docs/` (the home page), and each package's in its `docs/`
-    (`index.mdx` and what it imports, e.g. a live example as an Astro component), so they travel with a copy; the
-    content loader (`docs-site/src/content.config.ts`) takes both, a package's `index.mdx` at `<kind>/<name>/`. The
-    sidebar by folder (`universal`, `mantine`): its entries the packages with a `docs/index.mdx` (`packagePages()` in
-    `docs-site/astro.config.mjs`; Starlight's `autogenerate` only sees files below `src/content/docs/`). A page imports the site's components by `@docs/…` and the packages from their
-    sources (`@local/<name>` by their `source` condition, like the demo page, set for every Vite environment by a
-    plugin: Astro builds the pages in an environment of its own, which `resolve` and `ssr.resolve` do not reach (it
-    would take a package's `dist/`); one React for the islands and the packages, `dedupe`; `docs-site/astro.config.mjs`).
-    A React example that touches the DOM on load is an island with `client:only="react"`; one with its own styles
-    (Mantine's) sits in a `not-content` element, out of reach of Starlight's content styles.
-  - The API tables: `<ApiReference package="file-upload" elements={['FileUploadElement']} />`
-    (`docs-site/src/components/ApiReference.astro`, `src/lib/api.ts`), from two sources that `npm run api` in
-    `docs-site/` writes before `dev` and `build`:
-    - TypeDoc's JSON of the package's entries (every package with a `typedoc.json`, into `docs-site/.generated/api/`):
-      per entry (the package itself first, then `/react`, `/themes`, …; re-exports left out, also `export *` of another
-      package: the kit's `externalPattern` marks the universal packages as external) its functions (the signature,
-      what they throw), then its types (their properties as a table, with the TSDoc comments) and constants (with their
-      type; an object's literal type only as `{ … }`), the references between them as links.
-    - The Custom Elements Manifest of a package with an element (`@custom-elements-manifest/analyzer`, a dev
-      dependency of `docs-site/` with its own TypeScript 5; a package's `custom-elements-manifest.config.mjs`, into
-      `docs-site/.generated/cem/<name>/`): from the element class's JSDoc tags (`@customElement`, `@slot`,
-      `@csspart`, `@event`) and its `observedAttributes`.
-    - With `elements` (the elements' types): first each element: its properties from its type, with the attribute of
-      each (from the manifest of its class, `<Type>Base` by the packages' naming), its methods, its documented events
-      (the class's `@event` tags; the analyzer also finds internal ones), slots and CSS parts. A Lit element's
-      attributes come from its `properties` (the analyzer's `litelement`); the analyzer's `--outdir` is relative to
-      the package, also an absolute one.
-  - TypeDoc lives in `tools/typedoc/` (its own `package.json`, lock and `node_modules`, outside the workspaces;
-    installed by `npm run api`): TypeDoc 0.28 needs TypeScript's JavaScript API, which TypeScript 7 does not have, and
-    a peer dependency cannot differ from the workspace's TypeScript, so it gets its own TypeScript 6 there. The code
-    is still checked by TypeScript 7.
-  - A package's `README.md`: short (what it is, a quick start, what it needs), with a link to its page on the site.
+- `npm run docs`: the documentation site on its dev server (http://localhost:4321/essential-components/docs/);
+  `build:pages` builds it into `dist/docs/`, published with the demo: https://js-works.github.io/essential-components/docs/
+  (`packages/docs`, see its `CLAUDE.md`).
 - `npm run format`: Biome's organize imports (`biome check --write`; its formatter and linter off, `biome.json`), then
   dprint. `npm run format:check`: both checks. Biome only sorts and groups the imports (see
   `packages/ai/instructions/common/typescript.md`); dprint formats and leaves the imports' order and their names' order to it
@@ -432,9 +400,6 @@ The rules of this repository on top of them:
 - The tests run inside a package (`npm test -w @local/file-upload`, …).
 
 ## TODO
-
-- Update TypeDoc as soon as possible: once a TypeDoc version runs with TypeScript 7, install it as a
-  dev dependency of the packages and remove `tools/typedoc/` (its TypeScript 6 and the root script's install step).
 
 - The micro-apps (`@local/mantine-kit`'s building blocks): open are the contract with the cockpit (the signed-in user
   and the permissions, deep links between micro-apps), and the ready micro-apps as packages.
