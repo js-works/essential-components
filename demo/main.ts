@@ -357,6 +357,20 @@ Object.assign(
           );
         },
       },
+      {
+        id: 'menu-kit',
+        title: 'Menu kit',
+        description: 'Menu buttons, submenus and context menus: the keys, the focus and the popup',
+        group: 'Internals',
+        subgroup: 'Components',
+        element: 'menu-kit-demo',
+        load: async () => {
+          define(
+            'menu-kit-demo',
+            (await import('../packages/universal/menu-kit/src/demo/menu-kit-demo.js')).MenuKitDemo,
+          );
+        },
+      },
     ] satisfies NavItem[]).map(withItemMenu(cockpitElement)),
   } satisfies Partial<CockpitElement>,
 );

@@ -56,7 +56,7 @@ The rules of this repository on top of them:
   - License: MIT or the Unlicense.
 - Two tiers of packages; each package's `CLAUDE.md` states its own in one line:
   - Tier 1, framework-free where possible, for any customer's stack: `overlays`, `file-upload`, `data-table`,
-    `cockpit` (with the login), `date-picker`, `vdom`, `combo-kit`. No UI library, no i18n library (an `I18nAdapter`), themes as JS objects:
+    `cockpit` (with the login), `date-picker`, `vdom`, `combo-kit`, `menu-kit`. No UI library, no i18n library (an `I18nAdapter`), themes as JS objects:
     only their default themes; a theme on a UI library's variables belongs to that library's tier-2 package
     (Mantine's: `@local/mantine-kit/themes`). Expensive to build: only for packages that important.
   - Tier 2, opinionated, for apps built on Mantine: `mantine-kit`. Mantine and
@@ -85,7 +85,7 @@ The rules of this repository on top of them:
 - `packages/`: the components, npm workspaces (`"workspaces": ["packages/*/*"]`), each private and self-contained, so it
   can be copied as it is (the package's folder, with `packages/ai`), in folders by what an app needs to use it (2026-10-30, the
   user's decision, proposed at about 75%):
-  - `universal/`: for any stack (tier 1): `cockpit`, `combo-kit`, `data-table`, `date-picker`, `file-upload`, `overlays`, `vdom`. Inside they
+  - `universal/`: for any stack (tier 1): `cockpit`, `combo-kit`, `data-table`, `date-picker`, `file-upload`, `menu-kit`, `overlays`, `vdom`. Inside they
     may use Lit or React; a `/react` entry is an add-on.
   - `mantine/`: for Mantine apps with i18next and Zod (tier 2): `mantine-kit`.
   - `ai/`: no component: the AI-agnostic instructions (see "Conventions").
@@ -106,6 +106,10 @@ The rules of this repository on top of them:
     without a framework: the input's keys and typing, loading, the selection, showing and placing the popup; the
     client renders the popup's content and the chips from its state, and keeps the field. Its own package, not part of
     `overlays` (only the popup is overlay-like). See its `CLAUDE.md`.
+  - `menu-kit` (`@local/menu-kit`, `createMenu()`): the behavior of a menu, headless and without a framework: the
+    trigger, the keys, the focus, submenus, a context menu, showing and placing the popup; the client renders the items
+    from its state. Taken from the cockpit's own menus; the cockpit and the data table (in place of Base UI's menus)
+    are to use it later. See its `CLAUDE.md`.
   - `vdom` (`@local/vdom`): a small virtual DOM (`h`, `render` with keyed children, `renderToString` for server-side
     rendering), no dependencies; no demo, its tests document it. See its `CLAUDE.md`.
   - `cockpit` (`@local/cockpit`, `createCockpitClass()`; `app-cockpit` until 2026-10-11, the user's wish: the host
@@ -140,7 +144,7 @@ The rules of this repository on top of them:
       decided 2026-10-03.
     - "Internals": the folders
       "Components" ("Data table", "File upload", "Date picker", "Dialogs + Toasts", "Mantine kit"
-      (`packages/mantine/mantine-kit/src/demo/mantine-kit-demo.tsx`: the micro-app's header, forms, rich text, the theme), "Cockpit" (`packages/universal/cockpit/src/demo/cockpit-demo.ts`: the app frame with a made-up router, its switcher, an own theme and an events log; the nav tree on its own; the status view; the system banner; the React components; the cockpit itself is this page), "Combo kit" (`packages/universal/combo-kit/src/demo/combo-kit-demo.ts`)). A folder
+      (`packages/mantine/mantine-kit/src/demo/mantine-kit-demo.tsx`: the micro-app's header, forms, rich text, the theme), "Cockpit" (`packages/universal/cockpit/src/demo/cockpit-demo.ts`: the app frame with a made-up router, its switcher, an own theme and an events log; the nav tree on its own; the status view; the system banner; the React components; the cockpit itself is this page), "Combo kit" (`packages/universal/combo-kit/src/demo/combo-kit-demo.ts`), "Menu kit" (`packages/universal/menu-kit/src/demo/menu-kit-demo.ts`)). A folder
       "Planned" (placeholders of `demo/planned/planned-demo.ts`, `planned-demo`: what it will be, and that there is no
       demo yet, in a light gray box with rounded corners, `demo.css`) comes back when a component is planned; none now.
     - The apps of "Apps" are pinned (`placement: 'pinned'`, 2026-10-08, the user's wish; File Center and User Manager
@@ -256,7 +260,7 @@ The rules of this repository on top of them:
   registration is global, one per TypeScript program).
 
 - `.github/workflows/deploy-demo.yml`: on every push to `main` (and by hand), on Node 26 (the date picker needs Temporal), runs `npm ci`, the tests of
-  `data-table`, `date-picker`, `vdom`, `combo-kit` and `file-upload` (without its browser-mode project, which needs Chromium), builds the page
+  `data-table`, `date-picker`, `vdom`, `combo-kit`, `menu-kit` and `file-upload` (without its browser-mode project, which needs Chromium), builds the page
   (`build:pages`) and publishes it on GitHub Pages: https://js-works.github.io/essential-components/
   - The repository needs "Settings → Pages → Build and deployment → Source: GitHub Actions".
   - Workflows only run from the root: the one inside `packages/universal/data-table/.github/` does nothing here (it is kept for

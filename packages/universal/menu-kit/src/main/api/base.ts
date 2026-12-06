@@ -1,0 +1,93 @@
+export type { Menu, MenuConfig, MenuHandle, MenuPlacement, MenuSettings, MenuState };
+
+/** Where the popup opens at its anchor; it flips to the other side when there is no room. */
+type MenuPlacement = 'bottom-start' | 'bottom-end' | 'top-start' | 'top-end' | 'right-start' | 'right-end';
+
+/**
+ * What the client renders from: the popup's items, the highlight and the open submenu. Frozen; a new one on each
+ * change.
+ */
+type MenuState<T> = Readonly<{
+  /** The popup is shown. */
+  open: boolean;
+  /** The items, in the order to show. */
+  items: readonly T[];
+  /** The highlighted item (the keyboard's or the pointer's), `-1`: none. */
+  activeIndex: number;
+  /** The item whose submenu is open (its `aria-expanded`), `-1`: none. A bottom sheet hides its menu meanwhile. */
+  submenuIndex: number;
+  /** The `id` of each item's element (`role="menuitem"`, `menuitemcheckbox` or `menuitemradio`) inside the popup. */
+  itemId: (index: number) => string;
+  /** Whether an item is disabled (`aria-disabled`): skipped by the keys, not chosen. */
+  isDisabled: (item: T) => boolean;
+}>;
+
+/** The settings of a menu, also changed later by `update()`. */
+type MenuSettings<T> = {
+  /** The items, of any type. */
+  items: readonly T[];
+  /** An item was chosen (not one with a submenu: it opens the submenu). */
+  onSelect: (item: T) => void;
+  /**
+   * Renders the popup's items from the state; called on every change. Or `subscribe()` to the menu (several listeners,
+   * React's `useSyncExternalStore`).
+   */
+  render?: (state: MenuState<T>) => void;
+  /** The text the type-ahead matches. Default: `String(item)`. */
+  getLabel?: (item: T) => string;
+  /** A disabled item. Default: none. */
+  isDisabled?: (item: T) => boolean;
+  /** Choosing the item keeps the menu open (a check or radio item). Default: it closes. */
+  keepOpen?: (item: T) => boolean;
+  /** The item's submenu: a menu created with this one as its `parent`. */
+  submenu?: (item: T) => MenuHandle | undefined;
+  /** Default: `'bottom-start'`; a submenu's `'right-start'`. */
+  placement?: MenuPlacement;
+  /** Where the focus goes back to when the menu closes from the keyboard or by a choice. Default: the trigger. */
+  returnFocus?: () => HTMLElement | null;
+};
+
+/**
+ * The elements of the client. The menu makes the popup container a popover with `role="menu"` (it has the focus while
+ * open), placed at the anchor; it inserts nothing into the client's DOM.
+ */
+type MenuConfig<T> = MenuSettings<T> & {
+  /** The popup: the client renders the items inside it. */
+  popupContainer: HTMLElement;
+  /** The button that opens it. None for a context menu (`openAt()`) or a submenu. */
+  triggerElement?: HTMLElement;
+  /** What the popup is placed at. Default: the trigger. */
+  anchorElement?: HTMLElement;
+  /** Makes it a submenu of that menu, placed at the parent's item. */
+  parent?: MenuHandle;
+};
+
+/** A menu: its state, and what the client's events call. */
+type Menu<T> = {
+  /** The current state, as `render` last got it. */
+  readonly state: MenuState<T>;
+  /** Calls the listener with each new state (like `render`); returns the function that ends the subscription. */
+  subscribe: (listener: (state: MenuState<T>) => void) => () => void;
+  /** Opens it at its anchor; `at`: the item highlighted first (from the keyboard), else none. */
+  open: (at?: 'first' | 'last') => void;
+  /** Opens it at a point of the window (a context menu: the pointer's, or a row's corner from the keyboard). */
+  openAt: (x: number, y: number, at?: 'first') => void;
+  /** Closes it (and its submenus); `returnFocus`: the focus goes back (to the trigger, or `returnFocus()`). */
+  close: (returnFocus?: boolean) => void;
+  /** Opens or closes it. */
+  toggle: () => void;
+  /** The pointer is over an item (`-1`: it left the items); a disabled one is ignored. */
+  highlight: (index: number) => void;
+  /** A click on an item: chooses it, or opens its submenu. */
+  select: (index: number) => void;
+  /** Changes settings live (an `undefined` field changes nothing). */
+  update: (settings: Partial<MenuSettings<T>>) => void;
+  /** Gives the elements back as they were. */
+  destroy: () => void;
+};
+
+/**
+ * A menu of any items, as its parent and its submenus see it (a `Menu<T>` of any `T` is one): what does not involve
+ * its items.
+ */
+type MenuHandle = Pick<Menu<never>, 'open' | 'openAt' | 'close' | 'toggle' | 'highlight' | 'select' | 'destroy'>;
