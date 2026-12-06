@@ -1,0 +1,35 @@
+{
+  "name": "@local/combo-kit",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The behavior of a select, combobox or autocomplete without a framework: the input's keys and typing, loading, the selection, the popup's placement; the client renders.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": {
+      "source": "./src/main/index.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "npm run typecheck && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.scripts.json",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "format": "dprint fmt",
+    "format:check": "dprint check",
+    "loc": "node scripts/loc.ts",
+    "loc:files": "node scripts/loc.ts --files"
+  },
+  "devDependencies": {
+    "@types/node": "^24.13.5",
+    "dprint": "^0.57.4",
+    "jsdom": "^30.1.0",
+    "sloc": "^0.3.2",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.0",
+    "vitest": "^5.0.1"
+  }
+}

@@ -50,11 +50,6 @@ const settingsMenu = createSettingsMenu({
   },
 });
 
-// The placeholder of the planned components (one element for all, told apart by its attributes).
-const planned = async () => {
-  define('planned-demo', (await import('./planned/planned-demo.js')).PlannedDemo);
-};
-
 // Prototypes to try out, in a section of the kebab menu (2026-10-09, the user's wish), before "Reset demo": a check
 // item each, remembered per browser. "Filter drawer": the data table's filters in a drawer at the right edge
 // instead of the filter view, for every table (the attribute `data-data-table-filter-drawer` on `<html>`, which every
@@ -166,12 +161,6 @@ Object.assign(
           name: 'Components',
           icon: icon(
             '<path d="M3 12l3 3l3 -3l-3 -3z"/><path d="M15 12l3 3l3 -3l-3 -3z"/><path d="M9 6l3 3l3 -3l-3 -3z"/><path d="M9 18l3 3l3 -3l-3 -3z"/>',
-          ),
-        },
-        {
-          name: 'Planned',
-          icon: icon(
-            '<path d="M6.5 7h11"/><path d="M6.5 17h11"/><path d="M6 20v-2a6 6 0 1 1 12 0v2a1 1 0 0 1 -1 1h-10a1 1 0 0 1 -1 -1z"/><path d="M6 4v2a6 6 0 1 0 12 0v-2a1 1 0 0 0 -1 -1h-10a1 1 0 0 0 -1 1z"/>',
           ),
         },
       ],
@@ -355,18 +344,18 @@ Object.assign(
         },
       },
       {
-        id: 'autocomplete',
-        title: 'Autocomplete',
-        description: 'A text input that suggests as you type',
+        id: 'combo-kit',
+        title: 'Combo kit',
+        description: 'Selects, comboboxes and autocompletes: the input, the popup and the chips',
         group: 'Internals',
-        subgroup: 'Planned',
-        element: 'planned-demo',
-        attributes: {
-          description:
-            'A text input that suggests as you type: local or loaded options, keyboard friendly, accessible.',
-          note: 'Planned: there is no package and no demo yet.',
+        subgroup: 'Components',
+        element: 'combo-kit-demo',
+        load: async () => {
+          define(
+            'combo-kit-demo',
+            (await import('../packages/universal/combo-kit/src/demo/combo-kit-demo.js')).ComboKitDemo,
+          );
         },
-        load: planned,
       },
     ] satisfies NavItem[]).map(withItemMenu(cockpitElement)),
   } satisfies Partial<CockpitElement>,

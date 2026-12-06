@@ -1,0 +1,196 @@
+/* The demo page of combo-kit. The page itself is styled by the design language in `ui/ui.css`; this file only has what
+   is specific to this demo: the fields around the combos (their frame and input are the demo's, not combo-kit's). */
+
+.combo-kit-demo__examples {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+  gap: 2rem;
+  align-items: start;
+}
+
+.combo-kit-demo__example {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+/* A field like the design language's select: the chips and the input in one frame, which is the popup's anchor. */
+.combo-kit-demo__field {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+  box-sizing: border-box;
+  min-height: 2rem;
+  padding: 0.1875rem 0.5rem;
+  border: 1px solid var(--ui-color-border);
+  border-radius: var(--ui-radius-sm);
+  background-color: var(--ui-color-field);
+  color: var(--ui-color-field-text);
+  font-size: var(--ui-font-size-sm);
+
+  &:focus-within {
+    outline: 2px solid var(--ui-color-accent);
+    outline-offset: 2px;
+  }
+
+  &:has(.combo-kit-demo__input:disabled) {
+    opacity: 0.6;
+  }
+}
+
+.combo-kit-demo__input {
+  flex: 1 1 6rem;
+  min-width: 6rem;
+  padding: 0.125rem 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  outline: none;
+
+  &:read-only {
+    cursor: pointer;
+  }
+}
+
+.combo-kit-demo__chevron {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-inline-start: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ui-color-muted);
+  cursor: pointer;
+
+  & svg {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+.combo-kit-demo__person {
+  display: flex;
+  flex-direction: column;
+
+  & small {
+    color: var(--ui-color-muted);
+  }
+}
+
+.combo-kit-demo__chips {
+  display: contents;
+}
+
+/* The popup's look: the combo only places it (its own CSS sets the position, `margin: 0` and `max-height: 100%`). */
+.combo-kit-demo__popup {
+  max-height: min(18rem, 100%);
+  margin-block: 4px;
+  padding: 3px;
+  overflow-y: auto;
+  overscroll-behavior: none;
+  border: 1px solid var(--ui-color-border);
+  border-radius: var(--ui-radius-sm);
+  background-color: var(--ui-color-field);
+  color: var(--ui-color-field-text);
+  box-shadow: var(--ui-shadow-md);
+  font-size: var(--ui-font-size-sm);
+  line-height: 1.4;
+}
+
+.combo-kit-demo__listbox[hidden],
+.combo-kit-demo__status[hidden] {
+  display: none;
+}
+
+.combo-kit-demo__group-label {
+  padding: 0.5em 0.5em 0.125em;
+  color: var(--ui-color-muted);
+  font-size: 0.85em;
+  font-weight: 600;
+}
+
+.combo-kit-demo__option {
+  display: flex;
+  align-items: center;
+  gap: 0.375em;
+  padding: 0.25em 0.5em 0.25em 0.25em;
+  border-radius: var(--ui-radius-sm);
+  cursor: pointer;
+  user-select: none;
+
+  &[data-active] {
+    background-color: var(--ui-color-hover);
+  }
+
+  &[aria-disabled='true'] {
+    color: var(--ui-color-muted);
+    opacity: 0.6;
+    cursor: default;
+  }
+}
+
+.combo-kit-demo__check {
+  flex: none;
+  display: grid;
+  width: 1em;
+  height: 1em;
+  color: var(--ui-color-accent);
+
+  [aria-selected='false'] > & {
+    visibility: hidden;
+  }
+}
+
+.combo-kit-demo__status {
+  padding: 0.375em 0.5em;
+  color: var(--ui-color-muted);
+}
+
+.combo-kit-demo__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.125em;
+  max-width: 100%;
+  padding-inline: 0.5em 0.125em;
+  border-radius: var(--ui-radius-sm);
+  background-color: var(--ui-color-active);
+  line-height: 1.6;
+}
+
+.combo-kit-demo__chip-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.combo-kit-demo__chip-remove {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.25em;
+  height: 1.25em;
+  padding: 0;
+  border: 0;
+  border-radius: var(--ui-radius-sm);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+
+  & svg {
+    width: 0.875em;
+    height: 0.875em;
+  }
+
+  &:hover {
+    background-color: var(--ui-color-divider);
+  }
+
+  &:disabled {
+    display: none;
+  }
+}
