@@ -34,7 +34,7 @@
 - `.tsx` only for a file with JSX, else `.ts`: `user-filters.ts` (factory calls only), `user-flows.tsx` (forms in
   dialogs). The imports do not change: they end in `.js` either way.
 - Something to dispose (a scope, a subscription) with `using`, not `try` and `finally` with `dispose()`:
-  `using scope = dialogs.open();`, disposed at the end of the block. The build lowers it (`build.target: 'es2024'`).
+  `using scope = dialogs.scope();`, disposed at the end of the block. The build lowers it (`build.target: 'es2024'`).
 - Relative imports end in `.js`, also for `.ts` and `.tsx` files: `from './theme.js'`; a folder by its index,
   `from './api/index.js'`. It works with every setup (a bundler, `tsc` emitting files, Node's ESM,
   `moduleResolution: nodenext`); without an extension only with a bundler. Not for imports with their own extension

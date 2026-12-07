@@ -2,7 +2,8 @@
 // # Button configs
 // -------------------------------------------------------------------
 
-import type { ActionButtonType, ButtonRole, DialogAction } from "../../api/dialogs/dialog.js";
+import type { ButtonRole, DialogButton, DialogButtonVariant } from "../../api/dialogs/dialog.js";
+import { constant } from "../../internal/constant.js";
 import type { TextKey } from "../texts.js";
 
 export type { ButtonRole } from "../../api/dialogs/dialog.js";
@@ -18,7 +19,7 @@ export {
   symbolConfirm,
   symbolDecline,
   symbolOk,
-  withActions,
+  withOwnButtons,
   yesBtn,
   yesBtnDanger,
 };
@@ -28,47 +29,42 @@ interface ButtonConfig {
   id: symbol;
   /** Which `config.buttons.*` entry overrides this button's text; `null` for an action. */
   overrideKey: ButtonRole | null;
-  type: ActionButtonType;
+  variant: DialogButtonVariant;
   text?: string | null;
   defaultTextKey: TextKey;
   /** Whether pressing this button should submit + validate the (optional) form. */
   validate: boolean;
-  /** The id of one of the dialog's own actions (see DialogConfig.actions). */
+  /** The key of a button of the dialog's own (see DialogButtons). */
   action?: string;
-  /** Whether it stands separate, on the other side of the footer (danger and link actions). */
-  separate?: boolean;
 }
 
-// The dialog's own actions as buttons, in the order given: after the primary button,
-// the separate ones (danger, link) last, which the footer puts on its other side.
-function withActions(
-  buttons: ButtonConfig[],
-  actions: Record<string, string | DialogAction> | undefined,
+const BUTTON_ROLES: readonly string[] = constant(["ok", "confirm", "decline", "cancel"] satisfies ButtonRole[]);
+
+// The dialog's built-in buttons and its own (the keys of `buttons` that are no role). The
+// footer is `row-reverse`, so the list runs from the primary button at the end to Cancel
+// at the start: the built-in answers (Yes, No), the own ones (their keys' order reversed,
+// so they read in that order from left to right), then Cancel.
+function withOwnButtons(
+  builtIn: ButtonConfig[],
+  buttons: Readonly<Record<string, string | DialogButton | undefined>> | undefined,
 ): ButtonConfig[] {
-  if (!actions) {
-    return buttons;
-  }
-  const own = Object.entries(actions).map(([action, value]): ButtonConfig => {
-    const options = typeof value === "string" ? { text: value } : value;
-    const type = options.variant ?? "secondary";
-    return {
-      id: Symbol(action),
-      overrideKey: null,
-      type,
-      text: options.text,
-      defaultTextKey: "buttonOk",
-      validate: options.validate ?? true,
-      action,
-      separate: type !== "secondary",
-    };
-  });
-  const [primary, ...rest] = buttons;
-  return [
-    ...(primary ? [primary] : []),
-    ...own.filter((button) => !button.separate),
-    ...rest,
-    ...own.filter((button) => button.separate),
-  ];
+  const own = Object.entries(buttons ?? {})
+    .filter(([key, value]) => !BUTTON_ROLES.includes(key) && value !== undefined)
+    .map(([key, value]): ButtonConfig => {
+      const options = typeof value === "string" ? { text: value } : value!;
+      return {
+        id: Symbol(key),
+        overrideKey: null,
+        variant: options.variant ?? "secondary",
+        text: options.text,
+        defaultTextKey: "buttonOk",
+        validate: options.validate ?? true,
+        action: key,
+      };
+    });
+  const answers = builtIn.filter((button) => button.overrideKey !== "cancel");
+  const cancel = builtIn.filter((button) => button.overrideKey === "cancel");
+  return [...answers, ...own.reverse(), ...cancel];
 }
 
 const symbolOk = Symbol("ok");
@@ -82,15 +78,15 @@ const symbolDecline = Symbol("decline");
 function btn(
   id: symbol,
   overrideKey: ButtonRole,
-  type: ActionButtonType,
+  variant: DialogButtonVariant,
   defaultTextKey: TextKey,
 ): ButtonConfig {
   return {
     id,
     overrideKey,
-    type,
+    variant,
     defaultTextKey,
-    validate: type !== "secondary",
+    validate: variant !== "secondary",
   };
 }
 

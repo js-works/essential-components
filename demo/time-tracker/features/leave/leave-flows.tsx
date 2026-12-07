@@ -60,7 +60,7 @@ function useCancelLeaveFlow() {
   const changed = useChanged();
 
   return async (requests: readonly LeaveRequest[]) => {
-    using scope = dialogs.open();
+    using scope = dialogs.scope();
     const result = await scope.confirm({
       title: t('leave.cancelTitle', { count: requests.length }),
       content: requests.map((request) => formatDateRange(format, request.from, request.to)).join('\n'),

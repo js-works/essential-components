@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useFlows } from '../../main/dialogs/index.js';
 
-const dialogs = { form: vi.fn(), open: vi.fn() };
+const dialogs = { form: vi.fn(), scope: vi.fn() };
 const toasts = { success: vi.fn() };
 const scope = { confirm: vi.fn(), [Symbol.dispose]: vi.fn() };
 
@@ -11,7 +11,7 @@ vi.mock('@local/overlays/react', () => ({ useDialogs: () => dialogs, useToast: (
 
 beforeEach(() => {
   vi.clearAllMocks();
-  dialogs.open.mockReturnValue(scope);
+  dialogs.scope.mockReturnValue(scope);
 });
 
 describe('useFlows', () => {

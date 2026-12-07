@@ -49,7 +49,7 @@ function useShowFileDetailsFlow(folders: readonly Folder[]): (file: MediaFile) =
   const favoriteButton = useFavoriteButton();
 
   return async (file) => {
-    using scope = dialogs.open();
+    using scope = dialogs.scope();
     const details = await queryClient.fetchQuery({
       queryKey: browserKeys.details(file.id),
       queryFn: ({ signal }) => service.details(file.id, signal),
@@ -83,7 +83,7 @@ function useShowDetailsFlow(folders: readonly Folder[]): (row: EntryRow) => Prom
       return;
     }
 
-    using scope = dialogs.open();
+    using scope = dialogs.scope();
     await scope.info({
       surface: 'drawer',
       icon: false,

@@ -10,19 +10,24 @@ import type {
   DialogSlots,
   DialogSpec,
 } from "../../api/dialogs/adapter.js";
-import type { OverlayContent } from "../../api/dialogs/content.js";
-import type { 
-  AnyDialogResult,
+import type { DialogContent } from "../../api/dialogs/content.js";
+import type {
+  ButtonRole,
   ConfirmDialogResult,
   DecideDialogResult,
+  DialogAborted,
+  DialogAnswered,
+  DialogButton,
   DialogConfig,
+  DialogDismissed,
   DialogHandle,
   DialogScope,
   DialogsController,
   DialogsControllerConfig,
-  DialogType,DialogViewConfig, 
-  FormAskChoicesOptions,
-  FormAskOptions,
+  DialogType,
+  DialogViewConfig,
+  FormAskConfig,
+  FormAskResult,
   FormAttempt,
   FormCloseAttempt,
   FormConfirm,
@@ -30,7 +35,8 @@ import type {
   FormDialogConfig,
   FormDialogHandle,
   FormDialogResult,
-  MessageDialogResult,} from "../../api/dialogs/dialog.js";
+  MessageDialogResult,
+} from "../../api/dialogs/dialog.js";
 import type { DialogTheme } from "../../api/dialogs/theme.js";
 import { textOf } from "../../i18n/texts.js";
 import { mountDialog } from "../element/element.js";
@@ -56,7 +62,7 @@ import {
   symbolConfirm,
   symbolDecline,
   symbolOk,
-  withActions,
+  withOwnButtons,
   yesBtn,
   yesBtnDanger,
 } from "./buttons.js";
@@ -141,15 +147,12 @@ function createAttemptQueue(): AttemptQueue {
 // A question in place of the dialog's content (FormAttempt.ask), handed in like `raiseReject`:
 // it is view state of the dialog that produced the attempt.
 // `escapeConfirms` (internal, only the library's discard question so far): Escape answers
-// with the confirming button; the close button stays the safe answer. The message says so.
-interface AskOptions extends FormAskOptions {
+// with the confirm button; the close button stays the safe answer. The question says so.
+interface AskConfig<A extends string> extends FormAskConfig<A> {
   escapeConfirms?: boolean;
 }
 
-interface Ask {
-  (message: string, options?: AskOptions): Promise<boolean>;
-  <K extends string>(message: string, options: FormAskChoicesOptions<K>): Promise<K>;
-}
+type Ask = <A extends string = never>(config: AskConfig<A>) => Promise<FormAskResult<A>>;
 
 // Flow used by form dialogs to route confirm/cancel/abort through the retry interaction.
 // `raiseReject` is handed in per submit rather than taken from the handle: the note is
@@ -178,7 +181,7 @@ function createDialogsController<C extends object>(
   // which is the common path — the set is normally empty.
   const scopes = new Set<DialogScope<C>>();
 
-  const open = (signal?: AbortSignal): DialogScope<C> => {
+  const openScope = (signal?: AbortSignal): DialogScope<C> => {
     const scope: DialogScope<C> = createDialogScope(config, signal, () =>
       scopes.delete(scope),
     );
@@ -192,7 +195,7 @@ function createDialogsController<C extends object>(
   const oneShot = <H extends PromiseLike<unknown>>(
     run: (scope: DialogScope<C>) => H,
   ): H => {
-    const scope = open();
+    const scope = openScope();
     const handle = run(scope);
     void Promise.resolve(handle).then(
       () => scope.dispose(),
@@ -202,7 +205,7 @@ function createDialogsController<C extends object>(
   };
 
   return {
-    open,
+    scope: openScope,
     abortAll: () => {
       // Copy first: disposing a scope removes it from the set as we iterate.
       for (const scope of [...scopes]) {
@@ -224,23 +227,34 @@ function createDialogsController<C extends object>(
 // # Scope
 // -------------------------------------------------------------------
 
+// Any result this code builds, for every kind of dialog; each method casts its handle to
+// the precise result type of its kind.
+type AnyDialogResult = DialogAnswered<string, unknown> | DialogDismissed | DialogAborted;
+
+// A dialog's config as the controller reads it: `buttons` by any key (the types of the
+// methods check the keys).
+type AnyDialogConfig = Omit<DialogConfig<any>, "buttons"> & {
+  buttons?: Readonly<Record<string, string | DialogButton | undefined>>;
+};
+
 interface OpenDialogSpec {
   dialogType: DialogType;
   /** See ConfirmDialogConfig.critical; `false` for the message dialogs. */
   critical: boolean;
   defaultTitle: TextKey;
-  config: DialogConfig<any>;
+  config: AnyDialogConfig;
   buttons: ButtonConfig[];
   allowsForm: boolean;
 }
 
 // Only form-bearing dialogs can turn it off; everything else has no form to validate, so
-// the flag is true for them and the adapters never see a difference.
-function nativeValidation(spec: OpenDialogSpec): boolean {
+// the flag is true for them and the adapters never see a difference. The dialog's own
+// value wins over the controller's (DialogsControllerConfig.nativeValidation).
+function nativeValidation(spec: OpenDialogSpec, controllerDefault: boolean | undefined): boolean {
   if (!spec.allowsForm) {
     return true;
   }
-  return (spec.config as FormDialogConfig<any>).nativeValidation !== false;
+  return ((spec.config as FormDialogConfig<any>).nativeValidation ?? controllerDefault) !== false;
 }
 
 // Monotonic, collision-free per-scope id (used as a DOM element id).
@@ -389,8 +403,8 @@ function createDialogScope<C extends object>(
   // `undefined` -> not decided here (the caller of this defers to the next level).
   function resolveIcon(
     dialogType: DialogType,
-    value: OverlayContent<any> | boolean | undefined,
-  ): OverlayContent<any> | undefined {
+    value: DialogContent<any> | boolean | undefined,
+  ): DialogContent<any> | undefined {
     if (value === true) return defaultDialogIcon(dialogType);
     if (value === false) return null;
     return value;
@@ -398,7 +412,7 @@ function createDialogScope<C extends object>(
 
   // A per-dialog `icon` wins over the controller's `icons` policy; both speak the same
   // three-value language, so resolving them is the same step twice.
-  function iconFor(spec: OpenDialogSpec): OverlayContent<any> {
+  function iconFor(spec: OpenDialogSpec): DialogContent<any> {
     const { dialogType } = spec;
     const perDialog = resolveIcon(dialogType, spec.config.icon);
     if (perDialog !== undefined) return perDialog;
@@ -411,16 +425,17 @@ function createDialogScope<C extends object>(
     return fromPolicy ?? null;
   }
 
+  // The texts of `buttons` (a string by key; a button of its own has its text already):
+  // `update()` may change any of them.
   function resolveButtons(spec: OpenDialogSpec): ButtonConfig[] {
-    const overrides = spec.config.buttons;
-    if (!overrides) {
+    const texts = spec.config.buttons;
+    if (!texts) {
       return spec.buttons;
     }
 
     return spec.buttons.map((button) => {
-      const customText =
-        button.overrideKey === null ? undefined : overrides[button.overrideKey];
-      return customText ? { ...button, text: customText } : button;
+      const text = texts[button.overrideKey ?? button.action ?? ""];
+      return typeof text === "string" && text ? { ...button, text } : button;
     });
   }
 
@@ -544,7 +559,7 @@ function createDialogScope<C extends object>(
         // Skipped entirely when the caller turned native validation off: the form carries
         // `novalidate`, so requestSubmit() above no longer gates on constraints either,
         // and the validator below is the only verdict.
-        if (nativeValidation(spec)) {
+        if (nativeValidation(spec, config.nativeValidation)) {
           const nativelyValid = form?.reportValidity() ?? true;
 
           if (!nativelyValid) {
@@ -553,9 +568,9 @@ function createDialogScope<C extends object>(
           }
         }
 
-        const validator = (cfg as FormDialogConfig<any>).validator;
-        if (validator) {
-          const verdict = validator.validate(form!);
+        const validate = (cfg as FormDialogConfig<any>).validate;
+        if (validate) {
+          const verdict = validate(form!);
 
           if (isPromiseLike(verdict)) {
             // The spinner — and the busy flag with it — deliberately keep running into
@@ -651,8 +666,7 @@ function createDialogScope<C extends object>(
     const buttonViews: DialogButtonView[] = buttons.map((button, index) => ({
       role: button.overrideKey ?? "action",
       action: button.action,
-      separate: button.separate ?? false,
-      type: button.type,
+      variant: button.variant,
       loading: false,
       disabled: false,
       text: button.text ?? getText(button.defaultTextKey),
@@ -701,8 +715,8 @@ function createDialogScope<C extends object>(
       (button) => button.id === symbolCancel,
     );
     const closeAsCancel = () => {
-      // While a question is asked, the close button answers it with "no" (Escape too,
-      // unless the question says otherwise: see `onCancel` below).
+      // While a question is asked, the close button cancels it (Escape too, unless the
+      // question says otherwise: see `onCancel` below).
       if (question) {
         question.dismiss();
       } else if (cancelIndex >= 0) {
@@ -737,88 +751,74 @@ function createDialogScope<C extends object>(
     let maximized = false;
 
     // A question in the footer (FormAttempt.ask): view state of this dialog like the note.
-    // While it is asked, its two buttons replace the dialog's own. A newer question
-    // answers the older one with "no", and so does the dialog settling meanwhile, so a
-    // caller awaiting it is never left hanging.
+    // While it is asked, its buttons replace the dialog's own. A newer question cancels the
+    // older one, and the dialog settling meanwhile aborts it, so a caller awaiting it is
+    // never left hanging.
     let question: {
       note: ResolvedNote;
       title?: string;
       views: DialogButtonView[];
-      // The safe answer: Escape, the close button, a newer question or the dialog going.
+      // The user's cancel: Escape, the close button, a newer question.
       dismiss: () => void;
-      // Escape: the safe answer, or the confirming one (AskOptions.escapeConfirms).
+      // The dialog goes away meanwhile.
+      abort: () => void;
+      // Escape: the cancel, or the confirm button (AskConfig.escapeConfirms).
       escape: () => void;
     } | null = null;
 
-    const ask = ((message: string, options: AskOptions & Partial<FormAskChoicesOptions<string>> = {}) =>
-      new Promise<unknown>((resolve) => {
+    const ask: Ask = <A extends string = never>(config: AskConfig<A>) =>
+      new Promise<FormAskResult<A>>((resolve) => {
         question?.dismiss();
-        // Two buttons (true / false), or one per choice (its id); the last is the safe one.
-        const answers: {
-          value: unknown;
-          type: DialogButtonView["type"];
-          text: string;
-        }[] = options.choices
-          ? Object.entries(options.choices).map(([id, choice], index) => {
-            const { text, critical } = typeof choice === "string"
-              ? { text: choice, critical: false }
-              : { text: choice.text, critical: choice.critical === true };
-            return {
-              value: id,
-              type: critical ? "danger" : index === 0 ? "primary" : "secondary",
-              text,
-            };
-          })
-          : [
-            {
-              value: true,
-              type: options.critical ? "danger" : "primary",
-              text: options.confirm ?? getText("buttonOk"),
-            },
-            { value: false, type: "secondary", text: options.cancel ?? getText("buttonCancel") },
-          ];
-        const safe = answers[answers.length - 1]!.value;
-        const escapeConfirms = options.escapeConfirms === true && !options.choices;
+        const canceled: FormAskResult<A> = { canceled: true, aborted: false };
+        const aborted: FormAskResult<A> = { canceled: true, aborted: true };
+        const confirmed: FormAskResult<A> = { canceled: false, action: "confirm", data: undefined };
         // The answer first, the form back a task later: an answer that closes the dialog
         // (Discard) settles it meanwhile, and then the question stays until it is gone.
         // Rendering the form at once showed it for a moment before the dialog closed.
-        const answer = (value: unknown): void => {
+        const answer = (result: FormAskResult<A>): void => {
           if (question !== asked) return;
           question = null;
-          resolve(value);
+          resolve(result);
           setTimeout(() => {
             if (!cleanupSignal?.aborted) rerender();
           });
         };
+        // The buttons of a confirm dialog, built and ordered the same way.
+        const texts = config.buttons as Readonly<Record<string, string | DialogButton | undefined>> | undefined;
+        const buttons = withOwnButtons([config.critical ? confirmBtnDanger : confirmBtn, cancelBtn], texts);
+        const resultOf = (button: ButtonConfig): FormAskResult<A> =>
+          button.action !== undefined
+            ? { canceled: false, action: button.action as Exclude<A, ButtonRole>, data: undefined }
+            : button.id === symbolCancel
+            ? canceled
+            : confirmed;
         const asked = {
-          note: {
-            message,
-            tone: options.critical || (options.choices && answers.some((a) => a.type === "danger"))
-              ? "error"
-              : "question",
-          } as const,
-          dismiss: () => answer(safe),
-          escape: () => answer(escapeConfirms ? answers[0]!.value : safe),
-          title: options.title,
-          views: answers.map((a, index): DialogButtonView => ({
-            role: index === answers.length - 1 ? "cancel" : "confirm",
-            separate: false,
-            type: a.type,
+          note: { message: config.content, tone: config.critical ? "error" : "question" } as const,
+          dismiss: () => answer(canceled),
+          abort: () => answer(aborted),
+          escape: () => answer(config.escapeConfirms ? confirmed : canceled),
+          title: config.title,
+          views: buttons.map((button): DialogButtonView => ({
+            role: button.overrideKey ?? "action",
+            action: button.action,
+            variant: button.variant,
             loading: false,
             disabled: false,
-            text: a.text,
-            onClick: () => answer(a.value),
+            text: button.text
+              ?? (button.overrideKey ? texts?.[button.overrideKey] as string | undefined : undefined)
+              ?? getText(button.defaultTextKey),
+            onClick: () => answer(resultOf(button)),
           })),
         };
         if (cleanupSignal?.aborted) {
-          resolve(safe);
+          resolve(aborted);
           return;
         }
         // A note shown before (a failed save) gives way to the question, and is gone after it.
         note = null;
         question = asked;
         rerender();
-      })) as Ask;
+      });
 
     // Answered, but still on screen: a dialog of a scope stays until the next one or the
     // scope's end (e.g. a critical confirm while the app deletes). Its buttons, Escape and
@@ -829,7 +829,7 @@ function createDialogScope<C extends object>(
     cleanupSignal?.addEventListener(
       "abort",
       () => {
-        question?.dismiss();
+        question?.abort();
         answered = true;
         rerender();
       },
@@ -847,14 +847,14 @@ function createDialogScope<C extends object>(
     // The built-in icons are fresh nodes per call, so resolving on every render would
     // hand the adapter a different value each time and defeat its identity check. Cache
     // against the config field the resolution actually depends on.
-    let iconCache: { key: unknown; value: OverlayContent<any> } | null = null;
+    let iconCache: { key: unknown; value: DialogContent<any> } | null = null;
     // Same reasoning as the icon cache below, for the same reason: buildSpec runs on every
     // update, and a wrapper that returns a fresh value each time would break the adapters'
     // identity check on the content slot (see dom/dialog-adapter.ts) - rebuilding the
     // caller's content, and whatever the user had typed into it, on every re-render.
     // Keyed on the config value being wrapped, so a patched `content` still gets a new one.
-    let contentCache: { key: unknown; value: OverlayContent<any> } | null = null;
-    const resolveContent = (): OverlayContent<any> => {
+    let contentCache: { key: unknown; value: DialogContent<any> } | null = null;
+    const resolveContent = (): DialogContent<any> => {
       const raw = spec.config.content;
       if (raw == null || !config.wrapContent) {
         return raw;
@@ -873,7 +873,7 @@ function createDialogScope<C extends object>(
       return contentCache.value;
     };
 
-    const resolveIcon = (): OverlayContent<any> => {
+    const resolveIcon = (): DialogContent<any> => {
       const key = spec.config.icon;
       if (!iconCache || iconCache.key !== key) {
         iconCache = { key, value: iconFor(spec) };
@@ -898,7 +898,7 @@ function createDialogScope<C extends object>(
         theme,
         styles: getStyles(spec),
         hasForm: spec.allowsForm,
-        nativeValidation: nativeValidation(spec),
+        nativeValidation: nativeValidation(spec, config.nativeValidation),
         buttons: question
           ? question.views
           : answered
@@ -963,7 +963,9 @@ function createDialogScope<C extends object>(
 
     // Re-render the live dialog from a patched config.
     return (patch: Partial<DialogViewConfig<any>>): void => {
-      Object.assign(spec.config, patch);
+      // `buttons` by key: a patch changes only the texts it gives.
+      const buttons = patch.buttons ? { ...spec.config.buttons, ...patch.buttons } : spec.config.buttons;
+      Object.assign(spec.config, patch, { buttons });
       refresh();
     };
   }
@@ -1040,18 +1042,15 @@ function createDialogScope<C extends object>(
     const askDiscard = (ask: Ask): Promise<boolean> =>
       // Escape answers Discard: a second Escape leaves the form. Said in a line below the
       // question, only where there is a keyboard.
-      ask(
-        matchMedia("(hover: hover)").matches
+      ask({
+        content: matchMedia("(hover: hover)").matches
           ? `${getText("questionDiscard")}\n${getText("hintEscapeDiscards")}`
           : getText("questionDiscard"),
-        {
-          confirm: getText("buttonDiscard"),
-          cancel: getText("buttonKeepEditing"),
-          critical: true,
-          title: getText("titleUnsavedChanges"),
-          escapeConfirms: true,
-        },
-      );
+        buttons: { confirm: getText("buttonDiscard"), cancel: getText("buttonKeepEditing") },
+        critical: true,
+        title: getText("titleUnsavedChanges"),
+        escapeConfirms: true,
+      }).then((result) => !result.canceled);
 
     const formFlow: FormFlow = {
       submit(data, raiseReject, stopSpinner, action, ask) {
@@ -1069,8 +1068,9 @@ function createDialogScope<C extends object>(
                 data: replacement ?? data,
               });
             },
-            reject(message, title) {
+            reject(note) {
               stopSpinner();
+              const { message, title } = typeof note === "string" ? { message: note, title: undefined } : note;
               raiseReject({ title, message, tone: "error" });
             },
           });
@@ -1169,7 +1169,7 @@ function createDialogScope<C extends object>(
 
   const spec = (
     dialogType: DialogType,
-    config: DialogConfig<any> & { critical?: boolean },
+    config: AnyDialogConfig & { critical?: boolean },
   ): OpenDialogSpec => {
     const critical = config.critical === true;
     return {
@@ -1178,7 +1178,7 @@ function createDialogScope<C extends object>(
       defaultTitle:
         `title${dialogType[0].toUpperCase()}${dialogType.slice(1)}` as TextKey,
       config,
-      buttons: withActions(dialogButtons(dialogType, critical), config.actions),
+      buttons: withOwnButtons(dialogButtons(dialogType, critical), config.buttons),
       allowsForm: dialogType === "form",
     };
   };
@@ -1206,15 +1206,12 @@ function createDialogScope<C extends object>(
       handle = null;
       onClosed?.();
     },
-  } as DialogScope<C>;
 
-  // Alias the disposer to dispose() so the scope works with `using`. The well-known symbol
-  // where the runtime has it, otherwise the registry key TypeScript's own downlevel helper
-  // looks for — so a consumer compiling `using` to an older target still finds it.
-  // Unconditional either way: the type promises the member, so it has to be there.
-  const disposeKey: symbol = Symbol.dispose ?? Symbol.for("Symbol.dispose");
-  (scope as unknown as Record<symbol, () => void>)[disposeKey] = () =>
-    scope.dispose();
+    // So a scope works with `using`.
+    [Symbol.dispose](): void {
+      scope.dispose();
+    },
+  } as DialogScope<C>;
 
   return scope;
 }

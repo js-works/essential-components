@@ -536,7 +536,7 @@ const dialogStyles = (theme: DialogTheme): string => css`
     transform: scale(${theme.buttonActiveScale});
   }
 
-  /* Answered, while the dialog stays on screen (see ActionButtonRender.disabled). */
+  /* Answered, while the dialog stays on screen (see DialogActionButtonRender.disabled). */
   .action-button:disabled {
     opacity: 0.5;
     cursor: default;
@@ -574,67 +574,58 @@ const dialogStyles = (theme: DialogTheme): string => css`
     visibility: hidden;
   }
 
-  .action-button[data-type="primary"] {
+  .action-button[data-variant="primary"] {
     color: ${theme.primaryText};
     background-color: ${theme.primaryBackground};
   }
-  .action-button[data-type="primary"]:hover {
+  .action-button[data-variant="primary"]:hover {
     background-color: color-mix(in srgb, ${theme.primaryBackground}, black 10%);
   }
-  .action-button[data-type="primary"]:active {
+  .action-button[data-variant="primary"]:active {
     background-color: color-mix(in srgb, ${theme.primaryBackground}, black 20%);
   }
 
-  .action-button[data-type="secondary"] {
+  .action-button[data-variant="secondary"] {
     color: ${theme.secondaryText};
     background-color: ${theme.secondaryBackground};
     border: 1px solid ${theme.secondaryBorder};
   }
-  .action-button[data-type="secondary"]:hover {
+  .action-button[data-variant="secondary"]:hover {
     background-color: color-mix(in srgb, ${theme.secondaryBackground}, black 5%);
   }
-  .action-button[data-type="secondary"]:active {
+  .action-button[data-variant="secondary"]:active {
     background-color: color-mix(in srgb, ${theme.secondaryBackground}, black 10%);
   }
 
-  .action-button[data-type="danger"] {
+  .action-button[data-variant="danger"] {
     color: ${theme.dangerText};
     background-color: ${theme.dangerBackground};
   }
-  .action-button[data-type="danger"]:hover {
+  .action-button[data-variant="danger"]:hover {
     background-color: color-mix(in srgb, ${theme.dangerBackground}, black 15%);
   }
-  .action-button[data-type="danger"]:active {
+  .action-button[data-variant="danger"]:active {
     background-color: color-mix(in srgb, ${theme.dangerBackground}, black 40%);
   }
 
   /* A link action: text only, in the primary color. */
-  .action-button[data-type="link"] {
+  .action-button[data-variant="link"] {
     color: ${theme.primaryBackground};
     background-color: transparent;
   }
-  .action-button[data-type="link"]:hover {
+  .action-button[data-variant="link"]:hover {
     text-decoration: underline;
   }
 
-  /* The separate buttons (danger and link actions) on the footer's other side: it is
-     row-reverse, so the free space goes after the first of them (overridden buttons: a
-     spacer between their two slots). */
-  .action-button.separate-first {
-    margin-inline-end: auto;
-  }
-  .actions-spacer {
-    flex: 1;
-  }
 
-  .action-button[data-type="success"] {
+  .action-button[data-variant="success"] {
     color: white;
     background-color: ${theme.successAccent};
   }
-  .action-button[data-type="success"]:hover {
+  .action-button[data-variant="success"]:hover {
     background-color: color-mix(in srgb, ${theme.successAccent}, black 10%);
   }
-  .action-button[data-type="success"]:active {
+  .action-button[data-variant="success"]:active {
     background-color: color-mix(in srgb, ${theme.successAccent}, black 20%);
   }
 

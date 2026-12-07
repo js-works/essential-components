@@ -2,23 +2,22 @@
 // The dialog rendering adapter.
 // -------------------------------------------------------------------
 //
-// Replaces the one-shot `ContentAdapter<C> = (value: C) => Node`. The difference is who
-// builds the DOM: the adapter *describes* the dialog element and the framework renders
-// and reconciles it, rather than the core constructing nodes and the framework being
-// asked to produce a detached blob.
+// The adapter *describes* the dialog element, and the framework renders and reconciles
+// it: the core never builds the content's DOM, nor asks the framework for a detached
+// node.
 //
-// That inversion is what makes an open dialog updatable. Re-describing it hands Lit's
+// That is what makes an open dialog updatable. Describing it again hands Lit's
 // ChildPart / React's reconciler the same tree with changed values, so DOM identity
-// survives — an <input> the user has typed into is diffed, not rebuilt. Under the old
-// contract every update rebuilt the content and discarded whatever was in it.
+// survives: an <input> the user has typed into is diffed, not rebuilt.
 //
-// It is also what makes a React dialog adapter possible at all: React renders the host
-// element declaratively, so no portal (and no synchronous `C -> Node` conversion, which
-// React cannot honour) is needed.
+// It is also what lets React render the dialog element declaratively, with no portal and
+// no synchronous `C -> Node` conversion (which React cannot do).
 
-import type { DialogButtonView } from "../../dialogs/view.js";
-import type { OverlayContent } from "./content.js";
+import type { DialogContent } from "./content.js";
 import type {
+  ButtonRole,
+  DialogActionButtonRender,
+  DialogButtonVariant,
   DialogRenderOverrides,
   DialogSurface,
   DialogType,
@@ -27,7 +26,25 @@ import type {
 } from "./dialog.js";
 import type { DialogTheme } from "./theme.js";
 
-export type { DialogAdapter, DialogAdapterFactory, DialogProps, DialogSlots, DialogSpec };
+export type { DialogAdapter, DialogAdapterFactory, DialogButtonView, DialogProps, DialogSlots, DialogSpec };
+
+/**
+ * A footer button as an adapter gets it (see {@link DialogProps.buttons}): the adapter
+ * draws it, or hands it to the caller's `render.actionButton`.
+ */
+interface DialogButtonView {
+  /** A built-in button's role, or `"action"` for a button of the dialog's own. */
+  role: ButtonRole | "action";
+  /** The key of a button of the dialog's own (`role: "action"`). */
+  action?: string;
+  variant: DialogButtonVariant;
+  /** Busy: the button shows a spinner. */
+  loading: boolean;
+  /** See {@link DialogActionButtonRender.disabled}. */
+  disabled: boolean;
+  text: string;
+  onClick: () => void;
+}
 
 /**
  * Data for the dialog element, as plain values. Framework content never appears here —
@@ -96,7 +113,7 @@ interface DialogProps<C extends object> {
    * cannot be edited.
    */
   asking: boolean;
-  /** The header title shown in place of the dialog's own (FormAskOptions.title). */
+  /** The header title shown in place of the dialog's own (FormAskConfig.title). */
   askTitle?: string;
   /**
    * The user dismissed the note (by typing, or by pressing a button). The note itself is
@@ -124,12 +141,12 @@ interface DialogProps<C extends object> {
  * diff their contents.
  */
 interface DialogSlots<C extends object> {
-  icon: OverlayContent<C>;
-  title: OverlayContent<C>;
-  subtitle: OverlayContent<C>;
-  intro: OverlayContent<C>;
-  content: OverlayContent<C>;
-  outro: OverlayContent<C>;
+  icon: DialogContent<C>;
+  title: DialogContent<C>;
+  subtitle: DialogContent<C>;
+  intro: DialogContent<C>;
+  content: DialogContent<C>;
+  outro: DialogContent<C>;
   /**
    * A caller-supplied replacement for the note box (see DialogRenderOverrides.note), or
    * null when the library renders its own from {@link DialogProps.note}.

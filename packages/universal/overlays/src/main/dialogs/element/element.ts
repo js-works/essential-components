@@ -39,7 +39,7 @@ import {
   styleText,
 } from "./styles.js";
 
-export { Dialog, mountDialog };
+export { mountDialog };
 
 // How many frames focusFirstInvalid() lets the caller's re-render settle before reading
 // aria-invalid off the form. Three is a frame past where React lands in practice, and
@@ -170,8 +170,8 @@ const DialogElementBase: typeof HTMLElement =
  * this instance's unique class (`scopeClass`) via CSS nesting; shadow chrome stays scoped
  * by the shadow root as usual.
  *
- * Exported for reuse/subclassing but intentionally NOT `customElements.define`d — the
- * library registers a subclass lazily (see `dialogElementTag`).
+ * Internal: never `customElements.define`d itself, the library registers a subclass lazily
+ * (see `dialogElementTag`).
  */
 class Dialog extends DialogElementBase {
   /** Unique per instance; used both as the host class and to scope caller `styles`. */
@@ -277,7 +277,7 @@ class Dialog extends DialogElementBase {
     // question answered "Keep editing" asked it again.)
     this.addEventListener("click", (event) => {
       const target = event.target as Element | null;
-      if (target?.closest?.('[slot="action"], [slot="action-separate"]') && !this.#asking) {
+      if (target?.closest?.('[slot="action"]') && !this.#asking) {
         this.#dismissNote();
       }
     });
@@ -842,13 +842,7 @@ class Dialog extends DialogElementBase {
     if (overridden) {
       if (!this.#actionsSlotted) {
         this.#buttonEls = [];
-        // The separate ones (danger and link actions) in a slot of their own, beyond a
-        // spacer: the footer is `row-reverse`, so they end up on its other side.
-        this.#actionsEl.replaceChildren(
-          h("slot", { name: "action" }),
-          h("span", { class: "actions-spacer" }),
-          h("slot", { name: "action-separate" }),
-        );
+        this.#actionsEl.replaceChildren(h("slot", { name: "action" }));
         this.#actionsSlotted = true;
       }
       return;
@@ -870,13 +864,8 @@ class Dialog extends DialogElementBase {
       }
       el.classList.toggle("loading", button.loading);
       el.disabled = button.disabled;
-      // The first separate one keeps the free space between it and the others.
-      el.classList.toggle(
-        "separate-first",
-        button.separate && !props.buttons[index - 1]?.separate,
-      );
-      if (el.getAttribute("data-type") !== button.type) {
-        el.setAttribute("data-type", button.type);
+      if (el.getAttribute("data-variant") !== button.variant) {
+        el.setAttribute("data-variant", button.variant);
       }
       const label = el.querySelector(".button-text")!;
       if (label.textContent !== button.text) {

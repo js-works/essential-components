@@ -17,7 +17,7 @@ import type {
   DialogProps,
   DialogSlots,
 } from "../../api/dialogs/adapter.js";
-import type { OverlayContent } from "../../api/dialogs/content.js";
+import type { DialogContent } from "../../api/dialogs/content.js";
 import type { FormConfirm } from "../../api/dialogs/dialog.js";
 import type { FormProps, ReactContent } from "../../api/react/content.js";
 import { constant } from "../../internal/constant.js";
@@ -134,7 +134,7 @@ function RawNode({ node }: { node: Node }): ReactElement {
   return createElement("span", { ref: anchor, style: ANCHOR_STYLE });
 }
 
-function content(value: OverlayContent<ReactContent>): ReactNode {
+function content(value: DialogContent<ReactContent>): ReactNode {
   // `typeof Node` guarded so merely importing this module during an SSR pass is safe.
   if (typeof Node !== "undefined" && value instanceof Node) {
     return createElement(RawNode, { node: value });
@@ -269,7 +269,7 @@ function actionButtons(props: DialogProps<ReactContent>): ReactNode[] {
     createElement(
       "span",
       {
-        slot: button.separate ? "action-separate" : "action",
+        slot: "action",
         key: `action-${index}`,
         "data-action-index": index,
       },
@@ -278,7 +278,7 @@ function actionButtons(props: DialogProps<ReactContent>): ReactNode[] {
           role: button.role,
           action: button.action,
           text: button.text,
-          variant: button.type,
+          variant: button.variant,
           loading: button.loading,
           disabled: button.disabled,
           onClick: button.onClick,

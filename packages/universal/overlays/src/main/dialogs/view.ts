@@ -5,29 +5,15 @@
 // -------------------------------------------------------------------
 
 import type { DialogSpec } from "../api/dialogs/adapter.js";
-import type { ActionButtonType, ButtonRole, FormConfirm } from "../api/dialogs/dialog.js";
+import type { FormConfirm } from "../api/dialogs/dialog.js";
 
-export type { DialogButtonView, DialogMount, ResolvedNote };
-
-interface DialogButtonView {
-  role: ButtonRole | "action";
-  /** The id of one of the dialog's own actions (`role: "action"`). */
-  action?: string;
-  /** Stands separate, on the other side of the footer (danger and link actions). */
-  separate: boolean;
-  type: ActionButtonType;
-  /** Busy state, owned by the controller so an adapter can build a render descriptor. */
-  loading: boolean;
-  /** See ActionButtonRender.disabled. */
-  disabled: boolean;
-  text: string;
-  onClick: () => void;
-}
+export type { DialogButtonView } from "../api/dialogs/adapter.js";
+export type { DialogMount, ResolvedNote };
 
 interface ResolvedNote {
   title?: string;
   message: string;
-  /** See NoteRender.tone. */
+  /** See DialogNoteRender.tone. */
   tone: "error" | "question";
 }
 

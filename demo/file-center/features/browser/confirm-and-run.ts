@@ -13,7 +13,7 @@ async function confirmAndRun(
   run: () => Promise<void>,
   { critical = true }: { critical?: boolean } = {},
 ): Promise<boolean> {
-  using scope = dialogs.open();
+  using scope = dialogs.scope();
   if ((await scope.confirm({ ...config, critical })).canceled) {
     return false;
   }

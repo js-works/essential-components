@@ -119,14 +119,14 @@ function actionButtons(props: DialogProps<TemplateResult>): unknown {
   return props.buttons.map(
     (button, index) => html`
       <span
-        slot=${button.separate ? "action-separate" : "action"}
+        slot="action"
         data-action-index=${index}
       >
         ${render({
           role: button.role,
           action: button.action,
           text: button.text,
-          variant: button.type,
+          variant: button.variant,
           loading: button.loading,
           disabled: button.disabled,
           onClick: button.onClick,

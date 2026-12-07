@@ -41,9 +41,9 @@ describe("form dialogs", () => {
     expect((await handle).canceled).toBe(false);
   });
 
-  it("nativeValidation: false sets novalidate and leaves the verdict to the validator", async () => {
+  it("nativeValidation: false sets novalidate and leaves the verdict to validate", async () => {
     const validate = vi.fn(() => true);
-    const handle = controller().form({ content: fields("", true), nativeValidation: false, validator: { validate } });
+    const handle = controller().form({ content: fields("", true), nativeValidation: false, validate });
 
     await openDialog();
     expect(form()!.noValidate).toBe(true);
@@ -53,15 +53,33 @@ describe("form dialogs", () => {
     expect(validate).toHaveBeenCalledWith(form() ?? expect.any(HTMLFormElement));
   });
 
-  it("a validator's false keeps it open and focuses the field marked invalid", async () => {
+  it("nativeValidation of the controller is the default", async () => {
+    const dialogs = createDialogsController({ adapter: domDialogAdapter, nativeValidation: false });
+    const handle = dialogs.form({ content: fields("", true) });
+
+    await openDialog();
+    expect(form()!.noValidate).toBe(true);
+    await click("OK");
+    expect((await handle).canceled).toBe(false);
+  });
+
+  it("a dialog's own nativeValidation wins over the controller's", async () => {
+    const dialogs = createDialogsController({ adapter: domDialogAdapter, nativeValidation: false });
+    const handle = dialogs.form({ content: fields("", true), nativeValidation: true });
+
+    await openDialog();
+    expect(form()!.noValidate).toBe(false);
+    handle.abort();
+    await handle;
+  });
+
+  it("validate's false keeps it open and focuses the field marked invalid", async () => {
     let valid = false;
     const handle = controller().form({
       content: fields("x"),
-      validator: {
-        validate: (f) => {
-          f.querySelector('[name="name"]')!.setAttribute("aria-invalid", String(!valid));
-          return valid;
-        },
+      validate: (f) => {
+        f.querySelector('[name="name"]')!.setAttribute("aria-invalid", String(!valid));
+        return valid;
       },
     });
 
@@ -75,10 +93,10 @@ describe("form dialogs", () => {
     expect((await handle).canceled).toBe(false);
   });
 
-  it("an async validator: a second click while it runs is dropped", async () => {
+  it("an async validate: a second click while it runs is dropped", async () => {
     let release!: (valid: boolean) => void;
     const validate = vi.fn(() => new Promise<boolean>((resolve) => (release = resolve)));
-    const handle = controller().form({ content: fields("x"), validator: { validate } });
+    const handle = controller().form({ content: fields("x"), validate });
 
     await openDialog();
     await click("OK");
@@ -97,10 +115,10 @@ describe("form dialogs", () => {
     expect(await handle).toEqual({ canceled: true, aborted: false });
   });
 
-  it("an action submits with the form's data, without validation if it says so", async () => {
+  it("a button of its own submits with the form's data, without validation if it says so", async () => {
     const handle = controller().form({
       content: fields("", true),
-      actions: { draft: { text: "Save draft", validate: false } },
+      buttons: { draft: { text: "Save draft", validate: false } },
     });
 
     await openDialog();
@@ -118,7 +136,7 @@ describe("iterated forms", () => {
     const loop = (async () => {
       for await (const attempt of handle) {
         if (attempt.data.string("name") === "taken") {
-          attempt.reject("The name is taken.", "Not saved");
+          attempt.reject({ message: "The name is taken.", title: "Not saved" });
         } else {
           attempt.accept();
         }
@@ -211,14 +229,14 @@ describe("iterated forms", () => {
   it("ask(): a question in place of the form, answered by its buttons", async () => {
     const handle = controller().form({ content: fields("x") });
     await openDialog();
-    const answers: boolean[] = [];
+    const answers: unknown[] = [];
 
     void (async () => {
       for await (const attempt of handle) {
         if (attempt.kind === "submit") {
-          const overwrite = await attempt.ask("Overwrite?", { confirm: "Overwrite", cancel: "Back" });
-          answers.push(overwrite);
-          if (overwrite) {
+          const result = await attempt.ask({ content: "Overwrite?", buttons: { confirm: "Overwrite", cancel: "Back" } });
+          answers.push(result);
+          if (!result.canceled) {
             attempt.accept();
           } else {
             attempt.reject("Not overwritten.");
@@ -238,10 +256,13 @@ describe("iterated forms", () => {
     await click("Overwrite");
 
     expect((await handle).canceled).toBe(false);
-    expect(answers).toEqual([false, true]);
+    expect(answers).toEqual([
+      { canceled: true, aborted: false },
+      { canceled: false, action: "confirm", data: undefined },
+    ]);
   });
 
-  it("ask() with choices resolves the chosen id; Escape the last (safe) one", async () => {
+  it("ask() with a button of its own resolves its key; Escape cancels", async () => {
     const handle = controller().form({ content: fields("x") });
     await openDialog();
     const answers: string[] = [];
@@ -249,11 +270,12 @@ describe("iterated forms", () => {
     void (async () => {
       for await (const attempt of handle) {
         if (attempt.kind === "submit") {
-          const choice = await attempt.ask("Unsaved changes", {
-            choices: { save: "Save", discard: { text: "Discard", critical: true }, keep: "Keep editing" },
+          const result = await attempt.ask({
+            content: "Unsaved changes",
+            buttons: { confirm: "Save", cancel: "Keep editing", discard: { text: "Discard", variant: "danger" } },
           });
-          answers.push(choice);
-          if (choice === "save") {
+          answers.push(result.canceled ? "canceled" : result.action);
+          if (!result.canceled && result.action === "confirm") {
             attempt.accept();
           } else {
             attempt.reject("…");
@@ -265,13 +287,17 @@ describe("iterated forms", () => {
     await click("OK");
     await vi.waitFor(() => expect(buttonLabels()).toEqual(["Save", "Discard", "Keep editing"]));
     press("Escape");
-    await vi.waitFor(() => expect(answers).toEqual(["keep"]));
+    await vi.waitFor(() => expect(answers).toEqual(["canceled"]));
     expect(handle.pending).toBe(true);
+
+    await click("OK");
+    await click("Discard");
+    await vi.waitFor(() => expect(answers).toEqual(["canceled", "discard"]));
 
     await click("OK");
     await click("Save");
     await handle;
-    expect(answers).toEqual(["keep", "save"]);
+    expect(answers).toEqual(["canceled", "discard", "confirm"]);
   });
 
   it("askDiscard(): Escape answers Discard", async () => {
@@ -297,15 +323,15 @@ describe("iterated forms", () => {
     expect(await handle).toEqual({ canceled: true, aborted: false });
   });
 
-  it("a pending question is answered with the safe answer when the dialog is aborted", async () => {
+  it("a pending question is aborted when the dialog is aborted", async () => {
     const handle = controller().form({ content: fields("x") });
     await openDialog();
-    let answer: boolean | undefined;
+    let answer: unknown;
 
     void (async () => {
       for await (const attempt of handle) {
         if (attempt.kind === "submit") {
-          answer = await attempt.ask("Sure?");
+          answer = await attempt.ask({ content: "Sure?" });
         }
       }
     })();
@@ -315,6 +341,6 @@ describe("iterated forms", () => {
     handle.abort();
 
     expect(await handle).toEqual({ canceled: true, aborted: true });
-    await vi.waitFor(() => expect(answer).toBe(false));
+    await vi.waitFor(() => expect(answer).toEqual({ canceled: true, aborted: true }));
   });
 });

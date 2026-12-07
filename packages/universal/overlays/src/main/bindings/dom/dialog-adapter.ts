@@ -17,7 +17,7 @@ import type {
   DialogProps,
   DialogSlots,
 } from "../../api/dialogs/adapter.js";
-import type { OverlayContent } from "../../api/dialogs/content.js";
+import type { DialogContent } from "../../api/dialogs/content.js";
 import type { DomDialogContent } from "../../api/dom/content.js";
 import { constant } from "../../internal/constant.js";
 
@@ -54,7 +54,7 @@ const domDialogAdapter: DialogAdapterFactory<DomDialogContent> = ({
   let host: HTMLElement | null = null;
   let hasForm: boolean | null = null;
   const wrappers = new Map<string, HTMLElement>();
-  const rendered = new Map<string, OverlayContent<DomDialogContent>>();
+  const rendered = new Map<string, DialogContent<DomDialogContent>>();
 
   // The content slot is the one that changes element type: a <form> when the dialog takes
   // input, a <div> otherwise. It must stay in light DOM — form association does not cross
@@ -140,11 +140,11 @@ const domDialogAdapter: DialogAdapterFactory<DomDialogContent> = ({
   };
 };
 
-// The one place an OverlayContent becomes DOM in this adapter. An object that isn't a Node can
+// The one place an DialogContent becomes DOM in this adapter. An object that isn't a Node can
 // only get here through an untyped (`as any`) bypass of the public API, and rendering it
 // would produce "[object Object]" on screen — the class of bug the typed `C` exists to
 // prevent — so fail loudly instead.
-function toNodes(value: OverlayContent<DomDialogContent>): Node[] {
+function toNodes(value: DialogContent<DomDialogContent>): Node[] {
   if (value == null) return [];
   if (value instanceof Node) return [value];
   if (typeof value === "object") {
@@ -210,7 +210,7 @@ function renderActionButtons(
   props: DialogProps<DomDialogContent>,
 ): void {
   for (const stale of host.querySelectorAll(
-    ':scope > [slot="action"], :scope > [slot="action-separate"]',
+    ':scope > [slot="action"]',
   )) {
     stale.remove();
   }
@@ -222,7 +222,7 @@ function renderActionButtons(
 
   props.buttons.forEach((button, index) => {
     const wrapper = document.createElement("span");
-    wrapper.setAttribute("slot", button.separate ? "action-separate" : "action");
+    wrapper.setAttribute("slot", "action");
     wrapper.dataset.actionIndex = String(index);
     wrapper.append(
       ...toNodes(
@@ -230,7 +230,7 @@ function renderActionButtons(
           role: button.role,
           action: button.action,
           text: button.text,
-          variant: button.type,
+          variant: button.variant,
           loading: button.loading,
           disabled: button.disabled,
           onClick: button.onClick,

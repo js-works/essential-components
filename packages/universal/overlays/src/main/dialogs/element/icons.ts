@@ -2,7 +2,7 @@
 // # Icons
 // -------------------------------------------------------------------
 
-import type { OverlayContent } from "../../api/dialogs/content.js";
+import type { DialogContent } from "../../api/dialogs/content.js";
 import type { DialogType } from "../../api/dialogs/dialog.js";
 import { parseSvg } from "../../internal/dom.js";
 import { infoIconSvg, successIconSvg } from "../../internal/icons.js";
@@ -65,7 +65,7 @@ const noteIconSvg = `
   </svg>
 `;
 
-function defaultDialogIcon(dialogType: DialogType): OverlayContent<any> {
+function defaultDialogIcon(dialogType: DialogType): DialogContent<any> {
   switch (dialogType) {
     case "info":
       return parseSvg(infoIconSvg);

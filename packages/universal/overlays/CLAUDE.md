@@ -42,8 +42,8 @@ This repository's rules for it (see the root's `CLAUDE.md`):
     `dialogs/form-data.ts`, `dialogs/view.ts` (the internal view types), `toasts/theme.ts`, `toasts/view.ts` (the
     policy helpers).
   - Every entry exports values and types flat (`import type { DialogTheme } from "@local/overlays/react"`).
-  - Public: all exports of `api/dialogs/dialog.ts` (`DialogAborted`, `DialogAnswered`, `DialogDismissed`,
-    `AnyDialogResult`, the parts of the result types).
+  - Public: all exports of `api/dialogs/dialog.ts` (`DialogAborted`, `DialogAnswered`, `DialogDismissed`: the parts
+    of the result types). The controller's own union of every result (`AnyDialogResult`) is internal.
   - `OverlaysConfig` keeps its name.
 - The dialogs' methods: `info`, `success`, `warn`, `error` (the messages), `confirm`, `decide`, `form`.
   - Destructive is an option, `critical: true` (`ConfirmDialogConfig`, of `confirm`, `decide` and `form`): a second
@@ -53,6 +53,33 @@ This repository's rules for it (see the root's `CLAUDE.md`):
 - The result's `canceled`: the dialog was called off, by the user (Cancel, Escape, ×) or by the system (`abort()`, a
   signal, a disposed scope: then `aborted: true`), so `if (result.canceled) return;` is always the early return. A
   click on Cancel is an answer too.
+- One field for every button of a dialog's footer, `buttons` (`DialogButtons`): a built-in button's key (`ok`, or
+  `confirm`, `cancel` and in `decide` `decline`) changes its text, the other roles are a type error; any other key adds
+  a button of its own (a text or a `DialogButton`: `text`, `variant`, `validate`), its key the result's `action`
+  (inferred). A misspelled role only adds a visible button, so it needs no second field.
+  - The order, left to right: Cancel, the own buttons in the order of their keys, then the built-in answers (No, the
+    primary button last). The variant is only the look (`DialogButtonVariant`; the renderer's `variant` too), never
+    the place.
+  - The set of buttons is fixed when the dialog opens; `update({ buttons })` changes the texts it gives (merged by key).
+- A form dialog's check by the caller is a function, `validate: (form) => boolean | Promise<boolean>`, after the
+  browser's; a form that confirms itself (`FormConfirm`) replaces both.
+- `FormAttempt.reject(note)`: a string (the message), or `{ message, title }` when there is a title, so the two
+  strings cannot be swapped.
+- `nativeValidation`: the controller's config sets the default for its forms (`true` without it, in every binding),
+  a dialog's own value wins. An app whose form layer shows its own errors sets `false` once.
+- The render overrides (`render` of the controller) are named after what they draw: `actionButton` (every footer
+  button, built-in or own: each gives the result's `action`; the close and maximize buttons are buttons too, so not
+  `button`), `closeButton`, `maximizeButton`, `note`; their descriptors `DialogActionButtonRender`,
+  `DialogCloseButtonRender`, `DialogMaximizeButtonRender`, `DialogNoteRender`.
+- The adapter contract (`api/dialogs/adapter.ts`: `DialogAdapterFactory`, `DialogProps`, `DialogButtonView`, …) is
+  public and complete, so an adapter of another framework can be written against it.
+- The dialog element (`Dialog` in `src/main/dialogs/element/element.ts`) is internal, like the toasts' element: its
+  shadow DOM, slots and timings may change; its features are reached through the API.
+- A scope: `dialogs.scope(signal?)` (the controller's), disposed by `using` (`[Symbol.dispose]`, no fallback for
+  runtimes without it) or by `dispose()` (where the end is not one block, e.g. a React cleanup).
+- `FormAttempt.ask(config)` is a confirm dialog in place of the form: the same config (`content`, `title`, `buttons`,
+  `critical`) and the same result (`canceled`, `action`), so a dialog and a question are written alike.
+  `askDiscard()` is the short form and resolves a `boolean`.
 - Tests (`vitest.config.ts`, apart from the demo's `vite.config.js`): `src/test/`, by feature. `*.browser.test.ts(x)`
   run in a headless Chromium (the project `browser`): the dialogs and toasts need the top layer, `showModal()`, the Web
   Animations API and real focus, which jsdom lacks. They drive the public API (`createDialogsController` with
@@ -62,11 +89,11 @@ This repository's rules for it (see the root's `CLAUDE.md`):
 - `.size-limit.json`: each bundle's limit about 10% above its size; raise it on purpose, not on the side.
 - Data constants through `constant(…)` (`src/main/internal/constant.ts`, `typescript.md`).
 - An answered dialog that stays on screen (a scope's, until its next dialog or its end, e.g. a critical confirm while
-  the app deletes): its buttons are disabled (`DialogButtonView.disabled`, `ActionButtonRender.disabled` for a custom
+  the app deletes): its buttons are disabled (`DialogButtonView.disabled`, `DialogActionButtonRender.disabled` for a custom
   renderer), but the loading one, which keeps its spinner; Escape and the close button do nothing. Enter neither.
 - Keyboard focus: the dialogs' buttons and the close and maximize buttons have a `:focus-visible` ring in the theme's
   `primaryBackground` (they have no outline of their own). The default close button is named by the text
-  `labelClose` (`aria-label` and `title`; `CloseButtonRender.label` for a custom one); the loading placeholder by
+  `labelClose` (`aria-label` and `title`; `DialogCloseButtonRender.label` for a custom one); the loading placeholder by
   `loading`.
 - Reduced motion: the dialogs fade only (no grow, no slide, no drop, no swap scale; `reducedMotion()` in
   `src/main/dialogs/element/element.ts`, the drawer's exit in `styles.ts`).
@@ -76,7 +103,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
 - `liveRegion` is on by default: a screen reader may miss a `role="status"`/`"alert"` on a toast that has just been
   inserted, but announces a change in a live region that was there before.
 - An action's `onClick` may return a promise (duck-typed, any thenable): `false` keeps the toast; a rejection keeps it
-  too and is rethrown from a fresh task (seen, not an unhandled rejection), like a dialog's validator.
+  too and is rethrown from a fresh task (seen, not an unhandled rejection), like a dialog's `validate`.
 - Texts (`frontend/i18n.md`): the English ones of both features in `src/main/texts/en.ts` (the master; no values),
   the namespace `'overlays'`; `textOf(i18n, key)` (`src/main/i18n/texts.ts`) asks the adapter's `translate`, `null`
   (or no adapter): English. The page's language is never read.
@@ -136,6 +163,10 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   first (an error note). (`#asking` in the click handlers of `src/main/dialogs/element/element.ts`.)
 
 ## Todo (later)
+
+- Remove the dialog element's styles for `.action-button[data-variant="success"]` (`src/main/dialogs/element/styles.ts`):
+  `success` is no button variant (`DialogButtonVariant`), so they never match. The theme token `successAccent` stays
+  (the success dialog's icon).
 
 - The dialogs' modality, only if an app needs it: popups of components that append themselves to `document.body`
   (not a popover, not inside the dialog) open behind a modal `<dialog>` (top layer) and are inert there; today the

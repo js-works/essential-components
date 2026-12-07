@@ -82,7 +82,7 @@ function useDeleteDepartmentFlow() {
   const changed = useChanged();
 
   return async (department: Department) => {
-    using scope = dialogs.open();
+    using scope = dialogs.scope();
     const result = await scope.confirm({
       critical: true,
       title: t('departments.deleteTitle'),

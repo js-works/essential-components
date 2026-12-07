@@ -11,20 +11,20 @@
 // vanilla adapter, whose `C` is `Node`.
 //
 // No default for `C`: the adapter is required, so `C` is always inferred from it and a
-// default would be unreachable. Writing `OverlayContent` bare is a compile error, which is
+// default would be unreachable. Writing `DialogContent` bare is a compile error, which is
 // what we want — "renderable content" with no content type is not a meaningful thing.
 
-export type { OverlayContent };
+export type { DialogContent };
 
-type OverlayContent<C extends object> = C | string | null | undefined;
+type DialogContent<C extends object> = C | string | null | undefined;
 
-// Nothing in the core turns an OverlayContent into DOM: the configured adapter renders every
+// Nothing in the core turns an DialogContent into DOM: the configured adapter renders every
 // slot straight into the element's light DOM (see adapter.ts). That is what makes an open
 // dialog updatable — the framework diffs its own output instead of being asked for a
 // detached blob the core then inserts.
 
 // The dialog element can't be generic (custom elements have no type parameter), so it and
-// the internal plumbing reuse the public types at `OverlayContent<any>` rather than a separate
+// the internal plumbing reuse the public types at `DialogContent<any>` rather than a separate
 // erased type. `any` (not `object`) is deliberate: it's assignable in both directions, so a
-// `OverlayContent<C>` flows in and out of the element with no casts. The public API stays fully
+// `DialogContent<C>` flows in and out of the element with no casts. The public API stays fully
 // typed on `C`; only this leaf plumbing is erased.

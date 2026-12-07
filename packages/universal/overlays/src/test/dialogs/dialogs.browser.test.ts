@@ -104,16 +104,52 @@ describe("confirm and decide", () => {
     expect(await result).toMatchObject({ action: "confirm" });
   });
 
-  it("actions add buttons that answer with their id", async () => {
+  it("other keys of buttons add buttons that answer with their key, between Cancel and the primary one", async () => {
     const result = controller().confirm({
       content: "?",
-      actions: { draft: "Save draft", remove: { text: "Delete", variant: "danger" } },
+      buttons: { confirm: "Publish", draft: "Save draft", remove: { text: "Delete", variant: "danger" } },
     });
 
     await openDialog();
-    expect(buttonLabels()).toEqual(expect.arrayContaining(["OK", "Cancel", "Save draft", "Delete"]));
+    // The footer is row-reverse: from the primary button at the end to Cancel at the start.
+    expect(buttonLabels()).toEqual(["Publish", "Delete", "Save draft", "Cancel"]);
     await click("Save draft");
     expect(await result).toEqual({ canceled: false, action: "draft", data: undefined });
+  });
+
+  it("decide: Cancel, the own buttons, No, Yes", async () => {
+    const result = controller().decide({ content: "?", buttons: { compare: "Show changes" } });
+
+    await openDialog();
+    expect(buttonLabels()).toEqual(["Yes", "No", "Show changes", "Cancel"]);
+    await click("No");
+    expect(await result).toMatchObject({ action: "decline" });
+  });
+
+  it("update() changes the texts it gives, of built-in and own buttons; the others stay", async () => {
+    const handle = controller().confirm({ content: "?", buttons: { confirm: "Publish", draft: "Save draft" } });
+
+    await openDialog();
+    handle.update({ buttons: { draft: "Saving…" } });
+    await vi.waitFor(() => expect(buttonLabels()).toEqual(["Publish", "Saving…", "Cancel"]));
+    handle.abort();
+  });
+
+  it("types: the action from the keys; a role the dialog lacks is an error", () => {
+    // Only compiled: the type checker checks these lines.
+    const check = (dialogs: ReturnType<typeof controller>) => {
+      void dialogs.confirm({ buttons: { confirm: "Publish", draft: "Save draft" } }).then((result) => {
+        if (!result.canceled) {
+          const action: "confirm" | "draft" = result.action;
+          void action;
+        }
+      });
+      // @ts-expect-error: `decline` is no button of `confirm`
+      void dialogs.confirm({ buttons: { decline: "No" } });
+      // @ts-expect-error: a built-in button takes only its text
+      void dialogs.confirm({ buttons: { confirm: { text: "Publish" } } });
+    };
+    expect(typeof check).toBe("function");
   });
 });
 
@@ -182,7 +218,7 @@ describe("the handle", () => {
 
 describe("scopes", () => {
   it("keep one modal surface between their dialogs", async () => {
-    const scope = controller().open();
+    const scope = controller().scope();
     const first = scope.confirm({ content: "first" });
     const dialog = await openDialog();
 
@@ -201,7 +237,7 @@ describe("scopes", () => {
   });
 
   it("dispose() settles an open dialog as aborted", async () => {
-    const scope = controller().open();
+    const scope = controller().scope();
     const handle = scope.confirm({ content: "?" });
 
     await openDialog();
@@ -226,7 +262,7 @@ describe("scopes", () => {
     const dialogs = controller();
     let handle;
     {
-      using scope = dialogs.open();
+      using scope = dialogs.scope();
       handle = scope.confirm({ content: "?" });
       await openDialog();
     }
@@ -253,7 +289,7 @@ describe("focus", () => {
 
 describe("an answered dialog that stays on screen in its scope", () => {
   it("disables its buttons and ignores Escape and the close button", async () => {
-    const scope = controller().open();
+    const scope = controller().scope();
     const result = scope.confirm({ critical: true, content: "Delete?", buttons: { confirm: "Delete" } });
 
     await openDialog();
@@ -278,7 +314,7 @@ describe("an answered dialog that stays on screen in its scope", () => {
   });
 
   it("keeps the spinner of the button that answered", async () => {
-    const scope = controller().open();
+    const scope = controller().scope();
     const result = scope.confirm({ critical: true, content: "Delete?", buttons: { confirm: "Delete" } });
 
     await openDialog();
@@ -345,8 +381,8 @@ describe("critical", () => {
     const result = dialogs.decide({ critical: true, content: "?" });
 
     await openDialog();
-    expect(button("Yes").getAttribute("data-type")).toBe("danger");
-    expect(button("No").getAttribute("data-type")).toBe("secondary");
+    expect(button("Yes").getAttribute("data-variant")).toBe("danger");
+    expect(button("No").getAttribute("data-variant")).toBe("secondary");
     expect(dialogHost()!.hasAttribute("data-critical")).toBe(true);
     await click("Cancel");
     await result;
@@ -354,7 +390,7 @@ describe("critical", () => {
 
     const plain = dialogs.decide({ content: "?" });
     await openDialog();
-    expect(button("Yes").getAttribute("data-type")).toBe("primary");
+    expect(button("Yes").getAttribute("data-variant")).toBe("primary");
     expect(dialogHost()!.hasAttribute("data-critical")).toBe(false);
     await click("Cancel");
     await plain;

@@ -166,7 +166,7 @@ class XwikiAttachmentManager extends LitElement {
   // until the files are deleted (a scope).
   async #delete(rows: readonly AttachmentRow[]): Promise<void> {
     const names = rows.map((row) => row.name);
-    const scope = dialogs.open();
+    const scope = dialogs.scope();
     let failed: string | undefined;
 
     try {

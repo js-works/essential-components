@@ -15,14 +15,15 @@
 //   - z.toJSONSchema() turns it into field metadata (which fields are mandatory, what each
 //     is called, what kind of input the value wants), and Mantine's enhanceGetInputProps
 //     feeds that to every input;
-//   - the confirm button asks it for a verdict, through `validator`.
+//   - the confirm button asks it for a verdict, through `validate`.
 //
 //   So a field is one line of JSX containing nothing but its path. Adding a field, making
 //   one optional or renaming a label is a change to the model and to nothing else.
 //
 // # Native validation is off
 //
-//   `nativeValidation: false` puts `novalidate` on the library's <form>. The constraint
+//   `nativeValidation: false` (once, in the provider's config: every form of the app has
+//   Mantine's errors) puts `novalidate` on the library's <form>. The constraint
 //   attributes stay where they are, so assistive technology still hears `required` and
 //   phones still get the right keyboard from `type="email"`; only the browser's own
 //   reporting steps aside. Without it a half-typed date raises a native bubble no matter
@@ -30,7 +31,7 @@
 //
 // # Validation and rejection are different things
 //
-//   `validator` is the client-side gate: it runs on a confirm click and returning false
+//   `validate` is the client-side gate: it runs on a confirm click and returning false
 //   keeps the dialog open. Everything after it is the retry loop below, where a confirm
 //   is an attempt the "server" can reject - which also keeps the dialog open, with the
 //   values intact, and shows a note instead of a field error.
@@ -60,7 +61,7 @@ import "@mantine/core/styles.layer.css";
 import "@mantine/dates/styles.layer.css";
 import "./react.css";
 
-import type { ActionButtonType, OverlaysConfig } from "../main/bindings/react/index.js";
+import type { DialogButtonVariant, OverlaysConfig } from "../main/bindings/react/index.js";
 import { OverlaysProvider, useDialogs } from "../main/bindings/react/index.js";
 import { createDialogTheme } from "../main/index.js";
 
@@ -237,14 +238,11 @@ function Page() {
       content: <Fields />,
       // No `styles`: Mantine renders the fields, so the dialog needs no CSS of its own.
       // The error-message animation is page-level and lives in react.css.
-      nativeValidation: false,
-      validator: {
-        // Mantine writes the messages into form.errors and re-renders <Fields/> itself;
-        // returning false is all overlays needs to hear. The promise is the library's
-        // own - while it is pending the confirm button spins and further clicks are
-        // dropped, and Cancel and Escape stay live.
-        validate: async () => !(await form.validate()).hasErrors,
-      },
+      // Mantine writes the messages into form.errors and re-renders <Fields/> itself;
+      // returning false is all overlays needs to hear. The promise is the library's
+      // own - while it is pending the confirm button spins and further clicks are
+      // dropped, and Cancel and Escape stay live.
+      validate: async () => !(await form.validate()).hasErrors,
     });
 
     for await (const dialogAttempt of dialog) {
@@ -254,10 +252,7 @@ function Page() {
       // Fake server round-trip, so the confirm button shows its spinner meanwhile.
       await new Promise((resolve) => setTimeout(resolve, 800));
       if (username === "nope") {
-        dialogAttempt.reject(
-          "That username is already taken.",
-          "Could not save",
-        );
+        dialogAttempt.reject({ message: "That username is already taken.", title: "Could not save" });
       } else {
         dialogAttempt.accept();
       }
@@ -333,7 +328,7 @@ function DialogPopups({ children }: { children: ReactNode }) {
 
 // The library's four button looks, mapped onto Mantine's.
 const MANTINE_BUTTON: Record<
-  ActionButtonType,
+  DialogButtonVariant,
   { variant?: string; color?: string }
 > = {
   primary: {},
@@ -353,6 +348,8 @@ const MANTINE_BUTTON: Record<
 const OVERLAYS_CONFIG: OverlaysConfig = {
   dialogs: {
     icons: true,
+    // Every form here shows Mantine's errors, so the browser's own bubbles stay away.
+    nativeValidation: false,
     // The dialog's own text (title, message) in Mantine's body size and font, like the
     // inputs in its content. The values, not Mantine's variables: the dialog is not inside
     // the element that carries them.

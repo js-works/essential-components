@@ -1,13 +1,13 @@
 import { describe, expect, it, vi } from "vitest";
 
 import { domDialogAdapter, h } from "../../main/bindings/dom/index.js";
-import type { ActionButtonRender } from "../../main/index.js";
+import type { DialogActionButtonRender } from "../../main/index.js";
 import { createDialogsController, createDialogTheme } from "../../main/index.js";
 import { click, dialogHost, nativeDialog, openDialog } from "./helpers.js";
 
 describe("dialog options", () => {
   it("render.actionButton, closeButton and note replace the built-in parts", async () => {
-    const seen: ActionButtonRender[] = [];
+    const seen: DialogActionButtonRender[] = [];
     const dialogs = createDialogsController({
       adapter: domDialogAdapter,
       render: {

@@ -587,7 +587,7 @@ const trigger = (type: DemoDialog) => html`
 
 // Scope demo: two dialogs sharing one surface, torn down at the end.
 async function runWizard(): Promise<void> {
-  const scope = dialogs.open();
+  const scope = dialogs.scope();
   try {
     const step1 = await scope.confirm({
       title: "Step 1 of 2",
@@ -619,7 +619,7 @@ async function runWizard(): Promise<void> {
 // "Slow open": open a scope but delay the first dialog past the placeholder delay
 // (~300ms) so the round spinner dialog appears and then morphs into the real one.
 async function runSlow(): Promise<void> {
-  const scope = dialogs.open();
+  const scope = dialogs.scope();
   try {
     await new Promise((r) => setTimeout(r, 2000));
     const result = await scope.confirm({
@@ -653,9 +653,9 @@ async function runSlow(): Promise<void> {
 // message.
 // Awaiting the interaction after the loop yields the final result (accepted or canceled).
 async function runLogin(): Promise<void> {
-  const session = dialogs.open();
+  const scope = dialogs.scope();
   try {
-    const login = session.form({
+    const login = scope.form({
       title: "Sign in",
       content: html`
         <label class="field">
@@ -694,10 +694,7 @@ async function runLogin(): Promise<void> {
       if (password === "secret") {
         attempt.accept(); // resolves the interaction and ends the loop
       } else {
-        attempt.reject(
-          "Wrong email or password. Please try again.",
-          "Login failed",
-        );
+        attempt.reject({ message: "Wrong email or password. Please try again.", title: "Login failed" });
       }
     }
 
@@ -706,7 +703,7 @@ async function runLogin(): Promise<void> {
     const result = await login;
 
     if (!result.canceled) {
-      await session.success({
+      await scope.success({
         content: "Congratulations! You are logged in.",
       });
     }
@@ -720,7 +717,7 @@ async function runLogin(): Promise<void> {
       });
     }
   } finally {
-    session.dispose();
+    scope.dispose();
   }
 }
 
@@ -737,7 +734,7 @@ async function runDrawer(): Promise<void> {
   // spinner placeholder after SPINNER_DIALOG_DELAY_MS and swaps in the real drawer when
   // it's ready — the same shape as runSlow() above, which is how you'd fetch the record
   // before showing the form.
-  const scope = dialogs.open();
+  const scope = dialogs.scope();
   try {
     await new Promise((resolve) => setTimeout(resolve, 1500));
 
@@ -778,7 +775,7 @@ async function runDrawer(): Promise<void> {
       await new Promise((resolve) => setTimeout(resolve, 1200));
 
       if (attempt.data.string("name", "") === "nope") {
-        attempt.reject("That name is already taken.", "Could not save");
+        attempt.reject({ message: "That name is already taken.", title: "Could not save" });
       } else {
         attempt.accept();
       }
@@ -790,17 +787,17 @@ async function runDrawer(): Promise<void> {
   }
 }
 
-// Buttons of the dialog's own (`actions`): "Save draft" with the built-in ones, "Discard" (danger) and
-// "Not now" (link) separate, on the footer's other side. The result's `action` is typed by their ids.
+// Buttons of the dialog's own (any key of `buttons` that is no built-in button): between Cancel and the primary
+// button, in the order of their keys. The result's `action` is typed by their keys.
 async function runActions(): Promise<void> {
   const result = await dialogs.confirm({
     title: "Unsaved changes",
     content: "Save your changes before leaving?",
-    buttons: { confirm: "Save" },
-    actions: {
-      draft: "Save draft",
-      discard: { text: "Discard", variant: "danger" },
+    buttons: {
+      confirm: "Save",
       later: { text: "Not now", variant: "link" },
+      discard: { text: "Discard", variant: "danger" },
+      draft: "Save draft",
     },
   });
   log("Actions result", result); // action: "confirm" | "draft" | "discard" | "later"
@@ -813,17 +810,17 @@ async function runFormActions(): Promise<void> {
     title: "Edit customer",
     content: formContent({ name: "Jane Doe", email: "jane.doe@example.com" }),
     styles: formStyles,
-    buttons: { confirm: "Save" },
-    actions: {
-      draft: "Save draft",
+    buttons: {
+      confirm: "Save",
       delete: { text: "Delete", variant: "danger", validate: false },
+      draft: "Save draft",
     },
   });
   logFormResult("Form actions result", result);
 }
 
-// A question with three answers (`ask` with `choices`): Cancel on a changed form asks Save, Discard or Keep
-// editing. The ids are the result's type; the last choice is the safe one (Escape answers it).
+// A question with three answers (`ask` with an action of its own): Cancel on a changed form asks Save, Discard or
+// Keep editing. Keep editing is its cancel (Escape answers it), Discard its action.
 async function runAskSave(): Promise<void> {
   let changed = false;
   const onChange = () => (changed = true);
@@ -840,21 +837,22 @@ async function runAskSave(): Promise<void> {
 
   for await (const attempt of form) {
     if (attempt.kind === "close") {
-      const answer = !changed
-        ? "discard"
-        : await attempt.ask("Save your changes before leaving?", {
-          title: "Unsaved changes",
-          choices: {
-            save: "Save",
-            discard: { text: "Discard", critical: true },
-            keep: "Keep editing",
-          },
-        });
-      if (answer === "keep") {
+      if (!changed) {
+        attempt.accept();
+        continue;
+      }
+
+      const result = await attempt.ask({
+        content: "Save your changes before leaving?",
+        title: "Unsaved changes",
+        buttons: { confirm: "Save", cancel: "Keep editing", discard: { text: "Discard", variant: "danger" } },
+      });
+
+      if (result.canceled) {
         attempt.reject();
       } else {
         attempt.accept();
-        log("Cancel answered", answer);
+        log("Cancel answered", result.action);
       }
       continue;
     }
@@ -875,14 +873,15 @@ async function runAskOverwrite(): Promise<void> {
 
   for await (const attempt of form) {
     if (attempt.data.string("name", "") === "Jane Doe") {
-      const overwrite = await attempt.ask("A customer named Jane Doe exists already. Overwrite it?", {
+      const result = await attempt.ask({
+        content: "A customer named Jane Doe exists already. Overwrite it?",
         title: "Customer exists",
-        confirm: "Overwrite",
-        cancel: "Choose another name",
+        buttons: { confirm: "Overwrite", cancel: "Choose another name" },
         critical: true,
       });
-      if (!overwrite) {
-        attempt.reject("Please choose another name.", "Customer exists");
+
+      if (result.canceled) {
+        attempt.reject({ message: "Please choose another name.", title: "Customer exists" });
         continue;
       }
     }
@@ -1082,13 +1081,13 @@ const dialogsPanel = html`
       </section>
 
       <section class="ui-stack ui-stack--tight">
-        <h2 class="ui-heading">Actions</h2>
+        <h2 class="ui-heading">Own buttons</h2>
         <div class="overlays-row">
           <button class="ui-button" @click=${() => void runActions()}>
-            Confirm with own actions
+            Confirm with own buttons
           </button>
           <button class="ui-button" @click=${() => void runFormActions()}>
-            Form with own actions
+            Form with own buttons
           </button>
         </div>
       </section>
