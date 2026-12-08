@@ -193,7 +193,15 @@ async function openByType(type: DemoDialog): Promise<void> {
     case "warn":
       log(
         "Warn result",
-        await dialogs.warn({ content: "This action needs your attention." }),
+        await dialogs.warn({
+          content: "3 files were skipped.",
+          // Details as content: a list.
+          details: html`<ul class="dialogs-demo-list">
+            <li>report-2026.pdf (too large)</li>
+            <li>notes.exe (not allowed)</li>
+            <li>photo.heic (not supported)</li>
+          </ul>`,
+        }),
       );
       break;
     case "error":
@@ -202,6 +210,11 @@ async function openByType(type: DemoDialog): Promise<void> {
         await dialogs.error({
           content:
             "Unexpected error: Invalid operation.\nTask could not be performed",
+          // Details as text: its "\n" are line breaks.
+          details:
+            "InvalidOperationError: task 42 is locked\n" +
+            "    at runTask (tasks.ts:118)\n" +
+            "    at TaskQueue.next (queue.ts:57)",
         }),
       );
       break;

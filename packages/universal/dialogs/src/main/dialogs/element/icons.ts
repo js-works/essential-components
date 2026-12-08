@@ -5,7 +5,18 @@
 import type { DialogType } from "../../api/dialogs/dialog.js";
 import { parseSvg } from "../../internal/dom.js";
 
-export { alertIconSvg, closeIconSvg, confirmIconSvg, defaultDialogIcon, maximizeIconSvg, noteIconSvg, restoreIconSvg };
+export {
+  alertIconSvg,
+  checkIconSvg,
+  chevronIconSvg,
+  closeIconSvg,
+  confirmIconSvg,
+  copyIconSvg,
+  defaultDialogIcon,
+  maximizeIconSvg,
+  noteIconSvg,
+  restoreIconSvg,
+};
 
 // The info and success icons: Bootstrap Icons, `fill="currentColor"` so `color` tints them.
 const infoIconSvg = `
@@ -19,6 +30,26 @@ const successIconSvg = `
   <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="currentColor" viewBox="0 0 16 16" overflow="visible">
     <path d="M3 14.5A1.5 1.5 0 0 1 1.5 13V3A1.5 1.5 0 0 1 3 1.5h8a.5.5 0 0 1 0 1H3a.5.5 0 0 0-.5.5v10a.5.5 0 0 0 .5.5h10a.5.5 0 0 0 .5-.5V8a.5.5 0 0 1 1 0v5a1.5 1.5 0 0 1-1.5 1.5z"/>
     <path d="m8.354 10.354 7-7a.5.5 0 0 0-.708-.708L8 9.293 5.354 6.646a.5.5 0 1 0-.708.708l3 3a.5.5 0 0 0 .708 0"/>
+  </svg>
+`;
+
+// The details' toggle (Bootstrap Icons' chevron-right): turned down while open.
+const chevronIconSvg = `
+  <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="currentColor" viewBox="0 0 16 16">
+    <path fill-rule="evenodd" d="M4.646 1.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1 0 .708l-6 6a.5.5 0 0 1-.708-.708L10.293 8 4.646 2.354a.5.5 0 0 1 0-.708"/>
+  </svg>
+`;
+
+// The details' copy button (Bootstrap Icons' copy), and its check after a copy (check2).
+const copyIconSvg = `
+  <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="currentColor" viewBox="0 0 16 16">
+    <path fill-rule="evenodd" d="M4 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1zM2 5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-1h1v1a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h1v1z"/>
+  </svg>
+`;
+
+const checkIconSvg = `
+  <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" fill="currentColor" viewBox="0 0 16 16">
+    <path d="M13.854 3.646a.5.5 0 0 1 0 .708l-7 7a.5.5 0 0 1-.708 0l-3.5-3.5a.5.5 0 1 1 .708-.708L6.5 10.293l6.646-6.647a.5.5 0 0 1 .708 0"/>
   </svg>
 `;
 

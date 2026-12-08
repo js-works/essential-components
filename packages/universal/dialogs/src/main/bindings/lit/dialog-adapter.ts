@@ -54,6 +54,7 @@ const litDialogAdapter: DialogAdapterFactory<TemplateResult> = ({
             <div slot="intro">${slots.intro}</div>
             ${content}
             <div slot="outro">${slots.outro}</div>
+            <div slot="details">${slots.details}</div>
             <span slot="note">${noteContent(props, slots)}</span>
             ${slottedOverrides(props).map(
               ({ slot, content, index }) =>

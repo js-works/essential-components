@@ -184,6 +184,9 @@ function placeholderSpec<C extends object>(
       maximizeLabel: "",
       closeLabel: getText("labelClose"),
       loadingLabel: getText("loading"),
+      detailsLabel: getText("labelDetails"),
+      copyLabel: getText("labelCopy"),
+      copiedLabel: getText("labelCopied"),
       onToggleMaximize: noop,
       theme,
       styles: null,
@@ -206,6 +209,7 @@ function placeholderSpec<C extends object>(
       intro: null,
       content: null,
       outro: null,
+      details: null,
       note: null,
     },
   };
@@ -736,6 +740,9 @@ function createDialogScope<C extends object>(
         maximizeLabel: getText(maximized ? "labelRestore" : "labelMaximize"),
         closeLabel: getText("labelClose"),
         loadingLabel: getText("loading"),
+        detailsLabel: getText("labelDetails"),
+      copyLabel: getText("labelCopy"),
+      copiedLabel: getText("labelCopied"),
         onToggleMaximize: toggleMaximize,
         theme,
         styles: spec.config.styles ?? null,
@@ -763,6 +770,9 @@ function createDialogScope<C extends object>(
         intro: spec.config.intro,
         content: currentContent(),
         outro: spec.config.outro,
+        // A form's content is the form: no details (`FormDialogConfig` has none; an
+        // `update()` may still pass them).
+        details: spec.allowsForm ? null : spec.config.details,
         note: null,
       },
     });

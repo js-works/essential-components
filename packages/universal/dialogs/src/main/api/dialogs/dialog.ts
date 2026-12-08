@@ -299,6 +299,13 @@ interface DialogViewConfig<C extends object> {
   intro?: DialogContent<C>;
   content?: DialogContent<C>;
   outro?: DialogContent<C>;
+  /**
+   * More about the message, collapsed below it: an error's stack trace or server answer,
+   * the files a warning skipped, the items a confirm deletes. A "Details" toggle opens it;
+   * every dialog starts with it closed. Not in form dialogs (their content is the form;
+   * ignored there, also in `update()`).
+   */
+  details?: DialogContent<C>;
   /** Caller-supplied CSS, scoped per-instance by the core. */
   styles?: string;
   /**
@@ -398,7 +405,7 @@ interface ConfirmDialogConfig<
 }
 
 interface FormDialogConfig<C extends object, A extends string = never>
-  extends ConfirmDialogConfig<C, A> {
+  extends Omit<ConfirmDialogConfig<C, A>, "details"> {
   /**
    * The caller's check of the form (e.g. a schema). Run when a confirm-type button is
    * clicked, after native constraint validation

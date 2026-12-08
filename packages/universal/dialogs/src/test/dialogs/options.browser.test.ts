@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { domDialogAdapter, h } from "../../main/bindings/dom/index.js";
 import type { DialogActionButtonRender } from "../../main/index.js";
 import { createDialogsController, createDialogTheme } from "../../main/index.js";
-import { click, dialogHost, nativeDialog, openDialog } from "./helpers.js";
+import { click, closed, dialogHost, nativeDialog, openDialog, showing, slotText } from "./helpers.js";
 
 describe("dialog options", () => {
   it("render.actionButton, closeButton and note replace the built-in parts", async () => {
@@ -52,6 +52,104 @@ describe("dialog options", () => {
 
     await click("OK");
     await result;
+  });
+
+  it("details: collapsed below the content, opened by its toggle", async () => {
+    const result = createDialogsController({ adapter: domDialogAdapter }).error({
+      content: "Save failed.",
+      details: "HTTP 500\nInternal Server Error",
+    });
+
+    await openDialog();
+    const details = dialogHost()!.shadowRoot.querySelector<HTMLDetailsElement>("details.details")!;
+    expect(details.hidden).toBe(false);
+    expect(details.open).toBe(false);
+    expect(details.querySelector("summary")!.textContent!.trim()).toBe("Details");
+    expect(slotText("details")).toBe("HTTP 500\nInternal Server Error");
+
+    const toggle = details.querySelector("summary")!;
+    toggle.click();
+    expect(details.open).toBe(true);
+    expect(details.hasAttribute("data-expanded")).toBe(true);
+
+    // Closing: still open while its height animates away, then closed.
+    toggle.click();
+    expect(details.hasAttribute("data-expanded")).toBe(false);
+    expect(details.open).toBe(true);
+    await vi.waitFor(() => expect(details.open).toBe(false));
+
+    await click("OK");
+    await result;
+  });
+
+  it("details: copied as text, markup also as HTML", async () => {
+    const writeText = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue();
+    const write = vi.spyOn(navigator.clipboard, "write").mockResolvedValue();
+    const dialogs = createDialogsController({ adapter: domDialogAdapter });
+    const copyButton = () => dialogHost()!.shadowRoot.querySelector<HTMLButtonElement>(".details-copy")!;
+
+    const text = dialogs.error({ content: "x", details: "line 1\nline 2" });
+    await openDialog();
+    dialogHost()!.shadowRoot.querySelector("summary")!.click();
+    expect(copyButton().textContent!.trim()).toBe("Copy");
+    copyButton().click();
+    await vi.waitFor(() => expect(copyButton().textContent!.trim()).toBe("Copied"));
+    expect(writeText).toHaveBeenCalledWith("line 1\nline 2");
+    await click("OK");
+    await text;
+    await closed();
+
+    const markup = dialogs.warn({ content: "x", details: h("ul", null, h("li", null, "a"), h("li", null, "b")) });
+    await openDialog();
+    dialogHost()!.shadowRoot.querySelector("summary")!.click();
+    copyButton().click();
+    await vi.waitFor(() => expect(write).toHaveBeenCalledOnce());
+    const [item] = write.mock.calls[0][0];
+    expect(item.types).toEqual(["text/plain", "text/html"]);
+    expect(await (await item.getType("text/plain")).text()).toBe("a\nb");
+    expect(await (await item.getType("text/html")).text()).toBe("<ul><li>a</li><li>b</li></ul>");
+    await click("OK");
+    await markup;
+
+    writeText.mockRestore();
+    write.mockRestore();
+  });
+
+  it("details: hidden without any, and never in a form", async () => {
+    const dialogs = createDialogsController({ adapter: domDialogAdapter });
+    const message = dialogs.info({ content: "x" });
+
+    await openDialog();
+    expect(dialogHost()!.shadowRoot.querySelector<HTMLDetailsElement>("details.details")!.hidden).toBe(true);
+    await click("OK");
+    await message;
+
+    const form = dialogs.form({ content: h("input", { name: "x" }) });
+    await openDialog();
+    form.update({ details: "ignored" });
+    await vi.waitFor(() => expect(slotText("details")).toBe(""));
+    expect(dialogHost()!.shadowRoot.querySelector<HTMLDetailsElement>("details.details")!.hidden).toBe(true);
+    form.abort();
+    await form;
+  });
+
+  it("details: the next dialog of a scope starts with them closed", async () => {
+    using scope = createDialogsController({ adapter: domDialogAdapter }).scope();
+    const first = scope.warn({ content: "First", details: "a" });
+
+    await openDialog();
+    const details = (): HTMLDetailsElement =>
+      dialogHost()!.shadowRoot.querySelector<HTMLDetailsElement>("details.details")!;
+    details().querySelector("summary")!.click();
+    expect(details().open).toBe(true);
+    await click("OK");
+    await first;
+
+    const second = scope.warn({ content: "Second", details: "b" });
+    await showing("Second");
+    expect(details().open).toBe(false);
+    await click("OK");
+    await second;
   });
 
   it("surface drawer: at the inline end, full height", async () => {

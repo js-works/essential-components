@@ -72,6 +72,19 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   - The set of buttons is fixed when the dialog opens; `update({ buttons })` changes the texts it gives (merged by key).
 - A form dialog's check by the caller is a function, `validate: (form) => boolean | Promise<boolean>`, after the
   browser's; a form that confirms itself (`FormConfirm`) replaces both.
+- `details` (`DialogViewConfig`): more about the message, collapsed below the body's parts in a native `<details>`
+  (shadow side, the slot `details`; its toggle the text `labelDetails`, `DialogProps.detailsLabel`), closed when a
+  dialog opens, also the next one of a scope. Text or content. Not in `form` (`FormDialogConfig` omits it; the
+  controller drops it there, also from an `update()`): a form's content is the form.
+  - The toggle in the text's color, with a chevron of our own (turned down while open; the native marker hidden).
+  - Opening and closing animate the height and opacity (300 ms, `linear`, `#toggleDetails` in `element.ts`): the summary's
+    click is ours, since a native `<details>` changes at once. None with reduced motion.
+  - The content's box is at most `12em` high and scrolls (`overscroll-behavior: none`).
+  - Always copyable, no option: a "Copy" button on the toggle's line, at the inline end, while open (the texts
+    `labelCopy`, `labelCopied`; "Copied" with a check for 2 s, a live region). It copies what is shown: the text
+    (`innerText`), and for markup also its HTML (one `ClipboardItem`, `text/plain` and `text/html`, so a rich editor
+    keeps a list or a table); plain text only as text (as HTML its line breaks would collapse). A denied copy changes
+    nothing.
 - `FormAttempt.reject(note)`: a string (the message), or `{ message, title }` when there is a title, so the two
   strings cannot be swapped.
 - `nativeValidation`: the controller's config sets the default for its forms (`true` without it, in every binding),

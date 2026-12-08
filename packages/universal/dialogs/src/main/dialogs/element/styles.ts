@@ -10,6 +10,8 @@ export {
   BACKDROP_FADE_OUT_ANIM_MS,
   BUTTON_SPINNER_DELAY_MS,
   CLOSE_ANIMATION_FALLBACK_MS,
+  COPIED_SHOW_MS,
+  DETAILS_TOGGLE_ANIM_MS,
   DIALOG_CLOSE_ANIM_MS,
   DIALOG_GROW_ANIM_MS,
   QUESTION_MORPH_ANIM_MS,
@@ -23,6 +25,12 @@ export {
 
 // Duration of the note's appear and collapse animation (see #animateNoteHeight in element.ts).
 const REJECT_MESSAGE_ANIM_MS = 450;
+
+// Duration of the details' opening and closing (see #toggleDetails in element.ts).
+const DETAILS_TOGGLE_ANIM_MS = 300;
+
+// How long the details' copy button says "Copied" after a copy.
+const COPIED_SHOW_MS = 2000;
 
 // Duration of the real dialog's grow-in (entrance) animation — used for the first real
 // dialog in a scope and every in-scope swap (see #growIn in element.ts).
@@ -417,6 +425,98 @@ const dialogStyles = (theme: DialogTheme): string => css`
   }
   .dialog-content .body > .part[hidden] {
     display: none;
+  }
+
+  /* The details (DialogViewConfig.details): a toggle in the text's color with a chevron
+     of our own (turned down while open), the content in a faint box below it, which
+     scrolls when it is long. Opening and closing animate the height of .details-clip
+     (#toggleDetails in element.ts). */
+  .details-toggle {
+    display: flex;
+    align-items: center;
+    gap: 0.35em;
+    width: fit-content;
+    list-style: none;
+    cursor: pointer;
+    user-select: none;
+    border-radius: 2px;
+    color: ${theme.text};
+  }
+  .details-toggle::-webkit-details-marker {
+    display: none;
+  }
+  .details-toggle:focus-visible {
+    outline: 2px solid ${theme.primaryBackground};
+    outline-offset: 2px;
+  }
+  .details-chevron {
+    display: flex;
+    font-size: 0.8em;
+    transition: rotate ${DETAILS_TOGGLE_ANIM_MS}ms linear;
+  }
+  .details[data-expanded] .details-chevron {
+    rotate: 90deg;
+  }
+  :host(:dir(rtl)) .details-chevron {
+    scale: -1 1;
+  }
+  :host(:dir(rtl)) .details[data-expanded] .details-chevron {
+    rotate: -90deg;
+  }
+  /* border-box: the animated height includes the padding, so it really ends at 0. */
+  /* The copy button: on the toggle's line, at the inline end, shown while the details
+     are open (a child of the <details>, so hidden with its content). */
+  .details {
+    position: relative;
+  }
+  .details-copy {
+    position: absolute;
+    top: 0;
+    inset-inline-end: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.35em;
+    padding: 0 0.25em;
+    border: none;
+    border-radius: 2px;
+    background: none;
+    font: inherit;
+    line-height: inherit;
+    color: ${theme.text};
+    cursor: pointer;
+    opacity: 0.75;
+    transition: opacity ${DETAILS_TOGGLE_ANIM_MS}ms linear;
+  }
+  .details-copy:hover {
+    opacity: 1;
+  }
+  .details-copy:focus-visible {
+    outline: 2px solid ${theme.primaryBackground};
+    outline-offset: 2px;
+  }
+  .details:not([data-expanded]) .details-copy {
+    opacity: 0;
+  }
+  .details-copy svg {
+    font-size: 0.85em;
+  }
+  .details-clip {
+    box-sizing: border-box;
+    padding-top: 0.5em;
+  }
+  .details-body {
+    max-height: 12em;
+    overflow: auto;
+    overscroll-behavior: none;
+    padding: 0.5em 0.75em;
+    border-radius: 2px;
+    background-color: color-mix(in srgb, ${theme.text} 5%, transparent);
+    overflow-wrap: anywhere;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .details-chevron {
+      transition: none;
+    }
   }
 
   /* Turns "\n" in a caller's plain string into a line break. Set only on slots the

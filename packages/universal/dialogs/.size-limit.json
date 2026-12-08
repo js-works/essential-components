@@ -2,12 +2,12 @@
   {
     "name": "Core only",
     "path": "scripts/size/app-dialogs.js",
-    "limit": "13.1 kB"
+    "limit": "14.1 kB"
   },
   {
     "name": "Core + DOM binding",
     "path": "scripts/size/app-dom.js",
-    "limit": "13.8 kB"
+    "limit": "14.9 kB"
   },
   {
     "name": "Core + lit binding",
@@ -15,7 +15,7 @@
     "ignore": [
       "lit-html"
     ],
-    "limit": "13.7 kB"
+    "limit": "14.7 kB"
   },
   {
     "name": "Core + React binding",
@@ -24,6 +24,6 @@
       "react",
       "react-dom"
     ],
-    "limit": "14.5 kB"
+    "limit": "15.6 kB"
   }
 ]

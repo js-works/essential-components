@@ -73,6 +73,11 @@ interface DialogProps<C extends object> {
   /** The close button's name, translated ("Close"); also the loading placeholder's ("Loading"). */
   closeLabel: string;
   loadingLabel: string;
+  /** The text of the toggle of the details (see DialogViewConfig.details), translated ("Details"). */
+  detailsLabel: string;
+  /** The text of the details' copy button, translated ("Copy"), and after a copy ("Copied"). */
+  copyLabel: string;
+  copiedLabel: string;
   onToggleMaximize: () => void;
   /** The theme: the caller's tokens merged over the defaults. */
   theme: DialogTheme;
@@ -147,6 +152,8 @@ interface DialogSlots<C extends object> {
   intro: DialogContent<C>;
   content: DialogContent<C>;
   outro: DialogContent<C>;
+  /** Collapsed below the body's parts (see DialogViewConfig.details); `null` in form dialogs. */
+  details: DialogContent<C>;
   /**
    * A caller-supplied replacement for the note box (see DialogRenderOverrides.note), or
    * null when the library renders its own from {@link DialogProps.note}.

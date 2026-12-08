@@ -40,3 +40,9 @@
   font-size: var(--ui-font-size-sm);
   user-select: text;
 }
+
+/* A list as a dialog's details (the warn example). */
+.dialogs-demo-list {
+  margin: 0;
+  padding-inline-start: 1.25em;
+}

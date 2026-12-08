@@ -32,6 +32,7 @@ const SLOT_TAGS: Record<keyof DialogSlots<object>, string> = constant({
   intro: "div",
   content: "div", // replaced by a <form> when props.hasForm — see below
   outro: "div",
+  details: "div",
   note: "span",
 });
 
@@ -43,6 +44,7 @@ const SLOT_NAMES: Record<keyof DialogSlots<object>, string> = constant({
   intro: "intro",
   content: "content",
   outro: "outro",
+  details: "details",
   note: "note",
 });
 

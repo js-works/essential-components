@@ -198,6 +198,7 @@ function DialogHost({
     createElement("div", { slot: "intro", key: "intro" }, content(slots.intro)),
     contentPart,
     createElement("div", { slot: "outro", key: "outro" }, content(slots.outro)),
+    createElement("div", { slot: "details", key: "details" }, content(slots.details)),
     createElement("span", { slot: "note", key: "note" }, content(noteContent(props, slots))),
     ...slottedOverrides(props).map(({ slot, content: override, index }) =>
       createElement(

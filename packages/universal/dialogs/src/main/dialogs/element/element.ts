@@ -18,8 +18,11 @@ import { DEFAULT_DIALOG_THEME } from "../theme.js";
 import type { DialogButtonView } from "../view.js";
 import {
   alertIconSvg,
+  checkIconSvg,
+  chevronIconSvg,
   closeIconSvg,
   confirmIconSvg,
+  copyIconSvg,
   maximizeIconSvg,
   noteIconSvg,
   restoreIconSvg,
@@ -27,6 +30,8 @@ import {
 import { lockBackgroundScroll, unlockBackgroundScroll } from "./scroll-lock.js";
 import {
   CLOSE_ANIMATION_FALLBACK_MS,
+  COPIED_SHOW_MS,
+  DETAILS_TOGGLE_ANIM_MS,
   DIALOG_GROW_ANIM_MS,
   QUESTION_MORPH_ANIM_MS,
   REJECT_MESSAGE_ANIM_MS,
@@ -87,6 +92,8 @@ function reducedMotion(): boolean {
 
 // The body's slots, each in a part of its own (see #buildChrome).
 const BODY_PARTS = constant(["intro", "content", "outro"]);
+// Every part of the body that holds a slot: those, and the details (a <details> of its own).
+const SLOT_PARTS = constant([...BODY_PARTS, "details"]);
 
 // -------------------------------------------------------------------
 // # Lazy element registration + per-instance CSS scope
@@ -166,7 +173,18 @@ class Dialog extends DialogElementBase {
   #iconEl!: HTMLElement;
   #titleEl!: HTMLElement;
   #subtitleEl!: HTMLElement;
-  #partEls = new Map<string, HTMLElement>(); // intro / content / outro
+  #partEls = new Map<string, HTMLElement>(); // intro / content / outro / details
+  // The details (see DialogViewConfig.details): a native <details>, its <summary> the toggle.
+  #detailsEl: HTMLDetailsElement | null = null;
+  #detailsLabelEl!: HTMLElement;
+  // The part whose height animates when the details open or close, and that animation.
+  #detailsClipEl!: HTMLElement;
+  #detailsAnim: Animation | null = null;
+  // The copy button, its icon and text, and the timer that turns "Copied" back.
+  #copyIconEl!: HTMLElement;
+  #copyTextEl!: HTMLElement;
+  #copiedTimer: ReturnType<typeof setTimeout> | null = null;
+  #copyLabels = { copy: "", copied: "" };
   #actionsEl!: HTMLElement;
   #noteRegionEl!: HTMLElement;
   #bodyEl!: HTMLElement;
@@ -271,6 +289,10 @@ class Dialog extends DialogElementBase {
   }
 
   disconnectedCallback(): void {
+    if (this.#copiedTimer) {
+      clearTimeout(this.#copiedTimer);
+      this.#copiedTimer = null;
+    }
     if (this.#scrollLocked) {
       this.#scrollLocked = false;
       unlockBackgroundScroll();
@@ -334,8 +356,13 @@ class Dialog extends DialogElementBase {
       // The note belongs to the dialog that is leaving; drop it without a
       // collapse, since the whole box is fading out anyway.
       this.#resetNote();
-      exit.onfinish = () => resolve();
-      exit.oncancel = () => resolve();
+      // Every dialog starts with its details closed, also the next one of a scope.
+      const done = (): void => {
+        this.#closeDetails();
+        resolve();
+      };
+      exit.onfinish = done;
+      exit.oncancel = done;
     });
   }
 
@@ -615,6 +642,38 @@ class Dialog extends DialogElementBase {
       return el;
     };
 
+    // The details, collapsed below the other parts: a native <details>, so the toggle is a
+    // real disclosure (keyboard, screen readers) without script.
+    // The toggle's click is ours (see #toggleDetails), so the opening can be animated.
+    this.#detailsLabelEl = h("span", null);
+    this.#detailsClipEl = h(
+      "div",
+      { class: "details-clip" },
+      h("div", { class: "details-body" }, h("slot", { name: "details" })),
+    );
+    this.#detailsEl = h(
+      "details",
+      {
+        class: "part details",
+        "data-part": "details",
+        // Opened by the browser itself (find in page): the chevron follows.
+        ontoggle: () => {
+          if (!this.#detailsAnim) {
+            this.#detailsEl!.toggleAttribute("data-expanded", this.#detailsEl!.open);
+          }
+        },
+      },
+      h(
+        "summary",
+        { class: "details-toggle", onclick: this.#toggleDetails },
+        h("span", { class: "details-chevron", "aria-hidden": "true" }, parseSvg(chevronIconSvg)),
+        this.#detailsLabelEl,
+      ),
+      this.#buildCopyButton(),
+      this.#detailsClipEl,
+    );
+    this.#partEls.set("details", this.#detailsEl);
+
     const body = h(
       "div",
       {
@@ -623,6 +682,7 @@ class Dialog extends DialogElementBase {
         oninput: this.#dismissNote,
       },
         BODY_PARTS.map(part),
+        this.#detailsEl,
     );
 
     // Collapsed with a class rather than `hidden`, deliberately: `role="alert"` only
@@ -664,6 +724,9 @@ class Dialog extends DialogElementBase {
     this.#syncCloseButton(props);
     this.#syncActionButtons(props);
     this.#syncNoteChrome(props);
+    this.#detailsLabelEl.textContent = props.detailsLabel;
+    this.#copyLabels = { copy: props.copyLabel, copied: props.copiedLabel };
+    this.#copyTextEl.textContent = this.#copiedTimer ? props.copiedLabel : props.copyLabel;
     this.#syncSlotPresence();
     this.#evaluateNote();
     this.#syncBusy(props);
@@ -909,6 +972,103 @@ class Dialog extends DialogElementBase {
     }
   }
 
+  // Opens or closes the details with their height animated (a native <details> changes at
+  // once). `data-expanded` follows the click at once (the chevron turns); `open` goes with
+  // the opening's start and the closing's end, so the content stays visible while it
+  // closes. A click during the animation turns it around from the height it has reached.
+  #toggleDetails = (event: Event): void => {
+    event.preventDefault();
+    const details = this.#detailsEl!;
+    const clip = this.#detailsClipEl;
+    const expand = !details.hasAttribute("data-expanded");
+    const from = details.open ? clip.getBoundingClientRect().height : 0;
+
+    this.#detailsAnim?.cancel();
+    this.#detailsAnim = null;
+    details.toggleAttribute("data-expanded", expand);
+    details.open = true;
+
+    if (reducedMotion()) {
+      details.open = expand;
+      return;
+    }
+
+    const to = expand ? clip.getBoundingClientRect().height : 0;
+    const anim = clip.animate(
+      [
+        { height: `${from}px`, opacity: from === 0 ? 0 : 1, overflow: "hidden" },
+        { height: `${to}px`, opacity: expand ? 1 : 0, overflow: "hidden" },
+      ],
+      { duration: DETAILS_TOGGLE_ANIM_MS, easing: "linear" },
+    );
+    this.#detailsAnim = anim;
+    anim.onfinish = () => {
+      this.#detailsAnim = null;
+      details.open = expand;
+    };
+  };
+
+  // The details' copy button. Its text says what it does and, after a copy, that it is done
+  // (a live region, so a screen reader hears it).
+  #buildCopyButton(): HTMLElement {
+    this.#copyIconEl = h("span", { "aria-hidden": "true" }, parseSvg(copyIconSvg));
+    this.#copyTextEl = h("span", { "aria-live": "polite" });
+    return h(
+      "button",
+      { type: "button", class: "details-copy", onclick: () => void this.#copyDetails() },
+      this.#copyIconEl,
+      this.#copyTextEl,
+    );
+  }
+
+  // Copies the details as the user sees them: their text (line breaks of blocks, <br> and
+  // list items included), and for markup also its HTML, so a rich editor keeps a list or a
+  // table. Plain text has no HTML: pasted as HTML, its line breaks would collapse.
+  async #copyDetails(): Promise<void> {
+    const wrapper = slotWrapper(this, "details") as HTMLElement | null;
+    if (!wrapper) {
+      return;
+    }
+    const text = wrapper.innerText;
+    try {
+      if (isTextOnly(wrapper)) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        await navigator.clipboard.write([
+          new ClipboardItem({
+            "text/plain": new Blob([text], { type: "text/plain" }),
+            "text/html": new Blob([wrapper.innerHTML], { type: "text/html" }),
+          }),
+        ]);
+      }
+    } catch {
+      // Denied by the browser (no permission, not focused): the button stays as it is.
+      return;
+    }
+    this.#showCopied(true);
+    this.#copiedTimer = setTimeout(() => this.#showCopied(false), COPIED_SHOW_MS);
+  }
+
+  #showCopied(copied: boolean): void {
+    if (this.#copiedTimer) {
+      clearTimeout(this.#copiedTimer);
+      this.#copiedTimer = null;
+    }
+    this.#copyIconEl.replaceChildren(parseSvg(copied ? checkIconSvg : copyIconSvg));
+    this.#copyTextEl.textContent = copied ? this.#copyLabels.copied : this.#copyLabels.copy;
+  }
+
+  // Closed at once, without the animation (a new dialog).
+  #closeDetails(): void {
+    this.#detailsAnim?.cancel();
+    this.#detailsAnim = null;
+    if (this.#detailsEl) {
+      this.#showCopied(false);
+      this.#detailsEl.open = false;
+      this.#detailsEl.removeAttribute("data-expanded");
+    }
+  }
+
   // Take empty slots out of the layout, and mark the text-only ones so a caller's "\n"
   // becomes a line break. Reads the adapter's light DOM, writes only shadow chrome.
   #syncSlotPresence(): void {
@@ -920,7 +1080,7 @@ class Dialog extends DialogElementBase {
     const subtitle = slotWrapper(this, "subtitle");
     this.#subtitleEl.classList.toggle("pre-line", isTextOnly(subtitle));
 
-    for (const name of BODY_PARTS) {
+    for (const name of SLOT_PARTS) {
       const wrapper = slotWrapper(this, name);
       const part = this.#partEls.get(name)!;
       part.hidden = !hasContent(wrapper);
