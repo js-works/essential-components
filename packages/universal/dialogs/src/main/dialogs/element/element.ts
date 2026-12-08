@@ -176,6 +176,12 @@ class Dialog extends DialogElementBase {
   #partEls = new Map<string, HTMLElement>(); // intro / content / outro / details
   // The details (see DialogViewConfig.details): a native <details>, its <summary> the toggle.
   #detailsEl: HTMLDetailsElement | null = null;
+  // The bar of a progress dialog (see DialogProps.progress) with its status line below, the
+  // bar, its fill and the line.
+  #progressPartEl!: HTMLElement;
+  #progressEl!: HTMLElement;
+  #progressFillEl!: HTMLElement;
+  #progressStatusEl!: HTMLElement;
   #detailsLabelEl!: HTMLElement;
   // The part whose height animates when the details open or close, and that animation.
   #detailsClipEl!: HTMLElement;
@@ -674,6 +680,22 @@ class Dialog extends DialogElementBase {
     );
     this.#partEls.set("details", this.#detailsEl);
 
+    // Named by the dialog's title; its value for assistive technology in percent.
+    this.#progressFillEl = h("div", { class: "progress-fill" });
+    this.#progressEl = h(
+      "div",
+      {
+        class: "progress",
+        role: "progressbar",
+        "aria-labelledby": "dialog-title",
+        "aria-valuemin": "0",
+        "aria-valuemax": "100",
+      },
+      this.#progressFillEl,
+    );
+    this.#progressStatusEl = h("div", { class: "progress-status" });
+    this.#progressPartEl = h("div", { class: "progress-part" }, this.#progressEl, this.#progressStatusEl);
+
     const body = h(
       "div",
       {
@@ -682,6 +704,7 @@ class Dialog extends DialogElementBase {
         oninput: this.#dismissNote,
       },
         BODY_PARTS.map(part),
+        this.#progressPartEl,
         this.#detailsEl,
     );
 
@@ -723,6 +746,7 @@ class Dialog extends DialogElementBase {
     this.#syncMaximizeButton(props);
     this.#syncCloseButton(props);
     this.#syncActionButtons(props);
+    this.#syncProgress(props);
     this.#syncNoteChrome(props);
     this.#detailsLabelEl.textContent = props.detailsLabel;
     this.#copyLabels = { copy: props.copyLabel, copied: props.copiedLabel };
@@ -775,9 +799,37 @@ class Dialog extends DialogElementBase {
   // An overridden close button is framework content, so the adapter renders it into the
   // `close` slot and this provides the hole. The default one stays shadow-side, where the
   // library's own styling is safe.
+  // The bar: hidden outside a progress dialog; without a value indeterminate (a stripe that
+  // runs, `data-indeterminate`), else filled to it. The width is the run time value, so
+  // inline; it moves by a transition. The status line below it, also the bar's spoken value
+  // and the tooltip of a line cut off.
+  #syncProgress(props: DialogProps<object>): void {
+    const progress = props.progress;
+    this.#progressPartEl.hidden = progress === null;
+    const status = progress?.status ?? "";
+    this.#progressStatusEl.textContent = status;
+    this.#progressStatusEl.hidden = status === "";
+    this.#progressStatusEl.title = status;
+    if (status) {
+      this.#progressEl.setAttribute("aria-valuetext", status);
+    } else {
+      this.#progressEl.removeAttribute("aria-valuetext");
+    }
+    const value = progress?.value ?? null;
+    this.#progressEl.toggleAttribute("data-indeterminate", progress !== null && value === null);
+    if (value === null) {
+      this.#progressEl.removeAttribute("aria-valuenow");
+      this.#progressFillEl.style.removeProperty("width");
+    } else {
+      this.#progressEl.setAttribute("aria-valuenow", String(Math.round(value * 100)));
+      this.#progressFillEl.style.width = `${value * 100}%`;
+    }
+  }
+
   #syncCloseButton(props: DialogProps<object>): void {
     const slotted = props.render?.closeButton != null;
     if (this.#closeEl && slotted === this.#closeSlotted) {
+      this.#closeEl.hidden = !props.closable;
       this.#labelCloseButton(props);
       return;
     }
@@ -795,6 +847,7 @@ class Dialog extends DialogElementBase {
     this.#placeHeaderButton(this.#closeEl, next, "append");
     this.#closeEl = next;
     this.#closeSlotted = slotted;
+    this.#closeEl.hidden = !props.closable;
     this.#labelCloseButton(props);
   }
 
@@ -872,6 +925,9 @@ class Dialog extends DialogElementBase {
       this.#actionsEl.replaceChildren();
       this.#actionsSlotted = false;
     }
+
+    // A progress dialog without Cancel has no buttons: no empty row below its bar.
+    this.#actionsEl.hidden = props.buttons.length === 0;
 
     while (this.#buttonEls.length > props.buttons.length) {
       this.#buttonEls.pop()?.remove();

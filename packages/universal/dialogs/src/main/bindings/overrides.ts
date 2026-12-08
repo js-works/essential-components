@@ -38,7 +38,7 @@ function slottedOverrides<C extends object>(props: DialogProps<C>): SlottedOverr
     });
   }
 
-  if (render?.closeButton) {
+  if (render?.closeButton && props.closable) {
     overrides.push({
       slot: "close",
       content: render.closeButton({ label: props.closeLabel, onClose: props.onClose }),

@@ -73,6 +73,17 @@ interface DialogProps<C extends object> {
   /** The close button's name, translated ("Close"); also the loading placeholder's ("Loading"). */
   closeLabel: string;
   loadingLabel: string;
+  /**
+   * Whether the dialog has a close button and Escape cancels it: `false` only for a progress
+   * dialog the user cannot stop (see ProgressDialogConfig.cancelable).
+   */
+  closable: boolean;
+  /**
+   * The bar of a progress dialog, `null` in the other dialogs; its `value` from 0 to 1, or
+   * `null` while indeterminate, and its `status` line (see ProgressDialogViewConfig.status),
+   * `""` for none.
+   */
+  progress: { value: number | null; status: string } | null;
   /** The text of the toggle of the details (see DialogViewConfig.details), translated ("Details"). */
   detailsLabel: string;
   /** The text of the details' copy button, translated ("Copy"), and after a copy ("Copied"). */

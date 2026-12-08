@@ -83,6 +83,7 @@ const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
 export {
   button,
   buttonLabels,
+  buttons,
   click,
   closeButton,
   closed,

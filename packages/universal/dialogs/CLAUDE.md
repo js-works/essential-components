@@ -54,7 +54,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
     of the result types). The controller's own union of every result (`AnyDialogResult`) is internal.
   - The React provider's config: `DialogsConfig` (the controller's config without `adapter`).
 - The dialog element's tag: `internal-dialogs-dialog-<n>` (`custom-elements.md`), registered on first use.
-- The dialogs' methods: `info`, `success`, `warn`, `error` (the messages), `confirm`, `decide`, `form`.
+- The dialogs' methods: `info`, `success`, `warn`, `error` (the messages), `confirm`, `decide`, `form`, `progress`.
   - Destructive is an option, `critical: true` (`ConfirmDialogConfig`, of `confirm`, `decide` and `form`): a second
     axis across three kinds of dialogs, and it can be computed. On the host `data-critical`; the `icons` policy and
     `wrapContent` get it. No title text of its own (a critical dialog has its own title, e.g. "Delete user").
@@ -85,6 +85,22 @@ This repository's rules for it (see the root's `CLAUDE.md`):
     (`innerText`), and for markup also its HTML (one `ClipboardItem`, `text/plain` and `text/html`, so a rich editor
     keeps a list or a table); plain text only as text (as HTML its line breaks would collapse). A denied copy changes
     nothing.
+- `progress` (`ProgressDialogConfig`, `ProgressDialogHandle`): a task of the caller's, driven by a handle, not run by
+  the dialog: `update({ value, content })`, `signal`, `dispose()` (`using`). The caller's code runs the task, so its
+  errors stay its own (the dialogs never turn an error into a result), and leaving the block closes the dialog, also
+  on an error. No result, so the handle is no promise.
+  - `status` (a string): what the task does right now, one line below the bar (small, muted, cut off with "…",
+    the full text as its tooltip), also the bar's `aria-valuetext`; `content` above says what the task is.
+  - `value` from 0 to 1 (clamped); without one the bar is indeterminate (a running stripe; a still, faint bar with
+    reduced motion). The bar after the body's parts, `role="progressbar"` named by the title, in percent.
+  - `cancelable` (default `false`: no buttons, no close button, Escape does nothing; `DialogProps.closable`). With
+    it a Cancel button (`buttons.cancel`), the close button and Escape abort `signal`; the dialog stays, answered
+    (its Cancel spinning), until disposed. Enter triggers nothing. An abort (its `abortSignal`, the scope's end)
+    closes it at once and aborts `signal` too.
+  - In a scope a disposed one stays like an answered dialog, until the next one or the scope's end; the next dialog
+    replaces it even before it is disposed. Only the dialog on screen renders (`currentDialog` in the scope), so a
+    late `update()` of a replaced one does nothing.
+  - The default title `titleProgress` ("Please wait"); no icon of its own.
 - `FormAttempt.reject(note)`: a string (the message), or `{ message, title }` when there is a title, so the two
   strings cannot be swapped.
 - `nativeValidation`: the controller's config sets the default for its forms (`true` without it, in every binding),

@@ -29,6 +29,9 @@ const REJECT_MESSAGE_ANIM_MS = 450;
 // Duration of the details' opening and closing (see #toggleDetails in element.ts).
 const DETAILS_TOGGLE_ANIM_MS = 300;
 
+// How long the bar of a progress dialog takes to move to a new value.
+const PROGRESS_ANIM_MS = 300;
+
 // How long the details' copy button says "Copied" after a copy.
 const COPIED_SHOW_MS = 2000;
 
@@ -464,6 +467,67 @@ const dialogStyles = (theme: DialogTheme): string => css`
     rotate: -90deg;
   }
   /* border-box: the animated height includes the padding, so it really ends at 0. */
+  /* The bar of a progress dialog: a thin track, filled in the primary color up to its value
+     (moving smoothly to each new one); indeterminate, a stripe runs through it. */
+  .progress {
+    position: relative;
+    height: 0.4em;
+    margin-top: 0.25em;
+    overflow: hidden;
+    border-radius: 2px;
+    background-color: color-mix(in srgb, ${theme.text} 10%, transparent);
+  }
+  .progress-part {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4em;
+  }
+  .progress-part[hidden],
+  .progress-status[hidden] {
+    display: none;
+  }
+  .progress-status {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-size: 0.85em;
+    color: color-mix(in srgb, ${theme.text} 65%, transparent);
+  }
+  .progress-fill {
+    width: 0;
+    height: 100%;
+    border-radius: 2px;
+    background-color: ${theme.primaryBackground};
+    transition: width ${PROGRESS_ANIM_MS}ms ease-out;
+  }
+  .progress[data-indeterminate] .progress-fill {
+    position: absolute;
+    inset-block: 0;
+    width: 40%;
+    transition: none;
+    animation: progress-run 1.4s ease-in-out infinite;
+  }
+  @keyframes progress-run {
+    from {
+      inset-inline-start: -40%;
+    }
+    to {
+      inset-inline-start: 100%;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .progress-fill {
+      transition: none;
+    }
+    /* No motion: a still, faint fill of the whole track. */
+    .progress[data-indeterminate] .progress-fill {
+      width: 100%;
+      inset-inline-start: 0;
+      opacity: 0.4;
+      animation: none;
+    }
+  }
+
   /* The copy button: on the toggle's line, at the inline end, shown while the details
      are open (a child of the <details>, so hidden with its content). */
   .details {
@@ -594,6 +658,11 @@ const dialogStyles = (theme: DialogTheme): string => css`
   }
   :host([data-asking]) .dialog-content .footer .action-buttons {
     justify-content: center;
+  }
+
+  .dialog-content .footer .action-buttons[hidden],
+  .close-button[hidden] {
+    display: none;
   }
 
   .dialog-content .footer .action-buttons {

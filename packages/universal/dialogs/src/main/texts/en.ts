@@ -16,6 +16,7 @@ const EN = {
   titleConfirm: () => "Confirmation",
   titleDecide: () => "Please decide",
   titleForm: () => "Form",
+  titleProgress: () => "Please wait",
   labelClose: () => "Close",
   labelMaximize: () => "Maximize",
   labelRestore: () => "Restore",

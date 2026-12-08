@@ -60,6 +60,8 @@ function builtInButtons(dialogType: DialogType, critical: boolean): ButtonConfig
       return [critical ? confirmBtnDanger : confirmBtn, cancelBtn];
     case "decide":
       return [critical ? yesBtnDanger : yesBtn, noBtn, cancelBtn];
+    case "progress":
+      return [cancelBtn];
   }
 }
 

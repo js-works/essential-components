@@ -120,6 +120,7 @@ function defaultDialogIcon(dialogType: DialogType): SVGElement | null {
     case "decide":
       return parseSvg(confirmIconSvg);
     case "form":
+    case "progress":
       return null;
   }
 }

@@ -295,7 +295,93 @@ async function openByType(type: DemoDialog): Promise<void> {
       logFormResult("Form critical result", result);
       break;
     }
+    case "progress": {
+      // Not cancelable: no buttons. Indeterminate while "preparing", then with a value.
+      using progress = dialogs.progress({
+        title: "Exporting",
+        content: "The report is exported as PDF.",
+        status: "Preparing…",
+      });
+      await sleep(1500);
+      for (let page = 1; page <= 10; page++) {
+        progress.update({ value: page / 10, status: `Page ${page} of 10` });
+        await sleep(300);
+      }
+      log("Progress", "done");
+      break;
+    }
   }
+}
+
+// Waits, or rejects when the signal aborts (like a request given the signal).
+function sleep(ms: number, signal?: AbortSignal): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(resolve, ms);
+    signal?.addEventListener(
+      "abort",
+      () => {
+        clearTimeout(timer);
+        reject(signal.reason);
+      },
+      { once: true },
+    );
+  });
+}
+
+// An indeterminate progress dialog: no value, so the stripe runs the whole time; only the
+// status changes.
+async function runProgressIndeterminate(): Promise<void> {
+  using progress = dialogs.progress({
+    title: "Synchronizing",
+    content: "Your mailbox is synchronized with the server.",
+    status: "Connecting…",
+  });
+  await sleep(1500);
+  progress.update({ status: "Fetching new messages…" });
+  await sleep(2000);
+  progress.update({ status: "Updating folders…" });
+  await sleep(1500);
+  log("Progress (indeterminate)", "done");
+}
+
+// A progress dialog in a scope: confirm, delete with Cancel, then how it went (one backdrop).
+async function runDeleteFiles(): Promise<void> {
+  const total = 20;
+  using scope = dialogs.scope();
+
+  const answer = await scope.confirm({
+    critical: true,
+    title: "Delete files",
+    content: `Delete ${total} files?`,
+    buttons: { confirm: "Delete" },
+  });
+  if (answer.canceled) {
+    return;
+  }
+
+  using progress = scope.progress({
+    title: "Deleting files",
+    content: `${total} files are moved to the trash.`,
+    cancelable: true,
+    value: 0,
+  });
+  let deleted = 0;
+
+  try {
+    while (deleted < total) {
+      progress.update({ status: `${deleted + 1} of ${total}: report-${deleted + 1}.pdf` });
+      await sleep(250, progress.signal);
+      deleted += 1;
+      progress.update({ value: deleted / total });
+    }
+  } catch {
+    log("Delete files", { canceled: true, deleted });
+    await scope.info({ content: `Canceled: ${deleted} of ${total} files deleted.` });
+    return;
+  }
+
+  log("Delete files", { deleted });
+  await scope.success({ content: `${total} files deleted.` });
 }
 
 // "confirmCritical" -> "Confirm critical" for the demo button labels.
@@ -730,6 +816,19 @@ const dialogsPanel = html`
         <h2 class="ui-heading">Forms</h2>
         <div class="dialogs-demo-row">
           ${trigger("form")} ${trigger("formCritical")}
+        </div>
+      </section>
+
+      <section class="ui-stack ui-stack--tight">
+        <h2 class="ui-heading">Progress</h2>
+        <div class="dialogs-demo-row">
+          ${trigger("progress")}
+          <button class="ui-button" @click=${() => void runProgressIndeterminate()}>
+            Progress (indeterminate)
+          </button>
+          <button class="ui-button" @click=${() => void runDeleteFiles()}>
+            Delete files (cancelable, in a scope)
+          </button>
         </div>
       </section>
 

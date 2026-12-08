@@ -25,6 +25,7 @@ import type {
   FormDialogHandle,
   FormDialogResult,
   MessageDialogResult,
+  ProgressDialogHandle,
 } from "../../api/dialogs/dialog.js";
 import type { DialogTheme } from "../../api/dialogs/theme.js";
 import type { DialogsTextKey } from "../../api/texts.js";
@@ -87,6 +88,16 @@ function createDialogsController<C extends object>(
     confirm: (c) => oneShot((s) => s.confirm(c)),
     decide: (c) => oneShot((s) => s.decide(c)),
     form: (c) => oneShot((s) => s.form(c)),
+    // No promise to settle on: the scope ends with the handle.
+    progress: (c) => {
+      const scope = openScope();
+      const handle = scope.progress(c);
+      const dispose = (): void => {
+        handle.dispose();
+        scope.dispose();
+      };
+      return { signal: handle.signal, update: handle.update, dispose, [Symbol.dispose]: dispose };
+    },
   };
 }
 
@@ -104,6 +115,10 @@ type AnyDialogConfig<C extends object> = Omit<DialogConfig<C>, "buttons"> & {
   buttons?: ButtonTexts;
   /** See ConfirmDialogConfig.critical. */
   critical?: boolean;
+  /** See ProgressDialogConfig. */
+  value?: number;
+  status?: string;
+  cancelable?: boolean;
 };
 
 interface OpenDialogSpec<C extends object> {
@@ -130,6 +145,7 @@ const DEFAULT_TITLES = constant({
   confirm: "titleConfirm",
   decide: "titleDecide",
   form: "titleForm",
+  progress: "titleProgress",
 } as const satisfies Record<DialogType, DialogsTextKey>);
 
 // The answer of a button outside a form's flow: its action, or canceled by Cancel.
@@ -184,6 +200,8 @@ function placeholderSpec<C extends object>(
       maximizeLabel: "",
       closeLabel: getText("labelClose"),
       loadingLabel: getText("loading"),
+      closable: true,
+      progress: null,
       detailsLabel: getText("labelDetails"),
       copyLabel: getText("labelCopy"),
       copiedLabel: getText("labelCopied"),
@@ -287,6 +305,10 @@ function createDialogScope<C extends object>(
   // Rebuilds the spec of whatever is on screen. Set when a dialog is shown, cleared when
   // it goes away — the adapter reaches it through `requestRender`.
   let currentRefresh: (() => void) | null = null;
+
+  // The dialog on screen, by an identity of its own: only it renders. One the scope has
+  // replaced stays quiet (a progress dialog updated after `scope.success(…)` opened).
+  let currentDialog: object | null = null;
 
   // The subscription to the adapter's `onChange` while the scope's element is mounted: a
   // change of the language rebuilds the dialog on screen, its content and what is typed
@@ -462,7 +484,11 @@ function createDialogScope<C extends object>(
     // the one with the spinner (the answer that is being worked on).
     let answered = false;
 
-    const rerender = (): void => mount?.update(buildSpec());
+    const self = {};
+    currentDialog = self;
+    const rerender = (): void => {
+      if (currentDialog === self) mount?.update(buildSpec());
+    };
 
     const raiseNote = (value: ResolvedNote): void => {
       note = value;
@@ -721,6 +747,18 @@ function createDialogScope<C extends object>(
       return contentCache.value;
     };
 
+    // A progress dialog the user cannot stop has no close button, and Escape does nothing.
+    const closable = spec.dialogType !== "progress" || spec.config.cancelable === true;
+
+    const progressView = (): { value: number | null; status: string } | null => {
+      if (spec.dialogType !== "progress") return null;
+      const value = spec.config.value;
+      return {
+        value: typeof value === "number" ? Math.min(1, Math.max(0, value)) : null,
+        status: spec.config.status ?? "",
+      };
+    };
+
     const currentButtons = (): readonly DialogButtonView[] => {
       if (question) return question.views;
       if (answered) return buttonViews.map((view) => ({ ...view, disabled: !view.loading }));
@@ -740,6 +778,8 @@ function createDialogScope<C extends object>(
         maximizeLabel: getText(maximized ? "labelRestore" : "labelMaximize"),
         closeLabel: getText("labelClose"),
         loadingLabel: getText("loading"),
+        closable,
+        progress: progressView(),
         detailsLabel: getText("labelDetails"),
       copyLabel: getText("labelCopy"),
       copiedLabel: getText("labelCopied"),
@@ -751,16 +791,17 @@ function createDialogScope<C extends object>(
         buttons: currentButtons(),
         // Enter triggers the primary (first) button — except on critical dialogs, where
         // there's no default so a destructive action can't be confirmed by accident.
-        // Nothing while asking: Enter must not answer a question like "Discard?".
-        defaultButtonIndex: answered || question || spec.critical ? null : 0,
+        // Nothing while asking: Enter must not answer a question like "Discard?". Nor in a
+        // progress dialog: its only button is Cancel.
+        defaultButtonIndex: answered || question || spec.critical || spec.dialogType === "progress" ? null : 0,
         spinnerOnly: false,
         // A question is shown in the note's box (and replaces a note shown before).
         note: question?.note ?? note,
         asking: question !== null,
         askTitle: question?.title,
         render: config.render,
-        onClose: answered ? () => {} : closeAsCancel,
-        onCancel: answered ? () => {} : () => (question ? question.escape() : closeAsCancel()),
+        onClose: answered || !closable ? () => {} : closeAsCancel,
+        onCancel: answered || !closable ? () => {} : () => (question ? question.escape() : closeAsCancel()),
         onNoteDismiss: dismissNote,
       },
       slots: {
@@ -863,13 +904,40 @@ function createDialogScope<C extends object>(
     return handle as FormDialogHandle<C, A, T>;
   }
 
+  // A progress dialog: a task of the caller's, which ends it by disposing the handle. A
+  // cancel (the button, Escape, the close button) and an abort settle the dialog and abort
+  // the signal: an aborted one is gone at once, a canceled one stays, its Cancel spinning
+  // and its buttons disabled (answered), until the handle is disposed.
+  function openProgress(spec: OpenDialogSpec<C>): ProgressDialogHandle<C> {
+    const settlement = createSettlement<AnyDialogResult>();
+    const stop = new AbortController();
+    const update = showDialog(spec, settlement, {
+      resolve: (result) => {
+        stop.abort();
+        settlement.settle(result);
+      },
+    });
+
+    const dispose = (): void => settlement.settle(DISMISSED);
+    return {
+      signal: stop.signal,
+      update: (patch) => {
+        if (!settlement.settled) update(patch);
+      },
+      dispose,
+      [Symbol.dispose]: dispose,
+    };
+  }
+
   const open = (dialogType: DialogType, dialogConfig: AnyDialogConfig<C>): OpenDialogSpec<C> => {
     const critical = dialogConfig.critical === true;
+    // A progress dialog has its Cancel only when the user may stop it.
+    const builtIn = dialogType === "progress" && !dialogConfig.cancelable ? [] : builtInButtons(dialogType, critical);
     return {
       dialogType,
       critical,
       config: dialogConfig,
-      buttons: withOwnButtons(builtInButtons(dialogType, critical), dialogConfig.buttons),
+      buttons: withOwnButtons(builtIn, dialogConfig.buttons),
       allowsForm: dialogType === "form",
     };
   };
@@ -882,6 +950,7 @@ function createDialogScope<C extends object>(
     confirm: (c) => openDialog<ConfirmDialogResult>(open("confirm", c)),
     decide: (c) => openDialog<DecideDialogResult>(open("decide", c)),
     form: (c) => openForm(open("form", c)),
+    progress: (c) => openProgress(open("progress", c)),
 
     dispose(): void {
       // Aborting first is what settles any dialog still pending (see scopeLifetime).

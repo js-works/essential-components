@@ -48,6 +48,9 @@ export type {
   FormDialogHandle,
   FormDialogResult,
   MessageDialogResult,
+  ProgressDialogConfig,
+  ProgressDialogHandle,
+  ProgressDialogViewConfig,
 };
 
 type DialogType =
@@ -57,7 +60,8 @@ type DialogType =
   | "error"
   | "confirm"
   | "decide"
-  | "form";
+  | "form"
+  | "progress";
 
 /**
  * Where a dialog is shown, independent of its type (see {@link DialogConfig.surface}):
@@ -488,6 +492,79 @@ interface FormDialogConfig<C extends object, A extends string = never>
   guardClose?: boolean;
 }
 
+/**
+ * What a progress dialog paints, and what its `update()` changes: the view of the other
+ * dialogs without details, and the bar's value.
+ */
+interface ProgressDialogViewConfig<C extends object> extends Omit<DialogViewConfig<C>, "details"> {
+  /**
+   * How far the task is, from `0` to `1` (clamped). Without it the bar is indeterminate:
+   * the task's length is not known (yet). An `update({ value: undefined })` makes it
+   * indeterminate again.
+   */
+  value?: number;
+  /**
+   * What the task is doing right now, e.g. `"Deleting report.pdf"`: one line below the bar,
+   * small and muted, cut off with "…" when too long; also the bar's spoken value. `content`
+   * above the bar says what the task is. A count or a percentage is the caller's to add
+   * (`"3 of 20: report.pdf"`).
+   */
+  status?: string;
+}
+
+interface ProgressDialogConfig<C extends object>
+  extends Omit<DialogConfig<C, never, "cancel">, "details" | "maximizable"> {
+  /** See {@link ProgressDialogViewConfig.value}. */
+  value?: number;
+  /** See {@link ProgressDialogViewConfig.status}. */
+  status?: string;
+  /**
+   * Whether the user can stop the task. Default `false`: no buttons, no close button, and
+   * Escape does nothing. With `true`, a Cancel button (its text `buttons.cancel`), the
+   * close button and Escape abort the handle's `signal`; the dialog stays, its Cancel
+   * spinning, until the caller disposes the handle.
+   *
+   * Behavioural, so it is not part of {@link ProgressDialogViewConfig}: fixed once the
+   * dialog is open.
+   */
+  cancelable?: boolean;
+}
+
+/**
+ * A progress dialog on screen, driven by the caller's code and closed by disposing it
+ * (`using`), also when the code throws:
+ *
+ * ```ts
+ * using progress = dialogs.progress({ title: "Deleting files", cancelable: true });
+ * for (const [index, file] of files.entries()) {
+ *   await deleteFile(file, { signal: progress.signal });
+ *   progress.update({ value: (index + 1) / files.length });
+ * }
+ * ```
+ *
+ * No result: the caller's code knows how the task went; errors stay its own. In a scope,
+ * the disposed dialog stays (its buttons disabled) until the scope's next dialog or its
+ * end, like an answered one; the next one replaces it, so `scope.success(…)` can follow
+ * before the handle is disposed.
+ */
+interface ProgressDialogHandle<C extends object> {
+  /**
+   * Aborted when the task should stop: the user canceled (see
+   * {@link ProgressDialogConfig.cancelable}), or the dialog was aborted (its
+   * `abortSignal`, a disposed scope, `abortAll()`). Pass it on to the task's requests.
+   */
+  readonly signal: AbortSignal;
+  /**
+   * Re-render with a patched view: the bar's value, a text, a title. Omitted fields keep
+   * their value. No-op once disposed, canceled or replaced by the scope's next dialog.
+   */
+  update(patch: Partial<ProgressDialogViewConfig<C>>): void;
+  /** The task is over: closes the dialog (in a scope, see above). */
+  dispose(): void;
+  /** The same as {@link dispose}, so the handle works with `using`. */
+  [Symbol.dispose](): void;
+}
+
 // Not exported: the seven methods exist so DialogScope and DialogsController can
 // share them. Code that wants to accept either writes the union of those two.
 //
@@ -547,6 +624,11 @@ interface DialogMethods<C extends object> {
   form<A extends string = never, G extends boolean = false>(
     config: FormDialogConfig<C, A> & { guardClose?: G },
   ): FormDialogHandle<C, Exclude<A, ButtonRole>, FormAttemptOf<G, Exclude<A, ButtonRole>>>;
+  /**
+   * A progress dialog for a task of the caller's: a bar, determinate or not, optionally
+   * with Cancel. See {@link ProgressDialogHandle}.
+   */
+  progress(config: ProgressDialogConfig<C>): ProgressDialogHandle<C>;
 }
 
 /**
