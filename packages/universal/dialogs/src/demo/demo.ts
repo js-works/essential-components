@@ -6,6 +6,8 @@ import { litDialogAdapter } from "../main/bindings/lit/index.js";
 import type { DialogType, FormDialogResult } from "../main/index.js";
 import { createDialogsController, createDialogTheme } from "../main/index.js";
 
+export { mountLitDemo };
+
 // The result log next to the panel. Filled in by mountLitDemo() (bottom of this file).
 const logEls = new Set<HTMLPreElement>();
 
@@ -31,56 +33,6 @@ function logFormResult(label: string, result: FormDialogResult<string>): void {
   }
 }
 
-// Orphans from a button-showcase demo that isn't wired up any more (its .button-grid /
-// .button-showcase rules are still in demo.css). Kept rather than deleted — there are no
-// commits in this repo yet, so deleting is not recoverable. `export` is what stops
-// noUnusedLocals flagging them; it reports unused *locals*, not unused exports.
-export const plusIcon = html`
-  <svg
-    viewBox="0 0 16 16"
-    width="1em"
-    height="1em"
-    fill="currentColor"
-    aria-hidden="true"
-  >
-    <path
-      d="M8 2a.75.75 0 0 1 .75.75V7.25h4.5a.75.75 0 0 1 0 1.5h-4.5v4.5a.75.75 0 0 1-1.5 0v-4.5h-4.5a.75.75 0 0 1 0-1.5h4.5v-4.5A.75.75 0 0 1 8 2"
-    />
-  </svg>
-`;
-
-export const pencilIcon = html`
-  <svg
-    viewBox="0 0 16 16"
-    width="1em"
-    height="1em"
-    fill="currentColor"
-    aria-hidden="true"
-  >
-    <path
-      d="M12.146.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1 0 .708l-10 10a.5.5 0 0 1-.168.11l-5 2a.5.5 0 0 1-.65-.65l2-5a.5.5 0 0 1 .11-.168zM11.207 2.5 13.5 4.793 14.793 3.5 12.5 1.207zM12.793 5.5 10.5 3.207 4 9.707V10h.5a.5.5 0 0 1 .5.5v.5h.5a.5.5 0 0 1 .5.5v.5h.293zm-9.761 5.175-.106.106-1.528 3.821 3.821-1.528.106-.106A.5.5 0 0 1 5 12.5V12h-.5a.5.5 0 0 1-.5-.5V11h-.5a.5.5 0 0 1-.468-.325"
-    />
-  </svg>
-`;
-
-export const trashIcon = html`
-  <svg
-    viewBox="0 0 16 16"
-    width="1em"
-    height="1em"
-    fill="currentColor"
-    aria-hidden="true"
-  >
-    <path
-      d="M5.5 5.5A.5.5 0 0 1 6 6v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m2.5 0a.5.5 0 0 1 .5.5v6a.5.5 0 0 1-1 0V6a.5.5 0 0 1 .5-.5m3 .5a.5.5 0 0 0-1 0v6a.5.5 0 0 0 1 0z"
-    />
-    <path
-      fill-rule="evenodd"
-      d="M14.5 3a1 1 0 0 1-1 1H13v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4h-.5a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1H6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1h3.5a1 1 0 0 1 1 1zM4.118 4 4 4.059V13a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V4.059L11.882 4zM2.5 3h11V2h-11z"
-    />
-  </svg>
-`;
-
 // A single controller for the whole page. i18n / icons are optional;
 // omitting them uses the library's built-in English texts and default icons, and the
 // library's own (native) action buttons.
@@ -90,8 +42,6 @@ const DEMO_PRIMARY = "#1677ff";
 const dialogs = createDialogsController({
   adapter: litDialogAdapter,
   icons: true,
-  // The demo's primary color (2026-10-10: through the theme; the library read the page's
-  // --theme-color-primary-500 before).
   theme: createDialogTheme({ primaryBackground: DEMO_PRIMARY }),
 });
 
@@ -848,7 +798,7 @@ const dialogsPanel = html`
 
 // Renders the panel into its container (once: the controller is module-level, so its
 // dialogs outlive a move of the element) and registers its result log.
-export function mountLitDemo(container: HTMLElement): void {
+function mountLitDemo(container: HTMLElement): void {
   render(dialogsPanel, container);
 
   const logEl = container.querySelector<HTMLPreElement>(".dialogs-demo-log");

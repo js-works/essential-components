@@ -33,6 +33,8 @@ import { createRoot } from "react-dom/client";
 import { DialogsProvider, useDialogs } from "../main/bindings/react/index.js";
 import type { DialogsTextKey, I18nAdapter } from "../main/index.js";
 
+export { mountReactI18nDemo };
+
 type Lang = "en" | "de";
 
 /** What the library asks for (the demo has no MessageFormat: plain texts). Missing keys fall back to the built-in English. */
@@ -159,7 +161,7 @@ function App() {
 }
 
 // Renders the demo into the container (a tab panel of dialogs-demo.ts). Returns the unmount.
-export function mountReactI18nDemo(container: Element): () => void {
+function mountReactI18nDemo(container: Element): () => void {
   const root = createRoot(container);
   root.render(<App />);
   return () => root.unmount();

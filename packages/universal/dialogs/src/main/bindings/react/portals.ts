@@ -2,8 +2,8 @@
 // The portal registry that lets an imperative core render through React.
 // -------------------------------------------------------------------
 //
-// Both cores create their own DOM container (a per-scope host for dialogs, the stack for
-// toasts) and hand it to an adapter. A React adapter can't write into that container
+// The core creates its own DOM container (a host per dialog scope) and hands it to an
+// adapter. A React adapter can't write into that container
 // itself without a second React root; instead it registers the container here, and the
 // provider renders one portal per entry. That is what makes `render()` a setState.
 
@@ -23,7 +23,7 @@ interface PortalStore {
   /** Register or replace what is rendered into one container. */
   set(id: number, container: Element, node: ReactNode): void;
   remove(id: number): void;
-  /** A fresh id per adapter instance (one dialog scope, or one toast stack). */
+  /** A fresh id per adapter instance (one dialog scope). */
   nextId(): number;
   subscribe(listener: () => void): () => void;
   snapshot(): readonly PortalEntry[];

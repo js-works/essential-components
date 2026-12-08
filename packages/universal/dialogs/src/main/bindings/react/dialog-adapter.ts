@@ -21,6 +21,7 @@ import type { DialogContent } from "../../api/dialogs/content.js";
 import type { FormConfirm } from "../../api/dialogs/dialog.js";
 import type { FormProps, ReactContent } from "../../api/react/content.js";
 import { constant } from "../../internal/constant.js";
+import { noteContent, slottedOverrides } from "../overrides.js";
 import type { PortalStore } from "./portals.js";
 
 export type { ReactDialogAdapter };
@@ -93,7 +94,7 @@ function createDialogAdapter(store: PortalStore): ReactDialogAdapter {
     return {
       render(spec) {
         // Synchronous commit: the core reads layout and moves focus straight after this
-        // returns (the same requirement the toast adapter documents).
+        // returns.
         flushSync(() => {
           store.set(id, container, createElement(DialogHost, { tag, spec, formBox }));
         });
@@ -197,10 +198,14 @@ function DialogHost({
     createElement("div", { slot: "intro", key: "intro" }, content(slots.intro)),
     contentPart,
     createElement("div", { slot: "outro", key: "outro" }, content(slots.outro)),
-    note(props, slots),
-    maximizeButton(props),
-    closeButton(props),
-    ...actionButtons(props),
+    createElement("span", { slot: "note", key: "note" }, content(noteContent(props, slots))),
+    ...slottedOverrides(props).map(({ slot, content: override, index }) =>
+      createElement(
+        "span",
+        { slot, key: `${slot}-${index ?? 0}`, "data-action-index": index },
+        content(override),
+      )
+    ),
   );
 }
 
@@ -208,82 +213,3 @@ function preventSubmit(event: { preventDefault(): void }): void {
   event.preventDefault();
 }
 
-// A custom note replaces the library's own box wholesale, so it is rendered here and
-// slotted — the element then drops its chrome around it and keeps only the collapse.
-// Without an override the box is shadow chrome filled from `props.note`, and this slot
-// stays empty.
-function note(
-  props: DialogProps<ReactContent>,
-  slots: DialogSlots<ReactContent>,
-): ReactNode {
-  const render = props.render?.note;
-  return createElement(
-    "span",
-    { key: "note", slot: "note" },
-    render && props.note ? content(render(props.note)) : content(slots.note),
-  );
-}
-
-// Same split as the action buttons: an overridden close button is caller content, so it
-// is slotted and the element renders the hole. The default one stays shadow-side.
-function closeButton(props: DialogProps<ReactContent>): ReactNode {
-  const render = props.render?.closeButton;
-  if (!render) {
-    return null;
-  }
-  return createElement(
-    "span",
-    { slot: "close", key: "close" },
-    content(render({ label: props.closeLabel, onClose: props.onClose })),
-  );
-}
-
-// Same split for the maximize button, and only for a maximizable dialog.
-function maximizeButton(props: DialogProps<ReactContent>): ReactNode {
-  const render = props.render?.maximizeButton;
-  if (!render || !props.maximizable) {
-    return null;
-  }
-  return createElement(
-    "span",
-    { slot: "maximize", key: "maximize" },
-    content(
-      render({
-        maximized: props.maximized,
-        label: props.maximizeLabel,
-        onToggle: props.onToggleMaximize,
-      }),
-    ),
-  );
-}
-
-// Only overridden buttons are slotted. The default ones stay in the element's shadow
-// chrome, because `::slotted()` loses to any rule in the outer tree regardless of
-// specificity — so anything the library styles itself has to live in the shadow root.
-function actionButtons(props: DialogProps<ReactContent>): ReactNode[] {
-  const render = props.render?.actionButton;
-  if (!render) {
-    return [];
-  }
-  return props.buttons.map((button, index) =>
-    createElement(
-      "span",
-      {
-        slot: "action",
-        key: `action-${index}`,
-        "data-action-index": index,
-      },
-      content(
-        render({
-          role: button.role,
-          action: button.action,
-          text: button.text,
-          variant: button.variant,
-          loading: button.loading,
-          disabled: button.disabled,
-          onClick: button.onClick,
-        }),
-      ),
-    ),
-  );
-}

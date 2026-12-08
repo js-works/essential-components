@@ -40,28 +40,3 @@
   font-size: var(--ui-font-size-sm);
   user-select: text;
 }
-
-/* Orphans of earlier demos, kept (not deleted) so they are a one-line change to bring back:
-   the button showcase, a hidden demo and a combobox experiment. */
-.button-showcase .dialogs-demo-row {
-  align-items: center;
-}
-
-.button-grid {
-  display: grid;
-  grid-template-columns: auto repeat(5, auto);
-  align-items: center;
-  gap: 0.35rem 0.5rem;
-  margin-bottom: 0.5rem;
-}
-
-.hidden-demo {
-  display: none;
-}
-
-#suggestion-combobox {
-  position: fixed;
-  top: 0.5rem;
-  left: 0.5rem;
-  width: 16rem;
-}

@@ -21,8 +21,7 @@ export {
   styleText,
 };
 
-// Duration of the note appear/disappear (collapse) animation. Drives both the
-// CSS transition and the JS timer that removes the element after the collapse finishes.
+// Duration of the note's appear and collapse animation (see #animateNoteHeight in element.ts).
 const REJECT_MESSAGE_ANIM_MS = 450;
 
 // Duration of the real dialog's grow-in (entrance) animation — used for the first real
@@ -333,13 +332,10 @@ const dialogStyles = (theme: DialogTheme): string => css`
   }
 
   /* The icon is projected through the "icon" slot (light DOM), so this stylesheet
-     can't reach the actual <svg> inside it: ::slotted() only selects the top-level
-     slotted node itself, never its descendants (this previous rule tried
-     "::slotted([slot=\"icon\"]) svg", which is invalid — a pseudo-element can't be
-     followed by a further compound selector — and, being comma-listed with #icon
-     svg, silently invalidated this whole rule). Sizing/overflow for these glyphs is
-     baked into the SVG markup itself (see internal/icons.ts, dialogs/icons.ts)
-     instead; this just avoids the inline-element baseline gap on the wrapper. */
+     can't reach the <svg> inside it: ::slotted() selects only the slotted node itself,
+     never its descendants. Sizing and overflow of these glyphs are baked into the SVG
+     markup (see icons.ts); this only avoids the inline-element baseline gap on the
+     wrapper. */
   ::slotted([slot="icon"]) {
     display: flex;
   }
@@ -617,18 +613,6 @@ const dialogStyles = (theme: DialogTheme): string => css`
     text-decoration: underline;
   }
 
-
-  .action-button[data-variant="success"] {
-    color: white;
-    background-color: ${theme.successAccent};
-  }
-  .action-button[data-variant="success"]:hover {
-    background-color: color-mix(in srgb, ${theme.successAccent}, black 10%);
-  }
-  .action-button[data-variant="success"]:active {
-    background-color: color-mix(in srgb, ${theme.successAccent}, black 20%);
-  }
-
   /* Maximize/Restore (only with maximizable) and close, at the end of the header, at its
      top. Close together: they are one group, not two items of the header's gap. */
   .header-buttons {
@@ -670,13 +654,9 @@ const dialogStyles = (theme: DialogTheme): string => css`
      Flat fill, normal text color, reddish icon.
 
      The enter/exit collapse is animated in JS (element.ts #animateNoteHeight)
-     via the Web Animations API, using the element's actual measured height rather than a
-     CSS transition — a height transition needs a concrete end value and "auto" isn't
-     one. Two CSS-only workarounds were tried and discarded: an oversized max-height
-     spent most of the transition idle and then clipped unevenly right at the end (the
-     icon and text visibly diverged), and an animated CSS Grid fr track wasn't reliably
-     smooth across engines. overflow: hidden below just clips content during that
-     JS-driven height animation. */
+     via the Web Animations API, using the element's measured height rather than a CSS
+     transition: a height transition needs a concrete end value and "auto" isn't one.
+     overflow: hidden below clips the content during that animation. */
   /* The animated wrapper. It is the element whose height is driven (see
      #animateNoteHeight), and it stays in the chrome for the dialog's whole life —
      only its slots fill and empty — so the collapse has something stable to run on. */

@@ -7,7 +7,7 @@ export { css };
  *
  * A tag rather than a filename convention because the stripper has to be sure a string is
  * CSS before touching it, and because a stylesheet may live in a module that also holds
- * ordinary strings (see toasts/element.ts).
+ * ordinary strings.
  */
 function css(
   strings: TemplateStringsArray,

@@ -23,8 +23,6 @@ type DialogContent<C extends object> = C | string | null | undefined;
 // dialog updatable — the framework diffs its own output instead of being asked for a
 // detached blob the core then inserts.
 
-// The dialog element can't be generic (custom elements have no type parameter), so it and
-// the internal plumbing reuse the public types at `DialogContent<any>` rather than a separate
-// erased type. `any` (not `object`) is deliberate: it's assignable in both directions, so a
-// `DialogContent<C>` flows in and out of the element with no casts. The public API stays fully
-// typed on `C`; only this leaf plumbing is erased.
+// The controller and the mount layer stay generic on `C`. The dialog element can't be
+// (custom elements have no type parameter); it never touches content, so it reads the
+// props as `DialogProps<object>`.

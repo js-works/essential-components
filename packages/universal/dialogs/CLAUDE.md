@@ -37,12 +37,23 @@ This repository's rules for it (see the root's `CLAUDE.md`):
     `index.ts` re-exports them.
   - Per binding entry: `dom/`, `lit/`, `react/` (its `content.ts`, React's `provider.ts` too), each with an `index.ts`
     that re-exports `../index.js` and its own files.
-  - The runtime code is beside its feature: `dialogs/theme.ts`, `dialogs/texts.ts` (the internal `TextKey`),
-    `dialogs/form-data.ts`, `dialogs/view.ts` (the internal view types).
+  - The runtime code is beside its feature: `dialogs/theme.ts`, `dialogs/form-data.ts`, `dialogs/view.ts` (the
+    internal view types).
+  - The controller (`dialogs/controller/`): `controller.ts` (the controller, its scopes, a dialog on screen),
+    `buttons.ts` (the buttons of each kind and their order), `form-flow.ts` (a form's submits and requests to close),
+    `attempt-queue.ts` (the queue to the caller's `for await`), `async.ts` (signals, values that may be promises).
+  - The element (`dialogs/element/`): `element.ts` (the custom element and its registration), `mount.ts` (the mount
+    layer between the controller, the adapter and the element), `styles.ts` (its stylesheet and timings), `icons.ts`,
+    `scroll-lock.ts` (the page's scroll lock while a dialog is open).
+  - The adapters (`bindings/dom/`, `lit/`, `react/`) call the render overrides through `bindings/overrides.ts`
+    (`slottedOverrides`, `noteContent`, internal): each adapter only puts the results into wrappers of their slots.
+  - No `any`: the controller and the mount layer are generic on the content type `C`; the dialog element, which
+    never touches content, reads its props as `DialogProps<object>`.
   - Every entry exports values and types flat (`import type { DialogTheme } from "@local/dialogs/react"`).
   - Public: all exports of `api/dialogs/dialog.ts` (`DialogAborted`, `DialogAnswered`, `DialogDismissed`: the parts
     of the result types). The controller's own union of every result (`AnyDialogResult`) is internal.
   - The React provider's config: `DialogsConfig` (the controller's config without `adapter`).
+- The dialog element's tag: `internal-dialogs-dialog-<n>` (`custom-elements.md`), registered on first use.
 - The dialogs' methods: `info`, `success`, `warn`, `error` (the messages), `confirm`, `decide`, `form`.
   - Destructive is an option, `critical: true` (`ConfirmDialogConfig`, of `confirm`, `decide` and `form`): a second
     axis across three kinds of dialogs, and it can be computed. On the host `data-critical`; the `icons` policy and
@@ -84,6 +95,9 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   `domDialogAdapter`, the React provider, the Lit adapter) and find the parts in the shadow DOM
   (`src/test/dialogs/helpers.ts`). The rest runs in Node (the project `node`, also in the root's CI): the texts, the
   theme, `FormDialogData`, and that every entry imports without a DOM (`src/test/server/`).
+- `npm run loc` (`scripts/loc.mts`): the library's lines by area (API types, controller, element, its styles, each
+  adapter), split into code, CSS (the `css` template literals), comments and empty lines; the tests and the demo in a
+  line each. `loc:src` and `loc:json` stay on `sloc`.
 - `.size-limit.json`: each bundle's limit about 10% above its size; raise it on purpose, not on the side.
 - Data constants through `constant(…)` (`src/main/internal/constant.ts`, `typescript.md`).
 - An answered dialog that stays on screen (a scope's, until its next dialog or its end, e.g. a critical confirm while
@@ -121,7 +135,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   - The drawer's exit slide: a keyframe per writing direction (`drawer-slide-out`, `drawer-slide-out-rtl` for
     `:dir(rtl)`).
 - The default dialog theme reads no custom properties of the page: plain values (`primaryText` `#ffffff`,
-  `primaryBackground` `#007EC6`, `secondaryText` `#1f2430`, `successAccent` `#00883c`). The vanilla demo sets its blue
+  `primaryBackground` `#007EC6`, `secondaryText` `#1f2430`, `successAccent` `#00883c`). The Lit demo sets its blue
   through the theme (`DEMO_PRIMARY` in `src/demo/demo.ts`).
 - The change between a form and its question in place (`FormAttempt.ask`, e.g. the discard question): the box takes
   its new size at once, its content is gone for a moment and then fades in, like a fade out and in without delaying
@@ -136,10 +150,6 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   first (an error note). (`#asking` in the click handlers of `src/main/dialogs/element/element.ts`.)
 
 ## Todo (later)
-
-- Remove the dialog element's styles for `.action-button[data-variant="success"]` (`src/main/dialogs/element/styles.ts`):
-  `success` is no button variant (`DialogButtonVariant`), so they never match. The theme token `successAccent` stays
-  (the success dialog's icon).
 
 - The dialogs' modality, only if an app needs it: popups of components that append themselves to `document.body`
   (not a popover, not inside the dialog) open behind a modal `<dialog>` (top layer) and are inert there; today the

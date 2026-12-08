@@ -2,7 +2,7 @@ import { playwright } from "@vitest/browser-playwright";
 import { defineConfig } from "vitest/config";
 
 // The tests, apart from the demo's Vite config (vite.config.js, rooted in src/demo).
-// The dialogs and toasts need a real browser (the top layer, `showModal()`, the Web Animations API, focus): they run
+// The dialogs need a real browser (the top layer, `showModal()`, the Web Animations API, focus): they run
 // in Chromium. Only what needs no DOM runs in Node.
 const config = defineConfig({
   test: {

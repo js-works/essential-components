@@ -22,7 +22,7 @@ import { createPortal } from "react-dom";
 import type { DialogsController, DialogsControllerConfig } from "../../api/dialogs/dialog.js";
 import type { ReactContent } from "../../api/react/content.js";
 import type { DialogsProviderProps } from "../../api/react/provider.js";
-import { createDialogsController } from "../../dialogs/dialogs.js";
+import { createDialogsController } from "../../dialogs/controller/controller.js";
 import { createDialogAdapter } from "./dialog-adapter.js";
 import { createPortalStore, usePortalEntries } from "./portals.js";
 

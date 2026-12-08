@@ -20,11 +20,12 @@ import type {
 import type { DialogContent } from "../../api/dialogs/content.js";
 import type { DomDialogContent } from "../../api/dom/content.js";
 import { constant } from "../../internal/constant.js";
+import { noteContent, slottedOverrides } from "../overrides.js";
 
 export { domDialogAdapter };
 
 /** Wrapper element per slot, matching what the dialog element's shadow chrome expects. */
-const SLOT_TAGS: Record<keyof DialogSlots<any>, string> = constant({
+const SLOT_TAGS: Record<keyof DialogSlots<object>, string> = constant({
   icon: "span",
   title: "span",
   subtitle: "span",
@@ -35,7 +36,7 @@ const SLOT_TAGS: Record<keyof DialogSlots<any>, string> = constant({
 });
 
 /** DOM attribute name per slot key. */
-const SLOT_NAMES: Record<keyof DialogSlots<any>, string> = constant({
+const SLOT_NAMES: Record<keyof DialogSlots<object>, string> = constant({
   icon: "icon",
   title: "title",
   subtitle: "subtitle",
@@ -45,7 +46,7 @@ const SLOT_NAMES: Record<keyof DialogSlots<any>, string> = constant({
   note: "note",
 });
 
-const SLOT_KEYS = Object.keys(SLOT_TAGS) as (keyof DialogSlots<any>)[];
+const SLOT_KEYS = Object.keys(SLOT_TAGS) as (keyof DialogSlots<object>)[];
 
 const domDialogAdapter: DialogAdapterFactory<DomDialogContent> = ({
   container,
@@ -94,12 +95,6 @@ const domDialogAdapter: DialogAdapterFactory<DomDialogContent> = ({
           !props.nativeValidation;
       }
 
-      // A custom note replaces the library's own box wholesale, so it is rendered here
-      // and slotted (see #syncNoteChrome, which then drops the chrome around it).
-      const custom = props.render?.note;
-      const noteOverride =
-        custom && props.note ? custom(props.note) : undefined;
-
       for (const key of SLOT_KEYS) {
         let wrapper = wrappers.get(key);
         if (!wrapper) {
@@ -111,10 +106,7 @@ const domDialogAdapter: DialogAdapterFactory<DomDialogContent> = ({
           host.append(wrapper);
         }
 
-        let value = slots[key];
-        if (key === "note" && noteOverride !== undefined) {
-          value = noteOverride;
-        }
+        const value = key === "note" ? noteContent(props, slots) : slots[key];
 
         // Identity check, not deep equality: unchanged content is left strictly alone, so
         // its DOM — and any state inside it — survives the render.
@@ -125,9 +117,7 @@ const domDialogAdapter: DialogAdapterFactory<DomDialogContent> = ({
         wrapper.replaceChildren(...toNodes(value));
       }
 
-      renderMaximizeButton(host, props);
-      renderCloseButton(host, props);
-      renderActionButtons(host, props);
+      renderOverrides(host, props);
     },
 
     destroy() {
@@ -149,94 +139,28 @@ function toNodes(value: DialogContent<DomDialogContent>): Node[] {
   if (value instanceof Node) return [value];
   if (typeof value === "object") {
     throw new TypeError(
-      "Dialog content is a non-Node object but no dialog adapter is configured. " +
-        "Pass `adapter` (e.g. litDialogAdapter) to the controller, or use a Node or string.",
+      "Dialog content is an object that is no Node: the DOM dialog adapter renders only Nodes and strings. " +
+        "Content of a framework needs its adapter (e.g. litDialogAdapter).",
     );
   }
   return [document.createTextNode(String(value))];
 }
 
-// An overridden close button is caller content, so it goes into the `close` slot and the
-// element renders a hole for it; the default one stays in the element's shadow chrome.
-function renderCloseButton(
-  host: HTMLElement,
-  props: DialogProps<DomDialogContent>,
-): void {
-  for (const stale of host.querySelectorAll(':scope > [slot="close"]')) {
-    stale.remove();
-  }
-  const render = props.render?.closeButton;
-  if (!render) {
-    return;
-  }
-  const wrapper = document.createElement("span");
-  wrapper.setAttribute("slot", "close");
-  wrapper.append(...toNodes(render({ label: props.closeLabel, onClose: props.onClose })));
-  host.append(wrapper);
-}
-
-// Same split for the maximize button, and only for a maximizable dialog.
-function renderMaximizeButton(
-  host: HTMLElement,
-  props: DialogProps<DomDialogContent>,
-): void {
-  for (const stale of host.querySelectorAll(':scope > [slot="maximize"]')) {
-    stale.remove();
-  }
-  const render = props.render?.maximizeButton;
-  if (!render || !props.maximizable) {
-    return;
-  }
-  const wrapper = document.createElement("span");
-  wrapper.setAttribute("slot", "maximize");
-  wrapper.append(
-    ...toNodes(
-      render({
-        maximized: props.maximized,
-        label: props.maximizeLabel,
-        onToggle: props.onToggleMaximize,
-      }),
-    ),
-  );
-  host.append(wrapper);
-}
-
-// Only overridden buttons are slotted; the defaults stay in the element's shadow chrome,
-// because `::slotted()` loses to any rule in the outer tree regardless of specificity.
-// Rebuilt on every render rather than diffed: an override's markup depends on its own
-// loading state, so there is nothing stable to preserve.
-function renderActionButtons(
-  host: HTMLElement,
-  props: DialogProps<DomDialogContent>,
-): void {
-  for (const stale of host.querySelectorAll(
-    ':scope > [slot="action"]',
-  )) {
+// The overridden buttons, each in a wrapper of its slot. Rebuilt on every render rather
+// than diffed: an override's markup depends on its own state (loading, maximized), so
+// there is nothing stable to preserve.
+function renderOverrides(host: HTMLElement, props: DialogProps<DomDialogContent>): void {
+  for (const stale of host.querySelectorAll(':scope > [slot="maximize"], :scope > [slot="close"], :scope > [slot="action"]')) {
     stale.remove();
   }
 
-  const render = props.render?.actionButton;
-  if (!render) {
-    return;
-  }
-
-  props.buttons.forEach((button, index) => {
+  for (const { slot, content, index } of slottedOverrides(props)) {
     const wrapper = document.createElement("span");
-    wrapper.setAttribute("slot", "action");
-    wrapper.dataset.actionIndex = String(index);
-    wrapper.append(
-      ...toNodes(
-        render({
-          role: button.role,
-          action: button.action,
-          text: button.text,
-          variant: button.variant,
-          loading: button.loading,
-          disabled: button.disabled,
-          onClick: button.onClick,
-        }),
-      ),
-    );
+    wrapper.setAttribute("slot", slot);
+    if (index !== undefined) {
+      wrapper.dataset.actionIndex = String(index);
+    }
+    wrapper.append(...toNodes(content));
     host.append(wrapper);
-  });
+  }
 }

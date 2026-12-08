@@ -65,6 +65,8 @@ import type { DialogButtonVariant, DialogsConfig } from "../main/bindings/react/
 import { DialogsProvider, useDialogs } from "../main/bindings/react/index.js";
 import { createDialogTheme } from "../main/index.js";
 
+export { mountReactFormDemo };
+
 function today(): string {
   return new Date().toISOString().slice(0, 10);
 }
@@ -413,7 +415,7 @@ function App() {
 }
 
 // Renders the demo into the container (a tab panel of dialogs-demo.ts). Returns the unmount.
-export function mountReactFormDemo(container: Element): () => void {
+function mountReactFormDemo(container: Element): () => void {
   const root = createRoot(container);
   root.render(<App />);
   return () => root.unmount();

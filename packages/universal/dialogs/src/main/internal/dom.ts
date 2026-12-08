@@ -1,5 +1,5 @@
 // -------------------------------------------------------------------
-// Tiny DOM helpers shared by the framework-free dialog and toast cores.
+// Tiny DOM helpers of the framework-free core.
 // -------------------------------------------------------------------
 
 // A child may be an array of children, which appendChildren flattens.

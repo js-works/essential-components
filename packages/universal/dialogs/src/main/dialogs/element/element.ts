@@ -1,6 +1,6 @@
 // -------------------------------------------------------------------
-// The presentational dialog custom element, its scroll lock, lazy registration and
-// the mount layer that bridges it to the controller.
+// The presentational dialog custom element and its lazy registration (the mount layer
+// that bridges it to the controller: mount.ts).
 // -------------------------------------------------------------------
 //
 // The element owns the shell and the chrome; it never builds caller content. Everything
@@ -9,17 +9,13 @@
 // user has typed into survives an update. The element's only content entry point is the
 // `props` property.
 
-import type {
-  DialogAdapter,
-  DialogAdapterFactory,
-  DialogProps,
-  DialogSpec,
-} from "../../api/dialogs/adapter.js";
+import type { DialogProps } from "../../api/dialogs/adapter.js";
 import type { DialogTheme } from "../../api/dialogs/theme.js";
+import { constant } from "../../internal/constant.js";
 import { registerFirstFreeTag } from "../../internal/custom-element.js";
 import { deepActiveElement, h, parseSvg } from "../../internal/dom.js";
 import { DEFAULT_DIALOG_THEME } from "../theme.js";
-import type { DialogButtonView, DialogMount } from "../view.js";
+import type { DialogButtonView } from "../view.js";
 import {
   alertIconSvg,
   closeIconSvg,
@@ -28,6 +24,7 @@ import {
   noteIconSvg,
   restoreIconSvg,
 } from "./icons.js";
+import { lockBackgroundScroll, unlockBackgroundScroll } from "./scroll-lock.js";
 import {
   CLOSE_ANIMATION_FALLBACK_MS,
   DIALOG_GROW_ANIM_MS,
@@ -39,46 +36,13 @@ import {
   styleText,
 } from "./styles.js";
 
-export { mountDialog };
+export type { Dialog };
+export { dialogElementTag };
 
 // How many frames focusFirstInvalid() lets the caller's re-render settle before reading
 // aria-invalid off the form. Three is a frame past where React lands in practice, and
 // still soon enough (~48ms) that the focus move reads as part of the click.
 const FOCUS_INVALID_FRAMES = 3;
-
-// -------------------------------------------------------------------
-// # Scroll lock
-// -------------------------------------------------------------------
-
-// Lock background scrolling while a modal dialog is open, reserving the scrollbar's
-// width so hiding it doesn't shift the page. Ref-counted in case dialogs overlap.
-let scrollLockCount = 0;
-let restoreOverflow = "";
-let restorePaddingRight = "";
-
-function lockBackgroundScroll(): void {
-  if (scrollLockCount++ > 0) {
-    return;
-  }
-  const root = document.documentElement;
-  const scrollbarWidth = window.innerWidth - root.clientWidth;
-  restoreOverflow = root.style.overflow;
-  restorePaddingRight = root.style.paddingRight;
-  root.style.overflow = "hidden";
-  if (scrollbarWidth > 0) {
-    root.style.paddingRight = `${scrollbarWidth}px`;
-  }
-}
-
-function unlockBackgroundScroll(): void {
-  if (--scrollLockCount > 0) {
-    return;
-  }
-  scrollLockCount = 0;
-  const root = document.documentElement;
-  root.style.overflow = restoreOverflow;
-  root.style.paddingRight = restorePaddingRight;
-}
 
 // -------------------------------------------------------------------
 // # Reading the adapter's light DOM
@@ -88,17 +52,12 @@ function unlockBackgroundScroll(): void {
 // static bindings is what lets frameworks diff rather than rebuild — it renders every
 // wrapper whether or not the slot has a value. So "is this slot filled?" can't be read
 // from the wrapper's presence; it has to be read from its contents.
-//
-// Emptiness has to tolerate a framework's own bookkeeping nodes: lit-html leaves marker
-// comments inside an empty wrapper, and comments are neither elements nor text.
-function reducedMotion(): boolean {
-  return matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
-
 function slotWrapper(host: Element, name: string): Element | null {
   return host.querySelector(`:scope > [slot="${name}"]`);
 }
 
+// Emptiness has to tolerate a framework's own bookkeeping nodes: lit-html leaves marker
+// comments inside an empty wrapper, and comments are neither elements nor text.
 function hasContent(wrapper: Element | null): boolean {
   if (!wrapper) {
     return false;
@@ -114,12 +73,27 @@ function isTextOnly(wrapper: Element | null): boolean {
   return wrapper != null && wrapper.childElementCount === 0;
 }
 
+// A default header button is an icon only: its name for assistive technology, and its tooltip.
+function labelIconButton(button: HTMLElement, label: string): void {
+  if (button.getAttribute("aria-label") !== label) {
+    button.setAttribute("aria-label", label);
+    button.setAttribute("title", label);
+  }
+}
+
+function reducedMotion(): boolean {
+  return matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+// The body's slots, each in a part of its own (see #buildChrome).
+const BODY_PARTS = constant(["intro", "content", "outro"]);
+
 // -------------------------------------------------------------------
 // # Lazy element registration + per-instance CSS scope
 // -------------------------------------------------------------------
 
 // The exported `Dialog` base class is never registered. On first use we register a
-// *subclass* under `js-interact-dialog-N`, bumping N past any already-taken name (e.g.
+// *subclass* under `internal-dialogs-dialog-N`, bumping N past any already-taken name (e.g.
 // a second copy of this library on the same page). All instances share that one tag.
 let resolvedTagNumber = 0;
 let resolvedDialogTag: string | null = null;
@@ -129,7 +103,7 @@ function dialogElementTag(): string {
     return resolvedDialogTag;
   }
   const { tag, index } = registerFirstFreeTag(
-    "js-interact-dialog",
+    "internal-dialogs-dialog",
     class extends Dialog {},
   );
   resolvedTagNumber = index;
@@ -184,9 +158,9 @@ class Dialog extends DialogElementBase {
   // Set by beginSwap(): the next props render is the arriving dialog and has to grow in.
   #growPending = false;
 
-  // The shadow chrome, built once and then reconciled in place. Rebuilding it per render
-  // would defeat the point of the migration: a button losing node identity loses focus,
-  // and the note region losing it loses its animation state.
+  // The shadow chrome, built once and then reconciled in place. Rebuilt per render, a
+  // button would lose its node identity and with it the focus, and the note region its
+  // animation state.
   #contentEl: HTMLElement | null = null; // .dialog-content
   #headerEl!: HTMLElement;
   #iconEl!: HTMLElement;
@@ -224,21 +198,6 @@ class Dialog extends DialogElementBase {
   #hasForm = false;
   #isDrawer = false;
 
-  // The element reports outward with events rather than taking callback properties: it is
-  // exported as a custom element, so `dialog-close` / `dialog-cancel` work from plain HTML
-  // and from any framework's template. The mount layer routes them back to the current spec's props.
-  #emit(
-    type:
-      | "dialog-close"
-      | "dialog-cancel"
-      | "dialog-note-dismiss"
-      | "dialog-toggle-maximize",
-  ): void {
-    this.dispatchEvent(
-      new CustomEvent(type, { bubbles: true, composed: true }),
-    );
-  }
-
   // Note state (see FormAttempt.reject). The *content* is spec state owned by
   // the controller and rendered into the note; the element only owns the box, its
   // collapse animation, and the dismissal gesture.
@@ -253,7 +212,11 @@ class Dialog extends DialogElementBase {
   #note: { title?: string; message: string } | null = null;
   #noteAnim: Animation | null = null;
   // The change between the form and a question (see #morphQuestion): its content's fade.
-  #morphAnims: Animation[] = [];
+  #morphAnim: Animation | null = null;
+
+  // The latest props and whether their render is queued (see `set props`).
+  #pendingProps: DialogProps<object> | null = null;
+  #updateQueued = false;
 
   #busy = false;
   #focusBeforeBusy: HTMLElement | null = null;
@@ -326,10 +289,7 @@ class Dialog extends DialogElementBase {
   // within one synchronous render).
   //
   // This never touches light DOM — that belongs to the adapter.
-  #pendingProps: DialogProps<any> | null = null;
-  #updateQueued = false;
-
-  set props(next: DialogProps<any>) {
+  set props(next: DialogProps<object>) {
     this.#pendingProps = next;
     if (this.#updateQueued) {
       return;
@@ -338,7 +298,7 @@ class Dialog extends DialogElementBase {
     queueMicrotask(() => this.#performUpdate());
   }
 
-  get props(): DialogProps<any> | null {
+  get props(): DialogProps<object> | null {
     return this.#pendingProps;
   }
 
@@ -392,7 +352,7 @@ class Dialog extends DialogElementBase {
    */
   async closeDialog(): Promise<void> {
     const dialog = this.#dialog;
-    if (!dialog || this.#closing) {
+    if (this.#closing) {
       return;
     }
     this.#closing = true;
@@ -409,6 +369,22 @@ class Dialog extends DialogElementBase {
   }
 
   // ---- internals ----
+
+  // The element reports outward with events rather than taking callback properties: it is
+  // exported as a custom element, so `dialog-close` / `dialog-cancel` work from plain HTML
+  // and from any framework's template. The mount layer routes them back to the current spec's props.
+  #emit(
+    type:
+      | "dialog-close"
+      | "dialog-cancel"
+      | "dialog-note-dismiss"
+      | "dialog-toggle-maximize",
+  ): void {
+    this.dispatchEvent(
+      new CustomEvent(type, { bubbles: true, composed: true }),
+    );
+  }
+
 
   #performUpdate(): void {
     this.#updateQueued = false;
@@ -522,35 +498,27 @@ class Dialog extends DialogElementBase {
   // new size at once, its content is gone for a moment and then fades in, like a fade out and
   // in. No scrollbars while it runs (data-morphing, see the styles). None with reduced motion.
   #morphQuestion(): void {
-    this.#morphAnims.forEach((anim) => anim.cancel());
-    this.#morphAnims = [];
+    this.#morphAnim?.cancel();
+    this.#morphAnim = null;
     this.removeAttribute("data-morphing");
     if (reducedMotion()) {
       return;
     }
-    const content = this.#contentEl!;
-    const timing = { duration: QUESTION_MORPH_ANIM_MS, easing: "ease-out" };
-    const anims = [
-      content.animate([
-        { opacity: 0 },
-        { opacity: 0, offset: 0.3 },
-        { opacity: 1 },
-      ], timing),
-    ];
-    this.#morphAnims = anims;
-    this.setAttribute("data-morphing", "");
-    void Promise.all(anims.map((anim) => anim.finished)).then(
-      () => {
-        if (this.#morphAnims === anims) this.removeAttribute("data-morphing");
-      },
-      // Canceled: the next morph (or none) has taken over the attribute.
-      () => {},
+    const anim = this.#contentEl!.animate(
+      [{ opacity: 0 }, { opacity: 0, offset: 0.3 }, { opacity: 1 }],
+      { duration: QUESTION_MORPH_ANIM_MS, easing: "ease-out" },
     );
+    this.#morphAnim = anim;
+    this.setAttribute("data-morphing", "");
+    // A canceled one leaves the attribute to the next morph (or none).
+    anim.onfinish = () => {
+      if (this.#morphAnim === anim) this.removeAttribute("data-morphing");
+    };
   }
 
   // Everything derived from DialogProps: host state, theme, aria and the caller
   // stylesheet. Deliberately touches no light DOM.
-  #applyProps(props: DialogProps<any>): void {
+  #applyProps(props: DialogProps<object>): void {
     this.#spinnerOnly = false;
     this.#applyTheme(props.theme);
 
@@ -654,15 +622,13 @@ class Dialog extends DialogElementBase {
         id: "dialog-body",
         oninput: this.#dismissNote,
       },
-      part("intro"),
-      part("content"),
-      part("outro"),
+        BODY_PARTS.map(part),
     );
 
     // Collapsed with a class rather than `hidden`, deliberately: `role="alert"` only
     // announces a change to a region that is in the accessibility tree, and `hidden`
-    // takes it out. Zero height with overflow clipped keeps it there, so filling the
-    // filling it reads as a live-region update — which is exactly what a reject is.
+    // takes it out. Zero height with overflow clipped keeps it there, so filling it
+    // reads as a live-region update — which is exactly what a reject is.
     this.#noteRegionEl = h("div", {
       class: "note-region collapsed",
       role: "alert",
@@ -687,7 +653,7 @@ class Dialog extends DialogElementBase {
     );
   }
 
-  #syncChrome(props: DialogProps<any>): void {
+  #syncChrome(props: DialogProps<object>): void {
     if (!this.#contentEl) {
       this.#buildChrome();
     }
@@ -708,7 +674,7 @@ class Dialog extends DialogElementBase {
   // focus is on its safe answer (the cancel-role button, see #defaultButtonElement);
   // afterwards it goes back to where it was. After #syncBusy, so its own restoring of the
   // focus does not win.
-  #syncQuestion(props: DialogProps<any>): void {
+  #syncQuestion(props: DialogProps<object>): void {
     const asking = props.asking;
     // The body is hidden while the question shows (display: none drops its scroll position):
     // its position is kept, and set again when the form comes back, before the focus returns
@@ -746,7 +712,7 @@ class Dialog extends DialogElementBase {
   // An overridden close button is framework content, so the adapter renders it into the
   // `close` slot and this provides the hole. The default one stays shadow-side, where the
   // library's own styling is safe.
-  #syncCloseButton(props: DialogProps<any>): void {
+  #syncCloseButton(props: DialogProps<object>): void {
     const slotted = props.render?.closeButton != null;
     if (this.#closeEl && slotted === this.#closeSlotted) {
       this.#labelCloseButton(props);
@@ -763,31 +729,32 @@ class Dialog extends DialogElementBase {
           },
           parseSvg(closeIconSvg),
         );
-    if (this.#closeEl) {
-      this.#closeEl.replaceWith(next);
-    } else {
-      this.#headerButtonsEl.append(next);
-    }
+    this.#placeHeaderButton(this.#closeEl, next, "append");
     this.#closeEl = next;
     this.#closeSlotted = slotted;
     this.#labelCloseButton(props);
   }
 
-  // The default close button is an icon only: its name for assistive technology, and its tooltip.
-  #labelCloseButton(props: DialogProps<any>): void {
-    if (this.#closeSlotted || !this.#closeEl) {
-      return;
+  #labelCloseButton(props: DialogProps<object>): void {
+    if (!this.#closeSlotted && this.#closeEl) {
+      labelIconButton(this.#closeEl, props.closeLabel);
     }
-    if (this.#closeEl.getAttribute("aria-label") !== props.closeLabel) {
-      this.#closeEl.setAttribute("aria-label", props.closeLabel);
-      this.#closeEl.setAttribute("title", props.closeLabel);
+  }
+
+  // A header button in place of the current one, or the first: the close button last,
+  // Maximize/Restore before it.
+  #placeHeaderButton(current: HTMLElement | null, next: HTMLElement, where: "append" | "prepend"): void {
+    if (current) {
+      current.replaceWith(next);
+    } else {
+      this.#headerButtonsEl[where](next);
     }
   }
 
   // Same split as the close button: an override is framework content in the `maximize`
   // slot, the default one is shadow chrome. The default one stays the same node across
   // its two states (only its icon and label change), so it keeps the focus when clicked.
-  #syncMaximizeButton(props: DialogProps<any>): void {
+  #syncMaximizeButton(props: DialogProps<object>): void {
     if (!props.maximizable) {
       this.#maximizeEl?.remove();
       this.#maximizeEl = null;
@@ -802,19 +769,14 @@ class Dialog extends DialogElementBase {
             type: "button",
             onclick: () => this.#emit("dialog-toggle-maximize"),
           });
-      if (this.#maximizeEl) {
-        this.#maximizeEl.replaceWith(next);
-      } else {
-        this.#headerButtonsEl.prepend(next);
-      }
+      this.#placeHeaderButton(this.#maximizeEl, next, "prepend");
       this.#maximizeEl = next;
       this.#maximizeSlotted = slotted;
     }
     if (!slotted) {
       const button = this.#maximizeEl;
       const state = props.maximized ? "restore" : "maximize";
-      button.setAttribute("aria-label", props.maximizeLabel);
-      button.setAttribute("title", props.maximizeLabel);
+      labelIconButton(button, props.maximizeLabel);
       if (button.dataset.state !== state) {
         button.dataset.state = state;
         button.replaceChildren(
@@ -831,9 +793,8 @@ class Dialog extends DialogElementBase {
   // (outer-tree rules beat ::slotted regardless of specificity).
   //
   // The defaults are reconciled, never rebuilt: a button that loses node identity loses
-  // focus with it, and the loading state is now an ordinary prop that arrives on every
-  // render.
-  #syncActionButtons(props: DialogProps<any>): void {
+  // focus with it. The loading state is an ordinary prop that arrives on every render.
+  #syncActionButtons(props: DialogProps<object>): void {
     const overridden = props.render?.actionButton != null;
 
     if (overridden) {
@@ -898,7 +859,7 @@ class Dialog extends DialogElementBase {
   // caller replaced the note wholesale. A custom one is framework content in the `note`
   // slot and gets no chrome of ours around it. The default one is built here and filled
   // from plain data — shadow chrome cannot take framework content.
-  #syncNoteChrome(props: DialogProps<any>): void {
+  #syncNoteChrome(props: DialogProps<object>): void {
     const slotted = props.render?.note != null;
 
     if (this.#noteRegionEl.childElementCount === 0 || slotted !== this.#noteSlotted) {
@@ -959,7 +920,7 @@ class Dialog extends DialogElementBase {
     const subtitle = slotWrapper(this, "subtitle");
     this.#subtitleEl.classList.toggle("pre-line", isTextOnly(subtitle));
 
-    for (const name of ["intro", "content", "outro"]) {
+    for (const name of BODY_PARTS) {
       const wrapper = slotWrapper(this, name);
       const part = this.#partEls.get(name)!;
       part.hidden = !hasContent(wrapper);
@@ -970,7 +931,7 @@ class Dialog extends DialogElementBase {
   // Going inert blurs whatever was focused; remember it while busy and restore after, so
   // the user isn't stranded with nothing focused (e.g. after a failed submit). The focused
   // field may live in light DOM inside a web component, so pierce shadow roots.
-  #syncBusy(props: DialogProps<any>): void {
+  #syncBusy(props: DialogProps<object>): void {
     const nowBusy = props.buttons.some((button) => button.loading);
     if (!this.#busy && nowBusy) {
       this.#focusBeforeBusy = deepActiveElement();
@@ -1002,7 +963,7 @@ class Dialog extends DialogElementBase {
   // adapter appends its [slot="action"] wrappers *after* setting props (so after this
   // runs) and rebuilds them on every render, which would drop the attribute again.
   // Correctness does not depend on it either way — the controller's guard covers both.
-  #syncButtonsInert(props: DialogProps<any>, nowBusy: boolean): void {
+  #syncButtonsInert(props: DialogProps<object>, nowBusy: boolean): void {
     if (this.#actionsSlotted) {
       return;
     }
@@ -1016,13 +977,10 @@ class Dialog extends DialogElementBase {
   // ---- Note --------------------------------------------------------------
 
   // Animate the region's real height (measured, not guessed) between 0 and its natural
-  // size, via the Web Animations API rather than a CSS transition. A CSS transition needs
-  // concrete start/end values for `height`, and "auto" isn't one — the usual workarounds
-  // (an oversized `max-height`, or an animated CSS Grid `fr` track) each trade that off
-  // against a different flaw: a `max-height` far above the real content height spends most
-  // of the transition doing nothing and then clips unevenly at the very end (see the
-  // previous fix), and animated grid `fr` tracks aren't reliably smooth across engines.
-  // Measuring the actual rendered height in JS sidesteps both.
+  // size, via the Web Animations API rather than a CSS transition: a transition needs
+  // concrete start and end values for `height`, and "auto" isn't one. An oversized
+  // `max-height` idles most of the time and clips unevenly at the end; an animated grid
+  // `fr` track isn't reliably smooth across engines.
   #animateNoteHeight(direction: "in" | "out", onFinish?: () => void): void {
     const el = this.#noteRegionEl;
     this.#noteAnim?.cancel();
@@ -1047,7 +1005,7 @@ class Dialog extends DialogElementBase {
     };
   }
 
-  // Raise the box when the note gain content, and — for a controller that clears
+  // Raise the box when the note gains content, and — for a controller that clears
   // them without the user asking (a new dialog in the scope) — put it away again. The
   // user-driven dismissal is #dismissNote, which animates *before* the content
   // goes, so the collapse still has something to collapse.
@@ -1167,10 +1125,12 @@ class Dialog extends DialogElementBase {
     }
     const button = this.#defaultButtonElement();
     if (button) {
-      try {
-        // Using try because of a bug in WebAwesome.
-        requestAnimationFrame(() => button.focus());
-      } catch {}
+      requestAnimationFrame(() => {
+        // A bug in WebAwesome: its buttons may throw on focus().
+        try {
+          button.focus();
+        } catch {}
+      });
     }
   }
 
@@ -1251,105 +1211,5 @@ class Dialog extends DialogElementBase {
     ev.preventDefault();
     this.#dismissNote();
     button.onClick();
-  };
-}
-
-// -------------------------------------------------------------------
-// # Mount layer
-// -------------------------------------------------------------------
-//
-// Owns one container, one adapter bound to it, and the event wiring — for both the
-// spinner placeholder and every real dialog, since they are the same element. The
-// adapter creates the host inside the container and writes all of its light DOM; the
-// mount layer never touches either.
-
-/** Adapter-rendered light DOM means the host is found, not held. */
-function dialogElement(container: HTMLElement, tag: string): Dialog | null {
-  return container.querySelector<Dialog>(tag);
-}
-
-function mountDialog(
-  id: string,
-  adapterFactory: DialogAdapterFactory<any>,
-  requestRender: () => void,
-  target: ParentNode,
-): DialogMount {
-  const container = document.createElement("div");
-  container.id = id;
-  // The host is `display: contents` and the <dialog> lives in the top layer, so the
-  // container must not introduce a box of its own either.
-  container.style.display = "contents";
-  target.append(container);
-
-  const tag = dialogElementTag();
-  const adapter: DialogAdapter<any> = adapterFactory({
-    container,
-    tag,
-    requestRender,
-  });
-
-  // `latest` is what the adapter renders — always the newest spec, so a spec that arrives
-  // while a swap is mid-fade replaces the one waiting rather than queueing behind it.
-  let latest: DialogSpec<any> | null = null;
-  let swapping = false;
-  let closed = false;
-
-  const commit = (): void => {
-    if (latest && !closed) {
-      adapter.render(latest);
-    }
-  };
-
-  // The element emits; the handlers come from the spec actually on screen. Delegated on
-  // the container (the events bubble and are composed), so both the spinner and every
-  // real dialog are wired by construction — there is no second place to forget.
-  container.addEventListener("dialog-close", () => latest?.props.onClose());
-  container.addEventListener("dialog-cancel", () => latest?.props.onCancel());
-  container.addEventListener("dialog-toggle-maximize", () =>
-    latest?.props.onToggleMaximize(),
-  );
-  container.addEventListener("dialog-note-dismiss", () =>
-    latest?.props.onNoteDismiss(),
-  );
-
-  return {
-    show(spec) {
-      latest = spec;
-      if (closed) return;
-      const el = dialogElement(container, tag);
-      if (!el) {
-        commit(); // first mount: the adapter creates the host
-        return;
-      }
-      if (swapping) return; // the in-flight swap will pick `latest` up
-      swapping = true;
-      void el.beginSwap().then(() => {
-        swapping = false;
-        commit();
-      });
-    },
-
-    update(spec) {
-      latest = spec;
-      // Committing mid-swap would put the arriving content on screen while the outgoing
-      // box is still fading it out. The swap renders `latest` when it lands.
-      if (!swapping) {
-        commit();
-      }
-    },
-
-    async close() {
-      closed = true;
-      await dialogElement(container, tag)?.closeDialog();
-      adapter.destroy?.();
-      container.remove();
-    },
-
-    getForm: () => dialogElement(container, tag)?.getForm() ?? null,
-
-    getConfirm: () => adapter.getConfirm?.(),
-    isDirty: () => adapter.isDirty?.() ?? false,
-
-    focusFirstInvalid: () => dialogElement(container, tag)?.focusFirstInvalid(),
   };
 }

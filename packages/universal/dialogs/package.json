@@ -43,7 +43,7 @@
     "build:demo": "vite build",
     "preview": "vite preview",
     "size": "npm run build && size-limit",
-    "loc": "sloc src/main",
+    "loc": "node --experimental-strip-types scripts/loc.mts",
     "loc:src": "sloc . --exclude 'node_modules|coverage|dist|\\.test\\.|\\.config\\.'",
     "loc:json": "sloc src/main --format json",
     "test": "vitest run",

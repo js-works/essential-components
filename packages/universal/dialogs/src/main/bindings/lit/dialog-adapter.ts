@@ -7,7 +7,7 @@
 // TemplateResult, so every `content:`/`title:`/override return is type-checked against
 // Lit content:
 //
-//   import { litDialogAdapter } from "@local/overlays/lit";
+//   import { litDialogAdapter } from "@local/dialogs/lit";
 //   const dialogs = createDialogsController({ adapter: litDialogAdapter, render: { … } });
 //
 // Re-rendering the same template into the same container is a diff, not a rebuild, which
@@ -18,11 +18,8 @@
 import { render as litRender, nothing, type TemplateResult } from "lit-html";
 import { html, unsafeStatic } from "lit-html/static.js";
 
-import type {
-  DialogAdapterFactory,
-  DialogProps,
-  DialogSlots,
-} from "../../api/dialogs/adapter.js";
+import type { DialogAdapterFactory } from "../../api/dialogs/adapter.js";
+import { noteContent, slottedOverrides } from "../overrides.js";
 
 export { litDialogAdapter };
 
@@ -57,10 +54,11 @@ const litDialogAdapter: DialogAdapterFactory<TemplateResult> = ({
             <div slot="intro">${slots.intro}</div>
             ${content}
             <div slot="outro">${slots.outro}</div>
-            ${note(props, slots)}
-            ${maximizeButton(props)}
-            ${closeButton(props)}
-            ${actionButtons(props)}
+            <span slot="note">${noteContent(props, slots)}</span>
+            ${slottedOverrides(props).map(
+              ({ slot, content, index }) =>
+                html`<span slot=${slot} data-action-index=${index ?? nothing}>${content}</span>`,
+            )}
           </${t}>
         `,
         container,
@@ -71,67 +69,4 @@ const litDialogAdapter: DialogAdapterFactory<TemplateResult> = ({
 
 function preventSubmit(event: Event): void {
   event.preventDefault();
-}
-
-// A custom note replaces the library's own box wholesale, so it is rendered here and
-// slotted — the element drops its chrome around it and only keeps the collapse. Without
-// an override the box is shadow chrome filled from `props.note`, and the slot stays empty.
-function note(
-  props: DialogProps<TemplateResult>,
-  slots: DialogSlots<TemplateResult>,
-): unknown {
-  const render = props.render?.note;
-  const custom = render && props.note ? render(props.note) : slots.note;
-  return html`<span slot="note">${custom}</span>`;
-}
-
-// Same split as the action buttons: an overridden close button is caller content, so it
-// is slotted and the element renders the hole. The default one stays shadow-side.
-function closeButton(props: DialogProps<TemplateResult>): unknown {
-  const render = props.render?.closeButton;
-  if (!render) {
-    return nothing;
-  }
-  return html`<span slot="close">${render({ label: props.closeLabel, onClose: props.onClose })}</span>`;
-}
-
-// Same split for the maximize button, and only for a maximizable dialog.
-function maximizeButton(props: DialogProps<TemplateResult>): unknown {
-  const render = props.render?.maximizeButton;
-  if (!render || !props.maximizable) {
-    return nothing;
-  }
-  return html`<span slot="maximize">${render({
-    maximized: props.maximized,
-    label: props.maximizeLabel,
-    onToggle: props.onToggleMaximize,
-  })}</span>`;
-}
-
-// Only overridden buttons are slotted. The default ones stay in the element's shadow
-// chrome, because `::slotted()` loses to any rule in the outer tree regardless of
-// specificity — so anything the library styles itself has to live in the shadow root.
-function actionButtons(props: DialogProps<TemplateResult>): unknown {
-  const render = props.render?.actionButton;
-  if (!render) {
-    return nothing;
-  }
-  return props.buttons.map(
-    (button, index) => html`
-      <span
-        slot="action"
-        data-action-index=${index}
-      >
-        ${render({
-          role: button.role,
-          action: button.action,
-          text: button.text,
-          variant: button.variant,
-          loading: button.loading,
-          disabled: button.disabled,
-          onClick: button.onClick,
-        })}
-      </span>
-    `,
-  );
 }

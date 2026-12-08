@@ -17,19 +17,19 @@ interface ResolvedNote {
   tone: "error" | "question";
 }
 
-interface DialogMount {
+interface DialogMount<C extends object> {
   /**
    * Put a dialog on screen. Whatever is there already (the spinner placeholder, or the
    * previous dialog of a scope) fades out first and the new one grows in — without ever
    * closing the `<dialog>`, so the modal backdrop stays up for the whole scope.
    */
-  show(spec: DialogSpec<any>): void;
+  show(spec: DialogSpec<C>): void;
   /**
    * Re-render in place: no entrance animation, no focus change. Whether that disturbs the
    * caller's content is the adapter's business — an unchanged slot is diffed, not rebuilt,
    * which is what keeps an <input> the user has typed into intact.
    */
-  update(spec: DialogSpec<any>): void;
+  update(spec: DialogSpec<C>): void;
   close(): Promise<void>;
   /** The form element rendered inside the dialog, if any. */
   getForm(): HTMLFormElement | null;
