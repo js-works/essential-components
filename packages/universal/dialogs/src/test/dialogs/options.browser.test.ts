@@ -210,6 +210,34 @@ describe("dialog options", () => {
     await result;
   });
 
+  it("theme: the named widths' sizes", async () => {
+    const dialogs = createDialogsController({
+      adapter: domDialogAdapter,
+      theme: createDialogTheme({ mediumWidth: "11em", wideWidth: "12em", extraWideWidth: "13em" }),
+    });
+
+    const cases = [
+      ["drawer", "default", "11em"],
+      ["drawer", "medium", "11em"],
+      ["drawer", "wide", "12em"],
+      ["drawer", "extraWide", "13em"],
+      ["dialog", "medium", "11em"],
+      ["dialog", "wide", "12em"],
+      ["dialog", "extraWide", "13em"],
+    ] as const;
+
+    for (const [surface, width, size] of cases) {
+      const result = dialogs.info({ content: "x", surface, width });
+
+      await openDialog();
+      const fontSize = parseFloat(getComputedStyle(nativeDialog()!).fontSize);
+      expect(parseFloat(getComputedStyle(nativeDialog()!).minWidth)).toBe(parseFloat(size) * fontSize);
+      await click("OK");
+      await result;
+      await closed();
+    }
+  });
+
   it("mountTarget: the dialog's container goes there", async () => {
     const target = document.createElement("div");
     document.body.append(target);

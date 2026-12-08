@@ -61,9 +61,12 @@ function mountDialog<C extends object>(
   container.addEventListener("dialog-note-dismiss", () =>
     latest?.props.onNoteDismiss(),
   );
-  container.addEventListener("dialog-opt-out-change", (event) =>
-    latest?.props.onOptOutChange((event as CustomEvent<boolean>).detail),
-  );
+  // The footer's checkbox: the opt-out or "Create another", whichever the dialog has.
+  container.addEventListener("dialog-check-change", (event) => {
+    const checked = (event as CustomEvent<boolean>).detail;
+    if (latest?.props.optOut) latest.props.onOptOutChange(checked);
+    else latest?.props.onCreateAnotherChange(checked);
+  });
   container.addEventListener("dialog-validity-change", (event) =>
     latest?.props.onValidityChange((event as CustomEvent<boolean>).detail),
   );
@@ -108,5 +111,6 @@ function mountDialog<C extends object>(
     isValid: () => adapter.isValid?.() ?? true,
 
     focusFirstInvalid: () => dialogElement(container, tag)?.focusFirstInvalid(),
+    focusStart: () => dialogElement(container, tag)?.focusStart(),
   };
 }

@@ -214,6 +214,8 @@ function placeholderSpec<C extends object>(
       progress: null,
       optOut: null,
       onOptOutChange: noop,
+      createAnother: null,
+      onCreateAnotherChange: noop,
       onValidityChange: noop,
       detailsLabel: getText("labelDetails"),
       copyLabel: getText("labelCopy"),
@@ -499,6 +501,10 @@ function createDialogScope<C extends object>(
     // note, so the element and a custom checkbox render the same.
     let optedOut = false;
 
+    // "Create another" is checked (FormDialogConfig.createAnother): view state of this
+    // dialog like the opt-out.
+    let createAnother = false;
+
     // The form's validity by the browser's constraints, as the element reports it (see
     // FormDialogConfig.disableInvalidConfirm).
     let nativeValid = true;
@@ -593,6 +599,15 @@ function createDialogScope<C extends object>(
         rerender();
       });
 
+    // The next record of "Create another": the form reset, no note, the focus as on open.
+    const restart = (): void => {
+      if (cleanupSignal.aborted) return;
+      note = null;
+      mount?.getForm()?.reset();
+      rerender();
+      mount?.focusStart();
+    };
+
     // Everything past a passed validation.
     const proceed = (button: ButtonConfig, stopSpinner: () => void, form: HTMLFormElement | null): void => {
       if (resolve) {
@@ -604,7 +619,7 @@ function createDialogScope<C extends object>(
         // An action without validation has not looked the form up yet.
         const source = form ?? mount?.getForm() ?? null;
         const data = source ? new FormDialogData(source) : new FormDialogData();
-        formFlow?.submit(data, raiseNote, stopSpinner, button.action ?? "confirm", ask);
+        formFlow?.submit(data, raiseNote, stopSpinner, button.action ?? "confirm", ask, createAnother, restart);
       } else {
         formFlow?.cancel(stopSpinner, ask, isDirty);
       }
@@ -797,6 +812,11 @@ function createDialogScope<C extends object>(
       return { label: getText(asks ? "labelDontAskAgain" : "labelDontShowAgain"), checked: optedOut };
     };
 
+    const createAnotherView = (): { label: string; checked: boolean } | null =>
+      spec.allowsForm && formConfig(spec).createAnother === true
+        ? { label: getText("labelCreateAnother"), checked: createAnother }
+        : null;
+
     // A progress dialog the user cannot stop has no close button, and Escape does nothing.
     const closable = spec.dialogType !== "progress" || spec.config.cancelable === true;
 
@@ -843,6 +863,11 @@ function createDialogScope<C extends object>(
         optOut: optOutView(),
         onOptOutChange: (checked) => {
           optedOut = checked;
+          rerender();
+        },
+        createAnother: createAnotherView(),
+        onCreateAnotherChange: (checked) => {
+          createAnother = checked;
           rerender();
         },
         onValidityChange: (valid) => {

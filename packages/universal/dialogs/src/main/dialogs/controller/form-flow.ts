@@ -21,9 +21,9 @@ interface AskConfig<A extends string> extends FormAskConfig<A> {
 
 type Ask = <A extends string = never>(config: AskConfig<A>) => Promise<FormAskResult<A>>;
 
-// Routes a form dialog's confirm, cancel and abort. `raiseNote` and `ask` are handed in per
-// call rather than held here: the note and the question are view state of the dialog that
-// produced the attempt.
+// Routes a form dialog's confirm, cancel and abort. `raiseNote`, `ask` and `restart` are
+// handed in per call rather than held here: the note, the question and the "Create
+// another" checkbox are view state of the dialog that produced the attempt.
 interface FormFlow {
   submit(
     data: FormDialogData,
@@ -31,6 +31,8 @@ interface FormFlow {
     stopSpinner: () => void,
     action: string,
     ask: Ask,
+    another: boolean,
+    restart: () => void,
   ): void;
   cancel(stopSpinner: () => void, ask: Ask, isDirty: () => boolean): void;
   abort(): void;
@@ -54,7 +56,7 @@ function createFormFlow({ guardClose, queue, isIterating, settle, askDiscard }: 
   const dismiss = (): void => settle({ canceled: true, aborted: false });
 
   return {
-    submit(data, raiseNote, stopSpinner, action, ask) {
+    submit(data, raiseNote, stopSpinner, action, ask, another, restart) {
       if (!isIterating()) {
         settle({ canceled: false, action, data });
         return;
@@ -64,9 +66,16 @@ function createFormFlow({ guardClose, queue, isIterating, settle, askDiscard }: 
         kind: "submit",
         action,
         data,
+        another,
         ask,
         askDiscard: () => askDiscard(ask),
         accept(replacement) {
+          // "Create another" checked: the dialog stays for the next record.
+          if (another) {
+            stopSpinner();
+            restart();
+            return;
+          }
           settle({ canceled: false, action, data: replacement ?? data });
         },
         reject(note) {

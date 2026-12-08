@@ -45,4 +45,6 @@ interface DialogMount<C extends object> {
    * form marks neither.
    */
   focusFirstInvalid(): void;
+  /** The focus as on open (see Dialog.focusStart). */
+  focusStart(): void;
 }

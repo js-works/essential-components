@@ -47,4 +47,20 @@ interface DialogTheme {
    * the text colour.
    */
   spinner: string;
+  /**
+   * Width of a dialog or drawer of the width `"medium"` (also a drawer's `"default"`), e.g.
+   * `"30em"`: its floor (content that needs more room still widens it), never past the
+   * viewport.
+   */
+  mediumWidth: string;
+  /**
+   * Width of a dialog or drawer of the width `"wide"`, e.g. `"48em"`: its floor, as
+   * `mediumWidth`.
+   */
+  wideWidth: string;
+  /**
+   * Width of a dialog or drawer of the width `"extraWide"`, e.g. `"64em"`: its floor, as
+   * `mediumWidth`.
+   */
+  extraWideWidth: string;
 }

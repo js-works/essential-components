@@ -14,14 +14,14 @@ export { noteContent, slottedOverrides };
 // rule in the outer tree regardless of specificity, so anything the library styles itself
 // has to live in the shadow root.
 interface SlottedOverride<C extends object> {
-  slot: "maximize" | "close" | "action" | "opt-out";
+  slot: "maximize" | "close" | "action" | "check";
   content: DialogContent<C>;
   /** An action button's index (`data-action-index`), by which the element finds the default button. */
   index?: number;
 }
 
-// The overridden buttons and the opt-out, in the order of their wrappers: Maximize, close,
-// the opt-out, the footer's buttons.
+// The overridden buttons and the footer's checkbox, in the order of their wrappers:
+// Maximize, close, the checkbox (the opt-out or "Create another"), the footer's buttons.
 // Empty without overrides.
 function slottedOverrides<C extends object>(props: DialogProps<C>): SlottedOverride<C>[] {
   const render = props.render;
@@ -46,11 +46,16 @@ function slottedOverrides<C extends object>(props: DialogProps<C>): SlottedOverr
     });
   }
 
-  // Only for a dialog with an opt-out.
+  // Only for a dialog with an opt-out, or a form with "Create another".
   if (render?.optOutCheckbox && props.optOut) {
     overrides.push({
-      slot: "opt-out",
+      slot: "check",
       content: render.optOutCheckbox({ ...props.optOut, onChange: props.onOptOutChange }),
+    });
+  } else if (render?.createAnotherCheckbox && props.createAnother) {
+    overrides.push({
+      slot: "check",
+      content: render.createAnotherCheckbox({ ...props.createAnother, onChange: props.onCreateAnotherChange }),
     });
   }
 

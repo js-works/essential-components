@@ -94,6 +94,13 @@ interface DialogProps<C extends object> {
   optOut: { label: string; checked: boolean } | null;
   onOptOutChange: (checked: boolean) => void;
   /**
+   * The "Create another" checkbox in the footer (see FormDialogConfig.createAnother), or
+   * `null` when the dialog has none: its text and its state, which the controller holds
+   * (see DialogCreateAnotherCheckboxRender). Never together with `optOut` (forms have none).
+   */
+  createAnother: { label: string; checked: boolean } | null;
+  onCreateAnotherChange: (checked: boolean) => void;
+  /**
    * The validity of the form by the browser's constraints changed, as the element reads it
    * (see FormDialogConfig.disableInvalidConfirm): after each render and on every input.
    */

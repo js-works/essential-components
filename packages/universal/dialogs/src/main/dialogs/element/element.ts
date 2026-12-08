@@ -192,14 +192,15 @@ class Dialog extends DialogElementBase {
   #copiedTimer: ReturnType<typeof setTimeout> | null = null;
   #copyLabels = { copy: "", copied: "" };
   #actionsEl!: HTMLElement;
-  // The opt-out ("Don't ask again", see DialogProps.optOut): its place in the footer, and
-  // in it the default checkbox (a label with the input and its text) or a <slot> for a
-  // custom one. Its state is the controller's.
-  #optOutBoxEl!: HTMLElement;
-  #optOutEl!: HTMLElement;
-  #optOutInputEl!: HTMLInputElement;
-  #optOutTextEl!: HTMLElement;
-  #optOutSlotEl!: HTMLElement;
+  // The footer's checkbox: the opt-out ("Don't ask again", see DialogProps.optOut) or a
+  // form's "Create another" (DialogProps.createAnother), never both. Its place in the
+  // footer, and in it the default checkbox (a label with the input and its text) or a
+  // <slot> for a custom one. Its state is the controller's.
+  #checkBoxEl!: HTMLElement;
+  #checkEl!: HTMLElement;
+  #checkInputEl!: HTMLInputElement;
+  #checkTextEl!: HTMLElement;
+  #checkSlotEl!: HTMLElement;
   #noteRegionEl!: HTMLElement;
   #bodyEl!: HTMLElement;
   #noteInstant = false;
@@ -736,21 +737,21 @@ class Dialog extends DialogElementBase {
     this.#actionsEl = h("div", { class: "action-buttons" });
     this.#bodyEl = body;
 
-    this.#optOutInputEl = h("input", {
+    this.#checkInputEl = h("input", {
       type: "checkbox",
       onchange: () =>
         this.dispatchEvent(
-          new CustomEvent("dialog-opt-out-change", {
-            detail: this.#optOutInputEl.checked,
+          new CustomEvent("dialog-check-change", {
+            detail: this.#checkInputEl.checked,
             bubbles: true,
             composed: true,
           }),
         ),
     });
-    this.#optOutTextEl = h("span", null);
-    this.#optOutEl = h("label", { class: "opt-out" }, this.#optOutInputEl, this.#optOutTextEl);
-    this.#optOutSlotEl = h("slot", { name: "opt-out" });
-    this.#optOutBoxEl = h("div", { class: "opt-out-box" }, this.#optOutEl);
+    this.#checkTextEl = h("span", null);
+    this.#checkEl = h("label", { class: "check" }, this.#checkInputEl, this.#checkTextEl);
+    this.#checkSlotEl = h("slot", { name: "check" });
+    this.#checkBoxEl = h("div", { class: "check-box" }, this.#checkEl);
 
     const footer = h(
       "div",
@@ -759,7 +760,7 @@ class Dialog extends DialogElementBase {
       this.#noteRegionEl,
       // The opt-out at the start, the buttons at the end; in a narrow dialog the opt-out on
       // a line above them.
-      h("div", { class: "footer-row" }, this.#optOutBoxEl, this.#actionsEl),
+      h("div", { class: "footer-row" }, this.#checkBoxEl, this.#actionsEl),
     );
 
     this.#contentEl = h(
@@ -782,7 +783,7 @@ class Dialog extends DialogElementBase {
     this.#syncCloseButton(props);
     this.#syncActionButtons(props);
     this.#syncProgress(props);
-    this.#syncOptOut(props);
+    this.#syncCheck(props);
     this.#syncNoteChrome(props);
     this.#detailsLabelEl.textContent = props.detailsLabel;
     this.#copyLabels = { copy: props.copyLabel, copied: props.copiedLabel };
@@ -855,19 +856,19 @@ class Dialog extends DialogElementBase {
     }
   }
 
-  // The opt-out: hidden without one; the default checkbox shows the controller's state, a
-  // custom one is slotted in its place.
-  #syncOptOut(props: DialogProps<object>): void {
-    const optOut = props.optOut;
-    this.#optOutBoxEl.hidden = optOut === null;
-    const custom = props.render?.optOutCheckbox != null;
-    const shown = custom ? this.#optOutSlotEl : this.#optOutEl;
-    if (this.#optOutBoxEl.firstChild !== shown) {
-      this.#optOutBoxEl.replaceChildren(shown);
+  // The footer's checkbox: hidden without one; the default checkbox shows the
+  // controller's state, a custom one is slotted in its place.
+  #syncCheck(props: DialogProps<object>): void {
+    const check = props.optOut ?? props.createAnother;
+    this.#checkBoxEl.hidden = check === null;
+    const custom = (props.optOut ? props.render?.optOutCheckbox : props.render?.createAnotherCheckbox) != null;
+    const shown = custom ? this.#checkSlotEl : this.#checkEl;
+    if (this.#checkBoxEl.firstChild !== shown) {
+      this.#checkBoxEl.replaceChildren(shown);
     }
-    if (optOut && !custom) {
-      this.#optOutTextEl.textContent = optOut.label;
-      this.#optOutInputEl.checked = optOut.checked;
+    if (check && !custom) {
+      this.#checkTextEl.textContent = check.label;
+      this.#checkInputEl.checked = check.checked;
     }
   }
 
@@ -1393,6 +1394,11 @@ class Dialog extends DialogElementBase {
       target?.focus();
     };
     requestAnimationFrame(look);
+  }
+
+  /** The focus as on open: after a form was reset for the next record (FormDialogConfig.createAnother). */
+  focusStart(): void {
+    this.#focusInitial();
   }
 
   // On open, focus sensibly: an explicit [autofocus] in slotted content wins; else the

@@ -152,7 +152,7 @@ function toNodes(value: DialogContent<DomDialogContent>): Node[] {
 // than diffed: an override's markup depends on its own state (loading, maximized), so
 // there is nothing stable to preserve.
 function renderOverrides(host: HTMLElement, props: DialogProps<DomDialogContent>): void {
-  for (const stale of host.querySelectorAll(':scope > [slot="maximize"], :scope > [slot="close"], :scope > [slot="action"], :scope > [slot="opt-out"]')) {
+  for (const stale of host.querySelectorAll(':scope > [slot="maximize"], :scope > [slot="close"], :scope > [slot="action"], :scope > [slot="check"]')) {
     stale.remove();
   }
 

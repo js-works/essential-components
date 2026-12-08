@@ -76,6 +76,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   (shadow side, the slot `details`; its toggle the text `labelDetails`, `DialogProps.detailsLabel`), closed when a
   dialog opens, also the next one of a scope. Text or content. Not in `form` (`FormDialogConfig` omits it; the
   controller drops it there, also from an `update()`): a form's content is the form.
+  - 1em below the parts above it (the body's gap and a margin of its own), so it stands apart from the message.
   - The toggle in the text's color, with a chevron of our own (turned down while open; the native marker hidden).
   - Opening and closing animate the height and opacity (300 ms, `linear`, `#toggleDetails` in `element.ts`): the summary's
     click is ours, since a native `<details>` changes at once. None with reduced motion.
@@ -115,7 +116,13 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   - Its state is the controller's (per dialog, unchecked at first; `DialogProps.optOut`, `onOptOutChange`), so the
     default checkbox and a custom one render the same; the answer is kept in `showDialog` when the dialog
     resolves. A custom one: `render.optOutCheckbox` (`DialogOptOutCheckboxRender`: `label`, `checked`,
-    `onChange`), slotted in the default's place (the slot `opt-out`), only for a dialog with an opt-out.
+    `onChange`), slotted in the default's place (the slot `check`), only for a dialog with an opt-out.
+- "Create another" (`FormDialogConfig.createAnother`): a checkbox in the footer's place of the opt-out (forms have
+  none, so they never meet: one element, `.check-box`, the slot `check`, the event `dialog-check-change`; the text
+  `labelCreateAnother`). Unchecked when the dialog opens, not remembered. Checked, `FormAttempt.accept()` resets the
+  form natively (`form.reset()`), drops the note, focuses as on open (`focusStart`) and keeps the dialog open;
+  `attempt.another` tells the caller, whose controlled state the library cannot reset. Needs the loop: an awaited form
+  closes on its first submit. A custom one: `render.createAnotherCheckbox` (`DialogCreateAnotherCheckboxRender`).
 - `disableInvalidConfirm` (a form's, the controller's default; `false` without): the buttons that validate look
   disabled while the form is not valid, only the look (`aria-disabled`, `DialogButtonView.invalid`,
   `DialogActionButtonRender.invalid`): a click still validates and shows what is missing (a really disabled button
@@ -131,8 +138,9 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   a dialog's own value wins. An app whose form layer shows its own errors sets `false` once.
 - The render overrides (`render` of the controller) are named after what they draw: `actionButton` (every footer
   button, built-in or own: each gives the result's `action`; the close and maximize buttons are buttons too, so not
-  `button`), `closeButton`, `maximizeButton`, `note`, `optOutCheckbox`; their descriptors `DialogActionButtonRender`,
-  `DialogCloseButtonRender`, `DialogMaximizeButtonRender`, `DialogNoteRender`, `DialogOptOutCheckboxRender`.
+  `button`), `closeButton`, `maximizeButton`, `note`, `optOutCheckbox`, `createAnotherCheckbox`; their descriptors
+  `DialogActionButtonRender`, `DialogCloseButtonRender`, `DialogMaximizeButtonRender`, `DialogNoteRender`,
+  `DialogOptOutCheckboxRender`, `DialogCreateAnotherCheckboxRender`.
 - The adapter contract (`api/dialogs/adapter.ts`: `DialogAdapterFactory`, `DialogProps`, `DialogButtonView`, …) is
   public and complete, so an adapter of another framework can be written against it.
 - The dialog element (`Dialog` in `src/main/dialogs/element/element.ts`) is internal: its
@@ -180,6 +188,9 @@ This repository's rules for it (see the root's `CLAUDE.md`):
 - The ready theme is a function (`css.md`), taking the tokens to put on top (an `undefined` token hides nothing), a
   new object each call: `createDialogTheme(theme?)` (the default, `DEFAULT_DIALOG_THEME`: internal); no theme on a UI
   library's variables (`css.md`). Tests: `src/test/themes/themes.test.ts`.
+- The sizes of the named widths are theme tokens (`mediumWidth`, `wideWidth`, `extraWideWidth`): an app sets them once,
+  a dialog only picks a name (`width`); no free CSS length per dialog. `"default"` is each surface's own: a drawer is
+  `"medium"`, a centered dialog fits its text (its 26em a cap on the line length, not a width: no token).
 - No internal helper properties: a value used several times is a JS constant or function in the template string, a
   value per variant a rule per variant (the named widths of the dialogs). The demo's
   (`src/demo/react.css`) are plain values.

@@ -29,6 +29,7 @@ export type {
   DialogInfo,
   DialogMaximizeButtonRender,
   DialogNoteRender,
+  DialogCreateAnotherCheckboxRender,
   DialogOptOutCheckboxRender,
   DialogOptOutConfig,
   DialogOptOutStore,
@@ -75,11 +76,13 @@ type DialogSurface = "dialog" | "drawer";
 
 /**
  * How wide a dialog or a drawer is (see {@link DialogConfig.width}): `"default"` the
- * surface's own sizing (a centered dialog fits its text, up to 26em; a drawer is 30em),
- * `"wide"` 48em, `"extraWide"` 64em, `"full"` the whole viewport but a margin (2em on each
- * side of a dialog, 2em on the open side of a drawer). Never wider than the viewport.
+ * surface's own sizing (a centered dialog fits its text, up to 26em; a drawer is
+ * `"medium"`), `"medium"`, `"wide"` and `"extraWide"` the theme's `mediumWidth` (30em),
+ * `wideWidth` (48em) and `extraWideWidth` (64em), `"full"` the whole viewport but a margin
+ * (2em on each side of a dialog, 2em on the open side of a drawer). Never wider than the
+ * viewport.
  */
-type DialogWidth = "default" | "wide" | "extraWide" | "full";
+type DialogWidth = "default" | "medium" | "wide" | "extraWide" | "full";
 
 /**
  * A footer button's look. `"primary"` is only the built-in confirm or OK button; `"danger"`
@@ -208,6 +211,18 @@ interface DialogOptOutCheckboxRender {
 }
 
 /**
+ * Descriptor passed to a custom "Create another" checkbox (see
+ * {@link FormDialogConfig.createAnother}). Its state is the controller's, so the checkbox
+ * is controlled.
+ */
+interface DialogCreateAnotherCheckboxRender {
+  /** Translated: "Create another". */
+  label: string;
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+}
+
+/**
  * Optional per-part render overrides. Each is all-or-nothing: when provided, the library
  * renders nothing of its own for that part and inserts the returned DialogContent instead
  * (so the caller can drop in their design system's components). A custom part supplies
@@ -225,6 +240,8 @@ interface DialogRenderOverrides<C extends object> {
   note?(note: DialogNoteRender): C;
   /** Only rendered for a dialog with an opt-out ({@link DialogOptOutConfig.optOutKey}). */
   optOutCheckbox?(optOut: DialogOptOutCheckboxRender): C;
+  /** Only rendered for a form with {@link FormDialogConfig.createAnother}. */
+  createAnotherCheckbox?(createAnother: DialogCreateAnotherCheckboxRender): C;
 }
 
 interface DialogsControllerConfig<C extends object> {
@@ -572,6 +589,18 @@ interface FormDialogConfig<C extends object, A extends string = never>
    * open. Typed: with `guardClose: true` the loop gets `FormAttempt | FormCloseAttempt`.
    */
   guardClose?: boolean;
+  /**
+   * Whether the footer has a "Create another" checkbox (the text `labelCreateAnother`),
+   * unchecked when the dialog opens. Default `false`. While it is checked,
+   * {@link FormAttempt.accept} does not close the dialog: the form is reset (`form.reset()`,
+   * which fires its `reset` event), a note is removed, the focus goes to the first field,
+   * and the loop gets the next submit. So it needs the loop (`for await`): a form that is
+   * only awaited closes on its first submit. {@link FormAttempt.another} tells the caller
+   * whether it was checked, e.g. to reset form state of its own (controlled fields).
+   *
+   * Behavioural, so it is not part of {@link DialogViewConfig}: fixed once the dialog is open.
+   */
+  createAnother?: boolean;
 }
 
 /**
@@ -820,8 +849,16 @@ interface FormAttempt<A extends string = never> {
   readonly action: "confirm" | A;
   readonly data: FormDialogData;
   /**
+   * Whether the "Create another" checkbox was checked at the submit (see
+   * {@link FormDialogConfig.createAnother}): then {@link FormAttempt.accept} keeps the
+   * dialog open. Always `false` without one.
+   */
+  readonly another: boolean;
+  /**
    * Accept the submission: resolve the dialog and close it. Pass data to resolve with
    * something other than what was collected — normalised or server-completed values, say.
+   * With "Create another" checked ({@link FormAttempt.another}) the dialog stays open
+   * instead, its form reset for the next record, and the data is ignored.
    */
   accept(data?: FormDialogData): void;
   /**

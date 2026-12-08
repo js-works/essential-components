@@ -140,7 +140,7 @@ Object.assign(
     // No "Recent" section. Two groups (sections): "Main" with the folders "Apps" (Human Resources, Time Tracker, Board
     // Manager) and "Administration" (File Center, User Manager; 2026-10-08, the user's wish: one folder "Applications"
     // before), "Internals" with the folders
-    // (subgroups, their apps indented along a guide line). The folders "Components" and "Planned" and the five real apps have icons, the folders "Apps" and "Administration" none (2026-10-09, the user's wish).
+    // (subgroups, their apps indented along a guide line). The folders of "Internals" (Data, Overlays, Kits, Shell) and the five real apps have icons, the folders "Apps" and "Administration" none (2026-10-09, the user's wish).
     recentCount: 0,
     collapsibleGroups: 'never',
     // The open apps below the open one (2026-10-07): switch between them, close them.
@@ -156,11 +156,30 @@ Object.assign(
       }],
     }, {
       name: 'Internals',
+      // Folders by kind, so the topbar's two-pane menu shows them beside their demos.
       subgroups: [
         {
-          name: 'Components',
+          name: 'Data',
+          icon: icon(
+            '<path d="M3 5a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2z"/><path d="M3 10h18"/><path d="M10 3v18"/>',
+          ),
+        },
+        {
+          name: 'Overlays',
+          icon: icon(
+            '<path d="M8 9h8"/><path d="M8 13h6"/><path d="M18 4a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-5l-5 3v-3h-2a3 3 0 0 1 -3 -3v-8a3 3 0 0 1 3 -3h12z"/>',
+          ),
+        },
+        {
+          name: 'Kits',
           icon: icon(
             '<path d="M3 12l3 3l3 -3l-3 -3z"/><path d="M15 12l3 3l3 -3l-3 -3z"/><path d="M9 6l3 3l3 -3l-3 -3z"/><path d="M9 18l3 3l3 -3l-3 -3z"/>',
+          ),
+        },
+        {
+          name: 'Shell',
+          icon: icon(
+            '<path d="M4 6a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2z"/><path d="M9 4v16"/>',
           ),
         },
       ],
@@ -267,7 +286,7 @@ Object.assign(
         title: 'Data table',
         description: 'A data table: search, filters, sorting, paging',
         group: 'Internals',
-        subgroup: 'Components',
+        subgroup: 'Data',
         element: 'data-table-demo',
         load: async () => {
           define(
@@ -281,7 +300,7 @@ Object.assign(
         title: 'File upload',
         description: 'Drop or choose files, with progress and validation',
         group: 'Internals',
-        subgroup: 'Components',
+        subgroup: 'Data',
         element: 'file-upload-demo',
         load: async () => {
           define(
@@ -295,7 +314,7 @@ Object.assign(
         title: 'Date picker',
         description: 'Dates, weeks, months, quarters, years and times, one, several or a range',
         group: 'Internals',
-        subgroup: 'Components',
+        subgroup: 'Data',
         element: 'date-picker-demo',
         load: async () => {
           define(
@@ -309,7 +328,7 @@ Object.assign(
         title: 'Dialogs',
         description: 'Confirmations, prompts and forms in dialogs',
         group: 'Internals',
-        subgroup: 'Components',
+        subgroup: 'Overlays',
         element: 'dialogs-demo',
         load: async () => {
           define('dialogs-demo', (await import('../packages/universal/dialogs/src/demo/dialogs-demo.js')).DialogsDemo);
@@ -320,7 +339,7 @@ Object.assign(
         title: 'Toasts',
         description: 'Short messages that go away by themselves',
         group: 'Internals',
-        subgroup: 'Components',
+        subgroup: 'Overlays',
         element: 'toasts-demo',
         load: async () => {
           define('toasts-demo', (await import('../packages/universal/toasts/src/demo/toasts-demo.js')).ToastsDemo);
@@ -331,7 +350,7 @@ Object.assign(
         title: 'Mantine kit',
         description: 'The building blocks of Mantine apps: the micro-app\'s header, forms, rich text, the theme',
         group: 'Internals',
-        subgroup: 'Components',
+        subgroup: 'Kits',
         element: 'mantine-kit-demo',
         load: async () => {
           define(
@@ -345,7 +364,7 @@ Object.assign(
         title: 'Cockpit',
         description: 'The shell of this page, and the header of an app',
         group: 'Internals',
-        subgroup: 'Components',
+        subgroup: 'Shell',
         element: 'cockpit-demo',
         load: async () => {
           define('cockpit-demo', (await import('../packages/universal/cockpit/src/demo/cockpit-demo.js')).CockpitDemo);
@@ -356,7 +375,7 @@ Object.assign(
         title: 'Combo kit',
         description: 'Selects, comboboxes and autocompletes: the input, the popup and the chips',
         group: 'Internals',
-        subgroup: 'Components',
+        subgroup: 'Kits',
         element: 'combo-kit-demo',
         load: async () => {
           define(
@@ -370,7 +389,7 @@ Object.assign(
         title: 'Menu kit',
         description: 'Menu buttons, submenus and context menus: the keys, the focus and the popup',
         group: 'Internals',
-        subgroup: 'Components',
+        subgroup: 'Kits',
         element: 'menu-kit-demo',
         load: async () => {
           define(

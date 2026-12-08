@@ -139,9 +139,9 @@ The rules of this repository on top of them:
       titles: short ones collided with their modules; two words each (2026-10-08, the user's rule: balanced in the menu,
       and a valid custom element name of its own, like `<board-manager>`),
       decided 2026-10-03.
-    - "Internals": the folders
-      "Components" ("Data table", "File upload", "Date picker", "Dialogs", "Toasts", "Mantine kit"
-      (`packages/mantine/mantine-kit/src/demo/mantine-kit-demo.tsx`: the micro-app's header, forms, rich text, the theme), "Cockpit" (`packages/universal/cockpit/src/demo/cockpit-demo.ts`: the app frame with a made-up router, its switcher, an own theme and an events log; the nav tree on its own; the status view; the system banner; the React components; the cockpit itself is this page), "Combo kit" (`packages/universal/combo-kit/src/demo/combo-kit-demo.ts`), "Menu kit" (`packages/universal/menu-kit/src/demo/menu-kit-demo.ts`)). A folder
+    - "Internals": the folders by kind (so the topbar's two-pane menu shows them beside their demos): "Data"
+      ("Data table", "File upload", "Date picker"), "Overlays" ("Dialogs", "Toasts"), "Kits" ("Mantine kit"
+      (`packages/mantine/mantine-kit/src/demo/mantine-kit-demo.tsx`: the micro-app's header, forms, rich text, the theme), "Combo kit" (`packages/universal/combo-kit/src/demo/combo-kit-demo.ts`), "Menu kit" (`packages/universal/menu-kit/src/demo/menu-kit-demo.ts`)), "Shell" ("Cockpit" (`packages/universal/cockpit/src/demo/cockpit-demo.ts`: the app frame with a made-up router, its switcher, an own theme and an events log; the nav tree on its own; the status view; the system banner; the React components; the cockpit itself is this page)). A folder
       "Planned" (placeholders of `demo/planned/planned-demo.ts`, `planned-demo`: what it will be, and that there is no
       demo yet, in a light gray box with rounded corners, `demo.css`) comes back when a component is planned; none now.
     - The apps of "Apps" are pinned (`placement: 'pinned'`, 2026-10-08, the user's wish; File Center and User Manager
@@ -152,7 +152,7 @@ The rules of this repository on top of them:
       Tracker, Board Manager, Administration ▾, then "Internals" ("Main" is gone there: all of it is pinned).
     - The cockpit's taskbar (`taskbar`, 2026-10-07): the opened apps below the open one, to switch and close.
     - No "Recent" section (`recentCount: 0`); the cockpit's `FEW` is 8 since 2026-10-07 (the sidebar of many apps); the groups are plain headings, not collapsible (`collapsibleGroups: 'never'`).
-    - The folder "Components" has an icon ("Apps" and "Administration" none since 2026-10-09, the user's wish), and the five apps of "Main" (2026-10-07; the icons of their own app frames); the apps of "Internals" have none.
+    - The folders of "Internals" have icons ("Apps" and "Administration" none since 2026-10-09, the user's wish), and the five apps of "Main" (2026-10-07; the icons of their own app frames); the apps of "Internals" have none.
     - History: one group "Essentials" with these as subgroups, shown one at a time by the cockpit's group select, and
       two made-up groups ("Human Resources", "Finance") to show a larger navigation: all removed.
       In the cockpit's footer the cockpit's navigation (one button, 2026-10-03: which one, one attribute `nav` (2026-10-04; its values `auto`, `side`, `top`, `top-switcher`, `bottom`; `top` the topbar of one line with the groups as two-pane menus since 2026-10-08, `top-compact` before, when `top` was a topbar of two lines, removed that day): automatic (the sidebar, the bottom bar in a narrow window; the page's default until 2026-10-08), sidebar, topbar (the page's default since 2026-10-08, the user's wish: `nav: 'top'` of `navigationSetting`), app switcher, or bottom bar,

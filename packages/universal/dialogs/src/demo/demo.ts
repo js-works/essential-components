@@ -47,7 +47,8 @@ const optedOut = new Map<string, string>();
 const dialogs = createDialogsController({
   adapter: litDialogAdapter,
   icons: true,
-  theme: createDialogTheme({ primaryBackground: DEMO_PRIMARY }),
+  // The named widths' sizes are the theme's (mediumWidth, wideWidth, extraWideWidth): one place for the app.
+  theme: createDialogTheme({ primaryBackground: DEMO_PRIMARY, wideWidth: "52em" }),
   optOutStore: {
     get: (key) => optedOut.get(key),
     set: (key, action) => void optedOut.set(key, action),
@@ -608,8 +609,8 @@ async function runDrawer(): Promise<void> {
 
     const drawer = scope.form({
       surface: "drawer",
-      // One of the named widths ("default" 30em, "wide" 48em, "extraWide" 64em, "full"); content that needs
-      // more still widens it.
+      // One of the named widths ("default", "medium", "wide", "extraWide", "full"; their sizes from the theme, "wide"
+      // 52em in this demo); content that needs more still widens it.
       width: "wide",
       title: "Edit customer",
       content: html`<div style="display: contents" @input=${onChange} @change=${onChange}>
@@ -685,6 +686,25 @@ async function runFormActions(): Promise<void> {
     },
   });
   logFormResult("Form actions result", result);
+}
+
+// "Create another" (`createAnother`): checked, each save keeps the dialog open with an empty form for the next
+// record; unchecked, the save closes it.
+async function runCreateAnother(): Promise<void> {
+  const form = dialogs.form({
+    title: "New customer",
+    content: formContent({}, { dateOfBirth: false }),
+    styles: formStyles,
+    buttons: { confirm: "Create" },
+    createAnother: true,
+  });
+
+  for await (const attempt of form) {
+    if (attempt.kind !== "submit") continue;
+    log("Created", { name: attempt.data.string("name"), another: attempt.another });
+    attempt.accept();
+  }
+  logFormResult("Create another result", await form);
 }
 
 // A question with three answers (`ask` with an action of its own): Cancel on a changed form asks Save, Discard or
@@ -918,6 +938,9 @@ const dialogsPanel = html`
         <div class="dialogs-demo-row">
           <button class="ui-button" @click=${() => void runLogin()}>
             Login (retry until password is "secret")
+          </button>
+          <button class="ui-button" @click=${() => void runCreateAnother()}>
+            New customer (Create another)
           </button>
         </div>
       </section>

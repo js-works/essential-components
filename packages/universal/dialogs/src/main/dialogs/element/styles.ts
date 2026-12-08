@@ -151,11 +151,11 @@ const dialogStyles = (theme: DialogTheme): string => css`
     margin-inline-end: 0;
     margin-block: 0;
     /* As wide as the content's narrowest layout (min-content: text still wraps), at least
-       the named width (data-width, below; 30em by default) and never past the viewport:
+       the named width (data-width, below; "medium" by default) and never past the viewport:
        content that needs more room (a min-width, a wide table) widens it. The floor also
        replaces the base rule's 22em, which would exceed the panel on a narrow phone. */
     width: min-content;
-    min-width: min(calc(100dvw - 2em), 30em);
+    min-width: min(calc(100dvw - 2em), ${theme.mediumWidth});
     max-width: calc(100dvw - 2em);
     height: 100dvh;
     max-height: none;
@@ -167,14 +167,14 @@ const dialogStyles = (theme: DialogTheme): string => css`
 
   /* ---- Named widths (data-width) ------------------------------------------
      For both surfaces. "default" keeps each surface's own sizing (a centered dialog sizes
-     itself to its text, up to 26em; a drawer is 30em). The others are the floor of the
-     width: 48em, 64em, the viewport. */
+     itself to its text, up to 26em; a drawer is "medium"). The others are the floor of the
+     width: the theme's mediumWidth, wideWidth and extraWideWidth, the viewport. */
   :host([data-surface="drawer"][data-width="wide"]) dialog {
-    min-width: min(calc(100dvw - 2em), 48em);
+    min-width: min(calc(100dvw - 2em), ${theme.wideWidth});
   }
 
   :host([data-surface="drawer"][data-width="extraWide"]) dialog {
-    min-width: min(calc(100dvw - 2em), 64em);
+    min-width: min(calc(100dvw - 2em), ${theme.extraWideWidth});
   }
 
   :host([data-surface="drawer"][data-width="full"]) dialog {
@@ -185,17 +185,21 @@ const dialogStyles = (theme: DialogTheme): string => css`
      least that width, and never past the viewport (2em of it on each side). After the
      form rule above, whose 26em floor it replaces. Placed vertically like every centered
      dialog (the base rule). */
-  :host(:not([data-surface="drawer"]):is([data-width="wide"], [data-width="extraWide"], [data-width="full"])) dialog {
+  :host(:not([data-surface="drawer"]):is([data-width="medium"], [data-width="wide"], [data-width="extraWide"], [data-width="full"])) dialog {
     width: min-content;
     max-width: calc(100dvw - 4em);
   }
 
+  :host(:not([data-surface="drawer"])[data-width="medium"]) dialog {
+    min-width: min(calc(100dvw - 4em), ${theme.mediumWidth});
+  }
+
   :host(:not([data-surface="drawer"])[data-width="wide"]) dialog {
-    min-width: min(calc(100dvw - 4em), 48em);
+    min-width: min(calc(100dvw - 4em), ${theme.wideWidth});
   }
 
   :host(:not([data-surface="drawer"])[data-width="extraWide"]) dialog {
-    min-width: min(calc(100dvw - 4em), 64em);
+    min-width: min(calc(100dvw - 4em), ${theme.extraWideWidth});
   }
 
   :host(:not([data-surface="drawer"])[data-width="full"]) dialog {
@@ -533,6 +537,10 @@ const dialogStyles = (theme: DialogTheme): string => css`
   .details {
     position: relative;
   }
+  /* Apart from the message: the body's gap and this, 1em in all. */
+  .dialog-content .body > .details {
+    margin-top: 0.5em;
+  }
   .details-copy {
     position: absolute;
     top: 0;
@@ -660,8 +668,9 @@ const dialogStyles = (theme: DialogTheme): string => css`
     justify-content: center;
   }
 
-  /* The opt-out at the start of the buttons' line, the buttons at its end; wrapped onto a
-     line of its own above them when the dialog is narrow. */
+  /* The checkbox (the opt-out, "Create another") at the start of the buttons' line, the
+     buttons at its end; wrapped onto a line of its own above them when the dialog is
+     narrow. */
   .footer-row {
     display: flex;
     flex-wrap: wrap;
@@ -670,26 +679,26 @@ const dialogStyles = (theme: DialogTheme): string => css`
   .footer-row .action-buttons {
     flex: 1 0 auto;
   }
-  .opt-out-box {
+  .check-box {
     display: flex;
     padding-inline: 1.5em 0;
   }
-  .opt-out-box[hidden] {
+  .check-box[hidden] {
     display: none;
   }
-  .opt-out {
+  .check {
     display: flex;
     align-items: center;
     gap: 0.4em;
     font-size: 0.9em;
     cursor: pointer;
   }
-  .opt-out input {
+  .check input {
     margin: 0;
     accent-color: ${theme.primaryBackground};
     cursor: pointer;
   }
-  .opt-out input:focus-visible {
+  .check input:focus-visible {
     outline: 2px solid ${theme.primaryBackground};
     outline-offset: 2px;
   }

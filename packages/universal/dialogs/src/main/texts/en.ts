@@ -25,6 +25,7 @@ const EN = {
   labelCopied: () => "Copied",
   labelDontAskAgain: () => "Don't ask again",
   labelDontShowAgain: () => "Don't show again",
+  labelCreateAnother: () => "Create another",
   questionDiscard: () => "Discard your changes?",
   buttonDiscard: () => "Discard",
   buttonKeepEditing: () => "Keep editing",

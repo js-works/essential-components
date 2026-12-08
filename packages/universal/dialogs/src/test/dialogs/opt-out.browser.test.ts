@@ -21,7 +21,7 @@ function memoryStore(delay?: number): DialogOptOutStore & { kept: Map<string, st
 
 // The opt-out's place in the footer, with the default checkbox in it.
 function optOut(): HTMLElement {
-  return dialogHost()!.shadowRoot.querySelector<HTMLElement>(".opt-out-box")!;
+  return dialogHost()!.shadowRoot.querySelector<HTMLElement>(".check-box")!;
 }
 
 function checkOptOut(): void {
@@ -121,7 +121,7 @@ describe("opt-out (Don't ask again)", () => {
 
     const result = dialogs.confirm({ content: "x", optOutKey: "own" });
     await openDialog();
-    const own = () => dialogHost()!.querySelector<HTMLElement>('[slot="opt-out"] .own-opt-out')!;
+    const own = () => dialogHost()!.querySelector<HTMLElement>('[slot="check"] .own-opt-out')!;
     expect(own().textContent).toBe("Don't ask again");
     expect(optOut().querySelector("slot")).not.toBeNull();
 

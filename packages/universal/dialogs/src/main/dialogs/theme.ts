@@ -38,6 +38,9 @@ const DEFAULT_DIALOG_THEME: DialogTheme = constant({
   fontFamily:
     '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
   spinner: "#444",
+  mediumWidth: "30em",
+  wideWidth: "48em",
+  extraWideWidth: "64em",
 });
 
 /**
