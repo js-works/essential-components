@@ -1,6 +1,6 @@
 import { useNavigate } from '@tanstack/react-router';
 
-import { useDialogs, useToast } from '@local/mantine-kit/dialogs';
+import { useDialogs, useToasts } from '@local/mantine-kit/dialogs';
 
 import type { Checklist, ChecklistKind, ChecklistTask, Employee, HrData } from '../../domain/index.js';
 import { todayDate } from '../../domain/index.js';
@@ -26,7 +26,7 @@ function useCreateChecklistFlow() {
   const t = useTranslate();
   const service = useHrService();
   const dialogs = useDialogs();
-  const toasts = useToast();
+  const toasts = useToasts();
   const changed = useChanged();
   const navigate = useNavigate();
   const created = async (checklist: Checklist, name: string) => {
@@ -60,7 +60,7 @@ function useCreateChecklistFlow() {
 function useStartChecklistFlow() {
   const t = useTranslate();
   const service = useHrService();
-  const toasts = useToast();
+  const toasts = useToasts();
   const changed = useChanged();
   const navigate = useNavigate();
   const created = async (checklist: Checklist, name: string) => {
@@ -83,7 +83,7 @@ function useDeleteChecklistsFlow() {
   const t = useTranslate();
   const service = useHrService();
   const dialogs = useDialogs();
-  const toasts = useToast();
+  const toasts = useToasts();
   const changed = useChanged();
 
   return async (checklists: readonly Checklist[], data: HrData) => {
@@ -115,7 +115,7 @@ function useDeleteChecklistsFlow() {
 // Ticks tasks off, or on again (an error as a toast).
 function useSetTaskDoneFlow() {
   const service = useHrService();
-  const toasts = useToast();
+  const toasts = useToasts();
   const changed = useChanged();
 
   return async (checklist: Checklist, tasks: readonly ChecklistTask[], done: boolean) => {
@@ -133,7 +133,7 @@ function useAddTaskFlow() {
   const t = useTranslate();
   const service = useHrService();
   const dialogs = useDialogs();
-  const toasts = useToast();
+  const toasts = useToasts();
   const changed = useChanged();
 
   return async (checklist: Checklist) => {

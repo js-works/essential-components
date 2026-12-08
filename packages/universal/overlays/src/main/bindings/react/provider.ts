@@ -23,15 +23,15 @@ import { createPortal } from "react-dom";
 import type { DialogsController, DialogsControllerConfig } from "../../api/dialogs/dialog.js";
 import type { ReactContent, ReactToastContent } from "../../api/react/content.js";
 import type { OverlaysProviderProps } from "../../api/react/provider.js";
-import type { ToastsController, ToastsControllerOptions } from "../../api/toasts/toast.js";
+import type { ToastsController, ToastsControllerConfig } from "../../api/toasts/toast.js";
 import { createDialogsController } from "../../dialogs/dialogs.js";
-import { createToastController } from "../../toasts/toasts.js";
+import { createToastsController } from "../../toasts/toasts.js";
 import { createDialogAdapter } from "./dialog-adapter.js";
 import type { PortalStore } from "./portals.js";
 import { createPortalStore, usePortalEntries } from "./portals.js";
 import { createToastAdapter } from "./toast-adapter.js";
 
-export { OverlaysProvider, useDialogs, useToast };
+export { OverlaysProvider, useDialogs, useToasts };
 
 interface Overlays {
   dialogs: DialogsController<ReactContent>;
@@ -84,7 +84,7 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
  * facade that never goes stale. Two reasons, both about matching React's lifecycle to an
  * imperative core that touches the document the moment it is created:
  *
- * - `createToastController` registers its document listeners right away, so building one
+ * - `createToastsController` registers its document listeners right away, so building one
  *   in a render that React then throws away (StrictMode double-invokes every state
  *   initializer, exactly to surface this) would leak them. Deferring to the first *call*
  *   means a discarded render pays nothing — it never runs an event handler. (The stack
@@ -99,15 +99,15 @@ function createToastHolder(
 ): {
   facade: ToastsController<ReactToastContent>;
   configure: (
-    options: Omit<ToastsControllerOptions<ReactToastContent>, "adapter">,
+    options: Omit<ToastsControllerConfig<ReactToastContent>, "adapter">,
   ) => void;
   teardown: () => void;
 } {
   let live: ToastsController<ReactToastContent> | null = null;
-  let options: Omit<ToastsControllerOptions<ReactToastContent>, "adapter"> = {};
+  let options: Omit<ToastsControllerConfig<ReactToastContent>, "adapter"> = {};
 
   const get = (): ToastsController<ReactToastContent> =>
-    (live ??= createToastController<ReactToastContent>({
+    (live ??= createToastsController<ReactToastContent>({
       mountTarget,
       ...options,
       adapter: createToastAdapter(store),
@@ -117,14 +117,13 @@ function createToastHolder(
     // Written out rather than proxied: a Proxy would build the controller on any property
     // read, including a devtools inspection.
     facade: {
-      show: (descriptor: never) => get().show(descriptor),
       info: (input: never) => get().info(input),
       success: (input: never) => get().success(input),
       warn: (input: never) => get().warn(input),
       error: (input: never) => get().error(input),
       loading: (input: never) => get().loading(input),
       promise: (promise, messages) => get().promise(promise, messages),
-      clear: () => live?.clear(),
+      dismissAll: () => live?.dismissAll(),
       configure: (next) => get().configure(next),
       destroy: () => {
         live?.destroy();
@@ -271,6 +270,6 @@ function useDialogs(): DialogsController<ReactContent> {
 }
 
 /** The toast controller for the surrounding provider. Stable, like {@link useDialogs}. */
-function useToast(): ToastsController<ReactToastContent> {
-  return useOverlays("useToast()").toasts;
+function useToasts(): ToastsController<ReactToastContent> {
+  return useOverlays("useToasts()").toasts;
 }

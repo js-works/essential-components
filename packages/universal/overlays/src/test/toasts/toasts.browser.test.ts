@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { domDialogAdapter, domToastAdapter } from "../../main/bindings/dom/index.js";
-import type { ToastsController, ToastsControllerOptions } from "../../main/index.js";
-import { createDialogsController, createToastController } from "../../main/index.js";
+import type { ToastsController, ToastsControllerConfig } from "../../main/index.js";
+import { createDialogsController, createToastsController } from "../../main/index.js";
 import { openDialog, press } from "../dialogs/helpers.js";
 
 let current: ToastsController<string | Node> | null = null;
@@ -12,8 +12,8 @@ afterEach(() => {
   current = null;
 });
 
-const controller = (options: Omit<ToastsControllerOptions<string | Node>, "adapter"> = {}) => {
-  current = createToastController({ adapter: domToastAdapter, ...options });
+const controller = (options: Omit<ToastsControllerConfig<string | Node>, "adapter"> = {}) => {
+  current = createToastsController({ adapter: domToastAdapter, ...options });
   return current;
 };
 
@@ -37,8 +37,8 @@ const settle = async (expected: string[]) => {
 };
 
 describe("toasts", () => {
-  it("liveRegion: false: a message, of a type, with a role by severity", async () => {
-    const toasts = controller({ liveRegion: false });
+  it("a message, of a type", async () => {
+    const toasts = controller();
 
     toasts.info("Saved");
     toasts.error("Failed");
@@ -46,8 +46,7 @@ describe("toasts", () => {
 
     const [info, error] = hosts();
     expect(info!.getAttribute("type")).toBe("info");
-    expect(info!.getAttribute("role")).toBe("status");
-    expect(error!.getAttribute("role")).toBe("alert");
+    expect(error!.getAttribute("type")).toBe("error");
   });
 
   it("dismiss themselves after their duration", async () => {
@@ -58,10 +57,10 @@ describe("toasts", () => {
     await settle([]);
   });
 
-  it("stay with duration 0, and loading ones by default", async () => {
+  it("stay with duration Infinity, and loading ones by default", async () => {
     const toasts = controller();
 
-    toasts.info({ message: "Sticky", duration: 0 });
+    toasts.info({ message: "Sticky", duration: Infinity });
     toasts.loading("Working");
     await settle(["Sticky", "Working"]);
     await stays(["Sticky", "Working"]);
@@ -73,7 +72,7 @@ describe("toasts", () => {
 
     await settle(["Uploading"]);
     const host = hosts()[0];
-    handle.set({ type: "success", message: "Uploaded", duration: 0 });
+    handle.set({ type: "success", message: "Uploaded", duration: Infinity });
     await settle(["Uploaded"]);
     expect(hosts()[0]).toBe(host);
     expect(host!.getAttribute("type")).toBe("success");
@@ -85,7 +84,7 @@ describe("toasts", () => {
   it("the close button dismisses", async () => {
     const toasts = controller();
 
-    toasts.info({ message: "A", duration: 0 });
+    toasts.info({ message: "A", duration: Infinity });
     await settle(["A"]);
     closeButton(hosts()[0]!).click();
     await settle([]);
@@ -94,7 +93,7 @@ describe("toasts", () => {
   it("dismissible: false has no close button and stays on Escape", async () => {
     const toasts = controller();
 
-    toasts.info({ message: "A", duration: 0, dismissible: false });
+    toasts.info({ message: "A", duration: Infinity, dismissible: false });
     await settle(["A"]);
     document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
     await stays(["A"]);
@@ -103,8 +102,8 @@ describe("toasts", () => {
   it("Escape dismisses the newest dismissible toast", async () => {
     const toasts = controller();
 
-    toasts.info({ message: "A", duration: 0 });
-    toasts.info({ message: "B", duration: 0 });
+    toasts.info({ message: "A", duration: Infinity });
+    toasts.info({ message: "B", duration: Infinity });
     await settle(["A", "B"]);
     document.body.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
     await settle(["A"]);
@@ -113,7 +112,7 @@ describe("toasts", () => {
   it("an Escape that something else handled leaves the toasts alone (e.g. a dialog's)", async () => {
     const toasts = controller();
 
-    toasts.info({ message: "A", duration: 0 });
+    toasts.info({ message: "A", duration: Infinity });
     await settle(["A"]);
 
     const handled = new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true });
@@ -127,7 +126,7 @@ describe("toasts", () => {
     const undo = vi.fn();
     const keep = vi.fn(() => false);
 
-    toasts.info({ message: "A", duration: 0, actions: [{ label: "Keep", onClick: keep }, { label: "Undo", onClick: undo }] });
+    toasts.info({ message: "A", duration: Infinity, actions: [{ label: "Keep", onClick: keep }, { label: "Undo", onClick: undo }] });
     await settle(["A"]);
     const [keepButton, undoButton] = [...hosts()[0]!.querySelectorAll<HTMLButtonElement>('[slot="action"]')];
 
@@ -150,7 +149,7 @@ describe("toasts", () => {
     };
     window.addEventListener("error", onError);
 
-    toasts.info({ message: "A", duration: 0, actions: [{ label: "Retry", onClick: () => Promise.reject(failure) }] });
+    toasts.info({ message: "A", duration: Infinity, actions: [{ label: "Retry", onClick: () => Promise.reject(failure) }] });
     await settle(["A"]);
     hosts()[0]!.querySelector<HTMLButtonElement>('[slot="action"]')!.click();
 
@@ -165,7 +164,7 @@ describe("toasts", () => {
 
     toasts.info({
       message: "A",
-      duration: 0,
+      duration: Infinity,
       actions: [{ label: "Retry", onClick: () => new Promise((resolve) => (release = resolve)) }],
     });
     await settle(["A"]);
@@ -180,7 +179,7 @@ describe("toasts", () => {
     const toasts = controller({ maxVisible: 2 });
 
     for (const message of ["1", "2", "3"]) {
-      toasts.info({ message, duration: 0 });
+      toasts.info({ message, duration: Infinity });
     }
     await settle(["2", "3"]);
   });
@@ -188,9 +187,9 @@ describe("toasts", () => {
   it("maxVisible with overflow queue: the next waits for a free place", async () => {
     const toasts = controller({ maxVisible: 2, overflow: "queue" });
 
-    const first = toasts.info({ message: "1", duration: 0 });
-    toasts.info({ message: "2", duration: 0 });
-    toasts.info({ message: "3", duration: 0 });
+    const first = toasts.info({ message: "1", duration: Infinity });
+    toasts.info({ message: "2", duration: Infinity });
+    toasts.info({ message: "3", duration: Infinity });
     await settle(["1", "2"]);
 
     first.dismiss();
@@ -204,7 +203,7 @@ describe("toasts", () => {
 
     const result = toasts.promise(work, {
       loading: "Saving",
-      success: (count) => ({ message: `Saved ${count}`, duration: 0 }),
+      success: (count) => ({ message: `Saved ${count}`, duration: Infinity }),
       error: "Failed",
     });
     await settle(["Saving"]);
@@ -222,7 +221,7 @@ describe("toasts", () => {
     const result = toasts.promise(Promise.reject(failure), {
       loading: "Saving",
       success: "Saved",
-      error: (error) => ({ message: `Failed: ${(error as Error).message}`, duration: 0 }),
+      error: (error) => ({ message: `Failed: ${(error as Error).message}`, duration: Infinity }),
     });
 
     await expect(result).rejects.toBe(failure);
@@ -230,13 +229,26 @@ describe("toasts", () => {
     expect(hosts()[0]!.getAttribute("type")).toBe("error");
   });
 
-  it("clear() removes all; destroy() removes the stack", async () => {
+  it("a duration not above 0 is a RangeError", () => {
     const toasts = controller();
 
-    toasts.info({ message: "A", duration: 0 });
-    toasts.info({ message: "B", duration: 0 });
+    expect(() => toasts.info({ message: "A", duration: 0 })).toThrow(RangeError);
+    expect(() => toasts.info({ message: "A", duration: -1 })).toThrow(RangeError);
+  });
+
+  it("maxVisible below 1 is a RangeError; Infinity is no limit", () => {
+    expect(() => controller({ maxVisible: 0 })).toThrow(RangeError);
+    expect(() => controller({ maxVisible: Infinity })).not.toThrow();
+    expect(() => controller().configure({ maxVisible: 0.5 })).toThrow(RangeError);
+  });
+
+  it("dismissAll() removes all; destroy() removes the stack", async () => {
+    const toasts = controller();
+
+    toasts.info({ message: "A", duration: Infinity });
+    toasts.info({ message: "B", duration: Infinity });
     await settle(["A", "B"]);
-    toasts.clear();
+    toasts.dismissAll();
     await settle([]);
 
     toasts.destroy();
@@ -247,7 +259,7 @@ describe("toasts", () => {
   it("configure() changes the placement of the live stack", async () => {
     const toasts = controller({ placement: "top-start" });
 
-    toasts.info({ message: "A", duration: 0 });
+    toasts.info({ message: "A", duration: Infinity });
     await settle(["A"]);
     const host = hosts()[0];
     const top = container()!.getBoundingClientRect().top;
@@ -260,7 +272,7 @@ describe("toasts", () => {
   it("by default, announced in a persistent region, by severity", async () => {
     const toasts = controller();
 
-    toasts.error({ message: "Disk full", duration: 0 });
+    toasts.error({ message: "Disk full", duration: Infinity });
     await settle(["Disk full"]);
 
     const assertive = container()!.querySelector('[aria-live="assertive"]');
@@ -274,7 +286,7 @@ describe("toasts and dialogs", () => {
     const toasts = controller();
     const dialogs = createDialogsController({ adapter: domDialogAdapter });
 
-    toasts.info({ message: "A", duration: 0 });
+    toasts.info({ message: "A", duration: Infinity });
     await settle(["A"]);
     const result = dialogs.confirm({ content: "?" });
     const dialog = await openDialog();
@@ -298,5 +310,49 @@ describe("toasts and the keyboard", () => {
     await stays(["A"]);
     outside.focus();
     await settle([]);
+  });
+});
+
+describe("toasts and swiping", () => {
+  // A drag of the toast toward its edge (the default placement: bottom-end, so to the right).
+  const drag = async (host: HTMLElement, pointerType: string, holdMs = 0) => {
+    const { left, top } = host.getBoundingClientRect();
+    const at = (type: string, x: number) =>
+      host.dispatchEvent(new PointerEvent(type, { pointerType, clientX: x, clientY: top + 5, bubbles: true, composed: true, isPrimary: true }));
+
+    at("pointerdown", left + 10);
+    if (holdMs) {
+      await new Promise((resolve) => setTimeout(resolve, holdMs));
+    }
+    at("pointermove", left + 100);
+    at("pointermove", left + 400);
+    at("pointerup", left + 400);
+  };
+
+  it("a touch swipe closes the toast", async () => {
+    const toasts = controller();
+
+    toasts.info({ message: "A", duration: Infinity });
+    await settle(["A"]);
+    await drag(hosts()[0]!, "touch");
+    await settle([]);
+  });
+
+  it("a mouse drag does not: it selects the text", async () => {
+    const toasts = controller();
+
+    toasts.info({ message: "A", duration: Infinity });
+    await settle(["A"]);
+    await drag(hosts()[0]!, "mouse");
+    await stays(["A"]);
+  });
+
+  it("a long press first does not: it selects the text", async () => {
+    const toasts = controller();
+
+    toasts.info({ message: "A", duration: Infinity });
+    await settle(["A"]);
+    await drag(hosts()[0]!, "touch", 600);
+    await stays(["A"]);
   });
 });

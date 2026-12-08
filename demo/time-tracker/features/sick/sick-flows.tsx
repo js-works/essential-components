@@ -1,4 +1,4 @@
-import { useDialogs, useToast } from '@local/mantine-kit/dialogs';
+import { useDialogs, useToasts } from '@local/mantine-kit/dialogs';
 
 import type { Employee, SickNote } from '../../domain/index.js';
 import { todayDate } from '../../domain/index.js';
@@ -16,7 +16,7 @@ function useReportSickFlow() {
   const t = useTranslate();
   const service = useTimeService();
   const dialogs = useDialogs();
-  const toasts = useToast();
+  const toasts = useToasts();
   const changed = useChanged();
 
   return async (employee: Employee) => {
@@ -46,7 +46,7 @@ function useEditSickNoteFlow() {
   const t = useTranslate();
   const service = useTimeService();
   const dialogs = useDialogs();
-  const toasts = useToast();
+  const toasts = useToasts();
   const changed = useChanged();
 
   return async (note: SickNote) => {
@@ -75,7 +75,7 @@ function useUploadCertificateFlow() {
   const t = useTranslate();
   const service = useTimeService();
   const dialogs = useDialogs();
-  const toasts = useToast();
+  const toasts = useToasts();
   const changed = useChanged();
 
   return async (note: SickNote) => {

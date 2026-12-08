@@ -175,23 +175,23 @@ function createLook(
   const { colors, radius } = mergeMantineTheme(DEFAULT_THEME, theme);
 
   const toastTheme = createToastTheme({
-    background: `light-dark(#fff, ${colors.dark[6]})`,
-    text: `light-dark(#000, ${colors.dark[0]})`,
-    radius: radius.md,
-    infoAccent: accent[6],
+    backgroundColor: `light-dark(#fff, ${colors.dark[6]})`,
+    textColor: `light-dark(#000, ${colors.dark[0]})`,
+    borderRadius: radius.md,
+    infoAccentColor: accent[6],
     // Success in the accent too, like info (only the icon differs): one accent color in the app.
-    successAccent: accent[6],
-    warnAccent: warning[6],
-    errorAccent: danger[6],
-    loadingAccent: accent[6],
+    successAccentColor: accent[6],
+    warnAccentColor: warning[6],
+    errorAccentColor: danger[6],
+    loadingAccentColor: accent[6],
     titleColor: `light-dark(#000, ${colors.dark[0]})`,
     messageColor: `light-dark(${colors.gray[7]}, ${colors.dark[1]})`,
-    closeColor: `light-dark(${colors.gray[6]}, ${colors.dark[2]})`,
-    closeHoverColor: `light-dark(#000, ${colors.dark[0]})`,
-    closeHoverBackground: `light-dark(${colors.gray[0]}, ${colors.dark[5]})`,
-    darkBackground: colors.dark[7],
-    darkText: colors.dark[0],
-    darkCloseColor: colors.dark[2],
+    closeButtonColor: `light-dark(${colors.gray[6]}, ${colors.dark[2]})`,
+    closeButtonHoverColor: `light-dark(#000, ${colors.dark[0]})`,
+    closeButtonHoverBackgroundColor: `light-dark(${colors.gray[0]}, ${colors.dark[5]})`,
+    darkBackgroundColor: colors.dark[7],
+    darkTextColor: colors.dark[0],
+    darkCloseButtonColor: colors.dark[2],
   });
 
   // The dialogs with their icons, and the content of each dialog in a scope of Mantine (the dialogs are outside the

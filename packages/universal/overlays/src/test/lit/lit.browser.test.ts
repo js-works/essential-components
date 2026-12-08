@@ -2,7 +2,7 @@ import { html } from "lit-html";
 import { describe, expect, it, vi } from "vitest";
 
 import { litDialogAdapter, litToastAdapter } from "../../main/bindings/lit/index.js";
-import { createDialogsController, createToastController } from "../../main/index.js";
+import { createDialogsController, createToastsController } from "../../main/index.js";
 import { click, form, openDialog, slotText } from "../dialogs/helpers.js";
 
 describe("the lit adapters", () => {
@@ -27,9 +27,9 @@ describe("the lit adapters", () => {
   });
 
   it("toasts with templates", async () => {
-    const toasts = createToastController({ adapter: litToastAdapter });
+    const toasts = createToastsController({ adapter: litToastAdapter });
 
-    toasts.info({ message: html`<b>Saved</b>`, duration: 0 });
+    toasts.info({ message: html`<b>Saved</b>`, duration: Infinity });
     await vi.waitFor(() =>
       expect(document.querySelector('.toasts-container [data-id] [slot="content"]')?.textContent).toBe("Saved"),
     );

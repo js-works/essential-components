@@ -29,48 +29,48 @@ export { createWebawesomeDialogTheme, createWebawesomeToastTheme };
 const WEBAWESOME_TOAST_THEME = createToastTheme({
   // A toast floats over the page, which is what `raised` means in Web Awesome's three
   // surface levels (lowered / default / raised).
-  background: "var(--wa-color-surface-raised, #ffffff)",
-  text: "var(--wa-color-text-normal, #111827)",
-  radius: "var(--wa-border-radius-m, 5px)",
-  shadow: "var(--wa-shadow-l, 0 10px 25px rgba(0, 0, 0, 0.08))",
+  backgroundColor: "var(--wa-color-surface-raised, #ffffff)",
+  textColor: "var(--wa-color-text-normal, #111827)",
+  borderRadius: "var(--wa-border-radius-m, 5px)",
+  boxShadow: "var(--wa-shadow-l, 0 10px 25px rgba(0, 0, 0, 0.08))",
 
   // `fill-loud` rather than `-normal`: an accent has to work both as a thin stripe on a
   // light card AND as the whole background of a "solid" toast, so it needs to be the
   // saturated end of the variant.
-  infoAccent: "var(--wa-color-brand-fill-loud, #2563eb)",
-  successAccent: "var(--wa-color-success-fill-loud, #16a34a)",
-  warnAccent: "var(--wa-color-warning-fill-loud, #d97706)",
-  errorAccent: "var(--wa-color-danger-fill-loud, #dc2626)",
+  infoAccentColor: "var(--wa-color-brand-fill-loud, #2563eb)",
+  successAccentColor: "var(--wa-color-success-fill-loud, #16a34a)",
+  warnAccentColor: "var(--wa-color-warning-fill-loud, #d97706)",
+  errorAccentColor: "var(--wa-color-danger-fill-loud, #dc2626)",
   // Same token as info, for the reason the default theme documents: a grey spinner reads
   // as disabled rather than busy, and brand -> success stays a visible change for
   // controller.promise(). Web Awesome's `brand` is its primary.
-  loadingAccent: "var(--wa-color-brand-fill-loud, #2563eb)",
+  loadingAccentColor: "var(--wa-color-brand-fill-loud, #2563eb)",
 
   // Web Awesome has the title/body distinction as its own pair, so this needs no invented
   // muted grey the way the Bootstrap theme did.
   titleColor: "var(--wa-color-text-normal, #111827)",
   messageColor: "var(--wa-color-text-quiet, #374151)",
 
-  closeColor: "var(--wa-color-text-quiet, #9ca3af)",
-  closeHoverColor: "var(--wa-color-text-normal, #374151)",
+  closeButtonColor: "var(--wa-color-text-quiet, #9ca3af)",
+  closeButtonHoverColor: "var(--wa-color-text-normal, #374151)",
   // NOT --wa-color-mix-hover: that token is an ingredient for color-mix(), not a colour,
   // so it cannot stand as a background on its own. A quiet neutral fill is what Web Awesome
   // means by "a barely-there surface", which is exactly this job.
-  closeHoverBackground:
+  closeButtonHoverBackgroundColor:
     "var(--wa-color-neutral-fill-quiet, rgba(0, 0, 0, 0.06))",
 
   // Content atop a loud fill. Web Awesome scopes this per variant; overlays has one token
   // for every severity, so brand's stands in — in practice all five resolve to the same
   // near-white.
-  solidText: "var(--wa-color-brand-on-loud, #ffffff)",
+  solidTextColor: "var(--wa-color-brand-on-loud, #ffffff)",
 
   // The "dark" appearance is a per-toast choice, not the page's colour mode, so it must not
   // follow --wa-color-surface-*: under .wa-dark that would make a dark toast identical to a
   // normal one. A loud neutral fill is the darkest surface the token set offers while still
   // being a themed value.
-  darkBackground: "var(--wa-color-neutral-fill-loud, #1f2937)",
-  darkText: "var(--wa-color-neutral-on-loud, #f9fafb)",
-  darkCloseColor: "var(--wa-color-neutral-on-loud, #9ca3af)",
+  darkBackgroundColor: "var(--wa-color-neutral-fill-loud, #1f2937)",
+  darkTextColor: "var(--wa-color-neutral-on-loud, #f9fafb)",
+  darkCloseButtonColor: "var(--wa-color-neutral-on-loud, #9ca3af)",
 });
 
 const WEBAWESOME_DIALOG_THEME = createDialogTheme({
@@ -106,8 +106,8 @@ const WEBAWESOME_DIALOG_THEME = createDialogTheme({
 });
 
 /** Web Awesome's toast theme with the given tokens on top (an `undefined` token hides nothing). */
-function createWebawesomeToastTheme(theme: Partial<ToastTheme> = {}): ToastTheme {
-  return { ...WEBAWESOME_TOAST_THEME, ...withoutUndefined(theme) };
+function createWebawesomeToastTheme(theme?: ToastTheme): ToastTheme {
+  return { ...WEBAWESOME_TOAST_THEME, ...withoutUndefined(theme ?? {}) };
 }
 
 /** Web Awesome's dialog theme with the given tokens on top (an `undefined` token hides nothing). */

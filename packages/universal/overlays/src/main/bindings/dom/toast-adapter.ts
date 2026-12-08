@@ -81,7 +81,6 @@ const domToastAdapter: ToastAdapterFactory<DomToastContent> = ({
         }
 
         setAttrIfChanged(host, "type", view.type);
-        setAttrIfChanged(host, "role", view.role);
         setAttrIfChanged(host, "duration", String(view.duration));
         setAttrIfChanged(host, "dismiss-label", view.dismissLabel);
         setAttrIfChanged(host, "icon-mode", view.iconMode);
@@ -93,7 +92,7 @@ const domToastAdapter: ToastAdapterFactory<DomToastContent> = ({
         // by id), so the shadow chrome and its running ring animation persist.
         host.replaceChildren(
           ...buildSlot("icon", view.icon),
-          ...buildSlot("severity", view.severity),
+          ...buildSlot("severity", view.severityLabel),
           ...buildSlot("title", view.title),
           ...buildSlot("content", view.message),
           ...buildActions(view.actions),

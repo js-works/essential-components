@@ -6,7 +6,6 @@
 
 import type { OverlaysTextKey as ToastTextKey } from "../api/texts.js";
 import type { ToastAppearance, ToastView } from "../api/toasts/adapter.js";
-import type { ToastTheme } from "../api/toasts/theme.js";
 import type {
   ToastAction,
   ToastHandle,
@@ -16,17 +15,17 @@ import type {
   ToastSize,
   ToastSpec,
   ToastsController,
-  ToastsControllerOptions,
+  ToastsControllerConfig,
   ToastType,
 } from "../api/toasts/toast.js";
 import { textOf } from "../i18n/texts.js";
 import { DISMISS_EVENT, ensureElementRegistered, setToastsPaused, setToastTheme } from "./element.js";
 import { applyPlacement, splitPlacement } from "./placement.js";
 import { injectContainerStyles, TOAST_GAP_PX, themedContainerStyles } from "./styles.js";
-import { DEFAULT_TOAST_THEME } from "./theme.js";
+import { resolveToastTheme } from "./theme.js";
 import { policyEnabled, roleFor } from "./view.js";
 
-export { createToastController };
+export { createToastsController };
 
 // Entering and leaving are not mirror images here, because they do not cover the same
 // ground. A toast arrives by rising its own height and fading in — a short, calm move that
@@ -65,7 +64,7 @@ const FADE_TRANSITION = "opacity 500ms ease";
 const FADE_MS = 500;
 
 // Auto-dismiss default for a toast that doesn't specify its own `duration`. Loading
-// toasts are the exception — they're created sticky (0) and get this when they settle.
+// toasts are the exception — they stay (Infinity) and get this when they settle.
 const DEFAULT_DURATION_MS = 5000;
 
 // The `size` option maps to a unitless multiplier the shadow `:host` scales its
@@ -79,7 +78,7 @@ const NOTIF_SCALES: Record<ToastSize, string> = {
 interface Toast<C> {
   id: number;
   type: ToastType;
-  title?: C | false;
+  title?: C | string | false;
   icon?: C | false;
   message: C;
   duration: number;
@@ -109,27 +108,44 @@ function isPromiseLike(value: unknown): value is PromiseLike<unknown> {
   );
 }
 
-function createToastController<C>(
-  options: ToastsControllerOptions<C>,
+// A toast's duration: its own, else the type's default. Not a positive number: a RangeError.
+function durationOf(descriptor: { type: ToastType; duration?: number }): number {
+  const duration =
+    descriptor.duration ??
+    (descriptor.type === "loading" ? Infinity : DEFAULT_DURATION_MS);
+  if (!(duration > 0)) {
+    throw new RangeError(`A toast's duration must be above 0 (Infinity: it stays), not ${duration}.`);
+  }
+  return duration;
+}
+
+// The limits a config may not break: `maxVisible` is at least 1 (Infinity: no limit).
+function checkConfig(config: { maxVisible?: number }): void {
+  const { maxVisible } = config;
+  if (maxVisible !== undefined && !(maxVisible >= 1)) {
+    throw new RangeError(`maxVisible must be at least 1 (Infinity: no limit), not ${maxVisible}.`);
+  }
+}
+
+function createToastsController<C>(
+  config: ToastsControllerConfig<C>,
 ): ToastsController<C> {
   // The adapter is fixed for the controller's life — it is bound to this container below,
   // and rebinding it would mean throwing the rendered stack away. Everything else is read
   // through `opts` at the point of use rather than captured here, so `configure()` can
   // replace it and the next toast simply reads what is current. Nothing on screen is
   // disturbed by that; container-level settings are re-applied in applyContainerOptions.
-  const { adapter } = options;
-  let opts: ToastsControllerOptions<C> = options;
+  checkConfig(config);
+  const { adapter } = config;
+  let opts: ToastsControllerConfig<C> = config;
 
   // Icons are on by default (they were always shown before this option existed).
   const autoIcons = (): boolean | ToastType[] => opts.autoIcons ?? true;
   const placement = (): ToastPlacement => opts.placement ?? "bottom-end";
   const overflow = (): ToastOverflow => opts.overflow ?? "evict";
-  const dismissOnSwipe = (): boolean => opts.dismissOnSwipe ?? true;
-  const pauseOnHidden = (): boolean => opts.pauseOnHidden ?? true;
-  const liveRegion = (): boolean => opts.liveRegion ?? true;
   const size = (): ToastSize => opts.size ?? "medium";
   const autoTitles = (): boolean | ToastType[] | undefined => opts.autoTitles;
-  const maxVisible = (): number | undefined => opts.maxVisible;
+  const maxVisible = (): number => opts.maxVisible ?? Infinity;
   const stacked = (): boolean => opts.stacked ?? false;
 
   // Resolve the appearance for a type: a single value applies to all; a
@@ -148,7 +164,7 @@ function createToastController<C>(
   }
 
   // The subscription to the adapter's `onChange`, renewed when `configure()` brings another adapter.
-  let i18nOf: ToastsControllerOptions<C>["i18n"];
+  let i18nOf: ToastsControllerConfig<C>["i18n"];
   let stopI18n: (() => void) | undefined;
   function subscribeI18n(): void {
     if (opts.i18n === i18nOf) return;
@@ -176,8 +192,8 @@ function createToastController<C>(
   const themeStyle = document.createElement("style");
   container.append(themeStyle);
 
-  // Persistent aria-live regions (opt-in). More reliable than announcing via a
-  // freshly-inserted role="alert" host.
+  // Persistent aria-live regions: more reliable than announcing via a freshly-inserted
+  // role="alert" host. The toasts themselves have role="none".
   let politeRegion: HTMLElement | null = null;
   let assertiveRegion: HTMLElement | null = null;
 
@@ -198,14 +214,7 @@ function createToastController<C>(
     // Merge over the defaults and put the values straight into the stylesheets: the
     // toasts' shadow CSS (setToastTheme) and the action buttons' <style> in the container.
     // No custom properties, so nothing inherits into the slotted content.
-    const theme: ToastTheme = { ...DEFAULT_TOAST_THEME };
-    if (opts.theme) {
-      for (const [key, value] of Object.entries(opts.theme)) {
-        if (value != null) {
-          (theme as unknown as Record<string, string>)[key] = value;
-        }
-      }
-    }
+    const theme = resolveToastTheme(opts.theme);
     // With the card scale, which the shadow `:host` multiplies its width, padding,
     // font size and gaps by.
     setToastTheme(container, theme, NOTIF_SCALES[size()]);
@@ -216,7 +225,7 @@ function createToastController<C>(
     // is in the DOM, since it reads the resolved writing direction; the custom element
     // reads container.dataset.swipe.
     const { horizontal } = splitPlacement(placement());
-    if (!dismissOnSwipe() || horizontal === "center") {
+    if (horizontal === "center") {
       container.dataset.swipe = "off";
     } else {
       const rtl = getComputedStyle(container).direction === "rtl";
@@ -257,15 +266,10 @@ function createToastController<C>(
       container.style.removeProperty("justify-items");
     }
 
-    if (liveRegion() && !politeRegion) {
+    if (!politeRegion) {
       politeRegion = hiddenRegion("polite", "status");
       assertiveRegion = hiddenRegion("assertive", "alert");
       container.append(politeRegion, assertiveRegion);
-    } else if (!liveRegion() && politeRegion) {
-      politeRegion.remove();
-      assertiveRegion?.remove();
-      politeRegion = null;
-      assertiveRegion = null;
     }
   }
 
@@ -517,9 +521,6 @@ function createToastController<C>(
   // Freeze timers + the CSS ring while the tab is backgrounded, so a
   // toast doesn't silently expire off-screen.
   function onVisibilityChange() {
-    if (!pauseOnHidden()) {
-      return;
-    }
     if (document.hidden) {
       pauseAll();
       setToastsPaused(container, true);
@@ -528,8 +529,6 @@ function createToastController<C>(
       resumeAll();
     }
   }
-  // Always listened for; the handler checks the current setting, so toggling
-  // `pauseOnHidden` through configure() takes effect without re-binding anything.
   document.addEventListener("visibilitychange", onVisibilityChange);
 
   // Where a toast starts: one card-height outside its resting place, on the side the stack
@@ -553,7 +552,7 @@ function createToastController<C>(
   }
 
   function startTimer(toast: Toast<C>) {
-    if (toast.duration <= 0 || toast.remaining <= 0) {
+    if (toast.duration === Infinity || toast.remaining <= 0) {
       return;
     }
 
@@ -587,7 +586,7 @@ function createToastController<C>(
       toast.removing ||
       toast.queued ||
       toast.timer !== null ||
-      toast.duration <= 0
+      toast.duration === Infinity
     ) {
       return;
     }
@@ -692,12 +691,12 @@ function createToastController<C>(
 
     // Resolve the heading: `false` -> none; omitted -> policy default or none;
     // otherwise the caller's value.
-    let title: C | null;
+    let title: C | string | null;
     if (toast.title === false) {
       title = null;
     } else if (toast.title === undefined) {
       title = defaultTitleShown
-        ? (text(toast.type) as unknown as C)
+        ? text(toast.type)
         : null;
     } else {
       title = toast.title;
@@ -706,7 +705,7 @@ function createToastController<C>(
     // The hidden severity prefix is redundant only when a visible default
     // heading already states the severity. Punctuation is composed here so
     // every adapter renders the same string.
-    const severity = defaultTitleShown ? null : `${text(toast.type)}: `;
+    const severityLabel = defaultTitleShown ? null : `${text(toast.type)}: `;
 
     // Resolve the icon into one of three modes:
     // - "custom": caller supplied one -> slot it (light DOM).
@@ -733,12 +732,11 @@ function createToastController<C>(
     return {
       id: toast.id,
       type: toast.type,
-      role: liveRegion() ? "none" : roleFor(toast.type),
       duration: toast.duration,
       dismissLabel: text("dismiss"),
       iconMode,
       icon: customIcon,
-      severity,
+      severityLabel,
       title,
       message: toast.message,
       actions: toast.actions.map((action) => ({ label: action.label })),
@@ -831,9 +829,6 @@ function createToastController<C>(
   // Compose the announcement from what's actually on screen (works for any
   // content type, since we read the rendered light-DOM text).
   function announce(toast: Toast<C>) {
-    if (!liveRegion()) {
-      return;
-    }
     const host = container.querySelector<HTMLElement>(
       `[data-id="${toast.id}"]`,
     );
@@ -969,7 +964,7 @@ function createToastController<C>(
   // Evict mode: trim the oldest visible toasts past the cap (fade exit).
   function enforceCap() {
     const cap = maxVisible();
-    if (!cap || cap <= 0) {
+    if (cap === Infinity) {
       return;
     }
 
@@ -991,7 +986,7 @@ function createToastController<C>(
   // several slots at once by raising the cap, loops until this comes back false.
   function promoteQueued(): boolean {
     const cap = maxVisible();
-    if (overflow() !== "queue" || !cap || cap <= 0) {
+    if (overflow() !== "queue" || cap === Infinity) {
       return false;
     }
     if (visibleCount() >= cap) {
@@ -1045,9 +1040,7 @@ function createToastController<C>(
     toast.actions = descriptor.actions ?? [];
     toast.dismissible = descriptor.dismissible ?? true;
 
-    const duration =
-      descriptor.duration ??
-      (descriptor.type === "loading" ? 0 : DEFAULT_DURATION_MS);
+    const duration = durationOf(descriptor);
     toast.duration = duration;
     toast.remaining = duration;
     if (toast.timer !== null) {
@@ -1069,9 +1062,7 @@ function createToastController<C>(
   ): ToastHandle<C> {
     mountContainer();
     const previous = getPositions();
-    const duration =
-      descriptor.duration ??
-      (descriptor.type === "loading" ? 0 : DEFAULT_DURATION_MS);
+    const duration = durationOf(descriptor);
 
     const toast: Toast<C> = {
       id: nextId++,
@@ -1093,12 +1084,7 @@ function createToastController<C>(
     toasts.push(toast);
 
     // Queue mode: hold this one off-screen if we're already at the cap.
-    if (
-      overflow() === "queue" &&
-      maxVisible() &&
-      maxVisible()! > 0 &&
-      visibleCount() > maxVisible()!
-    ) {
+    if (overflow() === "queue" && visibleCount() > maxVisible()) {
       toast.queued = true;
       return handleFor(toast.id);
     }
@@ -1123,7 +1109,6 @@ function createToastController<C>(
   subscribeI18n();
 
   return {
-    show,
     info(spec) {
       return sugar("info", spec);
     },
@@ -1169,12 +1154,13 @@ function createToastController<C>(
 
       return promise;
     },
-    configure(next: Omit<ToastsControllerOptions<C>, "adapter">) {
+    configure(next: Omit<ToastsControllerConfig<C>, "adapter">) {
+      checkConfig(next);
       // A wholesale replacement, not a merge: a field left out goes back to its default,
       // so the object handed in is always the complete truth about this controller. That
       // is what lets a caller — or a React provider pushing its current config — hand it
       // over without having to work out what changed.
-      opts = { ...next, adapter } as ToastsControllerOptions<C>;
+      opts = { ...next, adapter } as ToastsControllerConfig<C>;
       subscribeI18n();
       applyContainerOptions();
       // The per-toast settings (icons, titles, appearance, texts) are read at render
@@ -1187,16 +1173,14 @@ function createToastController<C>(
       update();
     },
 
-    clear() {
-      for (const toast of toasts) {
-        if (toast.timer !== null) {
-          window.clearTimeout(toast.timer);
-          toast.timer = null;
-        }
+    dismissAll() {
+      // The waiting ones first, so a slot freed by a leaving toast promotes none of them.
+      for (const toast of toasts.filter((item) => item.queued)) {
+        remove(toast.id);
       }
-
-      toasts.length = 0;
-      update();
+      for (const toast of [...toasts]) {
+        remove(toast.id);
+      }
     },
     destroy() {
       for (const toast of toasts) {

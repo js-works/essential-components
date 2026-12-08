@@ -11,21 +11,25 @@ export type {
   ToastSize,
   ToastSpec,
   ToastsController,
-  ToastsControllerOptions,
+  ToastsControllerConfig,
   ToastType,
 };
 
 type ToastType = "info" | "success" | "warn" | "error" | "loading";
 
 interface ToastAction<C> {
-  label: C;
+  label: C | string;
+  /** Closes the toast, unless it returns `false` (or a promise of `false`) or the promise rejects. */
   onClick?: () => void | boolean | Promise<void | boolean>;
 }
 
 interface ToastOptions<C> {
-  title?: C | false;
+  /** Left out: the type's word when `autoTitles` covers the type, else none; `false`: none. */
+  title?: C | string | false;
+  /** Left out: the type's icon when `autoIcons` covers the type, else none; `false`: none. */
   icon?: C | false;
   message: C | string;
+  /** Milliseconds until the toast closes itself; `Infinity`: it stays. Left out: the type's default. */
   duration?: number;
   actions?: ToastAction<C>[];
   dismissible?: boolean;
@@ -35,11 +39,11 @@ type ToastSpec<C> = ToastOptions<C> | string;
 
 interface ToastHandle<C> {
   dismiss(): void;
+  /** Replaces the toast: an option left out goes back to its default. */
   set(descriptor: { type: ToastType } & ToastOptions<C>): void;
 }
 
 interface ToastsController<C> {
-  show(descriptor: { type: ToastType } & ToastOptions<C>): ToastHandle<C>;
   info(spec: ToastSpec<C>): ToastHandle<C>;
   success(spec: ToastSpec<C>): ToastHandle<C>;
   warn(spec: ToastSpec<C>): ToastHandle<C>;
@@ -53,8 +57,10 @@ interface ToastsController<C> {
       error: ToastSpec<C> | ((error: unknown) => ToastSpec<C>);
     },
   ): Promise<T>;
-  clear(): void;
-  configure(options: Omit<ToastsControllerOptions<C>, "adapter">): void;
+  /** Closes every toast. */
+  dismissAll(): void;
+  /** Replaces the config (all but `adapter`): a field left out goes back to its default. */
+  configure(config: Omit<ToastsControllerConfig<C>, "adapter">): void;
   destroy(): void;
 }
 
@@ -70,7 +76,7 @@ type ToastOverflow = "evict" | "queue";
 
 type ToastSize = "small" | "medium" | "large";
 
-interface ToastsControllerOptions<C> {
+interface ToastsControllerConfig<C> {
   adapter: ToastAdapterFactory<C>;
   /**
    * Where the toast stack is mounted: read once, when the first toast is shown (so it
@@ -81,7 +87,7 @@ interface ToastsControllerOptions<C> {
    * `contain` makes it position against that ancestor instead of the viewport.
    */
   mountTarget?: () => ParentNode | null | undefined;
-  theme?: Partial<ToastTheme>;
+  theme?: ToastTheme;
   size?: ToastSize;
   /**
    * The app's i18n (`frontend/i18n.md`): the texts of the toasts (the namespace `'overlays'`), read when they render;
@@ -90,19 +96,13 @@ interface ToastsControllerOptions<C> {
   i18n?: I18nAdapter;
   autoTitles?: boolean | ToastType[];
   autoIcons?: boolean | ToastType[];
+  /**
+   * The most toasts on screen; more wait or push out the oldest (`overflow`). Left out or `Infinity`: no limit. Below
+   * `1`: a `RangeError`.
+   */
   maxVisible?: number;
   overflow?: ToastOverflow;
   placement?: ToastPlacement;
   stacked?: boolean;
-  dismissOnSwipe?: boolean;
-  pauseOnHidden?: boolean;
-  /**
-   * Default `true`: the toasts are announced through two persistent live regions of the
-   * stack (`aria-live` polite for info, success and loading; assertive for warn and error),
-   * which screen readers announce reliably, and the toasts themselves have `role="none"`.
-   * `false`: each toast is `role="status"` or `role="alert"` itself, which a screen reader
-   * may miss on an element that has just been inserted.
-   */
-  liveRegion?: boolean;
   appearance?: ToastAppearance | Partial<Record<ToastType, ToastAppearance>>;
 }

@@ -10,5 +10,5 @@
 // aria-live region, and light/dark/solid appearances. Every option defaults to the
 // original behaviour.
 
-export { createToastController } from "./controller.js";
+export { createToastsController } from "./controller.js";
 export { createToastTheme } from "./theme.js";

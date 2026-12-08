@@ -1,6 +1,6 @@
 import { Badge } from '@mantine/core';
 
-import { useToast } from '@local/mantine-kit/dialogs';
+import { useToasts } from '@local/mantine-kit/dialogs';
 import type { TableColumns } from '@local/mantine-kit/table';
 import { DataTable, localPage, selectFilter, textFilter, useTableActions } from '@local/mantine-kit/table';
 
@@ -48,7 +48,7 @@ const columns: TableColumns<Person> = [
 
 // The table with a search, two filters and the standard actions (each only a toast here).
 function PersonTable() {
-  const toasts = useToast();
+  const toasts = useToasts();
   const { newAction, editAction, deleteAction } = useTableActions();
 
   return (

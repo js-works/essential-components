@@ -3,7 +3,7 @@ import { useNavigate } from '@tanstack/react-router';
 
 import { useFindSource } from '@local/data-table/react-query';
 import { AnchorLink, useFormat } from '@local/mantine-kit';
-import { useToast } from '@local/mantine-kit/dialogs';
+import { useToasts } from '@local/mantine-kit/dialogs';
 import type { TableColumns } from '@local/mantine-kit/table';
 import {
   criteriaOf,
@@ -107,7 +107,7 @@ function FavoriteTable() {
   const columns = useColumns(folders);
   const { openAction } = useTableActions();
   const navigate = useNavigate();
-  const toasts = useToast();
+  const toasts = useToasts();
   const showDetails = useShowDetailsFlow(folders);
   const setFavorite = useSetFavoriteFlow();
 

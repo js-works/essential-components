@@ -4,9 +4,9 @@
 // (Per-toast shadow styles live in element.ts.)
 // -------------------------------------------------------------------
 
-import type { ToastTheme } from "../api/toasts/theme.js";
 import { css } from "../internal/css.js";
 import { darkAccent } from "./element.js";
+import type { ResolvedToastTheme } from "./theme.js";
 
 export { injectContainerStyles, STACK_SHUFFLE_MS, STACK_TOGGLE_MS, TOAST_GAP_PX, themedContainerStyles };
 
@@ -183,9 +183,9 @@ const containerStyles = css`
 // container, scoped to it by a prelude-less `@scope` (the parent of the <style>); `:scope`
 // keeps the (0,3,1) of the rules below. Built once per theme. The values are put straight in
 // (no custom properties).
-const themedTexts = new WeakMap<ToastTheme, string>();
+const themedTexts = new WeakMap<ResolvedToastTheme, string>();
 
-function themedContainerStyles(theme: ToastTheme): string {
+function themedContainerStyles(theme: ResolvedToastTheme): string {
   let text = themedTexts.get(theme);
   if (text === undefined) {
     text = themedStyles(theme);
@@ -194,54 +194,54 @@ function themedContainerStyles(theme: ToastTheme): string {
   return text;
 }
 
-const themedStyles = (theme: ToastTheme): string => css`
+const themedStyles = (theme: ResolvedToastTheme): string => css`
 @scope {
   :scope [data-id] button[slot="action"] {
-    color: ${theme.actionColor ?? theme.infoAccent};
+    color: ${theme.actionColor ?? theme.infoAccentColor};
   }
 
   :scope [data-id][type="success"] button[slot="action"] {
-    color: ${theme.actionColor ?? theme.successAccent};
+    color: ${theme.actionColor ?? theme.successAccentColor};
   }
 
   :scope [data-id][type="warn"] button[slot="action"] {
-    color: ${theme.actionColor ?? theme.warnAccent};
+    color: ${theme.actionColor ?? theme.warnAccentColor};
   }
 
   :scope [data-id][type="error"] button[slot="action"] {
-    color: ${theme.actionColor ?? theme.errorAccent};
+    color: ${theme.actionColor ?? theme.errorAccentColor};
   }
 
   :scope [data-id][type="loading"] button[slot="action"] {
-    color: ${theme.actionColor ?? theme.loadingAccent};
+    color: ${theme.actionColor ?? theme.loadingAccentColor};
   }
 
   /* Solid appearance: light links on the accent-colored card (same dim-on-hover). */
   :scope [data-id][appearance="solid"] button[slot="action"] {
-    color: ${theme.solidText};
+    color: ${theme.solidTextColor};
   }
 
   /* Dark appearance: the same lightened accent the stripe, icon and countdown ring use
      (darkAccent in element.ts), since the 600-level accents are hard to read on the dark
      card. After the per-type rules above, which they tie with or beat on specificity. */
   :scope [data-id][appearance="dark"] button[slot="action"] {
-    color: ${theme.actionColor ?? darkAccent(theme.infoAccent)};
+    color: ${theme.actionColor ?? darkAccent(theme.infoAccentColor)};
   }
 
   :scope [data-id][appearance="dark"][type="success"] button[slot="action"] {
-    color: ${theme.actionColor ?? darkAccent(theme.successAccent)};
+    color: ${theme.actionColor ?? darkAccent(theme.successAccentColor)};
   }
 
   :scope [data-id][appearance="dark"][type="warn"] button[slot="action"] {
-    color: ${theme.actionColor ?? darkAccent(theme.warnAccent)};
+    color: ${theme.actionColor ?? darkAccent(theme.warnAccentColor)};
   }
 
   :scope [data-id][appearance="dark"][type="error"] button[slot="action"] {
-    color: ${theme.actionColor ?? darkAccent(theme.errorAccent)};
+    color: ${theme.actionColor ?? darkAccent(theme.errorAccentColor)};
   }
 
   :scope [data-id][appearance="dark"][type="loading"] button[slot="action"] {
-    color: ${theme.actionColor ?? darkAccent(theme.loadingAccent)};
+    color: ${theme.actionColor ?? darkAccent(theme.loadingAccentColor)};
   }
 }
 `;

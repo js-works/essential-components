@@ -5,11 +5,11 @@
 // the DOM — keeping the library SSR-safe until a controller is created in a browser.
 // -------------------------------------------------------------------
 
-import type { ToastTheme } from "../api/toasts/theme.js";
 import type { ToastType } from "../api/toasts/toast.js";
 import { css } from "../internal/css.js";
 import { registerFirstFreeTag } from "../internal/custom-element.js";
 import { TOAST_ICONS } from "./icons.js";
+import type { ResolvedToastTheme } from "./theme.js";
 import { DEFAULT_TOAST_THEME } from "./theme.js";
 
 export { DISMISS_EVENT, darkAccent, ensureElementRegistered, setToastsPaused, setToastTheme };
@@ -21,12 +21,17 @@ const DISMISS_EVENT = "internal-toast:dismiss";
 // Size of the close/countdown affordance, and the single lever for it (see .close-wrap).
 const AFFORDANCE_SIZE = "1.9em";
 
+// A press held this long without a move selects text rather than swiping.
+const LONG_PRESS_MS = 500;
+// The move a finger may make before a swipe starts (a tap wobbles).
+const SWIPE_SLOP_PX = 8;
+
 // The 600-level accents go muddy against the dark card, so the "dark" appearance lifts them
 // toward white. Mixing rather than hard-coding lighter hexes means a caller's own accent
 // gets the same lift.
 const darkAccent = (accent: string): string => `color-mix(in oklab, ${accent} 65%, white)`;
 
-const shadowStyles = (theme: ToastTheme, scale: string): string => css`
+const shadowStyles = (theme: ResolvedToastTheme, scale: string): string => css`
 :host {
   position: relative;
   box-sizing: border-box;
@@ -36,13 +41,13 @@ const shadowStyles = (theme: ToastTheme, scale: string): string => css`
   width: min(calc(360px * ${scale}), calc(100vw - 40px));
   padding: calc(14px * ${scale}) calc(18px * ${scale})
     calc(14px * ${scale}) calc(22px * ${scale});
-  background: ${theme.background};
-  color: ${theme.text};
-  border-radius: ${theme.radius};
+  background: ${theme.backgroundColor};
+  color: ${theme.textColor};
+  border-radius: ${theme.borderRadius};
   font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   font-size: calc(1em * ${scale});
   line-height: 1.5;
-  box-shadow: ${theme.shadow};
+  box-shadow: ${theme.boxShadow};
   overflow: hidden;
   pointer-events: auto;
   transform: translateX(0);
@@ -65,23 +70,23 @@ const shadowStyles = (theme: ToastTheme, scale: string): string => css`
   bottom: 0.25em;
   width: 4px;
   border-radius: 2em;
-  background: ${theme.infoAccent};
+  background: ${theme.infoAccentColor};
 }
 
 :host([type="success"]) .accent {
-  background: ${theme.successAccent};
+  background: ${theme.successAccentColor};
 }
 
 :host([type="warn"]) .accent {
-  background: ${theme.warnAccent};
+  background: ${theme.warnAccentColor};
 }
 
 :host([type="error"]) .accent {
-  background: ${theme.errorAccent};
+  background: ${theme.errorAccentColor};
 }
 
 :host([type="loading"]) .accent {
-  background: ${theme.loadingAccent};
+  background: ${theme.loadingAccentColor};
 }
 
 .icon {
@@ -89,23 +94,23 @@ const shadowStyles = (theme: ToastTheme, scale: string): string => css`
   display: none;
   align-items: center;
   justify-content: center;
-  color: ${theme.iconColor ?? theme.infoAccent};
+  color: ${theme.iconColor ?? theme.infoAccentColor};
 }
 
 :host([type="success"]) .icon {
-  color: ${theme.iconColor ?? theme.successAccent};
+  color: ${theme.iconColor ?? theme.successAccentColor};
 }
 
 :host([type="warn"]) .icon {
-  color: ${theme.iconColor ?? theme.warnAccent};
+  color: ${theme.iconColor ?? theme.warnAccentColor};
 }
 
 :host([type="error"]) .icon {
-  color: ${theme.iconColor ?? theme.errorAccent};
+  color: ${theme.iconColor ?? theme.errorAccentColor};
 }
 
 :host([type="loading"]) .icon {
-  color: ${theme.iconColor ?? theme.loadingAccent};
+  color: ${theme.iconColor ?? theme.loadingAccentColor};
 }
 
 /* Built-in severity icon: shown only when the policy opts in and the caller
@@ -217,7 +222,7 @@ slot {
 }
 
 /* Non-dismissible + nothing to count down: the whole affordance collapses. */
-:host([dismissible="false"][duration="0"]) .close-wrap {
+:host([dismissible="false"][duration="Infinity"]) .close-wrap {
   display: none;
 }
 
@@ -239,7 +244,7 @@ slot {
      values read as a simple 0..100 "percent remaining". */
   stroke-dasharray: 100;
   stroke-dashoffset: 0;
-  stroke: ${theme.progressColor ?? theme.infoAccent};
+  stroke: ${theme.progressColor ?? theme.infoAccentColor};
   /* The duration is the toast's own, set inline on this element (attribute "duration"). */
   animation: toast-countdown 7000ms linear forwards;
 }
@@ -250,15 +255,15 @@ slot {
 }
 
 :host([type="success"]) .progress-ring__value {
-  stroke: ${theme.progressColor ?? theme.successAccent};
+  stroke: ${theme.progressColor ?? theme.successAccentColor};
 }
 
 :host([type="warn"]) .progress-ring__value {
-  stroke: ${theme.progressColor ?? theme.warnAccent};
+  stroke: ${theme.progressColor ?? theme.warnAccentColor};
 }
 
 :host([type="error"]) .progress-ring__value {
-  stroke: ${theme.progressColor ?? theme.errorAccent};
+  stroke: ${theme.progressColor ?? theme.errorAccentColor};
 }
 
 /* Freezes together with the JS auto-dismiss timer, which also pauses on hover and while
@@ -268,8 +273,8 @@ slot {
   animation-play-state: paused;
 }
 
-/* Sticky toasts (duration 0), incl. loading, have nothing to count down. */
-:host([duration="0"]) .progress-ring {
+/* Toasts that stay (duration Infinity), incl. loading, have nothing to count down. */
+:host([duration="Infinity"]) .progress-ring {
   display: none;
 }
 
@@ -294,15 +299,15 @@ slot {
   padding: 0;
   border: none;
   background: transparent;
-  color: ${theme.closeColor};
+  color: ${theme.closeButtonColor};
   cursor: pointer;
   border-radius: 50%;
   transition: color 150ms ease, background 150ms ease;
 }
 
 .close:hover {
-  color: ${theme.closeHoverColor};
-  background: ${theme.closeHoverBackground};
+  color: ${theme.closeButtonHoverColor};
+  background: ${theme.closeButtonHoverBackgroundColor};
 }
 
 .close svg {
@@ -316,28 +321,28 @@ slot {
    per-type rules above so they win on equal-specificity ties by source order.
 
    "solid": the whole card takes the severity accent as its background, with a
-   light foreground (the theme's solidText, default white). Good for e.g. white-on-red
+   light foreground (the theme's solidTextColor, default white). Good for e.g. white-on-red
    errors.
    ------------------------------------------------------------------------- */
 :host([appearance="solid"]) {
-  background: ${theme.infoAccent};
-  color: ${theme.solidText};
+  background: ${theme.infoAccentColor};
+  color: ${theme.solidTextColor};
 }
 
 :host([appearance="solid"][type="success"]) {
-  background: ${theme.successAccent};
+  background: ${theme.successAccentColor};
 }
 
 :host([appearance="solid"][type="warn"]) {
-  background: ${theme.warnAccent};
+  background: ${theme.warnAccentColor};
 }
 
 :host([appearance="solid"][type="error"]) {
-  background: ${theme.errorAccent};
+  background: ${theme.errorAccentColor};
 }
 
 :host([appearance="solid"][type="loading"]) {
-  background: ${theme.loadingAccent};
+  background: ${theme.loadingAccentColor};
 }
 
 /* The whole card is the accent now, so the little stripe is redundant. */
@@ -348,22 +353,22 @@ slot {
 :host([appearance="solid"]) .icon,
 :host([appearance="solid"]) ::slotted([slot="title"]),
 :host([appearance="solid"]) ::slotted([slot="content"]) {
-  color: ${theme.solidText};
+  color: ${theme.solidTextColor};
 }
 
 :host([appearance="solid"]) .close {
-  color: ${theme.solidText};
+  color: ${theme.solidTextColor};
   opacity: 0.85;
 }
 
 :host([appearance="solid"]) .close:hover {
-  color: ${theme.solidText};
+  color: ${theme.solidTextColor};
   opacity: 1;
   background: rgba(255, 255, 255, 0.18);
 }
 
 :host([appearance="solid"]) .progress-ring__value {
-  stroke: ${theme.solidText};
+  stroke: ${theme.solidTextColor};
   opacity: 0.85;
 }
 
@@ -372,21 +377,21 @@ slot {
    stripe, icon and countdown ring — so it reads as a dark-mode toast rather
    than a colored one. */
 :host([appearance="dark"]) {
-  background: ${theme.darkBackground};
-  color: ${theme.darkText};
+  background: ${theme.darkBackgroundColor};
+  color: ${theme.darkTextColor};
 }
 
 :host([appearance="dark"]) ::slotted([slot="title"]),
 :host([appearance="dark"]) ::slotted([slot="content"]) {
-  color: ${theme.darkText};
+  color: ${theme.darkTextColor};
 }
 
 :host([appearance="dark"]) .close {
-  color: ${theme.darkCloseColor};
+  color: ${theme.darkCloseButtonColor};
 }
 
 :host([appearance="dark"]) .close:hover {
-  color: ${theme.darkText};
+  color: ${theme.darkTextColor};
   background: rgba(255, 255, 255, 0.1);
 }
 
@@ -395,63 +400,63 @@ slot {
    or beat them, so being below them makes them win. Keep them after those rules. */
 
 :host([appearance="dark"]) .accent {
-  background: ${darkAccent(theme.infoAccent)};
+  background: ${darkAccent(theme.infoAccentColor)};
 }
 
 :host([appearance="dark"]) .icon {
-  color: ${theme.iconColor ?? darkAccent(theme.infoAccent)};
+  color: ${theme.iconColor ?? darkAccent(theme.infoAccentColor)};
 }
 
 :host([appearance="dark"]) .progress-ring__value {
-  stroke: ${theme.progressColor ?? darkAccent(theme.infoAccent)};
+  stroke: ${theme.progressColor ?? darkAccent(theme.infoAccentColor)};
 }
 
 :host([appearance="dark"][type="success"]) .accent {
-  background: ${darkAccent(theme.successAccent)};
+  background: ${darkAccent(theme.successAccentColor)};
 }
 
 :host([appearance="dark"][type="success"]) .icon {
-  color: ${theme.iconColor ?? darkAccent(theme.successAccent)};
+  color: ${theme.iconColor ?? darkAccent(theme.successAccentColor)};
 }
 
 :host([appearance="dark"][type="success"]) .progress-ring__value {
-  stroke: ${theme.progressColor ?? darkAccent(theme.successAccent)};
+  stroke: ${theme.progressColor ?? darkAccent(theme.successAccentColor)};
 }
 
 :host([appearance="dark"][type="warn"]) .accent {
-  background: ${darkAccent(theme.warnAccent)};
+  background: ${darkAccent(theme.warnAccentColor)};
 }
 
 :host([appearance="dark"][type="warn"]) .icon {
-  color: ${theme.iconColor ?? darkAccent(theme.warnAccent)};
+  color: ${theme.iconColor ?? darkAccent(theme.warnAccentColor)};
 }
 
 :host([appearance="dark"][type="warn"]) .progress-ring__value {
-  stroke: ${theme.progressColor ?? darkAccent(theme.warnAccent)};
+  stroke: ${theme.progressColor ?? darkAccent(theme.warnAccentColor)};
 }
 
 :host([appearance="dark"][type="error"]) .accent {
-  background: ${darkAccent(theme.errorAccent)};
+  background: ${darkAccent(theme.errorAccentColor)};
 }
 
 :host([appearance="dark"][type="error"]) .icon {
-  color: ${theme.iconColor ?? darkAccent(theme.errorAccent)};
+  color: ${theme.iconColor ?? darkAccent(theme.errorAccentColor)};
 }
 
 :host([appearance="dark"][type="error"]) .progress-ring__value {
-  stroke: ${theme.progressColor ?? darkAccent(theme.errorAccent)};
+  stroke: ${theme.progressColor ?? darkAccent(theme.errorAccentColor)};
 }
 
 :host([appearance="dark"][type="loading"]) .accent {
-  background: ${darkAccent(theme.loadingAccent)};
+  background: ${darkAccent(theme.loadingAccentColor)};
 }
 
 :host([appearance="dark"][type="loading"]) .icon {
-  color: ${theme.iconColor ?? darkAccent(theme.loadingAccent)};
+  color: ${theme.iconColor ?? darkAccent(theme.loadingAccentColor)};
 }
 
 :host([appearance="dark"][type="loading"]) .progress-ring__value {
-  stroke: ${theme.progressColor ?? darkAccent(theme.loadingAccent)};
+  stroke: ${theme.progressColor ?? darkAccent(theme.loadingAccentColor)};
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -500,11 +505,11 @@ let tagCache: string | null = null;
 // The theme of each stack container (set by its controller), and the shadow stylesheet of
 // each theme, built once. The values are put straight into the CSS (no custom properties
 // on the container, so nothing inherits into the slotted content).
-type ContainerStyle = { theme: ToastTheme; scale: string; text: string };
+type ContainerStyle = { theme: ResolvedToastTheme; scale: string; text: string };
 const containerStyles = new WeakMap<Element, ContainerStyle>();
-const shadowTexts = new WeakMap<ToastTheme, Map<string, string>>();
+const shadowTexts = new WeakMap<ResolvedToastTheme, Map<string, string>>();
 
-function shadowText(theme: ToastTheme, scale: string): string {
+function shadowText(theme: ResolvedToastTheme, scale: string): string {
   let texts = shadowTexts.get(theme);
   if (texts === undefined) {
     texts = new Map();
@@ -523,7 +528,7 @@ const defaultShadowText = (): string => shadowText(DEFAULT_TOAST_THEME, "1");
 // Called by the controller whenever its theme or card scale (the `size` option) is
 // (re)applied: the toasts already in the stack take the new stylesheet at once, later ones
 // on connect.
-function setToastTheme(container: Element, theme: ToastTheme, scale: string): void {
+function setToastTheme(container: Element, theme: ResolvedToastTheme, scale: string): void {
   containerStyles.set(container, { theme, scale, text: shadowText(theme, scale) });
   if (tagCache) {
     container
@@ -560,6 +565,9 @@ function ensureElementRegistered(): string {
     #dragStartX = 0;
     #dx = 0;
     #swipeDir: "left" | "right" | null = null;
+    // A swipe starts with a move; a press held still first selects text instead.
+    #moved = false;
+    #pressTimer: number | undefined;
 
     constructor() {
       super();
@@ -578,6 +586,8 @@ function ensureElementRegistered(): string {
     }
 
     connectedCallback(): void {
+      // The stack's live regions announce the toasts.
+      this.setAttribute("role", "none");
       this.syncTheme();
     }
 
@@ -614,7 +624,8 @@ function ensureElementRegistered(): string {
         // A duration change on a persistent host (e.g. loading -> success via
         // update/promise) must restart the countdown from full, otherwise the
         // already-"finished" forwards animation leaves an empty ring.
-        if (value && value !== "0" && this.#ringEl) {
+        const finite = value !== null && value !== "Infinity";
+        if (finite && this.#ringEl) {
           this.#ringEl.style.animation = "none";
           void this.#ringEl.getBoundingClientRect();
           this.#ringEl.style.animation = "";
@@ -622,10 +633,10 @@ function ensureElementRegistered(): string {
         // The ring's duration, inline on the ring in the shadow root (after the restart,
         // which clears the inline animation): it never meets the slide transform the
         // controller writes to the host's style.
-        this.#ringEl?.style.setProperty("animation-duration", `${value ?? "0"}ms`);
+        this.#ringEl?.style.setProperty("animation-duration", `${finite ? value : "0"}ms`);
       } else if (name === "type" && this.#iconEl) {
         // Swap in the severity icon. Decorative only (aria-hidden), since the
-        // severity is already conveyed by role + the sr-only prefix.
+        // severity is already conveyed by the live region + the sr-only prefix.
         const icon = value
           ? TOAST_ICONS[value as ToastType]
           : undefined;
@@ -638,9 +649,12 @@ function ensureElementRegistered(): string {
     // from the container's data-swipe). Buttons and non-dismissible hosts are
     // exempt. On release past threshold we just emit the dismiss event and let
     // the core run its normal slide-out from wherever the finger left off.
+    // Touch and pen only: a mouse drag selects the text (the close button and Escape
+    // close the toast). A long press without a move selects text too, and its handles
+    // must not drag the toast.
 
     #onPointerDown = (event: PointerEvent): void => {
-      if (event.button !== 0 && event.pointerType === "mouse") {
+      if (event.pointerType === "mouse") {
         return;
       }
       // A press on the close button (which lives in the shadow root) or a slotted action
@@ -666,9 +680,14 @@ function ensureElementRegistered(): string {
       this.#swipeDir = dir;
       this.#dragging = true;
       this.#dx = 0;
+      this.#moved = false;
       this.#dragStartX = event.clientX;
-      this.style.transition = "none";
-      this.setPointerCapture(event.pointerId);
+      window.clearTimeout(this.#pressTimer);
+      this.#pressTimer = window.setTimeout(() => {
+        if (!this.#moved) {
+          this.#dragging = false;
+        }
+      }, LONG_PRESS_MS);
     };
 
     #onPointerMove = (event: PointerEvent): void => {
@@ -676,6 +695,14 @@ function ensureElementRegistered(): string {
         return;
       }
       let dx = event.clientX - this.#dragStartX;
+      if (!this.#moved) {
+        if (Math.abs(dx) < SWIPE_SLOP_PX) {
+          return;
+        }
+        this.#moved = true;
+        window.clearTimeout(this.#pressTimer);
+        this.style.transition = "none";
+      }
       // Clamp to the anchored direction so an "away" drag doesn't pull it out.
       dx = this.#swipeDir === "right" ? Math.max(0, dx) : Math.min(0, dx);
       this.#dx = dx;
@@ -686,10 +713,14 @@ function ensureElementRegistered(): string {
     };
 
     #onPointerUp = (): void => {
+      window.clearTimeout(this.#pressTimer);
       if (!this.#dragging) {
         return;
       }
       this.#dragging = false;
+      if (!this.#moved) {
+        return;
+      }
       const width = this.offsetWidth || 1;
       const threshold = Math.max(60, width * 0.3);
       if (Math.abs(this.#dx) > threshold) {

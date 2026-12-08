@@ -7,7 +7,7 @@ const dialogs = { form: vi.fn(), scope: vi.fn() };
 const toasts = { success: vi.fn() };
 const scope = { confirm: vi.fn(), [Symbol.dispose]: vi.fn() };
 
-vi.mock('@local/overlays/react', () => ({ useDialogs: () => dialogs, useToast: () => toasts }));
+vi.mock('@local/overlays/react', () => ({ useDialogs: () => dialogs, useToasts: () => toasts }));
 
 beforeEach(() => {
   vi.clearAllMocks();

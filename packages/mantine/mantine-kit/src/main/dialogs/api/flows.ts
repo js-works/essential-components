@@ -1,4 +1,4 @@
-import type { useDialogs, useToast } from '@local/overlays/react';
+import type { useDialogs, useToasts } from '@local/overlays/react';
 
 export type { ConfirmFlowOptions, FlowSuccess, FormFlowOptions, MicroAppFlows };
 
@@ -23,8 +23,8 @@ type ConfirmFlowOptions = Parameters<Dialogs['confirm']>[0] & {
 type MicroAppFlows = {
   /** The dialogs (`useDialogs`), for the other flows. */
   dialogs: Dialogs;
-  /** The toasts (`useToast`). */
-  toasts: ReturnType<typeof useToast>;
+  /** The toasts (`useToasts`). */
+  toasts: ReturnType<typeof useToasts>;
   /** `true` when saved (the form saves itself before the dialog closes), `false` when canceled. */
   formFlow: (options: FormFlowOptions) => Promise<boolean>;
   /** `true` when confirmed and done, `false` when canceled. */

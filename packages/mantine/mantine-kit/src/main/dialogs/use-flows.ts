@@ -1,4 +1,4 @@
-import { useDialogs, useToast } from '@local/overlays/react';
+import { useDialogs, useToasts } from '@local/overlays/react';
 
 import type { FlowSuccess, MicroAppFlows } from './api/flows.js';
 
@@ -10,7 +10,7 @@ export { useFlows };
  */
 function useFlows(): MicroAppFlows {
   const dialogs = useDialogs();
-  const toasts = useToast();
+  const toasts = useToasts();
 
   const toast = (success: FlowSuccess | undefined) => {
     if (success !== undefined) {

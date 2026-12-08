@@ -1,6 +1,6 @@
 import { useNavigate } from '@tanstack/react-router';
 
-import { useDialogs, useFlows, useToast } from '@local/mantine-kit/dialogs';
+import { useDialogs, useFlows, useToasts } from '@local/mantine-kit/dialogs';
 
 import type { User } from '../../domain/index.js';
 import { countText } from '../../shared/lib/format.js';
@@ -16,7 +16,7 @@ export { useCreateUserFlow, useDeleteUsersFlow, useEditUserFlow, useSetUsersActi
 function useCreateUserFlow() {
   const service = useIamService();
   const dialogs = useDialogs();
-  const toasts = useToast();
+  const toasts = useToasts();
   const changed = useChanged();
   const navigate = useNavigate();
 
@@ -42,7 +42,7 @@ function useCreateUserFlow() {
 function useEditUserFlow() {
   const service = useIamService();
   const dialogs = useDialogs();
-  const toasts = useToast();
+  const toasts = useToasts();
   const changed = useChanged();
 
   return async (user: User) => {
@@ -64,7 +64,7 @@ function useEditUserFlow() {
 // "Enable" or "Disable" of users, then a toast.
 function useSetUsersActiveFlow() {
   const service = useIamService();
-  const toasts = useToast();
+  const toasts = useToasts();
   const changed = useChanged();
 
   return async (users: readonly User[], active: boolean) => {

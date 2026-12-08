@@ -43,7 +43,7 @@ function host(tag: string, view: ToastView<ReactToastContent>): ReactNode {
   };
 
   if (view.icon !== null) slot("i", "icon", view.icon);
-  if (view.severity !== null) slot("s", "severity", view.severity);
+  if (view.severityLabel !== null) slot("s", "severity", view.severityLabel);
   if (view.title !== null) slot("t", "title", view.title);
   slot("m", "content", view.message);
 
@@ -70,7 +70,6 @@ function host(tag: string, view: ToastView<ReactToastContent>): ReactNode {
       key: view.id,
       "data-id": view.id,
       type: view.type,
-      role: view.role,
       duration: view.duration,
       "dismiss-label": view.dismissLabel,
       "icon-mode": view.iconMode,

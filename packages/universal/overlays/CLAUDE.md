@@ -100,14 +100,29 @@ This repository's rules for it (see the root's `CLAUDE.md`):
 - The toasts' Escape (a `keydown` on the document) ignores an Escape that something else handled
   (`defaultPrevented`, e.g. a dialog's), so one key never closes a dialog and a toast. A toast pauses its countdown
   while it has the focus (`focusin`/`focusout` on the container, the ring by `:focus-within`), like while hovered.
-- `liveRegion` is on by default: a screen reader may miss a `role="status"`/`"alert"` on a toast that has just been
-  inserted, but announces a change in a live region that was there before.
+- The toasts are always announced by two persistent live regions of the stack (polite: info, success, loading;
+  assertive: warn, error), each toast `role="none"` (set by its element): a screen reader may miss a
+  `role="status"`/`"alert"` on a toast that has just been inserted, but announces a change in a live region that was
+  there before. No option: the other way only announces worse.
+- The countdowns always pause while the tab is hidden (no option: a toast that runs out unseen is never wanted).
+- Swipe to dismiss: touch and pen only, always (no option). A mouse drag selects the text (the close button and Escape
+  close the toast); a press held still (`LONG_PRESS_MS`, 500 ms) selects the text too, and moving its handles does not
+  drag the toast; a move under `SWIPE_SLOP_PX` starts no swipe. Toward the anchored edge only; none when centered.
+- A toast's `duration`: milliseconds, `Infinity` to stay (a loading toast's default); not above 0: a `RangeError`.
+  `maxVisible`: left out or `Infinity` is no limit; below 1 a `RangeError` (on creation and `configure()`).
+- Plural names, the controller controls many toasts: `createToastsController`, `ToastsController`,
+  `ToastsControllerConfig`, `useToasts`. No `show({ type, … })`: the five methods (`toasts[type](spec)` for a type
+  known at run time). `set()` on the handle and `configure()` replace (a field left out goes back to its default),
+  unlike the dialogs' `update()`, which merges. `dismissAll()` closes every toast with its exit animation.
+- `title` and an action's `label` take `C | string` like `message`: `C` is the adapter's content and need not
+  contain `string` (an own adapter); the automatic titles are strings too (`ToastView.title: C | string | null`).
+  `icon` stays `C | false`.
 - An action's `onClick` may return a promise (duck-typed, any thenable): `false` keeps the toast; a rejection keeps it
   too and is rethrown from a fresh task (seen, not an unhandled rejection), like a dialog's `validate`.
 - Texts (`frontend/i18n.md`): the English ones of both features in `src/main/texts/en.ts` (the master; no values),
   the namespace `'overlays'`; `textOf(i18n, key)` (`src/main/i18n/texts.ts`) asks the adapter's `translate`, `null`
   (or no adapter): English. The page's language is never read.
-  - The adapter: `i18n` of `createDialogsController` and `createToastController` (a value; the configs are live,
+  - The adapter: `i18n` of `createDialogsController` and `createToastsController` (a value; the configs are live,
     `configure()` of the toasts too), `config.i18n` of the React `OverlaysProvider` for both: the provider is rendered
     by the app, so the app builds the adapter with its own hooks (no `useI18n` here).
   - Its `onChange`: a dialog scope subscribes while its element is mounted and rebuilds the dialog on screen (content
@@ -120,7 +135,8 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   `src/main/dialogs/element/styles.ts`, built once per theme), no `--dialog-*` custom properties on the host (they
   would inherit into the slotted content). The controller merges the caller's tokens over `DEFAULT_DIALOG_THEME` once
   per scope. The template string's `${…}` stay in value positions, so the CSS tooling of `` css`…` `` keeps working.
-- The toasts' theme: the same way. The controller merges the caller's tokens over `DEFAULT_TOAST_THEME` and gives the
+- The toasts' theme: the same way. `ToastTheme`'s tokens are all optional (`css.md`); the controller merges the
+  caller's over `DEFAULT_TOAST_THEME` (`resolveToastTheme`, an internal `ResolvedToastTheme`) and gives the
   theme to its stack container (`setToastTheme` in `src/main/toasts/element.ts`): each toast takes the shadow
   stylesheet of its stack's theme on connect (and at once on a `configure()`). The colors of the slotted action
   buttons (light DOM) are in a `<style>` inside the container (`themedContainerStyles` in `src/main/toasts/styles.ts`),

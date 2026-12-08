@@ -1,6 +1,6 @@
 import { useNavigate } from '@tanstack/react-router';
 
-import { useDialogs, useToast } from '@local/mantine-kit/dialogs';
+import { useDialogs, useToasts } from '@local/mantine-kit/dialogs';
 
 import type { Candidate, Employee, HrData, Opening, Stage } from '../../domain/index.js';
 import { errorText } from '../../shared/lib/error-text.js';
@@ -25,7 +25,7 @@ function useCreateOpeningFlow() {
   const t = useTranslate();
   const service = useHrService();
   const dialogs = useDialogs();
-  const toasts = useToast();
+  const toasts = useToasts();
   const changed = useChanged();
   const navigate = useNavigate();
 
@@ -57,7 +57,7 @@ function useEditOpeningFlow() {
   const t = useTranslate();
   const service = useHrService();
   const dialogs = useDialogs();
-  const toasts = useToast();
+  const toasts = useToasts();
   const changed = useChanged();
 
   return async (opening: Opening, data: HrData) => {
@@ -87,7 +87,7 @@ function useAddCandidateFlow() {
   const t = useTranslate();
   const service = useHrService();
   const dialogs = useDialogs();
-  const toasts = useToast();
+  const toasts = useToasts();
   const changed = useChanged();
 
   return async (opening: Opening) => {
@@ -117,7 +117,7 @@ function useEditCandidateFlow() {
   const t = useTranslate();
   const service = useHrService();
   const dialogs = useDialogs();
-  const toasts = useToast();
+  const toasts = useToasts();
   const changed = useChanged();
 
   return async (candidate: Candidate) => {
@@ -146,7 +146,7 @@ function useEditCandidateFlow() {
 function useMoveCandidatesFlow() {
   const t = useTranslate();
   const service = useHrService();
-  const toasts = useToast();
+  const toasts = useToasts();
   const changed = useChanged();
 
   return async (candidates: readonly Candidate[], stage: Exclude<Stage, 'hired'>) => {
@@ -179,7 +179,7 @@ function useHireFlow() {
   const t = useTranslate();
   const service = useHrService();
   const dialogs = useDialogs();
-  const toasts = useToast();
+  const toasts = useToasts();
   const changed = useChanged();
   const navigate = useNavigate();
 

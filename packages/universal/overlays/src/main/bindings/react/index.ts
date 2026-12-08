@@ -2,7 +2,7 @@
 // "@local/overlays/react" — dialogs and toasts as React.
 // -------------------------------------------------------------------
 //
-// Wrap your app in <OverlaysProvider> and reach for `useDialogs()` / `useToast()`. Both
+// Wrap your app in <OverlaysProvider> and reach for `useDialogs()` / `useToasts()`. Both
 // features render through the provider, so content is ordinary JSX with your context
 // available to it, and an open dialog is reconciled rather than rebuilt — what the user
 // has typed into a form survives an update.
@@ -13,4 +13,4 @@
 // The types, with all of the main entry's.
 export type * from "../../api/react/index.js";
 export { Form } from "./dialog-adapter.js";
-export { OverlaysProvider, useDialogs, useToast } from "./provider.js";
+export { OverlaysProvider, useDialogs, useToasts } from "./provider.js";

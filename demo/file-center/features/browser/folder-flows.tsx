@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 
 import type { FileItem } from '@local/file-upload';
-import { useDialogs, useToast } from '@local/mantine-kit/dialogs';
+import { useDialogs, useToasts } from '@local/mantine-kit/dialogs';
 import { createMantineFileUploadTheme } from '@local/mantine-kit/themes';
 import { createFileUploadComponent } from '@local/mantine-kit/upload';
 
@@ -34,7 +34,7 @@ const MediaUpload = createFileUploadComponent({
 
 // Marks or unmarks the selected rows, then says so.
 function useMarkFavoritesFlow() {
-  const toasts = useToast();
+  const toasts = useToasts();
   const setFavorite = useSetFavoriteFlow();
 
   return async (rows: readonly EntryRow[], favorite: boolean) => {
@@ -50,7 +50,7 @@ function useNewFolderFlow(folder: Folder) {
   const service = useBrowserService();
   const queryClient = useQueryClient();
   const dialogs = useDialogs();
-  const toasts = useToast();
+  const toasts = useToasts();
   const changed = () => queryClient.invalidateQueries({ queryKey: browserKeys.all });
 
   return async () => {
@@ -82,7 +82,7 @@ function useRenameEntryFlow() {
   const service = useBrowserService();
   const queryClient = useQueryClient();
   const dialogs = useDialogs();
-  const toasts = useToast();
+  const toasts = useToasts();
   const changed = () => queryClient.invalidateQueries({ queryKey: browserKeys.all });
 
   return async (row: EntryRow) => {
@@ -118,7 +118,7 @@ function useMoveEntriesFlow(folder: Folder, folders: readonly Folder[]) {
   const service = useBrowserService();
   const queryClient = useQueryClient();
   const dialogs = useDialogs();
-  const toasts = useToast();
+  const toasts = useToasts();
   const changed = () => queryClient.invalidateQueries({ queryKey: browserKeys.all });
 
   return async (rows: readonly EntryRow[]) => {
@@ -155,7 +155,7 @@ function useTrashEntriesFlow() {
   const service = useBrowserService();
   const queryClient = useQueryClient();
   const dialogs = useDialogs();
-  const toasts = useToast();
+  const toasts = useToasts();
   const changed = () => queryClient.invalidateQueries({ queryKey: browserKeys.all });
 
   return async (rows: readonly EntryRow[]) => {
@@ -205,7 +205,7 @@ function useUploadFilesFlow(folder: Folder) {
   const service = useBrowserService();
   const queryClient = useQueryClient();
   const dialogs = useDialogs();
-  const toasts = useToast();
+  const toasts = useToasts();
   const changed = () => queryClient.invalidateQueries({ queryKey: browserKeys.all });
 
   return async () => {

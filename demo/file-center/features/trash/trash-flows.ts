@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 
-import { useDialogs, useToast } from '@local/mantine-kit/dialogs';
+import { useDialogs, useToasts } from '@local/mantine-kit/dialogs';
 
 import { countText } from '../../shared/lib/format.js';
 import type { TrashRow } from '../browser/index.js';
@@ -17,7 +17,7 @@ const errorText = (error: unknown) => (error instanceof Error ? error.message : 
 function useRestoreFlow() {
   const service = useBrowserService();
   const queryClient = useQueryClient();
-  const toasts = useToast();
+  const toasts = useToasts();
   const changed = () => queryClient.invalidateQueries({ queryKey: browserKeys.all });
 
   return async (rows: readonly TrashRow[]) => {
@@ -38,7 +38,7 @@ function usePurgeFlow() {
   const service = useBrowserService();
   const queryClient = useQueryClient();
   const dialogs = useDialogs();
-  const toasts = useToast();
+  const toasts = useToasts();
   const changed = () => queryClient.invalidateQueries({ queryKey: browserKeys.all });
 
   return async (rows: readonly TrashRow[]) => {
@@ -73,7 +73,7 @@ function useEmptyTrashFlow() {
   const service = useBrowserService();
   const queryClient = useQueryClient();
   const dialogs = useDialogs();
-  const toasts = useToast();
+  const toasts = useToasts();
   const changed = () => queryClient.invalidateQueries({ queryKey: browserKeys.all });
 
   return async () => {

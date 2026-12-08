@@ -37,7 +37,6 @@ const litToastAdapter: ToastAdapterFactory<LitContent> = ({
               <${staticTag}
                 data-id=${view.id}
                 type=${view.type}
-                role=${view.role}
                 duration=${view.duration}
                 dismiss-label=${view.dismissLabel}
                 icon-mode=${view.iconMode}
@@ -51,8 +50,8 @@ const litToastAdapter: ToastAdapterFactory<LitContent> = ({
                     : ""
                 }
                 ${
-                  view.severity !== null
-                    ? html`<span slot="severity">${view.severity}</span>`
+                  view.severityLabel !== null
+                    ? html`<span slot="severity">${view.severityLabel}</span>`
                     : ""
                 }
                 ${

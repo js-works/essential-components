@@ -7,15 +7,15 @@ type ToastAppearance = "light" | "dark" | "solid";
 interface ToastView<C> {
   id: number;
   type: ToastType;
-  role: "alert" | "status" | "none";
   duration: number;
   dismissLabel: string;
   iconMode: "custom" | "default" | "none";
   icon: C | null;
-  severity: string | null;
-  title: C | null;
+  /** A visually hidden text before the message for screen readers (`"Error: "`); `null` when the title says it. */
+  severityLabel: string | null;
+  title: C | string | null;
   message: C;
-  actions: { label: C }[];
+  actions: { label: C | string }[];
   dismissible: boolean;
   appearance: ToastAppearance;
 }

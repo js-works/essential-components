@@ -4,7 +4,7 @@
 //
 // createToastTheme() and createDialogTheme() take tokens, which means a single idea like
 // "our brand is purple" has to be spelled out several times and in two places: a toast's
-// infoAccent and loadingAccent, a dialog's primaryBackground, and the readable colour to
+// infoAccentColor and loadingAccentColor, a dialog's primaryBackground, and the readable colour to
 // put on top of each. This states it once.
 //
 // Only what the palette names is overridden — every other token keeps its default, so a
@@ -27,7 +27,7 @@ export { createThemes };
  *   danger: "#e11d48",
  * });
  * createDialogsController({ adapter, theme: dialogTheme });
- * createToastController({ adapter, theme: toastTheme });
+ * createToastsController({ adapter, theme: toastTheme });
  * ```
  *
  * For anything the palette does not cover, keep using {@link createToastTheme} and
@@ -39,28 +39,28 @@ function createThemes(palette: ThemePalette = {}): OverlayThemes {
 
   // Only assign what was given: an undefined value would otherwise overwrite a default
   // with `undefined`, which spreads do not treat as "absent".
-  const toasts: Partial<ToastTheme> = {};
+  const toasts: ToastTheme = {};
   if (primary !== undefined) {
-    toasts.infoAccent = primary;
+    toasts.infoAccentColor = primary;
     // Same reasoning the default theme documents: a grey spinner reads as disabled rather
     // than busy, and it keeps promise()'s brand -> success a visible change.
-    toasts.loadingAccent = primary;
+    toasts.loadingAccentColor = primary;
   }
-  if (success !== undefined) toasts.successAccent = success;
-  if (warning !== undefined) toasts.warnAccent = warning;
-  if (danger !== undefined) toasts.errorAccent = danger;
-  if (surface !== undefined) toasts.background = surface;
+  if (success !== undefined) toasts.successAccentColor = success;
+  if (warning !== undefined) toasts.warnAccentColor = warning;
+  if (danger !== undefined) toasts.errorAccentColor = danger;
+  if (surface !== undefined) toasts.backgroundColor = surface;
   if (text !== undefined) {
-    toasts.text = text;
+    toasts.textColor = text;
     toasts.titleColor = text;
   }
-  if (radius !== undefined) toasts.radius = radius;
-  // Not derived, unlike the dialog buttons below: a toast has ONE solidText token for
+  if (radius !== undefined) toasts.borderRadius = radius;
+  // Not derived, unlike the dialog buttons below: a toast has ONE solidTextColor token for
   // every severity (see the element's :host([appearance="solid"]) rules) while the fill
   // behind it changes per type. contrast-color() would have to pick a single accent to
   // measure against and would then be wrong for the others — white, or whatever the caller
   // names, is the honest answer until that token is split per severity.
-  if (onAccent !== undefined) toasts.solidText = onAccent;
+  if (onAccent !== undefined) toasts.solidTextColor = onAccent;
 
   const dialogs: Partial<DialogTheme> = {};
   if (primary !== undefined) {

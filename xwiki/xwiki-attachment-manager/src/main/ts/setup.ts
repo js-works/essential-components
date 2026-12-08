@@ -11,7 +11,7 @@ import {
 } from '../../../../../packages/universal/overlays/src/main/bindings/lit/index';
 import {
   createDialogsController,
-  createToastController,
+  createToastsController,
 } from '../../../../../packages/universal/overlays/src/main/index';
 
 export { createTableController, dialogs, FileUploadElement, TableElement, toasts };
@@ -31,7 +31,7 @@ class FileUploadElement extends createFileUploadClass() {}
 
 const dialogs = createDialogsController({ adapter: litDialogAdapter, icons: true });
 
-const toasts = createToastController({
+const toasts = createToastsController({
   adapter: litToastAdapter,
   placement: 'bottom-end',
   size: 'medium',

@@ -1,4 +1,4 @@
-import { useDialogs, useFlows, useToast } from '@local/mantine-kit/dialogs';
+import { useDialogs, useFlows, useToasts } from '@local/mantine-kit/dialogs';
 
 import type { Grant, PrincipalRef } from '../../domain/index.js';
 import { scopeLabel } from '../../domain/index.js';
@@ -20,7 +20,7 @@ function useGrantAccessFlow() {
   const service = useIamService();
   const data = useAccessData();
   const dialogs = useDialogs();
-  const toasts = useToast();
+  const toasts = useToasts();
   const changed = useChanged();
 
   return async (preset: GrantPreset = {}) => {

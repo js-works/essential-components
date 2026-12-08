@@ -4,7 +4,7 @@ import { html, render } from "lit";
 // main entry stays framework-free.
 import { litDialogAdapter, litToastAdapter } from "../main/bindings/lit/index.js";
 import type { DialogType, FormDialogResult, ToastAppearance, ToastPlacement, ToastSize, ToastType } from "../main/index.js";
-import { createDialogsController, createDialogTheme, createToastController } from "../main/index.js";
+import { createDialogsController, createDialogTheme, createToastsController } from "../main/index.js";
 
 // The result logs on the page: one next to each panel (Toasts, Dialogs), all showing the same
 // entries. Filled in by mountLitDemo() (bottom of this file).
@@ -111,7 +111,7 @@ function toastOptions() {
   } as const;
 }
 
-const toasts = createToastController({
+const toasts = createToastsController({
   adapter: litToastAdapter,
   ...toastOptions(),
 });
@@ -995,6 +995,13 @@ const toastsPanel = html`
           <button class="ui-button" @click=${() => void runLoadingWithProgress()}>
             Loading with progress
           </button>
+          <button
+            class="ui-button"
+            @click=${() => void toasts.info({ message: "This one stays until it is closed.", duration: Infinity })}
+          >
+            Stays
+          </button>
+          <button class="ui-button" @click=${() => toasts.dismissAll()}>Dismiss all</button>
         </div>
         <div class="overlays-row">${appearancePicker()}</div>
         <div class="overlays-row">${sizePicker()}</div>

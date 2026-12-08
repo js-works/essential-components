@@ -1,6 +1,6 @@
 import { useNavigate } from '@tanstack/react-router';
 
-import { useDialogs, useFlows, useToast } from '@local/mantine-kit/dialogs';
+import { useDialogs, useFlows, useToasts } from '@local/mantine-kit/dialogs';
 
 import type { Group, User } from '../../domain/index.js';
 import { countText } from '../../shared/lib/format.js';
@@ -17,7 +17,7 @@ export { useAddMembersFlow, useCreateGroupFlow, useDeleteGroupsFlow, useEditGrou
 function useCreateGroupFlow() {
   const service = useIamService();
   const dialogs = useDialogs();
-  const toasts = useToast();
+  const toasts = useToasts();
   const changed = useChanged();
   const navigate = useNavigate();
 
@@ -43,7 +43,7 @@ function useCreateGroupFlow() {
 function useEditGroupFlow() {
   const service = useIamService();
   const dialogs = useDialogs();
-  const toasts = useToast();
+  const toasts = useToasts();
   const changed = useChanged();
 
   return async (group: Group) => {
@@ -94,7 +94,7 @@ function useAddMembersFlow() {
   const service = useIamService();
   const data = useAccessData();
   const dialogs = useDialogs();
-  const toasts = useToast();
+  const toasts = useToasts();
   const changed = useChanged();
 
   return async (group: Group) => {
@@ -130,7 +130,7 @@ function useAddMembersFlow() {
 // "Remove" of members from a group (no confirmation: they can be added again), then a toast.
 function useRemoveMembersFlow() {
   const service = useIamService();
-  const toasts = useToast();
+  const toasts = useToasts();
   const changed = useChanged();
 
   return async (group: Group, users: readonly User[]) => {

@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 import type { DialogsControllerConfig } from "../dialogs/dialog.js";
 import type { I18nAdapter } from "../i18n.js";
-import type { ToastsControllerOptions } from "../toasts/toast.js";
+import type { ToastsControllerConfig } from "../toasts/toast.js";
 import type { ReactContent, ReactToastContent } from "./content.js";
 
 export type { OverlaysConfig, OverlaysProviderProps };
@@ -27,7 +27,7 @@ interface OverlaysConfig {
    */
   i18n?: I18nAdapter;
   dialogs?: Omit<DialogsControllerConfig<ReactContent>, "adapter" | "i18n">;
-  toasts?: Omit<ToastsControllerOptions<ReactToastContent>, "adapter" | "i18n">;
+  toasts?: Omit<ToastsControllerConfig<ReactToastContent>, "adapter" | "i18n">;
 }
 
 interface OverlaysProviderProps {

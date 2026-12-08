@@ -1,7 +1,7 @@
 import { Badge, Stack, Text } from '@mantine/core';
 
 import { useFormat } from '@local/mantine-kit';
-import { useToast } from '@local/mantine-kit/dialogs';
+import { useToasts } from '@local/mantine-kit/dialogs';
 import type { SavedFilters, TableActions, TableColumn, TableColumns } from '@local/mantine-kit/table';
 import { DataTable, multiRowAction, useTableActions } from '@local/mantine-kit/table';
 
@@ -94,7 +94,7 @@ const cancellable = (row: LeaveRow) => pending(row) || (row.status === 'approved
 function useActions(data: TimeData, mine: boolean, self: Employee | undefined): TableActions<LeaveRow> {
   const { newAction } = useTableActions();
   const t = useTranslate();
-  const toasts = useToast();
+  const toasts = useToasts();
   const requestLeave = useRequestLeaveFlow();
   const cancelLeave = useCancelLeaveFlow();
   const decideLeave = useDecideLeaveFlow();

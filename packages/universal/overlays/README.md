@@ -33,9 +33,9 @@ A few things it takes care of for you:
 
 ### Toasts
 
-A controller with `info` / `success` / `warn` / `error`, each returning a handle you can later `update` or `dismiss`. There's also a `promise()` helper for the familiar loading → success / error pattern, plus `clear()`, `destroy()`, and `configure()` — which swaps the controller's options (placement, theme, size, appearance, caps) on the *live* stack, so changing where toasts appear doesn't take the visible ones down with it.
+A controller with `info` / `success` / `warn` / `error`, each returning a handle you can later `set` (it replaces the toast) or `dismiss`. There's also a `promise()` helper for the familiar loading → success / error pattern, plus `dismissAll()`, `destroy()`, and `configure()` — which swaps the controller's options (placement, theme, size, appearance, caps) on the *live* stack, so changing where toasts appear doesn't take the visible ones down with it.
 
-The toast stack handles the fiddly bits — placement, a cap on how many are visible at once, hover-to-pause, swipe-to-dismiss, the shuffle animation as toasts come and go, and a countdown indicator.
+The toast stack handles the fiddly bits — placement, a cap on how many are visible at once, hover-to-pause, a pause while the tab is hidden, swipe-to-dismiss (touch and pen; a mouse drag selects the text), the shuffle animation as toasts come and go, and a countdown indicator.
 
 ## Installation
 
@@ -79,10 +79,10 @@ await dialogs.confirm({
 Toasts:
 
 ```ts
-import { createToastController } from "@local/overlays";
+import { createToastsController } from "@local/overlays";
 import { litToastAdapter } from "@local/overlays/lit";
 
-const toasts = createToastController({
+const toasts = createToastsController({
   adapter: litToastAdapter,
   placement: "top-end",
   maxVisible: 4,
@@ -102,7 +102,7 @@ await toasts.promise(saveThing(), {
 React gets a provider instead of a hand-wired adapter:
 
 ```tsx
-import { OverlaysProvider, useDialogs, useToast } from "@local/overlays/react";
+import { OverlaysProvider, useDialogs, useToasts } from "@local/overlays/react";
 
 function App() {
   return (
@@ -116,7 +116,7 @@ function App() {
 
 function Page() {
   const dialogs = useDialogs();
-  const toasts = useToast();
+  const toasts = useToasts();
 
   return (
     <button
@@ -182,7 +182,7 @@ for you, and a silent fallback only made that decision invisible.
 - With reduced motion (`prefers-reduced-motion`), the dialogs fade instead of growing or sliding, and the toasts do not
   slide.
 - Toasts are announced through two persistent live regions of the stack (polite: info, success, loading; assertive:
-  warn, error). With `liveRegion: false`, each toast is `status` or `alert` itself instead. A toast pauses its countdown while the pointer is on it and while it has the
+  warn, error); the toasts themselves have `role="none"`. A toast pauses its countdown while the pointer is on it and while it has the
   keyboard focus. Escape dismisses the newest toast, unless something else has handled that Escape (a dialog).
 
 ## Theming
@@ -193,7 +193,7 @@ The exact theming *mechanism* is one of the parts still being cleaned up, so exp
 
 ## Internationalisation (optional)
 
-The library's own texts (button labels, default titles, the toasts' names) come from the app's i18n through an `I18nAdapter`: `i18n` in the config of `createDialogsController` and `createToastController`, or `config.i18n` of the `OverlaysProvider`. The namespace is `overlays`. `translate` returns `null` where there is no translation, and the library uses its English text; its `onChange` re-renders what is on screen. Without an adapter: English.
+The library's own texts (button labels, default titles, the toasts' names) come from the app's i18n through an `I18nAdapter`: `i18n` in the config of `createDialogsController` and `createToastsController`, or `config.i18n` of the `OverlaysProvider`. The namespace is `overlays`. `translate` returns `null` where there is no translation, and the library uses its English text; its `onChange` re-renders what is on screen. Without an adapter: English.
 
 The translations are MessageFormat 2 messages, one JSON file per language (`@local/overlays/locales/en.json`, `de.json`), for the app to load into its i18n under the namespace `overlays`.
 
@@ -208,7 +208,7 @@ The package root re-exports both features, and there are subpath exports:
 - `@local/overlays` — the main entry (dialogs + toasts)
 - `@local/overlays/dom` — the framework-free adapters for both features, plus `h()` for building content
 - `@local/overlays/lit` — the lit-html adapters for both features
-- `@local/overlays/react` — `OverlaysProvider`, `useDialogs`, `useToast`
+- `@local/overlays/react` — `OverlaysProvider`, `useDialogs`, `useToasts`
 - `@local/overlays/locales/<language>.json` — the translations (MessageFormat 2 messages)
 
 ## Development

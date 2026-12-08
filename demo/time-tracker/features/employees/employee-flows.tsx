@@ -1,6 +1,6 @@
 import { useNavigate } from '@tanstack/react-router';
 
-import { useDialogs, useToast } from '@local/mantine-kit/dialogs';
+import { useDialogs, useToasts } from '@local/mantine-kit/dialogs';
 
 import type { Employee, Team } from '../../domain/index.js';
 import { useTranslate } from '../../shared/lib/i18n/index.js';
@@ -17,7 +17,7 @@ function useCreateEmployeeFlow() {
   const t = useTranslate();
   const service = useTimeService();
   const dialogs = useDialogs();
-  const toasts = useToast();
+  const toasts = useToasts();
   const changed = useChanged();
   const navigate = useNavigate();
 
@@ -49,7 +49,7 @@ function useEditEmployeeFlow() {
   const t = useTranslate();
   const service = useTimeService();
   const dialogs = useDialogs();
-  const toasts = useToast();
+  const toasts = useToasts();
   const changed = useChanged();
 
   return async (employee: Employee, teams: readonly Team[]) => {

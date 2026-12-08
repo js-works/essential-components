@@ -5,7 +5,7 @@ import { createRoot } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { DialogsController, FormConfirmResult, OverlaysConfig, ReactContent, ToastsController } from "../../main/bindings/react/index.js";
-import { Form, OverlaysProvider, useDialogs, useToast } from "../../main/bindings/react/index.js";
+import { Form, OverlaysProvider, useDialogs, useToasts } from "../../main/bindings/react/index.js";
 import { buttonLabels, click, closed, form, noteText, openDialog, press, slotText } from "../dialogs/helpers.js";
 
 // React's act() outside a test renderer.
@@ -25,7 +25,7 @@ type ProbeProps = {
 };
 
 function Probe({ onReady }: ProbeProps) {
-  onReady({ dialogs: useDialogs(), toasts: useToast() });
+  onReady({ dialogs: useDialogs(), toasts: useToasts() });
   return null;
 }
 
@@ -62,10 +62,10 @@ describe("OverlaysProvider", () => {
     expect(await result).toMatchObject({ action: "confirm" });
   });
 
-  it("useToast(): toasts with JSX", async () => {
+  it("useToasts(): toasts with JSX", async () => {
     const { toasts } = mount();
 
-    toasts.info({ message: <b>Saved</b>, duration: 0 });
+    toasts.info({ message: <b>Saved</b>, duration: Infinity });
     await vi.waitFor(() => expect(toastMessages()).toEqual(["Saved"]));
   });
 
@@ -92,7 +92,7 @@ describe("OverlaysProvider", () => {
   it("in StrictMode: dialogs and toasts still work after the effects ran twice", async () => {
     const { dialogs, toasts } = mount(undefined, true);
 
-    toasts.info({ message: "Still here", duration: 0 });
+    toasts.info({ message: "Still here", duration: Infinity });
     await vi.waitFor(() => expect(toastMessages()).toEqual(["Still here"]));
 
     const result = dialogs.confirm({ content: <p>?</p> });
@@ -104,7 +104,7 @@ describe("OverlaysProvider", () => {
   it("unmounting aborts an open dialog and removes the toasts", async () => {
     const { dialogs, toasts } = mount();
 
-    toasts.info({ message: "A", duration: 0 });
+    toasts.info({ message: "A", duration: Infinity });
     const result = dialogs.confirm({ content: <p>?</p> });
     await openDialog();
 

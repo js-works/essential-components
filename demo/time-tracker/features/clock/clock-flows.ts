@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import { useToast } from '@local/mantine-kit/dialogs';
+import { useToasts } from '@local/mantine-kit/dialogs';
 
 import type { ClockAction } from '../../domain/index.js';
 import { errorText } from '../../shared/lib/error-text.js';
@@ -13,7 +13,7 @@ export { useClock };
 // The stamps of the viewer's clock: clock in, a break, back, clock out. Each with a toast; one at a time (`busy`).
 function useClock() {
   const service = useTimeService();
-  const toasts = useToast();
+  const toasts = useToasts();
   const changed = useChanged();
   const { employeeId } = useViewer();
   const [busy, setBusy] = useState<ClockAction>();

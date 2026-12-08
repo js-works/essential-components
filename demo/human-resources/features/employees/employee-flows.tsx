@@ -1,6 +1,6 @@
 import { useNavigate } from '@tanstack/react-router';
 
-import { useDialogs, useToast } from '@local/mantine-kit/dialogs';
+import { useDialogs, useToasts } from '@local/mantine-kit/dialogs';
 
 import type { Employee, EmployeeDocument, HrData } from '../../domain/index.js';
 import { addDays, currentSalary, todayDate } from '../../domain/index.js';
@@ -30,7 +30,7 @@ function useCreateEmployeeFlow() {
   const t = useTranslate();
   const service = useHrService();
   const dialogs = useDialogs();
-  const toasts = useToast();
+  const toasts = useToasts();
   const changed = useChanged();
   const navigate = useNavigate();
 
@@ -65,7 +65,7 @@ function useEditEmployeeFlow() {
   const t = useTranslate();
   const service = useHrService();
   const dialogs = useDialogs();
-  const toasts = useToast();
+  const toasts = useToasts();
   const changed = useChanged();
 
   return async (employee: Employee, data: HrData) => {
@@ -97,7 +97,7 @@ function useChangeSalaryFlow() {
   const t = useTranslate();
   const service = useHrService();
   const dialogs = useDialogs();
-  const toasts = useToast();
+  const toasts = useToasts();
   const changed = useChanged();
 
   return async (employee: Employee, data: HrData) => {
@@ -128,7 +128,7 @@ function useEndEmploymentFlow() {
   const t = useTranslate();
   const service = useHrService();
   const dialogs = useDialogs();
-  const toasts = useToast();
+  const toasts = useToasts();
   const changed = useChanged();
   const navigate = useNavigate();
 
@@ -174,7 +174,7 @@ function useUploadDocumentsFlow() {
   const t = useTranslate();
   const service = useHrService();
   const dialogs = useDialogs();
-  const toasts = useToast();
+  const toasts = useToasts();
   const changed = useChanged();
 
   return async (employee: Employee) => {
@@ -208,7 +208,7 @@ function useRemoveDocumentsFlow() {
   const t = useTranslate();
   const service = useHrService();
   const dialogs = useDialogs();
-  const toasts = useToast();
+  const toasts = useToasts();
   const changed = useChanged();
 
   return async (documents: readonly EmployeeDocument[]) => {
@@ -239,7 +239,7 @@ function useRemoveDocumentsFlow() {
 // "Download" of a document: not in the demo, a toast says so.
 function useDownloadDocumentFlow() {
   const t = useTranslate();
-  const toasts = useToast();
+  const toasts = useToasts();
 
   return () => toasts.warn(t('documents.notInDemo'));
 }

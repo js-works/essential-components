@@ -3,7 +3,7 @@ import { useNavigate, useParams } from '@tanstack/react-router';
 import { useEffect, useState } from 'react';
 
 import { AnchorLink, PageHeader } from '@local/mantine-kit';
-import { useToast } from '@local/mantine-kit/dialogs';
+import { useToasts } from '@local/mantine-kit/dialogs';
 
 import { appIcons } from '../../../shared/ui/icons.js';
 import { GrantTable } from '../../access/index.js';
@@ -19,7 +19,7 @@ function RolePage() {
   const data = useAccessData();
   const service = useIamService();
   const changed = useChanged();
-  const toasts = useToast();
+  const toasts = useToasts();
   const createRole = useCreateRoleFlow();
   const renameRole = useRenameRoleFlow();
   const deleteRoles = useDeleteRolesFlow();

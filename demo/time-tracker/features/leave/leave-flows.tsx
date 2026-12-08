@@ -1,5 +1,5 @@
 import { useFormat } from '@local/mantine-kit';
-import { useDialogs, useToast } from '@local/mantine-kit/dialogs';
+import { useDialogs, useToasts } from '@local/mantine-kit/dialogs';
 
 import type { Decision, Employee, LeaveRequest, TimeData } from '../../domain/index.js';
 import { addDays, todayDate, vacationBalance, weekStart } from '../../domain/index.js';
@@ -21,7 +21,7 @@ function useRequestLeaveFlow() {
   const t = useTranslate();
   const service = useTimeService();
   const dialogs = useDialogs();
-  const toasts = useToast();
+  const toasts = useToasts();
   const changed = useChanged();
 
   return async (data: TimeData, employee: Employee, range?: { from: string; to: string }) => {
@@ -56,7 +56,7 @@ function useCancelLeaveFlow() {
   const t = useTranslate();
   const service = useTimeService();
   const dialogs = useDialogs();
-  const toasts = useToast();
+  const toasts = useToasts();
   const changed = useChanged();
 
   return async (requests: readonly LeaveRequest[]) => {
@@ -92,7 +92,7 @@ function useDecideLeaveFlow() {
   const t = useTranslate();
   const service = useTimeService();
   const dialogs = useDialogs();
-  const toasts = useToast();
+  const toasts = useToasts();
   const changed = useChanged();
   const viewer = useViewer();
 

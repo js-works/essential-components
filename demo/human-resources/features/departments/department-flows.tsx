@@ -1,4 +1,4 @@
-import { useDialogs, useToast } from '@local/mantine-kit/dialogs';
+import { useDialogs, useToasts } from '@local/mantine-kit/dialogs';
 
 import type { Department, HrData } from '../../domain/index.js';
 import { errorText } from '../../shared/lib/error-text.js';
@@ -16,7 +16,7 @@ function useCreateDepartmentFlow() {
   const t = useTranslate();
   const service = useHrService();
   const dialogs = useDialogs();
-  const toasts = useToast();
+  const toasts = useToasts();
   const changed = useChanged();
 
   return async (data: HrData, parentId?: string) => {
@@ -47,7 +47,7 @@ function useEditDepartmentFlow() {
   const t = useTranslate();
   const service = useHrService();
   const dialogs = useDialogs();
-  const toasts = useToast();
+  const toasts = useToasts();
   const changed = useChanged();
 
   return async (department: Department, data: HrData) => {
@@ -78,7 +78,7 @@ function useDeleteDepartmentFlow() {
   const t = useTranslate();
   const service = useHrService();
   const dialogs = useDialogs();
-  const toasts = useToast();
+  const toasts = useToasts();
   const changed = useChanged();
 
   return async (department: Department) => {

@@ -1,5 +1,5 @@
 import { useFormat } from '@local/mantine-kit';
-import { useDialogs, useToast } from '@local/mantine-kit/dialogs';
+import { useDialogs, useToasts } from '@local/mantine-kit/dialogs';
 
 import type { Correction, Decision, Employee } from '../../domain/index.js';
 import { formatTime } from '../../shared/lib/format.js';
@@ -19,7 +19,7 @@ function useRequestCorrectionFlow() {
   const t = useTranslate();
   const service = useTimeService();
   const dialogs = useDialogs();
-  const toasts = useToast();
+  const toasts = useToasts();
   const changed = useChanged();
 
   return async (employee: Employee, date: string) => {
@@ -49,7 +49,7 @@ function useDecideCorrectionsFlow() {
   const t = useTranslate();
   const service = useTimeService();
   const dialogs = useDialogs();
-  const toasts = useToast();
+  const toasts = useToasts();
   const changed = useChanged();
   const viewer = useViewer();
 

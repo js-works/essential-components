@@ -1,6 +1,6 @@
 import { useNavigate } from '@tanstack/react-router';
 
-import { useDialogs, useToast } from '@local/mantine-kit/dialogs';
+import { useDialogs, useToasts } from '@local/mantine-kit/dialogs';
 
 import type { Role } from '../../domain/index.js';
 import { countText } from '../../shared/lib/format.js';
@@ -16,7 +16,7 @@ export { useCreateRoleFlow, useDeleteRolesFlow, useRenameRoleFlow };
 function useCreateRoleFlow() {
   const service = useIamService();
   const dialogs = useDialogs();
-  const toasts = useToast();
+  const toasts = useToasts();
   const changed = useChanged();
   const navigate = useNavigate();
 
@@ -50,7 +50,7 @@ function useCreateRoleFlow() {
 function useRenameRoleFlow() {
   const service = useIamService();
   const dialogs = useDialogs();
-  const toasts = useToast();
+  const toasts = useToasts();
   const changed = useChanged();
 
   return async (role: Role) => {
@@ -80,7 +80,7 @@ function useRenameRoleFlow() {
 function useDeleteRolesFlow() {
   const service = useIamService();
   const dialogs = useDialogs();
-  const toasts = useToast();
+  const toasts = useToasts();
   const changed = useChanged();
 
   return async (roles: readonly Role[]): Promise<boolean> => {
