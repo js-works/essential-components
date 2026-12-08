@@ -17,6 +17,8 @@
   "labelDetails": "Details",
   "labelCopy": "Kopieren",
   "labelCopied": "Kopiert",
+  "labelDontAskAgain": "Nicht mehr fragen",
+  "labelDontShowAgain": "Nicht mehr anzeigen",
   "questionDiscard": "Änderungen verwerfen?",
   "buttonDiscard": "Verwerfen",
   "buttonKeepEditing": "Weiter bearbeiten",

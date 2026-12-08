@@ -78,8 +78,9 @@ interface UseFormReturn<S extends z.ZodObject<any>> {
    */
   isDirty(): boolean;
   /**
-   * The content of a form dialog (`dialogs.form`): the dialogs' `<Form>` bound to `requestSubmit` and `isDirty`
-   * (closing a changed form asks first); in place of a `<form>` of the app's. The same component on every render.
+   * The content of a form dialog (`dialogs.form`): the dialogs' `<Form>` bound to `requestSubmit`, `isDirty` (closing
+   * a changed form asks first) and `valid` (with the dialog's `disableInvalidConfirm`, its Confirm looks disabled
+   * while invalid); in place of a `<form>` of the app's. The same component on every render.
    */
   DialogForm: ComponentType<{ children?: ReactNode }>;
 }

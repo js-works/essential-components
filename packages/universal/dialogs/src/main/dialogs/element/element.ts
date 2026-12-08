@@ -192,6 +192,14 @@ class Dialog extends DialogElementBase {
   #copiedTimer: ReturnType<typeof setTimeout> | null = null;
   #copyLabels = { copy: "", copied: "" };
   #actionsEl!: HTMLElement;
+  // The opt-out ("Don't ask again", see DialogProps.optOut): its place in the footer, and
+  // in it the default checkbox (a label with the input and its text) or a <slot> for a
+  // custom one. Its state is the controller's.
+  #optOutBoxEl!: HTMLElement;
+  #optOutEl!: HTMLElement;
+  #optOutInputEl!: HTMLInputElement;
+  #optOutTextEl!: HTMLElement;
+  #optOutSlotEl!: HTMLElement;
   #noteRegionEl!: HTMLElement;
   #bodyEl!: HTMLElement;
   #noteInstant = false;
@@ -220,6 +228,9 @@ class Dialog extends DialogElementBase {
 
   #defaultButtonIndex: number | null = null;
   #hasForm = false;
+  // The form's validity by the browser's constraints as last reported (see
+  // #reportValidity), `null` before the first report of a dialog.
+  #reportedValid: boolean | null = null;
   #isDrawer = false;
 
   // Note state (see FormAttempt.reject). The *content* is spec state owned by
@@ -362,6 +373,7 @@ class Dialog extends DialogElementBase {
       // The note belongs to the dialog that is leaving; drop it without a
       // collapse, since the whole box is fading out anyway.
       this.#resetNote();
+      this.#reportedValid = null;
       // Every dialog starts with its details closed, also the next one of a scope.
       const done = (): void => {
         this.#closeDetails();
@@ -440,6 +452,7 @@ class Dialog extends DialogElementBase {
       if (morph) {
         this.#morphQuestion();
       }
+      this.#reportValidity();
     }
 
     if (!this.#dialog.open) {
@@ -701,7 +714,11 @@ class Dialog extends DialogElementBase {
       {
         class: "body",
         id: "dialog-body",
-        oninput: this.#dismissNote,
+        oninput: () => {
+          this.#dismissNote();
+          this.#reportValidity();
+        },
+        onchange: () => this.#reportValidity(),
       },
         BODY_PARTS.map(part),
         this.#progressPartEl,
@@ -719,12 +736,30 @@ class Dialog extends DialogElementBase {
     this.#actionsEl = h("div", { class: "action-buttons" });
     this.#bodyEl = body;
 
+    this.#optOutInputEl = h("input", {
+      type: "checkbox",
+      onchange: () =>
+        this.dispatchEvent(
+          new CustomEvent("dialog-opt-out-change", {
+            detail: this.#optOutInputEl.checked,
+            bubbles: true,
+            composed: true,
+          }),
+        ),
+    });
+    this.#optOutTextEl = h("span", null);
+    this.#optOutEl = h("label", { class: "opt-out" }, this.#optOutInputEl, this.#optOutTextEl);
+    this.#optOutSlotEl = h("slot", { name: "opt-out" });
+    this.#optOutBoxEl = h("div", { class: "opt-out-box" }, this.#optOutEl);
+
     const footer = h(
       "div",
       { class: "footer" },
       // Above the action buttons and below the divider line (the footer's top border).
       this.#noteRegionEl,
-      this.#actionsEl,
+      // The opt-out at the start, the buttons at the end; in a narrow dialog the opt-out on
+      // a line above them.
+      h("div", { class: "footer-row" }, this.#optOutBoxEl, this.#actionsEl),
     );
 
     this.#contentEl = h(
@@ -747,6 +782,7 @@ class Dialog extends DialogElementBase {
     this.#syncCloseButton(props);
     this.#syncActionButtons(props);
     this.#syncProgress(props);
+    this.#syncOptOut(props);
     this.#syncNoteChrome(props);
     this.#detailsLabelEl.textContent = props.detailsLabel;
     this.#copyLabels = { copy: props.copyLabel, copied: props.copiedLabel };
@@ -799,6 +835,42 @@ class Dialog extends DialogElementBase {
   // An overridden close button is framework content, so the adapter renders it into the
   // `close` slot and this provides the hole. The default one stays shadow-side, where the
   // library's own styling is safe.
+  // Tells the controller when the form's validity by the browser's constraints changes
+  // (see FormDialogConfig.disableInvalidConfirm): after a render (new fields) and on every
+  // input. Read from each field's `validity`, not by checkValidity(), which fires `invalid`
+  // events that a form library may answer by showing its errors.
+  #reportValidity(): void {
+    if (!this.#hasForm) {
+      return;
+    }
+    const form = this.getForm();
+    const valid =
+      form === null ||
+      [...form.elements].every((field) => !("validity" in field) || (field as HTMLInputElement).validity.valid);
+    if (valid !== this.#reportedValid) {
+      this.#reportedValid = valid;
+      this.dispatchEvent(
+        new CustomEvent("dialog-validity-change", { detail: valid, bubbles: true, composed: true }),
+      );
+    }
+  }
+
+  // The opt-out: hidden without one; the default checkbox shows the controller's state, a
+  // custom one is slotted in its place.
+  #syncOptOut(props: DialogProps<object>): void {
+    const optOut = props.optOut;
+    this.#optOutBoxEl.hidden = optOut === null;
+    const custom = props.render?.optOutCheckbox != null;
+    const shown = custom ? this.#optOutSlotEl : this.#optOutEl;
+    if (this.#optOutBoxEl.firstChild !== shown) {
+      this.#optOutBoxEl.replaceChildren(shown);
+    }
+    if (optOut && !custom) {
+      this.#optOutTextEl.textContent = optOut.label;
+      this.#optOutInputEl.checked = optOut.checked;
+    }
+  }
+
   // The bar: hidden outside a progress dialog; without a value indeterminate (a stripe that
   // runs, `data-indeterminate`), else filled to it. The width is the run time value, so
   // inline; it moves by a transition. The status line below it, also the bar's spoken value
@@ -941,6 +1013,11 @@ class Dialog extends DialogElementBase {
       }
       el.classList.toggle("loading", button.loading);
       el.disabled = button.disabled;
+      if (button.invalid) {
+        el.setAttribute("aria-disabled", "true");
+      } else {
+        el.removeAttribute("aria-disabled");
+      }
       if (el.getAttribute("data-variant") !== button.variant) {
         el.setAttribute("data-variant", button.variant);
       }

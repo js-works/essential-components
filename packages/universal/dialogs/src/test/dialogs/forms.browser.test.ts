@@ -2,7 +2,18 @@ import { describe, expect, it, vi } from "vitest";
 
 import { domDialogAdapter, h } from "../../main/bindings/dom/index.js";
 import { createDialogsController, FormDialogData } from "../../main/index.js";
-import { buttonLabels, click, closeButton, form, noteText, openDialog, press, tick } from "./helpers.js";
+import {
+  button,
+  buttonLabels,
+  click,
+  closeButton,
+  closed,
+  form,
+  noteText,
+  openDialog,
+  press,
+  tick,
+} from "./helpers.js";
 
 const controller = () => createDialogsController({ adapter: domDialogAdapter });
 
@@ -342,5 +353,69 @@ describe("iterated forms", () => {
 
     expect(await handle).toEqual({ canceled: true, aborted: true });
     await vi.waitFor(() => expect(answer).toEqual({ canceled: true, aborted: true }));
+  });
+});
+
+describe("disableInvalidConfirm", () => {
+  const typeName = (value: string): void => {
+    nameInput().value = value;
+    nameInput().dispatchEvent(new Event("input", { bubbles: true }));
+  };
+  const looksDisabled = (label: string): boolean => button(label).getAttribute("aria-disabled") === "true";
+
+  it("Confirm looks disabled while the browser's constraints fail, a click still validates", async () => {
+    const result = controller().form({ content: fields("", true), disableInvalidConfirm: true });
+
+    await openDialog();
+    await vi.waitFor(() => expect(looksDisabled("OK")).toBe(true));
+    expect(button("OK").disabled).toBe(false);
+    expect(looksDisabled("Cancel")).toBe(false);
+
+    await click("OK");
+    await tick();
+    expect(result.pending).toBe(true);
+
+    typeName("Ada");
+    await vi.waitFor(() => expect(looksDisabled("OK")).toBe(false));
+    typeName("");
+    await vi.waitFor(() => expect(looksDisabled("OK")).toBe(true));
+    typeName("Ada");
+    await click("OK");
+    expect((await result).canceled).toBe(false);
+  });
+
+  it("off by default; the controller's default, a dialog's own value wins", async () => {
+    const plain = controller().form({ content: fields("", true) });
+    await openDialog();
+    await tick();
+    expect(looksDisabled("OK")).toBe(false);
+    plain.abort();
+    await plain;
+    await closed();
+
+    const dialogs = createDialogsController({ adapter: domDialogAdapter, disableInvalidConfirm: true });
+    const byDefault = dialogs.form({ content: fields("", true) });
+    await openDialog();
+    await vi.waitFor(() => expect(looksDisabled("OK")).toBe(true));
+    byDefault.abort();
+    await byDefault;
+    await closed();
+
+    const own = dialogs.form({ content: fields("", true), disableInvalidConfirm: false });
+    await openDialog();
+    await tick();
+    expect(looksDisabled("OK")).toBe(false);
+    own.abort();
+    await own;
+  });
+
+  it("nativeValidation off: the browser's constraints do not count", async () => {
+    const result = controller().form({ content: fields("", true), disableInvalidConfirm: true, nativeValidation: false });
+
+    await openDialog();
+    await tick();
+    expect(looksDisabled("OK")).toBe(false);
+    result.abort();
+    await result;
   });
 });

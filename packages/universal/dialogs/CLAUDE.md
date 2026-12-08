@@ -101,14 +101,38 @@ This repository's rules for it (see the root's `CLAUDE.md`):
     replaces it even before it is disposed. Only the dialog on screen renders (`currentDialog` in the scope), so a
     late `update()` of a replaced one does nothing.
   - The default title `titleProgress` ("Please wait"); no icon of its own.
+- The opt-out ("Don't ask again"), `optOutKey` (`DialogOptOutConfig`): a checkbox at the start of the footer's
+  button line (on a line above the buttons when narrow): "Don't ask again" in `confirm` and `decide`, "Don't show
+  again" in the messages (the texts `labelDontAskAgain`, `labelDontShowAgain`). Checked, the answer (not Cancel, not
+  an abort) is kept; the next call with the key resolves with it at once, without a dialog. A kept answer the dialog
+  no longer has asks again, so does a failed `get` (its error reported).
+  - Ignored in critical dialogs (no type error: `critical` may be computed): a destructive action always asks. Not
+    in `form` and `progress`.
+  - Where the answers are kept is the app's: `optOutStore` (`DialogOptOutStore`: `get`, `set`, `remove`, each may
+    return a promise) in the controller's config. No default (a browser's storage is not the user's): a key
+    without a store throws a `TypeError`. `optIn(key)` of the controller forgets one; by key only (the app knows
+    its keys).
+  - Its state is the controller's (per dialog, unchecked at first; `DialogProps.optOut`, `onOptOutChange`), so the
+    default checkbox and a custom one render the same; the answer is kept in `showDialog` when the dialog
+    resolves. A custom one: `render.optOutCheckbox` (`DialogOptOutCheckboxRender`: `label`, `checked`,
+    `onChange`), slotted in the default's place (the slot `opt-out`), only for a dialog with an opt-out.
+- `disableInvalidConfirm` (a form's, the controller's default; `false` without): the buttons that validate look
+  disabled while the form is not valid, only the look (`aria-disabled`, `DialogButtonView.invalid`,
+  `DialogActionButtonRender.invalid`): a click still validates and shows what is missing (a really disabled button
+  gives no reason, takes no focus, and screen readers skip it).
+  - Valid: the browser's constraints, read by the element from each field's `validity` (not `checkValidity()`,
+    whose `invalid` events a form library may answer) after each render and on every input, reported to the
+    controller (`onValidityChange`); not with `nativeValidation` off. And the content's own say
+    (`DialogAdapter.isValid`; React `<Form valid>`, which asks for a render when it changes). Not `validate`: a
+    check at the click.
 - `FormAttempt.reject(note)`: a string (the message), or `{ message, title }` when there is a title, so the two
   strings cannot be swapped.
 - `nativeValidation`: the controller's config sets the default for its forms (`true` without it, in every binding),
   a dialog's own value wins. An app whose form layer shows its own errors sets `false` once.
 - The render overrides (`render` of the controller) are named after what they draw: `actionButton` (every footer
   button, built-in or own: each gives the result's `action`; the close and maximize buttons are buttons too, so not
-  `button`), `closeButton`, `maximizeButton`, `note`; their descriptors `DialogActionButtonRender`,
-  `DialogCloseButtonRender`, `DialogMaximizeButtonRender`, `DialogNoteRender`.
+  `button`), `closeButton`, `maximizeButton`, `note`, `optOutCheckbox`; their descriptors `DialogActionButtonRender`,
+  `DialogCloseButtonRender`, `DialogMaximizeButtonRender`, `DialogNoteRender`, `DialogOptOutCheckboxRender`.
 - The adapter contract (`api/dialogs/adapter.ts`: `DialogAdapterFactory`, `DialogProps`, `DialogButtonView`, …) is
   public and complete, so an adapter of another framework can be written against it.
 - The dialog element (`Dialog` in `src/main/dialogs/element/element.ts`) is internal: its

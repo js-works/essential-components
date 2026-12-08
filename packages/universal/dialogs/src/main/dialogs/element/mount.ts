@@ -61,6 +61,12 @@ function mountDialog<C extends object>(
   container.addEventListener("dialog-note-dismiss", () =>
     latest?.props.onNoteDismiss(),
   );
+  container.addEventListener("dialog-opt-out-change", (event) =>
+    latest?.props.onOptOutChange((event as CustomEvent<boolean>).detail),
+  );
+  container.addEventListener("dialog-validity-change", (event) =>
+    latest?.props.onValidityChange((event as CustomEvent<boolean>).detail),
+  );
 
   return {
     show(spec) {
@@ -99,6 +105,7 @@ function mountDialog<C extends object>(
 
     getConfirm: () => adapter.getConfirm?.(),
     isDirty: () => adapter.isDirty?.() ?? false,
+    isValid: () => adapter.isValid?.() ?? true,
 
     focusFirstInvalid: () => dialogElement(container, tag)?.focusFirstInvalid(),
   };

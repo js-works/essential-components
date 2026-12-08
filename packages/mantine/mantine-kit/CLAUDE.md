@@ -136,7 +136,9 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   services, providers that need no Mantine (e.g. `DatesProvider`).
 - `createLook({ scope, accent?, danger?, success?, warning?, tokens? })`: a micro-app's whole look: Mantine's theme on
   top of `createMantineTheme()` (the app's colors as Mantine's ten shades), its CSS variables (the links one step
-  darker, so every link and the app frame follow), and the dialogs' and toasts' configs in Mantine's look (`dialogsConfig`, `toastsConfig`); the host page's custom
+  darker, so every link and the app frame follow), and the dialogs' and toasts' configs in Mantine's look (`dialogsConfig`, `toastsConfig`; the
+  dialogs' buttons Mantine's `Button`, `disabled` when answered, only its look (`data-disabled`, `aria-disabled`)
+  while a form is invalid; "Don't ask again" Mantine's `Checkbox`); the host page's custom
   properties by the names the app gives (`tokens: { accent, fontSize, fontFamily, scale }`: the accent live, the text
   size, the font, the scale); `scope` the class of the app's Mantine scope (`MicroApp`'s, and each dialog's content's
   and buttons'). The popups stay inside the app
@@ -170,8 +172,9 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   - `form`: the `<form>`'s props (`<form {...form.form}>`), the same object on every render.
   - `field`: opaque handles (`FormField<T>`), nested like the schema (`field.customer.address.city`), the same objects on
     every render; a separate object, so a field may be named `reset` or `valid`.
-  - `DialogForm`: the content of a form dialog (`dialogs.form`): the dialogs' `<Form>` bound to `requestSubmit` and
-    `isDirty` (closing a changed form asks first), in place of the app's `<form>`.
+  - `DialogForm`: the content of a form dialog (`dialogs.form`): the dialogs' `<Form>` bound to `requestSubmit`,
+    `isDirty` (closing a changed form asks first) and `valid` (by a ref, so the component stays the same: with the
+    dialog's `disableInvalidConfirm` its Confirm looks disabled while invalid), in place of the app's `<form>`.
   - Options: `labels` (the prefix of the label keys: `labels: 'person'` gives `person.name`), `initial`, `submit(data,
     ctx)` (`ctx`: `event`, `submitter`, `setErrors`, `reset`; it returns `{ fieldErrors?, formError? }` for the
     server's refusals).

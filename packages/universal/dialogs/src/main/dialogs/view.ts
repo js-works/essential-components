@@ -37,6 +37,8 @@ interface DialogMount<C extends object> {
   getConfirm(): FormConfirm | undefined;
   /** Whether the content says it has changes (see DialogAdapter.isDirty). */
   isDirty(): boolean;
+  /** Whether the content says its form is valid (see DialogAdapter.isValid). */
+  isValid(): boolean;
   /**
    * Move focus to the form's first `aria-invalid="true"` control, falling back to
    * `[autofocus]`. Called when a validator turns a confirm click down; a no-op when the

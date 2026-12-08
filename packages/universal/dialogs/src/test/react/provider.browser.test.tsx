@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { DialogsConfig, DialogsController, FormConfirmResult, ReactContent } from "../../main/bindings/react/index.js";
 import { DialogsProvider, Form, useDialogs } from "../../main/bindings/react/index.js";
-import { buttonLabels, click, closed, form, noteText, openDialog, press, slotText } from "../dialogs/helpers.js";
+import { buttonLabels, buttons, click, closed, form, noteText, openDialog, press, slotText } from "../dialogs/helpers.js";
 
 // React's act() outside a test renderer.
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = false;
@@ -177,6 +177,35 @@ describe("<Form>", () => {
     await vi.waitFor(() => expect(buttonLabels()).toEqual(["Discard", "Keep editing"]));
     press("Escape");
     expect(await handle).toEqual({ canceled: true, aborted: false });
+  });
+
+  it("valid: false makes Confirm look disabled (disableInvalidConfirm), true again not", async () => {
+    const dialogs = mount({ disableInvalidConfirm: true });
+
+    function Checked() {
+      const [value, setValue] = useState("");
+      return (
+        <Form confirm={() => ({ ok: value !== "" })} valid={value !== ""}>
+          <input name="name" value={value} onChange={(event) => setValue(event.target.value)} />
+        </Form>
+      );
+    }
+
+    const handle = dialogs.form({ content: <Checked /> });
+    await openDialog();
+    const ok = () => buttons().find((b) => b.textContent?.trim() === "OK")!;
+    await vi.waitFor(() => expect(ok().getAttribute("aria-disabled")).toBe("true"));
+
+    const input = form()!.querySelector("input")!;
+    act(() => {
+      const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
+      setter.call(input, "Ada");
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    await vi.waitFor(() => expect(ok().hasAttribute("aria-disabled")).toBe(false));
+
+    await click("OK");
+    expect((await handle).canceled).toBe(false);
   });
 
   it("throws outside the content of a form dialog", () => {

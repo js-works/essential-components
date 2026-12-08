@@ -17,6 +17,8 @@
   "labelDetails": "Details",
   "labelCopy": "Copy",
   "labelCopied": "Copied",
+  "labelDontAskAgain": "Don't ask again",
+  "labelDontShowAgain": "Don't show again",
   "questionDiscard": "Discard your changes?",
   "buttonDiscard": "Discard",
   "buttonKeepEditing": "Keep editing",

@@ -660,6 +660,40 @@ const dialogStyles = (theme: DialogTheme): string => css`
     justify-content: center;
   }
 
+  /* The opt-out at the start of the buttons' line, the buttons at its end; wrapped onto a
+     line of its own above them when the dialog is narrow. */
+  .footer-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .footer-row .action-buttons {
+    flex: 1 0 auto;
+  }
+  .opt-out-box {
+    display: flex;
+    padding-inline: 1.5em 0;
+  }
+  .opt-out-box[hidden] {
+    display: none;
+  }
+  .opt-out {
+    display: flex;
+    align-items: center;
+    gap: 0.4em;
+    font-size: 0.9em;
+    cursor: pointer;
+  }
+  .opt-out input {
+    margin: 0;
+    accent-color: ${theme.primaryBackground};
+    cursor: pointer;
+  }
+  .opt-out input:focus-visible {
+    outline: 2px solid ${theme.primaryBackground};
+    outline-offset: 2px;
+  }
+
   .dialog-content .footer .action-buttons[hidden],
   .close-button[hidden] {
     display: none;
@@ -701,8 +735,11 @@ const dialogStyles = (theme: DialogTheme): string => css`
     transform: scale(${theme.buttonActiveScale});
   }
 
-  /* Answered, while the dialog stays on screen (see DialogActionButtonRender.disabled). */
-  .action-button:disabled {
+  /* Answered, while the dialog stays on screen (see DialogActionButtonRender.disabled); or
+     the form is not valid yet, only the look (aria-disabled, see
+     DialogActionButtonRender.invalid): a click still validates. */
+  .action-button:disabled,
+  .action-button[aria-disabled="true"] {
     opacity: 0.5;
     cursor: default;
     transform: none;

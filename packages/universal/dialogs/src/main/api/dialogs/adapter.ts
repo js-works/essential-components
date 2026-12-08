@@ -42,6 +42,8 @@ interface DialogButtonView {
   loading: boolean;
   /** See {@link DialogActionButtonRender.disabled}. */
   disabled: boolean;
+  /** See {@link DialogActionButtonRender.invalid}. */
+  invalid: boolean;
   text: string;
   onClick: () => void;
 }
@@ -84,6 +86,18 @@ interface DialogProps<C extends object> {
    * `""` for none.
    */
   progress: { value: number | null; status: string } | null;
+  /**
+   * The opt-out checkbox in the footer (see DialogOptOutConfig.optOutKey), or `null` when
+   * the dialog has none: its text ("Don't ask again", "Don't show again") and its state,
+   * which the controller holds (see DialogOptOutCheckboxRender).
+   */
+  optOut: { label: string; checked: boolean } | null;
+  onOptOutChange: (checked: boolean) => void;
+  /**
+   * The validity of the form by the browser's constraints changed, as the element reads it
+   * (see FormDialogConfig.disableInvalidConfirm): after each render and on every input.
+   */
+  onValidityChange: (valid: boolean) => void;
   /** The text of the toggle of the details (see DialogViewConfig.details), translated ("Details"). */
   detailsLabel: string;
   /** The text of the details' copy button, translated ("Copy"), and after a copy ("Copied"). */
@@ -222,4 +236,11 @@ interface DialogAdapter<C extends object> {
    * it asks first ("Discard your changes?").
    */
   isDirty?(): boolean;
+  /**
+   * Whether the dialog's content says its form is valid (React: `<Form valid>`); `true`
+   * when it says nothing. Asked on every render of a form dialog (see
+   * FormDialogConfig.disableInvalidConfirm) and on a confirm click; when it changes, the
+   * adapter calls `requestRender`.
+   */
+  isValid?(): boolean;
 }

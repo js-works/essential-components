@@ -14,6 +14,7 @@ import type {
   DialogConfig,
   DialogDismissed,
   DialogHandle,
+  DialogOptOutStore,
   DialogRenderOverrides,
   DialogScope,
   DialogsController,
@@ -89,6 +90,9 @@ function createDialogsController<C extends object>(
     decide: (c) => oneShot((s) => s.decide(c)),
     form: (c) => oneShot((s) => s.form(c)),
     // No promise to settle on: the scope ends with the handle.
+    optIn: async (key) => {
+      await optOutStoreOf(config).remove(key);
+    },
     progress: (c) => {
       const scope = openScope();
       const handle = scope.progress(c);
@@ -119,6 +123,8 @@ type AnyDialogConfig<C extends object> = Omit<DialogConfig<C>, "buttons"> & {
   value?: number;
   status?: string;
   cancelable?: boolean;
+  /** See DialogOptOutConfig.optOutKey. */
+  optOutKey?: string;
 };
 
 interface OpenDialogSpec<C extends object> {
@@ -128,6 +134,8 @@ interface OpenDialogSpec<C extends object> {
   config: AnyDialogConfig<C>;
   buttons: ButtonConfig[];
   allowsForm: boolean;
+  /** The opt-out's key where the dialog may have one (not critical, no form, no progress). */
+  optOutKey: string | undefined;
 }
 
 // How a dialog is answered: a message, confirm or decide dialog resolves its result, a
@@ -147,6 +155,8 @@ const DEFAULT_TITLES = constant({
   form: "titleForm",
   progress: "titleProgress",
 } as const satisfies Record<DialogType, DialogsTextKey>);
+
+function noop(): void {}
 
 // The answer of a button outside a form's flow: its action, or canceled by Cancel.
 function answerOf(button: ButtonConfig): DialogAnswered<string> | DialogDismissed {
@@ -176,6 +186,7 @@ function buttonView(button: ButtonConfig, text: string, onClick: () => void): Di
     variant: button.variant,
     loading: false,
     disabled: false,
+    invalid: false,
     text,
     onClick,
   };
@@ -187,7 +198,6 @@ function placeholderSpec<C extends object>(
   render: DialogRenderOverrides<C> | undefined,
   getText: (key: DialogsTextKey) => string,
 ): DialogSpec<C> {
-  const noop = (): void => {};
 
   return {
     props: {
@@ -202,6 +212,9 @@ function placeholderSpec<C extends object>(
       loadingLabel: getText("loading"),
       closable: true,
       progress: null,
+      optOut: null,
+      onOptOutChange: noop,
+      onValidityChange: noop,
       detailsLabel: getText("labelDetails"),
       copyLabel: getText("labelCopy"),
       copiedLabel: getText("labelCopied"),
@@ -282,6 +295,14 @@ function handleOf<R, C extends object>(
     },
     then: (onFulfilled, onRejected) => settlement.result.then(onFulfilled, onRejected),
   };
+}
+
+// The store of the opted-out dialogs: the app's, no default (see DialogsControllerConfig.optOutStore).
+function optOutStoreOf(config: DialogsControllerConfig<object>): DialogOptOutStore {
+  if (!config.optOutStore) {
+    throw new TypeError("An optOutKey needs an optOutStore in the config of the dialogs controller.");
+  }
+  return config.optOutStore;
 }
 
 // Monotonic, collision-free per-scope id (used as a DOM element id).
@@ -411,7 +432,19 @@ function createDialogScope<C extends object>(
 
     const cleanupSignal = settlement.cleanup;
     const formFlow = "formFlow" in answer ? answer.formFlow : null;
-    const resolve = "resolve" in answer ? answer.resolve : null;
+
+    // An answer given with the opt-out checked is kept (Cancel and an abort are no
+    // answers). A store's failure is reported, not swallowed.
+    const optOutKey = spec.optOutKey;
+    const resolve =
+      "resolve" in answer
+        ? (result: AnyDialogResult): void => {
+          if (optOutKey !== undefined && optedOut && !result.canceled) {
+            whenSettled(optOutStoreOf(config).set(optOutKey, result.action), noop, noop);
+          }
+          answer.resolve(result);
+        }
+        : null;
 
     const userSignal = combineSignals(
       scopeLifetime.signal,
@@ -461,6 +494,16 @@ function createDialogScope<C extends object>(
     // so the element and a maximize-button override render the same. A new dialog of the
     // scope starts unmaximized, since this lives per dialog.
     let maximized = false;
+
+    // The opt-out ("Don't ask again") is checked: view state of this dialog like the
+    // note, so the element and a custom checkbox render the same.
+    let optedOut = false;
+
+    // The form's validity by the browser's constraints, as the element reports it (see
+    // FormDialogConfig.disableInvalidConfirm).
+    let nativeValid = true;
+    const disableInvalid =
+      spec.allowsForm && (formConfig(spec).disableInvalidConfirm ?? config.disableInvalidConfirm) === true;
 
     // A question in the footer (FormAttempt.ask): view state of this dialog like the note.
     // While it is asked, its buttons replace the dialog's own. A newer question cancels the
@@ -747,6 +790,13 @@ function createDialogScope<C extends object>(
       return contentCache.value;
     };
 
+    // A question asks again, a message shows again.
+    const optOutView = (): { label: string; checked: boolean } | null => {
+      if (spec.optOutKey === undefined) return null;
+      const asks = spec.dialogType === "confirm" || spec.dialogType === "decide";
+      return { label: getText(asks ? "labelDontAskAgain" : "labelDontShowAgain"), checked: optedOut };
+    };
+
     // A progress dialog the user cannot stop has no close button, and Escape does nothing.
     const closable = spec.dialogType !== "progress" || spec.config.cancelable === true;
 
@@ -759,9 +809,19 @@ function createDialogScope<C extends object>(
       };
     };
 
+    // Valid: the browser's constraints (unless turned off) and the content's own say.
+    const formInvalid = (): boolean => {
+      if (!disableInvalid) return false;
+      const native = nativeValidation(spec, config.nativeValidation) ? nativeValid : true;
+      return !native || !(mount?.isValid() ?? true);
+    };
+
     const currentButtons = (): readonly DialogButtonView[] => {
       if (question) return question.views;
       if (answered) return buttonViews.map((view) => ({ ...view, disabled: !view.loading }));
+      if (formInvalid()) {
+        return buttonViews.map((view, index) => (spec.buttons[index].validate ? { ...view, invalid: true } : view));
+      }
       return buttonViews;
     };
 
@@ -780,6 +840,15 @@ function createDialogScope<C extends object>(
         loadingLabel: getText("loading"),
         closable,
         progress: progressView(),
+        optOut: optOutView(),
+        onOptOutChange: (checked) => {
+          optedOut = checked;
+          rerender();
+        },
+        onValidityChange: (valid) => {
+          nativeValid = valid;
+          if (disableInvalid) rerender();
+        },
         detailsLabel: getText("labelDetails"),
       copyLabel: getText("labelCopy"),
       copiedLabel: getText("labelCopied"),
@@ -855,8 +924,51 @@ function createDialogScope<C extends object>(
 
   function openDialog<R extends AnyDialogResult>(spec: OpenDialogSpec<C>): DialogHandle<R, C> {
     const settlement = createSettlement<R>();
-    const update = showDialog(spec, settlement, { resolve: (result) => settlement.settle(result as R) });
-    return handleOf(settlement, update);
+    const key = spec.optOutKey;
+    if (key === undefined) {
+      const update = showDialog(spec, settlement, { resolve: (result) => settlement.settle(result as R) });
+      return handleOf(settlement, update);
+    }
+
+    // With an opt-out (its answer kept in showDialog).
+    const store = optOutStoreOf(config);
+    const answer = { resolve: (result: AnyDialogResult): void => settlement.settle(result as R) };
+
+    // A kept answer resolves at once, without a dialog; else (none, one the dialog no
+    // longer has, a failed `get`) it asks. Until the store has answered, `update()`
+    // patches the config and an abort settles it.
+    let update: ((patch: Partial<DialogViewConfig<C>>) => void) | null = null;
+    const patches: Partial<DialogViewConfig<C>>[] = [];
+    const signal = combineSignals(scopeLifetime.signal, scopeSignal, spec.config.abortSignal, settlement.abort.signal);
+    signal?.addEventListener(
+      "abort",
+      () => {
+        if (update === null) answer.resolve(ABORTED);
+      },
+      { once: true, signal: settlement.cleanup },
+    );
+
+    const ask = (): void => {
+      if (settlement.settled) return;
+      update = showDialog(spec, settlement, answer);
+      for (const patch of patches) update(patch);
+    };
+
+    whenSettled(
+      store.get(key),
+      (kept) => {
+        const answers = spec.buttons.filter((button) => button.role !== "cancel");
+        const known = answers.find((button) => (button.action ?? button.role) === kept);
+        if (known && !settlement.settled) {
+          settlement.settle(answerOf(known) as R);
+        } else {
+          ask();
+        }
+      },
+      ask,
+    );
+
+    return handleOf(settlement, (patch) => (update ? update(patch) : patches.push(patch)));
   }
 
   // The library's own discard question (FormAttempt.askDiscard, and the one a dirty
@@ -933,11 +1045,13 @@ function createDialogScope<C extends object>(
     const critical = dialogConfig.critical === true;
     // A progress dialog has its Cancel only when the user may stop it.
     const builtIn = dialogType === "progress" && !dialogConfig.cancelable ? [] : builtInButtons(dialogType, critical);
+    const optOut = !critical && dialogType !== "form" && dialogType !== "progress";
     return {
       dialogType,
       critical,
       config: dialogConfig,
       buttons: withOwnButtons(builtIn, dialogConfig.buttons),
+      optOutKey: optOut ? dialogConfig.optOutKey : undefined,
       allowsForm: dialogType === "form",
     };
   };

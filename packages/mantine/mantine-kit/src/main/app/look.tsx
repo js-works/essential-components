@@ -3,6 +3,7 @@ import {
   ActionIcon,
   Badge,
   Button,
+  Checkbox,
   CloseButton,
   createTheme,
   DEFAULT_THEME,
@@ -217,13 +218,18 @@ function createLook(
     }),
     wrapContent: (content) => <Scope>{content}</Scope>,
     render: {
-      actionButton: ({ text, variant, loading, onClick }) => (
+      // Answered (its scope still works): `disabled`. A form not valid yet: only the look of it (Mantine's
+      // `data-disabled`, `aria-disabled`), the click still shows what is missing.
+      actionButton: ({ text, variant, loading, disabled, invalid, onClick }) => (
         <Scope>
           <Button
             size="xs"
             variant={variant === 'secondary' ? 'default' : variant === 'link' ? 'subtle' : 'filled'}
             color={variant === 'danger' ? 'danger' : undefined}
             loading={loading}
+            disabled={disabled}
+            data-disabled={invalid || undefined}
+            aria-disabled={invalid || undefined}
             onClick={onClick}
           >
             {text}
@@ -242,6 +248,17 @@ function createLook(
           <ActionIcon variant="subtle" color="gray" aria-label={label} title={label} onClick={onToggle}>
             {maximized ? <MinimizeIcon /> : <MaximizeIcon />}
           </ActionIcon>
+        </Scope>
+      ),
+      // "Don't ask again" (a dialog with `optOutKey`): Mantine's checkbox, as small as the buttons.
+      optOutCheckbox: ({ label, checked, onChange }) => (
+        <Scope>
+          <Checkbox
+            size="xs"
+            label={label}
+            checked={checked}
+            onChange={(event) => onChange(event.currentTarget.checked)}
+          />
         </Scope>
       ),
     },

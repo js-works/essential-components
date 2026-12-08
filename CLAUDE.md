@@ -439,9 +439,6 @@ The rules of this repository on top of them:
   global, and its error badge of Mantine's `TextInput` (red, with a warning triangle and a nose) appeared in the
   Board Manager's validation popovers once "Dialogs + Toasts" had been opened. Fixed 2026-10-07: its rules are
   scoped to the block `dialogs-react-demo-fields`, the wrapper of the dialog's fields (`display: contents`).
-- `@local/mantine-kit`'s dialog buttons (`render.actionButton` in `src/main/app/look.tsx`): pass `disabled` on to
-  Mantine's `Button` (`DialogActionButtonRender.disabled` of the dialogs: an answered dialog that stays on screen, e.g. a
-  critical confirm while the app deletes: its buttons do nothing then, and must look so).
 - The dialogs: a Reset button for forms (2026-10-08, the user's wish; later, apart from the own
   buttons): a built-in role `reset` (`buttons: { reset: 'Reset' }`, forms only, shown only when given; the dialog
   stays open, the form is reset natively, the note removed). Needs the kit's forms to follow the form's `reset` event

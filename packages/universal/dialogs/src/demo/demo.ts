@@ -5,6 +5,7 @@ import { html, render } from "lit";
 import { litDialogAdapter } from "../main/bindings/lit/index.js";
 import type { DialogType, FormDialogResult } from "../main/index.js";
 import { createDialogsController, createDialogTheme } from "../main/index.js";
+import { constant } from "../main/internal/constant.js";
 
 export { mountLitDemo };
 
@@ -39,11 +40,23 @@ function logFormResult(label: string, result: FormDialogResult<string>): void {
 // The demo's primary color: the dialogs' primary buttons, and the focus of the form fields below.
 const DEMO_PRIMARY = "#1677ff";
 
+// The answers of the dialogs the user opted out of ("Don't ask again"). In memory, so a
+// reload brings them back; an app keeps them with the user's settings.
+const optedOut = new Map<string, string>();
+
 const dialogs = createDialogsController({
   adapter: litDialogAdapter,
   icons: true,
   theme: createDialogTheme({ primaryBackground: DEMO_PRIMARY }),
+  optOutStore: {
+    get: (key) => optedOut.get(key),
+    set: (key, action) => void optedOut.set(key, action),
+    remove: (key) => void optedOut.delete(key),
+  },
 });
+
+// The demo's opt-out keys, for "Ask again".
+const OPT_OUT_KEYS = constant(["demo-move-to-trash", "demo-save-changes", "demo-tip-drag"]);
 
 // Example form content, built from plain native form controls — no component library
 // involved, which is the point: the dialog only needs a `name` per field and leans on
@@ -342,6 +355,49 @@ async function runProgressIndeterminate(): Promise<void> {
   progress.update({ status: "Updating folders…" });
   await sleep(1500);
   log("Progress (indeterminate)", "done");
+}
+
+// A form whose Confirm looks disabled while a required field is empty; a click still
+// shows what is missing.
+async function runFormDisableInvalid(): Promise<void> {
+  logFormResult(
+    "Form (Confirm disabled while invalid)",
+    await dialogs.form({
+      intro: "OK looks disabled until the required fields are filled.",
+      content: formContent(),
+      styles: formStyles,
+      disableInvalidConfirm: true,
+    }),
+  );
+}
+
+// Dialogs with an opt-out: checked, the next click resolves at once (see the log).
+async function runOptOutConfirm(): Promise<void> {
+  log(
+    "Confirm with opt-out",
+    await dialogs.confirm({ content: "Move 3 files to the trash?", optOutKey: "demo-move-to-trash" }),
+  );
+}
+
+async function runOptOutDecide(): Promise<void> {
+  log(
+    "Decide with opt-out",
+    await dialogs.decide({ content: "Save your changes before closing?", optOutKey: "demo-save-changes" }),
+  );
+}
+
+async function runOptOutTip(): Promise<void> {
+  log(
+    "Tip with opt-out",
+    await dialogs.info({ title: "Tip", content: "You can drag files into a folder.", optOutKey: "demo-tip-drag" }),
+  );
+}
+
+async function askAgain(): Promise<void> {
+  for (const key of OPT_OUT_KEYS) {
+    await dialogs.optIn(key);
+  }
+  log("Ask again", "all opt-outs forgotten");
 }
 
 // A progress dialog in a scope: confirm, delete with Cancel, then how it went (one backdrop).
@@ -816,6 +872,19 @@ const dialogsPanel = html`
         <h2 class="ui-heading">Forms</h2>
         <div class="dialogs-demo-row">
           ${trigger("form")} ${trigger("formCritical")}
+          <button class="ui-button" @click=${() => void runFormDisableInvalid()}>
+            Form (Confirm disabled while invalid)
+          </button>
+        </div>
+      </section>
+
+      <section class="ui-stack ui-stack--tight">
+        <h2 class="ui-heading">Don't ask again</h2>
+        <div class="dialogs-demo-row">
+          <button class="ui-button" @click=${() => void runOptOutConfirm()}>Confirm</button>
+          <button class="ui-button" @click=${() => void runOptOutDecide()}>Decide</button>
+          <button class="ui-button" @click=${() => void runOptOutTip()}>Tip</button>
+          <button class="ui-button" @click=${() => void askAgain()}>Ask again</button>
         </div>
       </section>
 

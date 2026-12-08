@@ -48,6 +48,9 @@ interface ReactDialogAdapter {
 interface FormBox {
   confirm: FormConfirm | undefined;
   dirty: (() => boolean) | undefined;
+  valid: boolean | undefined;
+  // Tells the core that `valid` changed (its spec reads it).
+  requestRender: () => void;
 }
 
 // Provided around the content of a form dialog only, so `<Form>` anywhere else throws.
@@ -59,20 +62,27 @@ const FormDialogContext = createContext<FormBox | null>(null);
  * `confirm` (and `dirty`) with the dialog. Outside the content of a form dialog it throws:
  * there is no dialog to confirm.
  */
-function Form({ confirm, dirty, children }: FormProps): ReactElement {
+function Form({ confirm, dirty, valid, children }: FormProps): ReactElement {
   const box = useContext(FormDialogContext);
   if (!box) {
     throw new Error("<Form> is only for the content of a form dialog (dialogs.form).");
   }
   // The latest ones, on every commit; gone with the form.
+  // A change of `valid` re-renders the dialog, a task later: not from inside React's
+  // commit, where the adapter's synchronous render cannot run.
   useLayoutEffect(() => {
     box.confirm = confirm;
     box.dirty = dirty;
+    if (box.valid !== valid) {
+      box.valid = valid;
+      queueMicrotask(box.requestRender);
+    }
   });
   useLayoutEffect(
     () => () => {
       box.confirm = undefined;
       box.dirty = undefined;
+      box.valid = undefined;
     },
     [box],
   );
@@ -89,7 +99,7 @@ function createDialogAdapter(store: PortalStore): ReactDialogAdapter {
     requestRender,
   }) => {
     const id = store.nextId();
-    const formBox: FormBox = { confirm: undefined, dirty: undefined };
+    const formBox: FormBox = { confirm: undefined, dirty: undefined, valid: undefined, requestRender };
     pending.add(requestRender);
     return {
       render(spec) {
@@ -101,6 +111,7 @@ function createDialogAdapter(store: PortalStore): ReactDialogAdapter {
       },
       getConfirm: () => formBox.confirm,
       isDirty: () => formBox.dirty?.() ?? false,
+      isValid: () => formBox.valid ?? true,
       destroy() {
         pending.delete(requestRender);
         flushSync(() => store.remove(id));

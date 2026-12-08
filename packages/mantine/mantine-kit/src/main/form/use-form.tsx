@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { useMemo } from 'react';
+import { useMemo, useRef } from 'react';
 import type { z } from 'zod';
 
 import { Form } from '@local/dialogs/react';
@@ -22,10 +22,20 @@ const useCoreForm = /* @__PURE__ */ defineUseForm({ useI18n: useI18nAdapter, use
 function useForm<S extends z.ZodObject<any>>(schema: S, options: UseFormOptions<S>): UseFormReturn<S> {
   const form = useCoreForm(schema, options);
   const { requestSubmit, isDirty } = form;
+
+  // `valid` by a ref: the component stays the same, and renders with the form (its children are new each time), so it
+  // reads the latest (the dialog's Confirm looks disabled while invalid, with `disableInvalidConfirm`).
+  const valid = useRef(form.valid);
+  valid.current = form.valid;
+
   // A stable component (`requestSubmit` and `isDirty` are stable): a new one per render would remount the inputs and
   // lose the focus.
   const DialogForm = useMemo(
-    () => ({ children }: { children?: ReactNode }) => <Form confirm={requestSubmit} dirty={isDirty}>{children}</Form>,
+    () => ({ children }: { children?: ReactNode }) => (
+      <Form confirm={requestSubmit} dirty={isDirty} valid={valid.current}>
+        {children}
+      </Form>
+    ),
     [requestSubmit, isDirty],
   );
 

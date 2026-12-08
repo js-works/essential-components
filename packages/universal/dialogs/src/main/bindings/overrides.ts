@@ -14,13 +14,14 @@ export { noteContent, slottedOverrides };
 // rule in the outer tree regardless of specificity, so anything the library styles itself
 // has to live in the shadow root.
 interface SlottedOverride<C extends object> {
-  slot: "maximize" | "close" | "action";
+  slot: "maximize" | "close" | "action" | "opt-out";
   content: DialogContent<C>;
   /** An action button's index (`data-action-index`), by which the element finds the default button. */
   index?: number;
 }
 
-// The overridden buttons, in the order of their wrappers: Maximize, close, the footer's.
+// The overridden buttons and the opt-out, in the order of their wrappers: Maximize, close,
+// the opt-out, the footer's buttons.
 // Empty without overrides.
 function slottedOverrides<C extends object>(props: DialogProps<C>): SlottedOverride<C>[] {
   const render = props.render;
@@ -42,6 +43,14 @@ function slottedOverrides<C extends object>(props: DialogProps<C>): SlottedOverr
     overrides.push({
       slot: "close",
       content: render.closeButton({ label: props.closeLabel, onClose: props.onClose }),
+    });
+  }
+
+  // Only for a dialog with an opt-out.
+  if (render?.optOutCheckbox && props.optOut) {
+    overrides.push({
+      slot: "opt-out",
+      content: render.optOutCheckbox({ ...props.optOut, onChange: props.onOptOutChange }),
     });
   }
 

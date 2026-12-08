@@ -29,6 +29,9 @@ export type {
   DialogInfo,
   DialogMaximizeButtonRender,
   DialogNoteRender,
+  DialogOptOutCheckboxRender,
+  DialogOptOutConfig,
+  DialogOptOutStore,
   DialogRenderOverrides,
   DialogScope,
   DialogSurface,
@@ -147,6 +150,12 @@ interface DialogActionButtonRender {
    * look so. A loading button keeps its spinner instead.
    */
   disabled: boolean;
+  /**
+   * The form is not valid yet (see {@link FormDialogConfig.disableInvalidConfirm}): the
+   * button looks disabled (`aria-disabled="true"`), but is not: a click still validates and
+   * shows what is missing.
+   */
+  invalid: boolean;
   onClick: () => void;
 }
 
@@ -187,6 +196,18 @@ interface DialogNoteRender {
 }
 
 /**
+ * Descriptor passed to a custom opt-out checkbox renderer (see
+ * {@link DialogOptOutConfig.optOutKey}): the controller holds its state, so the checkbox is
+ * controlled.
+ */
+interface DialogOptOutCheckboxRender {
+  /** Translated: "Don't ask again" (confirm, decide) or "Don't show again" (messages). */
+  label: string;
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+}
+
+/**
  * Optional per-part render overrides. Each is all-or-nothing: when provided, the library
  * renders nothing of its own for that part and inserts the returned DialogContent instead
  * (so the caller can drop in their design system's components). A custom part supplies
@@ -202,6 +223,8 @@ interface DialogRenderOverrides<C extends object> {
   /** Only rendered for a dialog with {@link DialogConfig.maximizable}. */
   maximizeButton?(button: DialogMaximizeButtonRender): C;
   note?(note: DialogNoteRender): C;
+  /** Only rendered for a dialog with an opt-out ({@link DialogOptOutConfig.optOutKey}). */
+  optOutCheckbox?(optOut: DialogOptOutCheckboxRender): C;
 }
 
 interface DialogsControllerConfig<C extends object> {
@@ -248,6 +271,11 @@ interface DialogsControllerConfig<C extends object> {
    * `false` once here.
    */
   nativeValidation?: boolean;
+  /**
+   * The default of {@link FormDialogConfig.disableInvalidConfirm} for this controller's
+   * forms, which a dialog's own value overrides. Default `false`.
+   */
+  disableInvalidConfirm?: boolean;
   render?: DialogRenderOverrides<C>;
   /**
    * Put something around every dialog's content before it is rendered. Unlike
@@ -270,6 +298,44 @@ interface DialogsControllerConfig<C extends object> {
    * Not called when a dialog has no content at all.
    */
   wrapContent?(content: DialogContent<C>, dialogInfo: DialogInfo): DialogContent<C>;
+  /**
+   * Where the answers of the dialogs the user opted out of are kept (see
+   * {@link DialogOptOutConfig.optOutKey}): the app's choice, e.g. the user's settings on
+   * the server. There is no default (a browser's storage is not the user's), so a dialog
+   * with an `optOutKey` throws without one.
+   */
+  optOutStore?: DialogOptOutStore;
+}
+
+/**
+ * The app's store of the dialogs the user opted out of ("Don't ask again"), by key: the
+ * answer (the result's `action`, e.g. `"confirm"`). Each method may return a promise.
+ */
+interface DialogOptOutStore {
+  /** The answer kept under the key, or `undefined` for none (the dialog asks then). */
+  get(key: string): string | undefined | Promise<string | undefined>;
+  /** Keeps the answer the user gave with "Don't ask again" checked. */
+  set(key: string, action: string): void | Promise<void>;
+  /** Forgets it: the dialog asks again (see {@link DialogsController.optIn}). */
+  remove(key: string): void | Promise<void>;
+}
+
+/** The opt-out of a message, confirm or decide dialog (not of a critical one). */
+interface DialogOptOutConfig {
+  /**
+   * The key under which the user can opt out of this dialog: a checkbox in the footer,
+   * "Don't ask again" (confirm, decide) or "Don't show again" (the messages). Checked,
+   * the answer (not Cancel) is kept in the controller's
+   * {@link DialogsControllerConfig.optOutStore}, and the next call with the key resolves
+   * with it at once, without a dialog. A kept answer that the dialog no longer has (a
+   * button removed) asks again.
+   *
+   * Ignored in a critical dialog (`critical` may be computed, so no type error): a
+   * destructive action always asks. Not in forms and progress dialogs.
+   *
+   * Behavioural, so it is not part of {@link DialogViewConfig}: fixed once the dialog is open.
+   */
+  optOutKey?: string;
 }
 
 /** What {@link DialogsControllerConfig.wrapContent} is told about the dialog it is wrapping. */
@@ -475,6 +541,22 @@ interface FormDialogConfig<C extends object, A extends string = never>
    */
   nativeValidation?: boolean;
   /**
+   * Whether the buttons that validate the form (Confirm, own ones with `validate`) look
+   * disabled while it is not valid. Default `false` (the controller's
+   * {@link DialogsControllerConfig.disableInvalidConfirm}). Only the look
+   * (`aria-disabled`, see {@link DialogActionButtonRender.invalid}): a click still
+   * validates and shows what is missing, which a really disabled button cannot (no
+   * reason, no focus, skipped by screen readers).
+   *
+   * Valid is: the browser's constraints (`required`, `type="email"`, …; read without its
+   * bubbles, on every input, unless {@link FormDialogConfig.nativeValidation} is off), and
+   * what the content says about itself (React: `<Form valid>`). Not
+   * {@link FormDialogConfig.validate}: a check at the click, maybe slow or on the server.
+   *
+   * Behavioural, so it is not part of {@link DialogViewConfig}: fixed once the dialog is open.
+   */
+  disableInvalidConfirm?: boolean;
+  /**
    * Whether Cancel, Escape and the close button only *ask* to close. Default `false`: they
    * close the dialog at once. With `true`, while the handle is iterated (`for await`), each
    * of them is handed to the loop as a {@link FormCloseAttempt} instead, and the caller
@@ -565,29 +647,29 @@ interface ProgressDialogHandle<C extends object> {
   [Symbol.dispose](): void;
 }
 
-// Not exported: the seven methods exist so DialogScope and DialogsController can
+// Not exported: the methods exist so DialogScope and DialogsController can
 // share them. Code that wants to accept either writes the union of those two.
 //
 // `A` is the keys of `buttons` (see DialogButtons), inferred; the results get those that
 // are not a built-in button's role, the keys of the dialog's own buttons.
 interface DialogMethods<C extends object> {
   info<A extends string = never>(
-    config: DialogConfig<C, A>,
+    config: DialogConfig<C, A> & DialogOptOutConfig,
   ): DialogHandle<MessageDialogResult<Exclude<A, ButtonRole>>, C>;
   success<A extends string = never>(
-    config: DialogConfig<C, A>,
+    config: DialogConfig<C, A> & DialogOptOutConfig,
   ): DialogHandle<MessageDialogResult<Exclude<A, ButtonRole>>, C>;
   warn<A extends string = never>(
-    config: DialogConfig<C, A>,
+    config: DialogConfig<C, A> & DialogOptOutConfig,
   ): DialogHandle<MessageDialogResult<Exclude<A, ButtonRole>>, C>;
   error<A extends string = never>(
-    config: DialogConfig<C, A>,
+    config: DialogConfig<C, A> & DialogOptOutConfig,
   ): DialogHandle<MessageDialogResult<Exclude<A, ButtonRole>>, C>;
   confirm<A extends string = never>(
-    config: ConfirmDialogConfig<C, A>,
+    config: ConfirmDialogConfig<C, A> & DialogOptOutConfig,
   ): DialogHandle<ConfirmDialogResult<Exclude<A, ButtonRole>>, C>;
   decide<A extends string = never>(
-    config: ConfirmDialogConfig<C, A, "confirm" | "decline" | "cancel">,
+    config: ConfirmDialogConfig<C, A, "confirm" | "decline" | "cancel"> & DialogOptOutConfig,
   ): DialogHandle<DecideDialogResult<Exclude<A, ButtonRole>>, C>;
   /**
    * A form dialog. One method covers both submission styles, because
@@ -655,6 +737,13 @@ interface DialogsController<C extends object> extends DialogMethods<C> {
    * React provider calls when it unmounts.
    */
   abortAll(): void;
+  /**
+   * The user wants the dialog back: forgets the answer kept under the key (see
+   * {@link DialogOptOutConfig.optOutKey}), so the next call asks again. E.g. "Show all
+   * hints again" on a settings page, for each of the app's keys. Throws without an
+   * {@link DialogsControllerConfig.optOutStore}.
+   */
+  optIn(key: string): Promise<void>;
 }
 
 interface DialogScope<C extends object> extends DialogMethods<C> {

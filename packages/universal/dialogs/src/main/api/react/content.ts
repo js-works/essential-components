@@ -30,5 +30,11 @@ interface FormProps {
    * once. A loop with `guardClose` decides itself instead.
    */
   dirty?: () => boolean;
+  /**
+   * Whether the form is valid, e.g. a form library's `isValid`: `false` makes the confirm
+   * buttons look disabled (with `disableInvalidConfirm`). A click still runs `confirm`,
+   * which shows what is missing. Without it the browser's constraints decide.
+   */
+  valid?: boolean;
   children?: ReactNode;
 }
