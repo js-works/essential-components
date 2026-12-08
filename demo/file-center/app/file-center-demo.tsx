@@ -20,8 +20,8 @@ import { createAppRouter } from './app.js';
 export { FileCenterDemo };
 
 // The File Center: storages, folders and files, like a file manager. Mantine, TanStack Router, TanStack Query, the
-// building blocks of `@local/mantine-kit`, a data table for a folder's contents, the dialogs and toasts of the overlays
-// package, and a file upload. Built
+// building blocks of `@local/mantine-kit`, a data table for a folder's contents, the dialogs and toasts
+// packages, and a file upload. Built
 // like a larger data-driven app: the domain (entities, queries, repository interfaces), the repositories' in-memory
 // implementation (`infra/in-memory/`), a service per feature, and the app that wires them.
 

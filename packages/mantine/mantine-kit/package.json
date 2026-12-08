@@ -73,7 +73,8 @@
     "@local/data-table": "*",
     "@local/date-picker": "*",
     "@local/file-upload": "*",
-    "@local/overlays": "*"
+    "@local/dialogs": "*",
+    "@local/toasts": "*"
   },
   "devDependencies": {
     "@mantine/core": "9.5.1",

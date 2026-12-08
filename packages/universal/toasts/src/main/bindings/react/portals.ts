@@ -1,0 +1,70 @@
+// -------------------------------------------------------------------
+// The portal registry that lets an imperative core render through React.
+// -------------------------------------------------------------------
+//
+// The core creates its own DOM container (the stack) and hands it to an adapter. A React adapter can't write into that container
+// itself without a second React root; instead it registers the container here, and the
+// provider renders one portal per entry. That is what makes `render()` a setState.
+
+import type { ReactNode } from "react";
+import { useSyncExternalStore } from "react";
+
+export type { PortalEntry, PortalStore };
+export { createPortalStore, usePortalEntries };
+
+interface PortalEntry {
+  id: number;
+  container: Element;
+  node: ReactNode;
+}
+
+interface PortalStore {
+  /** Register or replace what is rendered into one container. */
+  set(id: number, container: Element, node: ReactNode): void;
+  remove(id: number): void;
+  /** A fresh id per adapter instance (one toast stack). */
+  nextId(): number;
+  subscribe(listener: () => void): () => void;
+  snapshot(): readonly PortalEntry[];
+}
+
+function createPortalStore(): PortalStore {
+  // Replaced, never mutated: useSyncExternalStore compares snapshots by identity, so an
+  // in-place edit would not re-render.
+  let entries: readonly PortalEntry[] = [];
+  let ids = 0;
+  const listeners = new Set<() => void>();
+
+  const emit = (): void => {
+    for (const listener of listeners) listener();
+  };
+
+  return {
+    set(id, container, node) {
+      const index = entries.findIndex((entry) => entry.id === id);
+      const next = { id, container, node };
+      entries =
+        index < 0
+          ? [...entries, next]
+          : entries.map((entry, i) => (i === index ? next : entry));
+      emit();
+    },
+    remove(id) {
+      const next = entries.filter((entry) => entry.id !== id);
+      if (next.length !== entries.length) {
+        entries = next;
+        emit();
+      }
+    },
+    nextId: () => ++ids,
+    subscribe(listener) {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+    snapshot: () => entries,
+  };
+}
+
+function usePortalEntries(store: PortalStore): readonly PortalEntry[] {
+  return useSyncExternalStore(store.subscribe, store.snapshot, store.snapshot);
+}

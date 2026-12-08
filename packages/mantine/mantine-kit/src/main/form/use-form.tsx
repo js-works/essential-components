@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { useMemo } from 'react';
 import type { z } from 'zod';
 
-import { Form } from '@local/overlays/react';
+import { Form } from '@local/dialogs/react';
 
 import type { UseFormOptions, UseFormReturn } from '../core/form-engine/api/form.js';
 import { defineUseForm } from '../core/form-engine/define-use-form.js';

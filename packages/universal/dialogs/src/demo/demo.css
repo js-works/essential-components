@@ -1,0 +1,67 @@
+/* What is specific to the dialogs demo. The page, its controls, tabs and headings are styled
+   by the design language in ui/ui.css. The demo is light DOM, so these rules are global: each
+   one is specific to the demo's own content (`.dialogs-demo-*`), never a change of the design
+   language. */
+
+.dialogs-demo {
+  /* Only the frame of the demo cannot be selected; the result logs can (see below). */
+  user-select: none;
+}
+
+.dialogs-demo-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.dialogs-demo-results {
+  user-select: text;
+}
+
+.dialogs-demo-log {
+  min-height: 20rem;
+  max-height: 40rem;
+  margin: 0;
+  padding: 0.75rem 1rem;
+  overflow: auto;
+  border: 1px solid var(--ui-color-divider);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-color-field);
+  font-size: 0.82rem;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* The logs of the React demos: plain lines. */
+.dialogs-demo-list {
+  margin: 0;
+  padding-inline-start: 1.25rem;
+  font-size: var(--ui-font-size-sm);
+  user-select: text;
+}
+
+/* Orphans of earlier demos, kept (not deleted) so they are a one-line change to bring back:
+   the button showcase, a hidden demo and a combobox experiment. */
+.button-showcase .dialogs-demo-row {
+  align-items: center;
+}
+
+.button-grid {
+  display: grid;
+  grid-template-columns: auto repeat(5, auto);
+  align-items: center;
+  gap: 0.35rem 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.hidden-demo {
+  display: none;
+}
+
+#suggestion-combobox {
+  position: fixed;
+  top: 0.5rem;
+  left: 0.5rem;
+  width: 16rem;
+}

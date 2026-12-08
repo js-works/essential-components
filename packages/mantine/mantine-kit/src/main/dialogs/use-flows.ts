@@ -1,4 +1,5 @@
-import { useDialogs, useToasts } from '@local/overlays/react';
+import { useDialogs } from '@local/dialogs/react';
+import { useToasts } from '@local/toasts/react';
 
 import type { FlowSuccess, MicroAppFlows } from './api/flows.js';
 

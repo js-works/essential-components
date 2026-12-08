@@ -3,7 +3,7 @@
 The "User Manager" app of the root's demo page (a mini-app of its app cockpit): a demo of the root (not of a package).
 Users, groups, roles, and who may do what where, with a generic permission model that fits many apps. Same look as the
 Board Manager (Mantine, the same theme); built like the File Center (the decided target structure). Three packages:
-data tables for the lists (all compact, 2026-10-06), the dialogs and toasts of the overlays package, the kit's forms
+data tables for the lists (all compact, 2026-10-06), the dialogs and toasts packages, the kit's forms
 for the forms (2026-10-06). The rules of the root's `CLAUDE.md` apply.
 Started 2026-10-03.
 
@@ -103,7 +103,7 @@ Started 2026-10-03.
   on File Center".
 - Check access: user, permission (searchable Mantine selects, by app) and where (the scope tree) give "Allowed" or
   "Denied", with every reason, or why not; a disabled user is denied (said so).
-- Forms: Mantine inputs in the overlays' form dialogs, validated by the kit's forms (`@local/mantine-kit/form`) (2026-10-06, the user's wish; a
+- Forms: Mantine inputs in the dialogs' form dialogs, validated by the kit's forms (`@local/mantine-kit/form`) (2026-10-06, the user's wish; a
   Zod schema each: the user, the group, the role, "Grant access", "Add members"); a refusal of the server (its `Error`'s
   message) is the dialog's note; native selects in dialogs (a Mantine select would open outside the modal dialog).
   - The app is English only: its i18next instance stays English whatever `<html lang>` says, so do the kit's form
@@ -113,5 +113,5 @@ Started 2026-10-03.
     `Checkbox.Group` (`ChecklistField`, `defineField`; the count below it by `useFieldValue`; at least one user; the filter only hides users, a chosen one stays chosen).
   - The message of an invalid field is a popover (`FieldError` of `@local/mantine-kit`).
   - Unsaved changes (2026-10-09, the user's wish, like the Board Manager's): `DialogForm` passes the form's
-    `isDirty` to the overlays' `<Form dirty>`: after a change, closing a form dialog asks first, in place of the dialog's content
-    ("Discard your changes?"). Escape there answers Discard (2026-10-09, the user's wish: Escape, Escape leaves a changed form), said in a line below the question ("Press Esc to discard them.", the overlays' text; only with a keyboard).
+    `isDirty` to the dialogs' `<Form dirty>`: after a change, closing a form dialog asks first, in place of the dialog's content
+    ("Discard your changes?"). Escape there answers Discard (2026-10-09, the user's wish: Escape, Escape leaves a changed form), said in a line below the question ("Press Esc to discard them.", the dialogs' text; only with a keyboard).

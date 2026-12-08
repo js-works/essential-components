@@ -63,8 +63,8 @@ function createMicroAppI18n<T extends Readonly<Record<string, string>> = Readonl
     i18n,
     translate: (key, params) => resolve(key, { ...params }),
     translateKey: (key, params) => resolve(key, { ...params }),
-    // The instance is given to the hook, no provider needed: it also works where the overlays package renders (the
-    // dialogs, the toasts), whatever React context is there.
+    // The instance is given to the hook, no provider needed: it also works where the dialogs and the toasts
+    // render, whatever React context is there.
     useTranslate: () => translatorFor(useTranslation('app', { i18n, useSuspense: false }).i18n.language),
     useLanguage: () => useTranslation('app', { i18n, useSuspense: false }).i18n.language,
   };

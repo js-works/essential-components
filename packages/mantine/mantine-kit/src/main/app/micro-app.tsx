@@ -3,7 +3,8 @@ import { RouterProvider } from '@tanstack/react-router';
 import type { ReactElement } from 'react';
 import { useMemo } from 'react';
 
-import { OverlaysProvider } from '@local/overlays/react';
+import { DialogsProvider } from '@local/dialogs/react';
+import { ToastsProvider } from '@local/toasts/react';
 
 import { i18nAdapterOf } from '../core/micro-app/i18n-adapter.js';
 import { MicroAppProvider } from '../core/micro-app/provider.js';
@@ -22,7 +23,9 @@ function MicroApp(
   { look, router, i18n, savedFilters, formErrorMessage, tableDefaults, scheme }: MicroAppProps,
 ): ReactElement {
   const pageScheme = usePageScheme();
-  const overlaysConfig = useMemo(() => ({ ...look.overlaysConfig, i18n: i18nAdapterOf(i18n) }), [look, i18n]);
+  const i18nAdapter = useMemo(() => i18nAdapterOf(i18n), [i18n]);
+  const dialogsConfig = useMemo(() => ({ ...look.dialogsConfig, i18n: i18nAdapter }), [look, i18nAdapter]);
+  const toastsConfig = useMemo(() => ({ ...look.toastsConfig, i18n: i18nAdapter }), [look, i18nAdapter]);
 
   return (
     <MicroAppProvider
@@ -41,11 +44,13 @@ function MicroApp(
             deduplicateCssVariables={false}
             getRootElement={() => undefined}
           >
-            <OverlaysProvider config={overlaysConfig}>
-              <MantineScope className={look.scope}>
-                <RouterProvider router={router} />
-              </MantineScope>
-            </OverlaysProvider>
+            <DialogsProvider config={dialogsConfig}>
+              <ToastsProvider config={toastsConfig}>
+                <MantineScope className={look.scope}>
+                  <RouterProvider router={router} />
+                </MantineScope>
+              </ToastsProvider>
+            </DialogsProvider>
           </MantineProvider>
         </SchemeContext.Provider>
       </ScopeNameContext.Provider>

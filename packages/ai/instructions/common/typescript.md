@@ -90,7 +90,7 @@
   import { useMemo } from 'react';
 
   import { selectFilter, textFilter, useDataTableController } from '@scope/data-table/react';
-  import { useDialogs } from '@scope/overlays/react';
+  import { useDialogs } from '@scope/dialogs/react';
 
   import type { User } from '../../domain/index.js';
   import { useTranslate } from '../../shared/lib/i18n/index.js';

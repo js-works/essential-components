@@ -38,9 +38,11 @@ jobs:
       - run: npm test -w @local/vdom
       - run: npm test -w @local/combo-kit
       - run: npm test -w @local/menu-kit
-      # overlays without its browser-mode project, like file-upload.
+      # dialogs and toasts without their browser-mode projects, like file-upload.
       - run: npx vitest run --project node
-        working-directory: packages/universal/overlays
+        working-directory: packages/universal/dialogs
+      - run: npx vitest run --project node
+        working-directory: packages/universal/toasts
       - run: npm run build:pages
       # The frozen demos of older versions (`npm run freeze-demo`), served at …/old-demos/<version>/.
       - run: cp -r old-demos dist/

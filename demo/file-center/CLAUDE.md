@@ -2,7 +2,7 @@
 
 The "File Center" app of the root's demo page (a mini-app of its app cockpit): a demo of the root (not of a package),
 a small file manager with storages, folders and files. Same look as the Board Manager (Mantine, the same theme), and
-three packages: a data table for a folder's contents, the dialogs and toasts of the overlays package, the file
+three packages: a data table for a folder's contents, the dialogs and toasts packages, the file
 upload for uploads. The rules of the root's `CLAUDE.md` apply.
 
 - Renamed 2026-10-08 (the user's wishes): "Media Manager" first, then "Drive" for a few hours, now "File Center": two
@@ -194,7 +194,7 @@ structure completely (`demo/board-manager/STRUCTURE.md`): a reference for its ph
     selection bar (icon only before), the icon only in the rows.
   - Move, Delete (danger), Download (a menu: as zip, as tar.gz; icon only with its tooltip, 2026-10-11, the user's
     wish) for the selected rows.
-- New folder, Rename: a form dialog with one field (`NameForm`, the overlays' `<Form confirm>`): an empty name is
+- New folder, Rename: a form dialog with one field (`NameForm`, the dialogs' `<Form confirm>`): an empty name is
   refused at once; the server refuses a name a sibling folder has already (ignoring the case), or a slash; the message
   shows under the field and the dialog stays open. Renaming a file selects the name without its extension first.
 - Move: a form dialog with the folder tree (`MoveForm`), opened at the current folder; the current folder, the

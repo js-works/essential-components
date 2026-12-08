@@ -30,7 +30,7 @@ export { HumanResourcesDemo };
 // Human resources: the employees (their job, salary history and documents), the departments with an org chart,
 // recruiting (openings, a pipeline board of candidates, the hire), and the checklists of joiners and leavers. Mantine
 // (with its dates), TanStack Router, TanStack Query, i18next, and four packages: data tables for the lists, the
-// dialogs and toasts of the overlays package, form-validation for the forms, the file upload for the documents. Built
+// dialogs and toasts packages, form-validation for the forms, the file upload for the documents. Built
 // like the Time Tracker: the domain, the repositories' in-memory implementation, a service, the app that wires them.
 
 // The app's look; Mantine's variables and color scheme on its scope's class (`scope`), not on `:root`: the app

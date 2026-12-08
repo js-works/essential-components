@@ -305,17 +305,25 @@ Object.assign(
         },
       },
       {
-        id: 'dialogs-toasts',
-        title: 'Dialogs + Toasts',
-        description: 'Confirmations, prompts, forms in dialogs, and toasts',
+        id: 'dialogs',
+        title: 'Dialogs',
+        description: 'Confirmations, prompts and forms in dialogs',
         group: 'Internals',
         subgroup: 'Components',
-        element: 'overlays-demo',
+        element: 'dialogs-demo',
         load: async () => {
-          define(
-            'overlays-demo',
-            (await import('../packages/universal/overlays/src/demo/overlays-demo.js')).OverlaysDemo,
-          );
+          define('dialogs-demo', (await import('../packages/universal/dialogs/src/demo/dialogs-demo.js')).DialogsDemo);
+        },
+      },
+      {
+        id: 'toasts',
+        title: 'Toasts',
+        description: 'Short messages that go away by themselves',
+        group: 'Internals',
+        subgroup: 'Components',
+        element: 'toasts-demo',
+        load: async () => {
+          define('toasts-demo', (await import('../packages/universal/toasts/src/demo/toasts-demo.js')).ToastsDemo);
         },
       },
       {

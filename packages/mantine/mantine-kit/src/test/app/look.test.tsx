@@ -8,8 +8,8 @@ describe('createLook', () => {
     const look = createLook({ scope: 'app-scope' });
 
     expect(look.theme.primaryColor).toBe('accent');
-    expect(look.overlaysConfig.dialogs?.wrapContent).toBeTypeOf('function');
-    expect(look.overlaysConfig.toasts?.placement).toBe('bottom-end');
+    expect(look.dialogsConfig.wrapContent).toBeTypeOf('function');
+    expect(look.toastsConfig.placement).toBe('bottom-end');
   });
 
   it('reads the app\'s custom properties by the names it gives, and none without them', () => {

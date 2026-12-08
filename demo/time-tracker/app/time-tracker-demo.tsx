@@ -30,7 +30,7 @@ export { TimeTrackerDemo };
 // A time tracker: the clock (clock in and out, breaks), the timesheet of a week with corrections, leave requests and
 // their approval, sick calls with the doctor's note, a team calendar of who is off when, and the employees. Mantine
 // (with its dates), React Router, TanStack Query, i18next, and four packages: data tables for the lists, the dialogs
-// and toasts of the overlays package, form-validation for the forms, the file upload for the doctor's notes. Built like
+// and toasts packages, form-validation for the forms, the file upload for the doctor's notes. Built like
 // the File Center and the User Manager: the domain, the repositories' in-memory implementation, a service, the app
 // that wires them.
 

@@ -55,7 +55,7 @@ The rules of this repository on top of them:
   - It keeps its own tests, demo (`npm run dev` inside it) and `package-lock.json`.
   - License: MIT or the Unlicense.
 - Two tiers of packages; each package's `CLAUDE.md` states its own in one line:
-  - Tier 1, framework-free where possible, for any customer's stack: `overlays`, `file-upload`, `data-table`,
+  - Tier 1, framework-free where possible, for any customer's stack: `dialogs`, `toasts`, `file-upload`, `data-table`,
     `cockpit` (with the login), `date-picker`, `vdom`, `combo-kit`, `menu-kit`. No UI library, no i18n library (an `I18nAdapter`), themes as JS objects:
     only their default themes; a theme on a UI library's variables belongs to that library's tier-2 package
     (Mantine's: `@local/mantine-kit/themes`). Expensive to build: only for packages that important.
@@ -85,7 +85,7 @@ The rules of this repository on top of them:
 - `packages/`: the components, npm workspaces (`"workspaces": ["packages/*/*"]`), each private and self-contained, so it
   can be copied as it is (the package's folder, with `packages/ai`), in folders by what an app needs to use it (2026-10-30, the
   user's decision, proposed at about 75%):
-  - `universal/`: for any stack (tier 1): `cockpit`, `combo-kit`, `data-table`, `date-picker`, `file-upload`, `menu-kit`, `overlays`, `vdom`. Inside they
+  - `universal/`: for any stack (tier 1): `cockpit`, `combo-kit`, `data-table`, `date-picker`, `dialogs`, `file-upload`, `menu-kit`, `toasts`, `vdom`. Inside they
     may use Lit or React; a `/react` entry is an add-on.
   - `mantine/`: for Mantine apps with i18next and Zod (tier 2): `mantine-kit`.
   - `ai/`: no component: the AI-agnostic instructions (see "Conventions").
@@ -99,11 +99,10 @@ The rules of this repository on top of them:
   - `date-picker` (`@local/date-picker`): a date picker without a custom element, `createDatePicker()` rendering into any container's shadow root and to a string for server-side rendering (dates, weeks, months, quarters, years, times;
     one, several or a range), vanilla, rendered as HTML strings (no virtual DOM). The data table's calendars (its
     date range filter and date editor) are this picker. See its `CLAUDE.md`.
-  - `overlays` (`@local/overlays`): dialogs and toasts.
+  - `dialogs` (`@local/dialogs`) and `toasts` (`@local/toasts`): dialogs and toasts, a package each.
   - `combo-kit` (`@local/combo-kit`, `createCombo()`): the behavior of a select, combobox or autocomplete, headless and
     without a framework: the input's keys and typing, loading, the selection, showing and placing the popup; the
-    client renders the popup's content and the chips from its state, and keeps the field. Its own package, not part of
-    `overlays` (only the popup is overlay-like). See its `CLAUDE.md`.
+    client renders the popup's content and the chips from its state, and keeps the field. See its `CLAUDE.md`.
   - `menu-kit` (`@local/menu-kit`, `createMenu()`): the behavior of a menu, headless and without a framework: the
     trigger, the keys, the focus, submenus, a context menu, showing and placing the popup; the client renders the items
     from its state. Taken from the cockpit's own menus; the cockpit and the data table (in place of Base UI's menus)
@@ -141,7 +140,7 @@ The rules of this repository on top of them:
       and a valid custom element name of its own, like `<board-manager>`),
       decided 2026-10-03.
     - "Internals": the folders
-      "Components" ("Data table", "File upload", "Date picker", "Dialogs + Toasts", "Mantine kit"
+      "Components" ("Data table", "File upload", "Date picker", "Dialogs", "Toasts", "Mantine kit"
       (`packages/mantine/mantine-kit/src/demo/mantine-kit-demo.tsx`: the micro-app's header, forms, rich text, the theme), "Cockpit" (`packages/universal/cockpit/src/demo/cockpit-demo.ts`: the app frame with a made-up router, its switcher, an own theme and an events log; the nav tree on its own; the status view; the system banner; the React components; the cockpit itself is this page), "Combo kit" (`packages/universal/combo-kit/src/demo/combo-kit-demo.ts`), "Menu kit" (`packages/universal/menu-kit/src/demo/menu-kit-demo.ts`)). A folder
       "Planned" (placeholders of `demo/planned/planned-demo.ts`, `planned-demo`: what it will be, and that there is no
       demo yet, in a light gray box with rounded corners, `demo.css`) comes back when a component is planned; none now.
@@ -175,7 +174,7 @@ The rules of this repository on top of them:
       language), read through a typed hook (`useText()`, not react-i18next's `t`: the Board Manager types i18next's
       resources globally).
     - The URL hash: the app's id first, then one segment per level of tabs inside it: `#file-upload/react`,
-      `#dialogs-toasts/react-i18n`, `#board-manager/boards/b1`. No hash: Human Resources (the cockpit's `defaultItem`, 2026-10-08, the user's wish; the start page for a few hours that day, Human Resources before, the Board Manager since 2026-10-03 before that). The cockpit's start page (the attribute `start-page`, set by the footer's "Navigation" menu, "Start page": On by default, Off switchable; 2026-10-08, the user's wish: the title, the filter, the apps as cards by folder) shows when every app is closed, and by the logo.
+      `#dialogs/react-i18n`, `#board-manager/boards/b1`. No hash: Human Resources (the cockpit's `defaultItem`, 2026-10-08, the user's wish; the start page for a few hours that day, Human Resources before, the Board Manager since 2026-10-03 before that). The cockpit's start page (the attribute `start-page`, set by the footer's "Navigation" menu, "Start page": On by default, Off switchable; 2026-10-08, the user's wish: the title, the filter, the apps as cards by folder) shows when every app is closed, and by the logo.
       - The browser's Back and Forward (2026-10-07, the user's wish; before, the apps only replaced the hash): opening a
         cockpit app is a new history entry (`routeByHash()` of the cockpit, which itself never touches the URL), and so is every new page inside the root's five
         apps (`mirrorInHash` of `@local/mantine-kit` since 2026-10-17; `app/hash-history.ts`, the same file in each, before). Their memory routers follow the
@@ -185,7 +184,7 @@ The rules of this repository on top of them:
     signed-in user) with
     the demos. Each is loaded when it is opened
     the first time (`load`: a dynamic `import()` by a relative path, e.g. `../packages/universal/file-upload/src/demo/file-upload-demo.js`)
-    and registered then (`data-table-demo`, `file-upload-demo`, `date-picker-demo`, `overlays-demo`; the root's own `file-center-demo`,
+    and registered then (`data-table-demo`, `file-upload-demo`, `date-picker-demo`, `dialogs-demo`, `toasts-demo`; the root's own `file-center-demo`,
     `board-manager-demo`, `user-manager-demo`, `time-tracker-demo` and `human-resources-demo`). Each demo element is a light DOM custom element of its package (see "Demo element" in
     the package's `CLAUDE.md`), exported and not registered.
   - `demo/file-center/`: the "File Center" app (2026-10-08; the "Media Manager", `demo/media-manager/`, before), a demo of the
@@ -208,7 +207,7 @@ The rules of this repository on top of them:
   - `demo/time-tracker/`: the "Time Tracker" app (2026-10-06), a demo of the root: the clock (clock in and out, breaks),
     timesheets with corrections, leave requests and their approval, sick calls with the doctor's note, a team calendar
     of who is off when, and the employees; a role switch (employee or team lead). The Board Manager's look (also its
-    full-height layout) and texts (i18next, en/de), the User Manager's architecture; data tables, overlays,
+    full-height layout) and texts (i18next, en/de), the User Manager's architecture; data tables, dialogs and toasts,
     the kit's forms and the file upload. Details: `demo/time-tracker/CLAUDE.md`.
   - `demo/board-manager/`: the "Board Manager" app, a demo of the root (a small app, not a product): boards and
     committees, their meetings, agendas, minutes and documents, with Mantine, TanStack Router, Zustand and all three
@@ -223,7 +222,7 @@ The rules of this repository on top of them:
       made in the packages' defaults too. The radius: `--ui-radius-sm: 2px` for controls (inputs, selects, menus);
       the data table's `radius` is `2px`, the file upload's small parts `2px` (its thumbnails and tooltip), its preview dialog `6px`.
       Buttons: `--ui-radius-md: 5px`; the data table's `buttonRadius`, the file upload's `buttonBorderRadius`
-      and the overlays' `actionRadius` (dialog buttons) are `5px`. The default theme (the `ui-*` values) is the same in every
+      and the dialogs' `actionRadius` (dialog buttons) are `5px`. The default theme (the `ui-*` values) is the same in every
       package that has it, and MUST NOT be changed in just one of them (2026-10-04, the user's rule: the data table
       had `2px` buttons and other values for a while, put back). Larger surfaces are a bit rounder: the file
       upload's frame `4px`, dialogs `6px` (`--ui-radius-lg`), toasts `5px`. (2026-10-04: the tokens were `--ui-radius` and
@@ -241,23 +240,23 @@ The rules of this repository on top of them:
   routes globally (`FileRoutesByPath`), so two apps with file routes in the root's `tsc` program may conflict; to be
   checked with the second app.
 - `vite.config.ts`: `resolve.dedupe` makes all demos use one React, even where a package pins its own version (e.g.
-  `overlays`, which gets a nested one in its `node_modules`).
+  `dialogs`, which gets a nested one in its `node_modules`).
 - The apps import the packages by name (2026-10-15, the user's choice, about 70%; relative paths into `packages/*/src/`
-  before): `@local/data-table/react`, `@local/overlays/react`, … The packages' `exports` have a `source` condition
+  before): `@local/data-table/react`, `@local/dialogs/react`, … The packages' `exports` have a `source` condition
   (their files in `src/`) before `dist/`; `vite.config.ts` and `vite.board-manager.config.ts` resolve it
   (`resolve.conditions: ['source', ...defaultClientConditions]`), `tsconfig.json` too (`customConditions`). So no
   package needs a build for the demo. The package demos (`packages/*/*/demo/…`, their `i18n.js` too) stay relative: they are no
   entries.
 - `tsconfig.json` (`resolveJsonModule`: the root login's import of the kit's `locales/*.json`): `tsc` also checks the imported demo files, so the compiler options are the loosest common set: like
   `data-table`/`file-upload`, but with `experimentalDecorators`, `ES2025`/`ESNext`, and without
-  `noUncheckedIndexedAccess` and `noImplicitOverride` (the `overlays` code is not written for them; each package still
+  `noUncheckedIndexedAccess` and `noImplicitOverride` (the `dialogs` and `toasts` code is not written for them; each package still
   checks its own code strictly). It excludes the apps' `app/router-types.ts`: each of the five apps has a
   `tsconfig.json` of its own (`"exclude": []`) that registers its TanStack router (`Register`), so its links and params
   are type-checked; `npm run typecheck` runs the root's check, then each app's (2026-10-17, the user's choice: a
   registration is global, one per TypeScript program).
 
 - `.github/workflows/deploy-demo.yml`: on every push to `main` (and by hand), on Node 26 (the date picker needs Temporal), runs `npm ci`, the tests of
-  `data-table`, `date-picker`, `vdom`, `combo-kit`, `menu-kit`, `file-upload` and `overlays` (both without their browser-mode projects, which need Chromium), builds the page
+  `data-table`, `date-picker`, `vdom`, `combo-kit`, `menu-kit`, `file-upload`, `dialogs` and `toasts` (the last three without their browser-mode projects, which need Chromium), builds the page
   (`build:pages`) and publishes it on GitHub Pages: https://js-works.github.io/essential-components/
   - The repository needs "Settings → Pages → Build and deployment → Source: GitHub Actions".
   - Workflows only run from the root: the one inside `packages/universal/data-table/.github/` does nothing here (it is kept for
@@ -271,7 +270,7 @@ The rules of this repository on top of them:
   apps' routing, 2026-10-17) with `@tanstack/router-plugin` (its file-based routes, 2026-10-18, pinned to `1.168.42`, the
   version for the router's `1.170.41`; so far the Board Manager only, `vite.routes.ts`) and `@tanstack/router-cli`
   (`tsr generate`, `npm run routes`, before every typecheck; pinned to `1.167.40`, the plugin's generator), and `zustand`, `react-icons` (the board manager's icons: its Tabler set, `tb`),
-  `@mantine/dates` with `dayjs` (pinned to the versions the workspace has from `overlays`: `9.5.1`, `1.11.23`),
+  `@mantine/dates` with `dayjs` (pinned to the versions the workspace has from `dialogs`: `9.5.1`, `1.11.23`),
   `i18next` (the board manager's translations) with `i18next-mf2` (its MessageFormat 2 messages, all apps'), `zod` (the schemas of the apps' forms),
   `@tanstack/react-query` (the reads and changes of the board manager, the file center and the user manager).
   `@mantine/form` was removed (2026-10-02): the apps' forms use `@local/mantine-kit/form`.
@@ -361,7 +360,7 @@ The rules of this repository on top of them:
   others secondary (a danger one stays danger; File Center's Files: `tertiary`, ghost buttons, 2026-10-11, the user's
   wish). Every "New …" and "Add …" action has the plus icon (`appIcons.add`,
   Tabler's `TbPlus`), not a specific one (a user plus, a folder plus).
-- The vertical position of the overlays' dialogs (2026-10-08, the user's wish; `packages/universal/overlays/src/main/dialogs/
+- The vertical position of the dialogs (2026-10-08, the user's wish; `packages/universal/dialogs/src/main/dialogs/
   element/styles.ts`): every centered dialog (not a drawer, not maximized) sits a bit above the middle, the free
   space split 40/60 above and below it, never closer than 2em to the top, and never past the bottom (its
   `max-height`). CSS only: the top edge at `50dvh`, then `translate: 0 max(calc(2em - 50dvh), calc(-40% - 10dvh))`
@@ -379,7 +378,7 @@ The rules of this repository on top of them:
     dependency of `data-table`) was only six days old.
 - `.editorconfig` and dprint (`dprint.json`), line width 120, single quotes; the imports by Biome (`biome.json`); both
   skip the generated `.generated/` folders (gitignored, hidden in VSCodium by `.vscode/settings.json`). The root's dprint excludes `packages/`: each
-  package keeps its own formatting (`overlays` uses double quotes and no dprint), so run a package's formatter inside it.
+  package keeps its own formatting (`dialogs` and `toasts` use double quotes and no dprint), so run a package's formatter inside it.
 
 ## Commands
 
@@ -413,7 +412,7 @@ The rules of this repository on top of them:
   `TFunction<'app', undefined>`). It is no name of ours (none of our files mentions it), but it shows on hover and in
   errors. Open: whether the apps keep their own name for it (`Translate`), name it more plainly (e.g.
   `TranslateFunction`), or use i18next's directly.
-- Review the overlays' `attempt.askDiscard()` (2026-10-09, later): the shortcut for the discard question
+- Review the dialogs' `attempt.askDiscard()` (2026-10-09, later): the shortcut for the discard question
   (`ask()` with the library's texts, critical, title "Unsaved changes"). Open: is it the right name
   (alternatives: `confirmDiscard()`, `guardUnsaved()`); whether a second shortcut is worth it (e.g. Save / Discard / Keep
   editing, now `ask()` with `choices`).
@@ -436,18 +435,18 @@ The rules of this repository on top of them:
 - Discuss the CSS rules in more detail (2026-10-07, the user's wish; later): BEM for CSS without shadow DOM and
   without CSS modules is the rule, the details are open (block names, prefixes per package and app, how far it goes
   in the root's apps, which still style Mantine's classes under their root class, e.g. `.board-manager
-  .mantine-InputWrapper-error`). Cause: the overlays' React demo CSS (`packages/universal/overlays/src/demo/react.css`) was
+  .mantine-InputWrapper-error`). Cause: the dialogs' React demo CSS (`packages/universal/dialogs/src/demo/react.css`) was
   global, and its error badge of Mantine's `TextInput` (red, with a warning triangle and a nose) appeared in the
   Board Manager's validation popovers once "Dialogs + Toasts" had been opened. Fixed 2026-10-07: its rules are
-  scoped to the block `overlays-react-demo-fields`, the wrapper of the dialog's fields (`display: contents`).
+  scoped to the block `dialogs-react-demo-fields`, the wrapper of the dialog's fields (`display: contents`).
 - `@local/mantine-kit`'s dialog buttons (`render.actionButton` in `src/main/app/look.tsx`): pass `disabled` on to
-  Mantine's `Button` (`DialogActionButtonRender.disabled` of the overlays: an answered dialog that stays on screen, e.g. a
+  Mantine's `Button` (`DialogActionButtonRender.disabled` of the dialogs: an answered dialog that stays on screen, e.g. a
   critical confirm while the app deletes: its buttons do nothing then, and must look so).
-- The overlays' dialogs: a Reset button for forms (2026-10-08, the user's wish; later, apart from the own
+- The dialogs: a Reset button for forms (2026-10-08, the user's wish; later, apart from the own
   buttons): a built-in role `reset` (`buttons: { reset: 'Reset' }`, forms only, shown only when given; the dialog
   stays open, the form is reset natively, the note removed). Needs the kit's forms to follow the form's `reset` event
   (controlled components ignore a native reset).
-- The overlays' dialogs: a submit from the content as Confirm (2026-10-08, dropped for now: no app needs it). For
+- The dialogs: a submit from the content as Confirm (2026-10-08, dropped for now: no app needs it). For
   dialogs where one click decides ("Choose a template", "Open recent" with a double click, an action sheet): a submit
   of the dialog's form from its content (`<button type="submit" name value>`, `form.requestSubmit()`) would count like
   Confirm, with the submitter's `name`/`value` in the data. Today the adapters swallow it (`preventDefault()`). Two

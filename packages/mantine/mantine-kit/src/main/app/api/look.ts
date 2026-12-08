@@ -1,6 +1,7 @@
 import type { CSSVariablesResolver, MantineColorsTuple, MantineThemeOverride } from '@mantine/core';
 
-import type { OverlaysConfig } from '@local/overlays/react';
+import type { DialogsConfig } from '@local/dialogs/react';
+import type { ToastsConfig } from '@local/toasts/react';
 
 export type { MicroAppLook, MicroAppLookOptions, MicroAppLookTokens };
 
@@ -38,6 +39,8 @@ type MicroAppLook = {
   scope: string;
   theme: MantineThemeOverride;
   cssVariablesResolver: CSSVariablesResolver;
-  /** The config of the dialogs and toasts (`OverlaysProvider`), in Mantine's look. */
-  overlaysConfig: OverlaysConfig;
+  /** The config of the dialogs (`DialogsProvider`), in Mantine's look. */
+  dialogsConfig: DialogsConfig;
+  /** The config of the toasts (`ToastsProvider`), in Mantine's look. */
+  toastsConfig: ToastsConfig;
 };

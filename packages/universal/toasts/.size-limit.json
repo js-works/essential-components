@@ -1,0 +1,29 @@
+[
+  {
+    "name": "Core only",
+    "path": "scripts/size/app-toasts.js",
+    "limit": "9 kB"
+  },
+  {
+    "name": "Core + DOM binding",
+    "path": "scripts/size/app-dom.js",
+    "limit": "9.6 kB"
+  },
+  {
+    "name": "Core + lit binding",
+    "path": "scripts/size/app-lit.js",
+    "ignore": [
+      "lit-html"
+    ],
+    "limit": "9.5 kB"
+  },
+  {
+    "name": "Core + React binding",
+    "path": "scripts/size/app-react.js",
+    "ignore": [
+      "react",
+      "react-dom"
+    ],
+    "limit": "10.3 kB"
+  }
+]

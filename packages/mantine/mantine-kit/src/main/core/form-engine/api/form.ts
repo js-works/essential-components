@@ -66,7 +66,7 @@ interface UseFormReturn<S extends z.ZodObject<any>> {
   reset(): void;
   /**
    * Validates and submits like a submit of the `<form>`, without a `<form>` event: for a `<form>` owned by someone else
-   * (e.g. a dialog: overlays' `<Form confirm={requestSubmit}>`). Stable across renders. Resolves with the outcome:
+   * (e.g. a dialog: the dialogs' `<Form confirm={requestSubmit}>`). Stable across renders. Resolves with the outcome:
    * `{ ok: true }` when `submit` succeeded, `{ ok: false }` when the form is invalid or the server reported field
    * errors, `{ ok: false, error }` with the form-wide error (server, or a thrown `submit`).
    */
@@ -78,7 +78,7 @@ interface UseFormReturn<S extends z.ZodObject<any>> {
    */
   isDirty(): boolean;
   /**
-   * The content of a form dialog (`dialogs.form`): the overlays' `<Form>` bound to `requestSubmit` and `isDirty`
+   * The content of a form dialog (`dialogs.form`): the dialogs' `<Form>` bound to `requestSubmit` and `isDirty`
    * (closing a changed form asks first); in place of a `<form>` of the app's. The same component on every render.
    */
   DialogForm: ComponentType<{ children?: ReactNode }>;

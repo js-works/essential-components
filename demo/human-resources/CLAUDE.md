@@ -4,7 +4,7 @@ The "Human Resources" app of the root's demo page (a mini-app of its app cockpit
 package). The employees (their job, salary history and documents), the departments with an org chart, recruiting
 (openings, a pipeline board of candidates, the hire), and the checklists of joiners and leavers. Same look and UX as
 the Board Manager (Mantine, the same theme, its full-height layout); built like the Time Tracker (the decided target
-structure). Four packages: data tables for the lists, the dialogs and toasts of the overlays package,
+structure). Four packages: data tables for the lists, the dialogs and toasts packages,
 the kit's forms (Zod), the file upload for the documents. The rules of the root's `CLAUDE.md` apply.
 Started 2026-10-08.
 
@@ -105,9 +105,9 @@ Started 2026-10-08.
   `formatMoney(format, …)`, `formatSize`, `formatDayMonth`).
 - Unsaved changes (2026-10-09, the user's wish; the pilot, then the Board Manager, the Time Tracker and the User
   Manager; not the File Center, whose dialogs have one field or a tree): `DialogForm`
-  (the kit's `useForm`) passes the form's `isDirty` to the overlays' `<Form dirty>`. Cancel, Escape and the close
-  button of a form dialog then ask in place of the dialog's content, "Discard your changes?" (Discard, Keep editing; the overlays'
-  own texts, English and German), when a value differs from its initial one; without changes they close at once. Escape there answers Discard (2026-10-09, the user's wish: Escape, Escape leaves a changed form), said in a line below the question ("Press Esc to discard them.", the overlays' text; only with a keyboard).
+  (the kit's `useForm`) passes the form's `isDirty` to the dialogs' `<Form dirty>`. Cancel, Escape and the close
+  button of a form dialog then ask in place of the dialog's content, "Discard your changes?" (Discard, Keep editing; the dialogs'
+  own texts, English and German), when a value differs from its initial one; without changes they close at once. Escape there answers Discard (2026-10-09, the user's wish: Escape, Escape leaves a changed form), said in a line below the question ("Press Esc to discard them.", the dialogs' text; only with a keyboard).
 - The selects of the forms are the kit's: `SelectField` for a short list, `ComboField` (typing narrows it) for the
   employees and the departments (their list as wide as its longest option, in the dialog, Escape closing only the list:
   see the kit's `CLAUDE.md`); a field that may stay empty (a manager, a head, the department above) is `clearable`

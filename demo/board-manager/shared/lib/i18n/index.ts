@@ -56,8 +56,8 @@ new MutationObserver(() => void i18n.changeLanguage(pageLanguage())).observe(doc
   attributeFilter: ['lang'],
 });
 
-// The instance is given to the hook, no provider needed: it also works where the component is rendered by the overlays
-// package (dialogs, toasts) or in the shadow root of the element, whatever React context is there.
+// The instance is given to the hook, no provider needed: it also works where the component is rendered by the dialogs
+// or toasts or in the shadow root of the element, whatever React context is there.
 function useTranslate() {
   return useTranslation('app', { i18n, useSuspense: false }).t;
 }

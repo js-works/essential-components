@@ -48,7 +48,7 @@ export {
 };
 
 // The contents of the form dialogs (`dialogs.form`), validated by form-validation (`useForm`, a Zod schema per form),
-// not by the browser. Each form is the dialog's form (`DialogForm` of `use-form.tsx`: the overlays' `<Form>`): "OK" runs
+// not by the browser. Each form is the dialog's form (`DialogForm` of `use-form.tsx`: the dialogs' `<Form>`): "OK" runs
 // `requestSubmit`, which validates, shows the errors on the inputs and calls `save` (a prop) with the schema's typed
 // output; the dialog closes when it is saved, and shows a failed save as its note (the server's message,
 // `errorMessage`). The schema gives the rules and the required marks; optional strings default to `''`, so the output

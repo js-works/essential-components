@@ -27,15 +27,15 @@ export { App as BoardManagerApp, createBoardManagerLook };
 
 // A board manager: boards and committees, their meetings, agendas, minutes and documents. Mantine, TanStack Router,
 // TanStack Query, the building blocks of `@local/mantine-kit`, and three packages: data tables for every list, the
-// dialogs and toasts of the overlays package, and a file upload for the documents of a meeting. The server is fake
+// dialogs and toasts packages, and a file upload for the documents of a meeting. The server is fake
 // (`infra/in-memory/`), the data lives in memory.
 
 type Look = MicroAppLook;
 
 // The look of the app (`createLook`): Mantine's theme with the accent, the danger, success and warning colors
 // (ten shades each; without them, Mantine's indigo, the modern theme's red, green and orange), the CSS variables and
-// the overlays' config. The accent, the font, the text size and the scale follow the app's custom properties, live.
-// Made once per element (the `<board-manager>` element's colors): the overlays provider compares its config.
+// the dialogs' and toasts' configs. The accent, the font, the text size and the scale follow the app's custom properties, live.
+// Made once per element (the `<board-manager>` element's colors): the toasts' provider compares its config.
 function createBoardManagerLook(colors: Omit<MicroAppLookOptions, 'scope' | 'tokens'> = {}): Look {
   return createLook({
     ...colors,

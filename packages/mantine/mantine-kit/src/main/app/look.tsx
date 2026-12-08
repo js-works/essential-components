@@ -14,8 +14,10 @@ import {
 } from '@mantine/core';
 import type { ReactNode } from 'react';
 
-import { createDialogTheme, createToastTheme } from '@local/overlays';
-import type { OverlaysConfig } from '@local/overlays/react';
+import { createDialogTheme } from '@local/dialogs';
+import type { DialogsConfig } from '@local/dialogs/react';
+import { createToastTheme } from '@local/toasts';
+import type { ToastsConfig } from '@local/toasts/react';
 
 import { MaximizeIcon, MinimizeIcon } from '../core/micro-app/icons.js';
 import { combineCssVariables, createMantineTheme } from '../themes/create.js';
@@ -26,10 +28,10 @@ export { createLook };
 
 // The look of a micro-app: Mantine's theme (the package's theme, `createMantineTheme()`, with the accent as the primary
 // color, and the danger, success and warning colors; each ten shades of Mantine, without them Mantine's `indigo`,
-// `green` and `orange`, and the package theme's red), its CSS variables, and the overlays' config in Mantine's look. The
+// `green` and `orange`, and the package theme's red), its CSS variables, and the dialogs' and toasts' configs in Mantine's look. The
 // app's custom properties (set by the host page's CSS), by the names it gives (`tokens`): the accent (live: Mantine's
 // ten shades as mixes of it), the text size, the font family, the scale; each optional. Made once (a module constant):
-// the overlays provider compares its config.
+// the toasts' provider compares its config.
 
 // The package's theme without the app's colors: its font, its danger color, its look under the app's.
 const BASE_THEME = /* @__PURE__ */ createMantineTheme();
@@ -198,55 +200,54 @@ function createLook(
   // app's element). Their buttons and close button are Mantine's (each in a scope too): the primary one filled, a
   // danger one filled in the danger color, the others `default`; the spinner is Mantine's `loading`. The toasts medium
   // and stacked in the bottom right corner, in Mantine's palette.
-  const overlaysConfig: OverlaysConfig = {
-    dialogs: {
-      icons: true,
-      // The dialogs' own text (title, message) in the app's size and font, like the Mantine inputs in their content:
-      // the values of the theme (the dialogs are outside the scopes, where Mantine's variables are not set).
-      // The spinner placeholder (while a scope waits) in the accent's filled color (shade 6, 8 dark).
-      theme: createDialogTheme({
-        radius: radius.lg,
-        actionRadius: radius.sm,
-        fontSize: fontSize(FONT_SIZES.sm),
-        fontFamily: FONT_FAMILY,
-        spinner: filledAccent(accent, tokens.accent),
-        // The icons of the dialogs (confirm, info: the accent; warn, error: the danger color), not the overlays' blue.
-        primaryBackground: filledAccent(accent, tokens.accent),
-        dangerBackground: `light-dark(${danger[6]}, ${danger[8]})`,
-      }),
-      wrapContent: (content) => <Scope>{content}</Scope>,
-      render: {
-        actionButton: ({ text, variant, loading, onClick }) => (
-          <Scope>
-            <Button
-              size="xs"
-              variant={variant === 'secondary' ? 'default' : variant === 'link' ? 'subtle' : 'filled'}
-              color={variant === 'danger' ? 'danger' : undefined}
-              loading={loading}
-              onClick={onClick}
-            >
-              {text}
-            </Button>
-          </Scope>
-        ),
-        closeButton: ({ onClose }) => (
-          <Scope>
-            <CloseButton aria-label="Close" onClick={onClose} />
-          </Scope>
-        ),
-        // A dialog with `maximizable`: like the close button (gray, subtle, its size), Tabler's maximize/minimize
-        // arrows; the label ("Maximize", "Restore") as its name and its native tooltip.
-        maximizeButton: ({ maximized, label, onToggle }) => (
-          <Scope>
-            <ActionIcon variant="subtle" color="gray" aria-label={label} title={label} onClick={onToggle}>
-              {maximized ? <MinimizeIcon /> : <MaximizeIcon />}
-            </ActionIcon>
-          </Scope>
-        ),
-      },
+  const dialogsConfig: DialogsConfig = {
+    icons: true,
+    // The dialogs' own text (title, message) in the app's size and font, like the Mantine inputs in their content:
+    // the values of the theme (the dialogs are outside the scopes, where Mantine's variables are not set).
+    // The spinner placeholder (while a scope waits) in the accent's filled color (shade 6, 8 dark).
+    theme: createDialogTheme({
+      radius: radius.lg,
+      actionRadius: radius.sm,
+      fontSize: fontSize(FONT_SIZES.sm),
+      fontFamily: FONT_FAMILY,
+      spinner: filledAccent(accent, tokens.accent),
+      // The icons of the dialogs (confirm, info: the accent; warn, error: the danger color), not the dialogs' blue.
+      primaryBackground: filledAccent(accent, tokens.accent),
+      dangerBackground: `light-dark(${danger[6]}, ${danger[8]})`,
+    }),
+    wrapContent: (content) => <Scope>{content}</Scope>,
+    render: {
+      actionButton: ({ text, variant, loading, onClick }) => (
+        <Scope>
+          <Button
+            size="xs"
+            variant={variant === 'secondary' ? 'default' : variant === 'link' ? 'subtle' : 'filled'}
+            color={variant === 'danger' ? 'danger' : undefined}
+            loading={loading}
+            onClick={onClick}
+          >
+            {text}
+          </Button>
+        </Scope>
+      ),
+      closeButton: ({ onClose }) => (
+        <Scope>
+          <CloseButton aria-label="Close" onClick={onClose} />
+        </Scope>
+      ),
+      // A dialog with `maximizable`: like the close button (gray, subtle, its size), Tabler's maximize/minimize
+      // arrows; the label ("Maximize", "Restore") as its name and its native tooltip.
+      maximizeButton: ({ maximized, label, onToggle }) => (
+        <Scope>
+          <ActionIcon variant="subtle" color="gray" aria-label={label} title={label} onClick={onToggle}>
+            {maximized ? <MinimizeIcon /> : <MaximizeIcon />}
+          </ActionIcon>
+        </Scope>
+      ),
     },
-    toasts: { placement: 'bottom-end', size: 'medium', stacked: true, theme: toastTheme },
   };
 
-  return { scope, theme, cssVariablesResolver, overlaysConfig };
+  const toastsConfig: ToastsConfig = { placement: 'bottom-end', size: 'medium', stacked: true, theme: toastTheme };
+
+  return { scope, theme, cssVariablesResolver, dialogsConfig, toastsConfig };
 }

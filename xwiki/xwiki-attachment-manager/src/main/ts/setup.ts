@@ -4,15 +4,11 @@ import { render } from 'lit';
 import type { DataTable } from '../../../../../packages/universal/data-table/src/main';
 import { setupDataTable } from '../../../../../packages/universal/data-table/src/main';
 import { createDataTableTheme } from '../../../../../packages/universal/data-table/src/main/themes';
+import { litDialogAdapter } from '../../../../../packages/universal/dialogs/src/main/bindings/lit/index';
+import { createDialogsController } from '../../../../../packages/universal/dialogs/src/main/index';
 import { createFileUploadClass } from '../../../../../packages/universal/file-upload/src/main';
-import {
-  litDialogAdapter,
-  litToastAdapter,
-} from '../../../../../packages/universal/overlays/src/main/bindings/lit/index';
-import {
-  createDialogsController,
-  createToastsController,
-} from '../../../../../packages/universal/overlays/src/main/index';
+import { litToastAdapter } from '../../../../../packages/universal/toasts/src/main/bindings/lit/index';
+import { createToastsController } from '../../../../../packages/universal/toasts/src/main/index';
 
 export { createTableController, dialogs, FileUploadElement, TableElement, toasts };
 

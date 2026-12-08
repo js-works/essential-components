@@ -3,7 +3,7 @@
 The "Board Manager" tab of the root's demo page: a demo of the root (a small app, not a product): boards and
 committees, their meetings, agendas, minutes and documents. Mantine, TanStack Router, Zustand, the building blocks of
 `@local/mantine-kit`, and three packages: a data
-table for every list, the dialogs and toasts of the overlays package, the file upload for documents. The rules of
+table for every list, the dialogs and toasts packages, the file upload for documents. The rules of
 the root's `CLAUDE.md` apply.
 
 - File structure (the target, open questions, decisions): `STRUCTURE.md`. Read it before moving or adding files.
@@ -155,7 +155,7 @@ the root's `CLAUDE.md` apply.
   - Dates, times and numbers: the kit's `useFormat()` (`format.dateTime(meeting.start)`, `format.day(member.since)`),
     in the app's language; a file's size `formatSize(format, bytes)` (`shared.tsx`).
   - In a component: `const t = useTranslate();` (`useTranslation('app', { i18n })`: the instance is given, no provider,
-    so it also works in the content of the overlays' dialogs and toasts and in the shadow root). Outside React (flows,
+    so it also works in the content of the dialogs and toasts and in the shadow root). Outside React (flows,
     the fake server's errors): `translate('key')`. Rich text: `<Trans i18n={i18n} t={t} …>`.
   - The forms (`forms.tsx`): the labels (`labels: '<form>'`), the texts around the fields (`forms.*`), "(none)"
     (`common.none`), the roles (`roles.<stored value>`: `t(`roles.${role}`)`, the stored English value is the key, so
@@ -164,8 +164,8 @@ the root's `CLAUDE.md` apply.
   - The fake server does not know the language: it throws an `AppError` (`shared/lib/app-error.ts` since 2026-10-16, `infra/in-memory/errors.ts` before: a key of
     `errors` and its values), and `shared/lib/form-error.ts` makes the text (`formErrorMessage`, `translateKey`, given to the `MicroAppProvider`). The `ErrorKey` type
     is the keys of `en.errors` (the only import of infra from the UI, a type).
-  - The dialogs' own texts (buttons, titles, "Maximize") come from the overlays package through the app's i18next
-    (`OverlaysProvider`'s `config.i18n`, the app's `i18nAdapter`, `@local/mantine-kit`'s `i18nAdapterOf`), so a dialog
+  - The dialogs' own texts (buttons, titles, "Maximize") come from the dialogs package through the app's i18next
+    (`DialogsProvider`'s `config.i18n`, the app's `i18nAdapter`, `@local/mantine-kit`'s `i18nAdapterOf`), so a dialog
     that is open follows a switch. The close button's label is ours (`common.close`, `translate()`: a render function, no hook).
   - The pages of a feature: the tables follow "The structure of a table in the root's apps" in the root's `CLAUDE.md`
     (2026-10-15, worked out on the board page's members table, `MemberTable`, then rolled out): `useColumns()`,
@@ -209,7 +209,7 @@ the root's `CLAUDE.md` apply.
   comes from the app's Mantine theme instead (`cssVariablesResolver`, 2026-09-30): `dimmed` `gray.7` (dark `dark.1`) and `placeholder` `gray.6` (dark `dark.2`),
   one step darker than Mantine's (lighter in dark mode); the text and the lines stay Mantine's.
 - The look is made per element (`createBoardManagerLook()` in `board-manager-app.tsx`, 2026-10-01): the theme, the CSS variables
-  and the overlays' config. Two colors of ten shades: `accent` (the primary color) and `danger` (danger buttons, the
+  and the dialogs' and toasts' configs. Two colors of ten shades: `accent` (the primary color) and `danger` (danger buttons, the
   error toasts, `--mantine-color-error`: shade 6, dark 8); by default Mantine's `indigo` and `red`. Danger buttons in
   the pages use `color="danger"`, never `red`. `autoContrast` (black text on a light accent).
 - Buttons have a normal weight (`fw: 400` as a default prop of `Button` in the theme, 2026-10-01; Mantine's is 600),
@@ -218,14 +218,14 @@ the root's `CLAUDE.md` apply.
   through `vars` of `Button` in the theme, 2026-10-01, the user's wish; Mantine's `xs`, 12px, before).
 - Badges keep the case of their text (`tt: 'none'` as a default prop of `Badge` in the theme, 2026-09-30): Mantine's
   stylesheet makes them uppercase ("PLANNED").
-- The dialogs' buttons and close button are Mantine's (`render.actionButton`, `render.closeButton` in the overlays
+- The dialogs' buttons and close button are Mantine's (`render.actionButton`, `render.closeButton` in the dialogs
   config, each in a Mantine scope): primary filled, danger filled in the danger color, secondary `default`, link `subtle` (2026-10-08, the
-  overlays' own `actions`; the same in all five apps). The
+  dialogs' own `actions`; the same in all five apps). The
   buttons are `size="xs"` (30px, like the buttons of the pages; 2026-10-01, the user's wish; Mantine's `sm`, 36px,
   before). The maximize button of a maximizable dialog (`render.maximizeButton`) is a gray subtle `ActionIcon` like
   the close button, with Tabler's `TbMaximize`/`TbMinimize` and the label ("Maximize", "Restore") as its name and
   `title`.
-- The dialogs' own text (title, message, note) has the app's size and font (2026-10-01): the overlays dialog theme's
+- The dialogs' own text (title, message, note) has the app's size and font (2026-10-01): the dialog theme's
   `fontSize` and `fontFamily` (`createDialogTheme`), set to Mantine's `fontSizes.sm` and `fontFamily` (the values: the
   dialogs are outside the scopes). Before, the dialogs had their fixed 16px and the system font, larger than the app.
   The spinner placeholder of a scope (the theme's `spinner`, 2026-10-01) is the accent's filled color.
@@ -237,7 +237,7 @@ the root's `CLAUDE.md` apply.
     Warnings orange, errors the danger color.
 - Forms (`forms.tsx`) are validated by the kit's forms (`useForm` of `@local/mantine-kit/form`, its field components:
   `<TextField bind={field.name} />`), not by the browser. Each form is the dialog's form: `<DialogForm>` of `useForm`
-  (the overlays' React `Form` bound to its `requestSubmit`, a stable component); "OK" runs `requestSubmit`, which validates, shows the errors on the inputs and calls the form's `save` prop
+  (the dialogs' React `Form` bound to its `requestSubmit`, a stable component); "OK" runs `requestSubmit`, which validates, shows the errors on the inputs and calls the form's `save` prop
   with the schema's typed output; the dialog closes when it is saved and shows a failed save as its note (the library's
   server's message). A caller opens it with `dialogs.form({ …, content: <PersonForm save={createPerson} /> })`.
   - A Zod schema per form (`boardSchema`, `meetingSchema`, …) gives the rules and the required marks; optional strings
@@ -256,17 +256,17 @@ the root's `CLAUDE.md` apply.
   - A failed save shows the fake server's message (`formErrorMessage` of `shared/lib/form-error.ts`, given to the
     `MicroAppProvider`: its errors are meant for the user), else the `Error`'s message.
   - Unsaved changes (2026-10-09, the user's wish; the same in the Time Tracker, the User Manager and Human
-    Resources): `DialogForm` passes the form's `isDirty` to the overlays' `<Form dirty>`, so Cancel, Escape
+    Resources): `DialogForm` passes the form's `isDirty` to the dialogs' `<Form dirty>`, so Cancel, Escape
     and the close button ask first, in place of the dialog's content ("Discard your changes?", Discard, Keep editing; the
-    overlays' texts), when a value differs from its initial one; the dialog shakes briefly. Escape there answers Discard (2026-10-09, the user's wish: Escape, Escape leaves a changed form), said in a line below the question ("Press Esc to discard them.", the overlays' text; only with a keyboard).
+    dialogs' texts), when a value differs from its initial one; the dialog shakes briefly. Escape there answers Discard (2026-10-09, the user's wish: Escape, Escape leaves a changed form), said in a line below the question ("Press Esc to discard them.", the dialogs' text; only with a keyboard).
   - The labels are translated (`labels: '<form>'`, keys like `person.email`) by the app's i18next (see "Languages"). The kit's `useForm` reads them through the `MicroAppProvider`. The messages come from the library's translations
     (`locales/*.json`, in `mantineKitResources`) in the same language
     ("Please fill out this field." instead of the former "Required"); the schemas' own messages are keys of `errors` (see "Languages").
-- The message of an invalid input is a badge below it (`board-manager.css`, 2026-10-02, taken from the overlays' React
+- The message of an invalid input is a badge below it (`board-manager.css`, 2026-10-02, taken from the dialogs' React
   demo): white text on the danger color (2026-10-10, the user's wish, in all four apps; white with a border and text in the danger color from 2026-10-06, filled before), and a shadow, an arrow pointing up (a CSS mask; a warning triangle until 2026-10-06, the user's wish), no nose (removed 2026-10-06, the user's wish; it pointed up at the field); shown only while the
   field has the focus (`:focus-within`), hanging over the field below, so nothing moves. For every Mantine input (the
   shared classes `.mantine-InputWrapper-error`, `.mantine-Input-wrapper`); before, only `TextInput` had it, through the
-  overlays demo's global CSS. Hidden while a date input's calendar is open (`:has([data-dates-dropdown])`; it lay half under it;
+  dialogs demo's global CSS. Hidden while a date input's calendar is open (`:has([data-dates-dropdown])`; it lay half under it;
   Mantine's `DateInput` sets no `aria-expanded`). `z-index: 10` (2026-10-06, the user's wish; 1 before): above the
   fields below it, below the app frame (100) and Mantine's popups.
   - A popover since 2026-10-06 (the user's wish; the same in the Time Tracker): `FieldError` (`shared/ui/`), given as
@@ -312,8 +312,8 @@ the root's `CLAUDE.md` apply.
   (`vite.board-manager.config.ts`) bundles it with everything (React, Mantine, the packages) into one ES module,
   `dist-board-manager/board-manager.js`, with an example `index.html` beside it.
   - Its CSS is put into the module by the build (in place of the marker `__BOARD_MANAGER_STYLES__`) and added to the
-    shadow root: nothing of it reaches the host page. The dialogs and toasts are in the shadow root too (the overlays
-    provider's mount point).
+    shadow root: nothing of it reaches the host page. The dialogs and toasts are in the shadow root too (their
+    providers' mount points).
   - An AMD loader on the host page (XWiki: RequireJS, 2026-10-01): UMD modules in the bundle took the page's `define`
     and registered with it instead of exporting (react-pdf's hyphenation patterns, while the app had a PDF: every PDF failed,
     `reading 'length'`). The bundle starts with `var define;` (`banner`), a `define` of its own module scope, so the minifier
@@ -376,7 +376,7 @@ the root's `CLAUDE.md` apply.
     `--mantine-scale`, which multiplies every size of its components (control heights, spacing, radii, text), and so
     the data table's (its Mantine theme). The text is 14px times the scale, unless `--board-manager-font-size` is
     set: that is the final text size, not scaled again (the font size alone leaves the controls as they are, fine from
-    about 12 to 16px). Not scaled: what does not use Mantine's variables (the overlays' dialog frame, the file upload's
+    about 12 to 16px). Not scaled: what does not use Mantine's variables (the dialog frame, the file upload's
     own sizes).
   - Keyboard and input events (`keydown`, `keyup`, `keypress`, `beforeinput`, `input`, `composition*`) are stopped at
     the shadow root (bubble phase, 2026-09-30): they do not reach the host page (e.g. XWiki's shortcuts); inside, all
@@ -491,10 +491,10 @@ the root's `CLAUDE.md` apply.
   stylesheet is imported in `board-manager-app.tsx`. The mentions' prop is `id` (the package's; `personId` before:
   no stored minutes had any, the data is seeded anew).
   - The minutes form is a centered dialog (2026-10-01; a drawer before), extra wide (`width: 'extraWide'`, 64em; the
-    overlays' named widths for dialogs and drawers: `default`, `wide` 48em, `extraWide` 64em, `full`), and
+    dialogs' named widths for dialogs and drawers: `default`, `wide` 48em, `extraWide` 64em, `full`), and
     maximizable (`maximizable: true`, 2026-10-01: Maximize before the close button, then Restore). Maximized, the two
     fields share the height, two thirds for the minutes editor, one for the "Decision" textarea (`[data-maximized]` of
-    the overlays' dialog element, `.board-manager__minutes-form`). The textarea gets `min-height: 100%`: Mantine's
+    the dialog element, `.board-manager__minutes-form`). The textarea gets `min-height: 100%`: Mantine's
     `autosize` sets its height inline with `!important`, which no stylesheet beats. (Tried the same day: only the
     minutes growing.)
   - The dialog's editor (`MinutesEditor`) is a field of the form (`MinutesField` in `forms.tsx`, `defineField`; 2026-10-02; a hidden input `minutes` for the
@@ -502,7 +502,7 @@ the root's `CLAUDE.md` apply.
     with the JSON (`toMinutes`); "Decision" stays a `Textarea`. Framed like a Mantine input (`.board-manager__minutes-editor`),
     in the app's size and font (`--mantine-font-size-sm`, `--mantine-font-family`; BlockNote's own are 16px and Inter).
     - The frame is `position: relative` (2026-10-01): BlockNote's menus (slash menu, toolbar, side menu, …) are
-      portalled into its container and placed by Floating UI from their `offsetParent`. In the overlays dialog, whose
+      portalled into its container and placed by Floating UI from their `offsetParent`. In the dialog, whose
       content is slotted into its shadow root, that cannot be the `<dialog>`; in the `<board-manager>` element the menus
       were off by the dialog's position (the demo tab was not affected). `strategy: 'fixed'` on every BlockNote
       controller was the other option (more code, and each controller to be listed).

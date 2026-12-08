@@ -22,7 +22,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
 - Tier 2 (for apps built on Mantine): Mantine, i18next (with MessageFormat 2, `i18next-mf2`), react-i18next, Zod and TanStack Router
   as peers; its look from Mantine's theme and variables (it may read `var(--mantine-…)`, never new custom properties of
   its own), its texts from an i18next namespace of its own. It depends on the tier-1 packages (`cockpit`, `data-table`,
-  `date-picker`, `file-upload`, `overlays`), never the other way round.
+  `date-picker`, `dialogs`, `file-upload`, `toasts`), never the other way round.
 - It knows nothing of the root's design language (`ui.css`, its `--ui-*` tokens): its look is Mantine's, with the
   package's theme on top.
 
@@ -49,7 +49,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
 - Tree-shakeable: `sideEffects` lists only the stylesheets and the font (`themes/font.ts`, its own chunk
   `dist/font-*.js`); every call at a module's top level is marked `/* @__PURE__ */`.
 - The universal packages: their builders, hooks and types re-exported as they are (`export * from
-  '@local/data-table/react'` in `./table`, the overlays' in `./dialogs`, the file upload's in `./upload`); what needs
+  '@local/data-table/react'` in `./table`, the dialogs' and the toasts' in `./dialogs`, the file upload's in `./upload`); what needs
   wiring as a ready component in the app's look and texts (`DataTable`, `FileUpload`, the header). No renaming, no
   second API.
 - API types in an `api/` folder per area (`core/form-engine/api/`, `app/api/`, `page/api/`, `themes/api/`, `rich-text/api/`, …);
@@ -70,14 +70,14 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   master and the fallback, the others with its keys), in the bundle (`initAsync: false`). The language is `language`
   (an app in one language) or the page's (`<html lang>`, observed). Gives `{ i18n, translate, translateKey,
   useTranslate, useLanguage }`, typed by the keys of `en` (`MicroAppTranslate<K>`); `useTranslate` takes the instance
-  itself (no provider needed: it also works where the overlays render) and is a new function per language. No
+  itself (no provider needed: it also works where the dialogs and toasts render) and is a new function per language. No
   declaration of i18next's types (`CustomTypeOptions`, global). An app with nested keys and i18next's typing (the
   Board Manager) keeps its own.
 - `mantineKitResources` (`core/micro-app/texts.ts`): the i18next resources (MessageFormat 2) in English and German, which the app
   spreads into its instance's `resources`: the namespace `mantineKit` (the package's own: `headerHome`, `tableOpen`,
   `tableEdit`, `tableDelete`, `recordOverview`, `recordEdit`, `recordDelete`, `selectTypeToSearch`, `selectLoading`, `selectCouldNotLoad`, `selectNoResults`; a key
   starts with the part that uses it), and the tier-1 packages' translations as they
-  ship them (`cockpit`, `dataTable`, `datePicker` (the data table's calendars), `fileUpload`, `overlays`) and the form engine's (`formValidation`, this package's
+  ship them (`cockpit`, `dataTable`, `datePicker` (the data table's calendars), `fileUpload`, `dialogs`, `toasts`) and the form engine's (`formValidation`, this package's
   `locales/*.json`).
 - Read through `useTexts()`: the namespace's fixed `t` of the app's instance, typed by the package's own keys, so an
   app that types its own resources (i18next's `CustomTypeOptions`) need not list the package's. Without an i18next
@@ -130,17 +130,17 @@ This repository's rules for it (see the root's `CLAUDE.md`):
 - `MicroApp({ look, i18n, router, savedFilters?, formErrorMessage?, scheme? })` (`app/micro-app.tsx`, its props
   `app/api/micro-app.ts`): a whole micro-app around its router: the `MicroAppProvider`, Mantine in the look on the
   look's scope only (`cssVariablesSelector`, no variables on `:root`, no scheme on `<html>`: the app shares its page),
-  the dialogs and toasts in the look and the app's texts (the adapter of `i18n`, `i18nAdapterOf`), the scope, the
+  the dialogs and toasts (`DialogsProvider`, `ToastsProvider`) in the look and the app's texts (the adapter of `i18n`, `i18nAdapterOf`), the scope, the
   router. The color scheme is the page's, or `scheme` (e.g. an element's own in a shadow root), also for the dialogs'
   content (a context the scopes read). What is the app's own goes around it: TanStack Query (no peer of the kit), the
   services, providers that need no Mantine (e.g. `DatesProvider`).
 - `createLook({ scope, accent?, danger?, success?, warning?, tokens? })`: a micro-app's whole look: Mantine's theme on
   top of `createMantineTheme()` (the app's colors as Mantine's ten shades), its CSS variables (the links one step
-  darker, so every link and the app frame follow), and the overlays' config in Mantine's look; the host page's custom
+  darker, so every link and the app frame follow), and the dialogs' and toasts' configs in Mantine's look (`dialogsConfig`, `toastsConfig`); the host page's custom
   properties by the names the app gives (`tokens: { accent, fontSize, fontFamily, scale }`: the accent live, the text
   size, the font, the scale); `scope` the class of the app's Mantine scope (`MicroApp`'s, and each dialog's content's
   and buttons'). The popups stay inside the app
-  (no portal to `<body>`). Made once (a module constant): the overlays provider compares its config.
+  (no portal to `<body>`). Made once (a module constant): the toasts' provider compares its config.
 - `MantineScope({ className, scheme? })`, `usePageScheme()`: a Mantine scope with the page's color scheme, or the one
   given (`scheme`, else `MicroApp`'s around it); for a Mantine part outside a micro-app (the root's login).
 - `mirrorInHash(router, element, prefix)`, `pathFromHash(prefix)`: a router on a memory history mirrored in the URL's
@@ -170,7 +170,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   - `form`: the `<form>`'s props (`<form {...form.form}>`), the same object on every render.
   - `field`: opaque handles (`FormField<T>`), nested like the schema (`field.customer.address.city`), the same objects on
     every render; a separate object, so a field may be named `reset` or `valid`.
-  - `DialogForm`: the content of a form dialog (`dialogs.form`): the overlays' `<Form>` bound to `requestSubmit` and
+  - `DialogForm`: the content of a form dialog (`dialogs.form`): the dialogs' `<Form>` bound to `requestSubmit` and
     `isDirty` (closing a changed form asks first), in place of the app's `<form>`.
   - Options: `labels` (the prefix of the label keys: `labels: 'person'` gives `person.name`), `initial`, `submit(data,
     ctx)` (`ctx`: `event`, `submitter`, `setErrors`, `reset`; it returns `{ fieldErrors?, formError? }` for the
@@ -287,7 +287,8 @@ How an app writes a table with the kit (the shape of `PersonTable` of the root's
 - `useTableActions()`: `newAction`, `openAction`, `editAction`, `deleteAction`, with the package's texts and icons (a
   hook: their texts follow the language). `useSavedTableFilters(table)`: the data table's `useSavedFilters` over the
   provider's store.
-- `./dialogs`: the overlays' React API as it is; their look is `createLook()`'s `overlaysConfig`.
+- `./dialogs`: the React APIs of `@local/dialogs` and `@local/toasts` as they are (`I18nAdapter` and `TextParams`, in
+  both, named once, from the dialogs); their look is `createLook()`'s `dialogsConfig` and `toastsConfig`.
 - `useFlows()` (`./dialogs`, `dialogs/use-flows.ts`, its types `dialogs/api/flows.ts`): the two shapes most flows have,
   `formFlow({ …form options, success? })` (the form dialog, then the success toast) and `confirmFlow({ …confirm
   options, critical?, run, success? })` (the confirmation, `critical` for a change that loses something; `run` in its
@@ -375,7 +376,7 @@ How an app writes a table with the kit (the shape of `PersonTable` of the root's
 - Peers: `react`, `react-dom` (`>=19`), `@mantine/core`, `@mantine/hooks` (`^9.5.1`), `@tanstack/react-router`
   (`^1.170.0`), `i18next` (`>=26`), `i18next-mf2` (`>=2.1`), `react-i18next` (`>=17`), `zod` (`^4`); optional:
   `@mantine/dates` (`^9.5.1`), `dayjs` (`^1.11.0`).
-- Dependencies: `@local/cockpit`, `@local/data-table`, `@local/file-upload`, `@local/overlays`, `@blocknote/core`,
+- Dependencies: `@local/cockpit`, `@local/data-table`, `@local/file-upload`, `@local/dialogs`, `@local/toasts`, `@blocknote/core`,
   `@blocknote/react`, `@blocknote/mantine` (`^0.55.0`), `@fontsource-variable/inter` (`5.3.0`).
 - `tsconfig.json` and the Vite config resolve the repository's packages by their sources (the `source` condition).
 
@@ -416,7 +417,7 @@ How an app writes a table with the kit (the shape of `PersonTable` of the root's
 
 ## Later
 
-- `DialogForm` in a real overlays dialog: invalid on Confirm, the focus on the first invalid field, a server error as
+- `DialogForm` in a real dialog: invalid on Confirm, the focus on the first invalid field, a server error as
   the dialog's note (only the parts are tested).
 - A whole object as one field; arrays (other than the choices' `multiple`).
 - `AutocompleteField` with a start value: its label is unknown until the value is among the loaded options (a

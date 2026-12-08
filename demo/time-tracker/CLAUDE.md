@@ -4,7 +4,7 @@ The "Time Tracker" app of the root's demo page (a mini-app of its app cockpit): 
 The clock (clock in and out, breaks), the timesheet of a week with corrections, leave requests and their approval, sick
 calls with the doctor's note, a team calendar of who is off when, and the employees. Same look as the Board Manager
 (Mantine, the same theme, its full-height layout); built like the File Center and the User Manager (the decided target
-structure). Four packages: data tables for the lists, the dialogs and toasts of the overlays package,
+structure). Four packages: data tables for the lists, the dialogs and toasts packages,
 the kit's forms (Zod), the file upload for the doctor's notes. The rules of the root's `CLAUDE.md` apply.
 Started 2026-10-06.
 
@@ -148,12 +148,12 @@ Started 2026-10-06.
 - Employees (a team lead): a table (name and title, team, today: the clock's state or the absence, hours, vacation
   left, email, status); new, edit, open. An employee's page: Overview (vacation, details, two months of absences),
   Timesheet, Leave, Sick calls.
-- Forms: the kit's field components in the overlays' form dialogs (`@local/mantine-kit/form`, a Zod schema each); the
+- Forms: the kit's field components in the dialogs' form dialogs (`@local/mantine-kit/form`, a Zod schema each); the
   leave form's live hint follows its fields by `useFieldValue`; native selects
   in dialogs (a Mantine select would open outside the modal dialog), Mantine's date pickers with a fixed position.
   - Unsaved changes (2026-10-09, the user's wish, like the Board Manager's): `DialogForm` passes the form's
-    `isDirty` to the overlays' `<Form dirty>`: after a change, closing a form dialog asks first, in place of the dialog's content
-    ("Discard your changes?"). Escape there answers Discard (2026-10-09, the user's wish: Escape, Escape leaves a changed form), said in a line below the question ("Press Esc to discard them.", the overlays' text; only with a keyboard).
+    `isDirty` to the dialogs' `<Form dirty>`: after a change, closing a form dialog asks first, in place of the dialog's content
+    ("Discard your changes?"). Escape there answers Discard (2026-10-09, the user's wish: Escape, Escape leaves a changed form), said in a line below the question ("Press Esc to discard them.", the dialogs' text; only with a keyboard).
   - The message of an invalid field is a popover below it (2026-10-06, the user's wish; first the Board Manager's
     absolutely placed badge, the same day): `FieldError` (of `@local/mantine-kit` since 2026-10-17; `shared/ui/` before), given as Mantine's `error` by `useForm` (it
     wraps every field function). A native `popover="manual"` in the top layer (a dialog's scrolling body never cuts it

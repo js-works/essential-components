@@ -5,7 +5,7 @@ import { defineConfig } from 'vite';
 // element works with its real REST API and the real login (log in once at http://localhost:5173/xwiki/bin/login).
 // `npm run build`: one ES module, everything bundled into a single file (one attachment in XWiki), into target/js.
 //
-// The data table, the file upload and the overlays come from the sources of this monorepo (relative imports, their
+// The data table, the file upload, the dialogs and the toasts come from the sources of this monorepo (relative imports, their
 // dependencies from its node_modules). The data table is written for React: like its custom element build, the
 // bundle gets Preact's compatibility layer instead (much smaller).
 const XWIKI = 'http://localhost:8080';
@@ -24,7 +24,7 @@ const config = defineConfig(({ command }) => ({
   define: command === 'build' ? { 'process.env.NODE_ENV': JSON.stringify('production') } : {},
   resolve: {
     alias: PREACT_ALIASES,
-    // One Lit, also for the overlays package (which has its own in the monorepo).
+    // One Lit, also for the dialogs and toasts packages (which have their own in the monorepo).
     dedupe: ['lit', 'lit-html', 'lit-element', '@lit/reactive-element'],
   },
   server: {

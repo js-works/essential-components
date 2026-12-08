@@ -1,4 +1,5 @@
-import type { useDialogs, useToasts } from '@local/overlays/react';
+import type { useDialogs } from '@local/dialogs/react';
+import type { useToasts } from '@local/toasts/react';
 
 export type { ConfirmFlowOptions, FlowSuccess, FormFlowOptions, MicroAppFlows };
 

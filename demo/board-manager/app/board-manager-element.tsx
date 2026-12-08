@@ -32,7 +32,7 @@ export { createBoardManagerClass };
 // - `hash` (a prefix, `hash="bm"`): the route is mirrored in the URL hash (`#bm/boards/b1`).
 // - The language follows `<html lang>` (the i18n adapters of the packages read it there).
 // - Without `hash`, the routes are in memory only: the host page owns its URL.
-// - The dialogs and toasts are in the shadow root too (the overlays provider's mount point).
+// - The dialogs and toasts are in the shadow root too (their providers' mount points).
 //
 // `createBoardManagerClass()` makes the class, the host registers it under a tag of its choice; this module registers
 // `<board-manager>` with the defaults. Without a shadow root (`shadowRoot: false`), the app is rendered into the

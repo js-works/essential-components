@@ -2026,7 +2026,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
     `Texts.editRow` "Edit row" or `Texts.newRow` "New row"): the fields, in as many columns as fit (a column: the
     widest label, the gap and an editor of at least 12rem); below them, on the right, "Cancel" (`Texts.cancelEdit`, a
     ghost button) and "OK" (`Texts.confirmEdit`, outlined, like "Apply" of the filter view; "OK" in capitals,
-    like the dialogs of the overlays package), for a new row "Add" (`Texts.confirmNew`: with "OK" it looks too much
+    like the dialogs of the dialogs package), for a new row "Add" (`Texts.confirmNew`: with "OK" it looks too much
     like the filter view; like the app's "Add …" action that opens it; "Insert" sounds too technical). Both buttons are
     as high as the editors and the buttons of the filter view (`0.8 * --param-control-height`). On the left the
     message of a failed save.
@@ -2061,7 +2061,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
       of a select: its keys are its own). Both are handled (`preventDefault`, `stopPropagation`), so a dialog around the
       table (e.g. the board manager's "Sections" drawer) neither confirms on Enter nor closes on Escape.
       - A native `keydown` listener on the form's cell, not React's `onKeyDown`: React handles events where its root
-        is, and the dialog of the overlays package (its `<dialog>` in a shadow root gets the events of its slotted
+        is, and the dialog of the dialogs package (its `<dialog>` in a shadow root gets the events of its slotted
         content first) would confirm on Enter before the form has marked it as handled.
     - Everything else is blocked (`inert`): the toolbar (the search box and the filter button too), all rows, the
       footer. The other rows, the footer and the toolbar are faded and in grayscale (like the filter view: links, badges and
