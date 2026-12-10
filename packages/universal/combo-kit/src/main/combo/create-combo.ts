@@ -86,6 +86,8 @@ function createCombo<T>(config: ComboConfig<T>): Combo<T> {
   const isSelected = (item: T) => selected.some((each) => same(each, item));
   const isDisabled = (item: T) => settings.isDisabled(item);
   const isEnabled = (index: number) => !isDisabled(options[index]!);
+  const getLabel = (item: T) => settings.getLabel(item);
+  const getGroup = (item: T) => settings.getGroup?.(item);
   const tooShort = () => query.trim().length < settings.minQueryLength;
   const listeners = new Set<(state: ComboState<T>) => void>();
 
@@ -107,10 +109,6 @@ function createCombo<T>(config: ComboConfig<T>): Combo<T> {
   input.addEventListener('click', onClick);
   input.addEventListener('blur', onBlur);
   popup.addEventListener('pointerdown', keepFocus);
-
-  applySettings();
-  syncInputText();
-  renderAll();
 
   // --- settings ---------------------------------------------------------------------------------------------------
 
@@ -584,13 +582,15 @@ function createCombo<T>(config: ComboConfig<T>): Combo<T> {
       optionId,
       isSelected,
       isDisabled,
+      getLabel,
+      getGroup,
     });
   }
 
   function renderAll(): void {
     state = currentState();
     input.setAttribute('aria-expanded', String(state.open));
-    settings.render?.(state);
+    settings.render?.(state, combo);
 
     for (const listener of listeners) {
       listener(state);
@@ -649,10 +649,13 @@ function createCombo<T>(config: ComboConfig<T>): Combo<T> {
 
   // --- the combo --------------------------------------------------------------------------------------------------
 
-  return {
+  // Before the first render: `render` gets it.
+  const combo: Combo<T> = {
     get state() {
       return state;
     },
+
+    popupContainer: popup,
 
     subscribe(listener) {
       listeners.add(listener);
@@ -745,6 +748,12 @@ function createCombo<T>(config: ComboConfig<T>): Combo<T> {
       popup.removeAttribute('data-combo-popup');
     },
   };
+
+  applySettings();
+  syncInputText();
+  renderAll();
+
+  return combo;
 }
 
 // Removes an inline property of ours, and the `style` attribute when nothing else is left in it.

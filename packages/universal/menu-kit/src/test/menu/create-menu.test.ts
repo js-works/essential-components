@@ -420,3 +420,93 @@ describe('a submenu', () => {
     expect(parent.menu.state.open).toBe(true);
   });
 });
+
+describe('an item menu', () => {
+  // "Open" (index 1) is an action with a menu of its own.
+  function mountWithItemMenu() {
+    const parent = mount({ itemMenu: (entry) => (entry.label === 'Open' ? child.menu : undefined) });
+    const childPopup = document.createElement('div');
+
+    document.body.append(childPopup);
+
+    let childMenu: Menu<Entry> | undefined;
+
+    childMenu = createMenu<Entry>({
+      items: SHARE,
+      popupContainer: childPopup,
+      parent: parent.menu,
+      getLabel: (entry) => entry.label,
+      render: (state) => render(childPopup, state, () => childMenu!),
+      onSelect: vi.fn(),
+    });
+
+    const child = { menu: childMenu, popup: childPopup };
+
+    return { parent, child };
+  }
+
+  it('choosing the item still selects it', () => {
+    const { parent, child } = mountWithItemMenu();
+
+    parent.menu.open();
+    parent.menu.select(1);
+
+    expect(parent.onSelect).toHaveBeenCalledWith(FILE[1]);
+    expect(child.menu.state.open).toBe(false);
+    expect(parent.menu.state.open).toBe(false);
+  });
+
+  it('→, the ContextMenu key and Shift+F10 open it at its first item; ← closes it, the focus back on the parent', () => {
+    const { parent, child } = mountWithItemMenu();
+
+    for (const [key, options] of [['ArrowRight', {}], ['ContextMenu', {}], ['F10', { shiftKey: true }]] as const) {
+      parent.menu.open('first');
+      press(parent.popup, 'ArrowDown');
+      press(parent.popup, key, options);
+
+      expect(child.menu.state.open).toBe(true);
+      expect(active(child.popup)).toBe('Email');
+      expect(parent.menu.state.submenuIndex).toBe(1);
+
+      press(child.popup, 'ArrowLeft');
+
+      expect(child.menu.state.open).toBe(false);
+      expect(document.activeElement).toBe(parent.popup);
+
+      parent.menu.close();
+    }
+  });
+
+  it('F10 alone and → on an item without one do nothing', () => {
+    const { parent, child } = mountWithItemMenu();
+
+    parent.menu.open('first');
+    press(parent.popup, 'ArrowDown');
+    press(parent.popup, 'F10');
+
+    expect(child.menu.state.open).toBe(false);
+
+    press(parent.popup, 'ArrowUp');
+    press(parent.popup, 'ArrowRight');
+
+    expect(child.menu.state.open).toBe(false);
+  });
+
+  it('toggleItemMenu() opens and closes it (its ⋯), only for an item with one', () => {
+    const { parent, child } = mountWithItemMenu();
+
+    parent.menu.open();
+    parent.menu.toggleItemMenu(0);
+
+    expect(child.menu.state.open).toBe(false);
+
+    parent.menu.toggleItemMenu(1);
+
+    expect(child.menu.state.open).toBe(true);
+    expect(parent.onSelect).not.toHaveBeenCalled();
+
+    parent.menu.toggleItemMenu(1);
+
+    expect(child.menu.state.open).toBe(false);
+  });
+});

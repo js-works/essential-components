@@ -38,6 +38,7 @@ jobs:
       - run: npm test -w @local/vdom
       - run: npm test -w @local/combo-kit
       - run: npm test -w @local/menu-kit
+      - run: npm test -w @local/xwiki-ui
       # dialogs and toasts without their browser-mode projects, like file-upload.
       - run: npx vitest run --project node
         working-directory: packages/universal/dialogs

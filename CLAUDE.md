@@ -54,7 +54,8 @@ The rules of this repository on top of them:
   - The customer copies the whole folder (and `packages/ai`) into its monorepo and owns the copy (like shadcn/ui).
   - It keeps its own tests, demo (`npm run dev` inside it) and `package-lock.json`.
   - License: MIT or the Unlicense.
-- Two tiers of packages; each package's `CLAUDE.md` states its own in one line:
+- Two tiers of packages; each package's `CLAUDE.md` states its own in one line (`xwiki-ui` is a tier-2 package for
+  XWiki pages, see "Layout"):
   - Tier 1, framework-free where possible, for any customer's stack: `dialogs`, `toasts`, `file-upload`, `data-table`,
     `cockpit` (with the login), `date-picker`, `vdom`, `combo-kit`, `menu-kit`. No UI library, no i18n library (an `I18nAdapter`), themes as JS objects:
     only their default themes; a theme on a UI library's variables belongs to that library's tier-2 package
@@ -88,6 +89,9 @@ The rules of this repository on top of them:
   - `universal/`: for any stack (tier 1): `cockpit`, `combo-kit`, `data-table`, `date-picker`, `dialogs`, `file-upload`, `menu-kit`, `toasts`, `vdom`. Inside they
     may use Lit or React; a `/react` entry is an add-on.
   - `mantine/`: for Mantine apps with i18next and Zod (tier 2): `mantine-kit`.
+  - `xwiki/`: for XWiki pages (tier 2, without a framework: custom elements built from the tier-1 packages):
+    `xwiki-ui` (`@local/xwiki-ui`): the attachment manager (`<xwiki-attachment-manager>`,
+    `createXWikiAttachmentManagerClass()`). See its `CLAUDE.md`.
   - `ai/`: no component: the AI-agnostic instructions (see "Conventions").
   - `docs/`: no component: the documentation site (`@local/docs`), which finds the packages next to it and combines
     their pages; optional in a copy (see its `CLAUDE.md`).
@@ -100,13 +104,15 @@ The rules of this repository on top of them:
     one, several or a range), vanilla, rendered as HTML strings (no virtual DOM). The data table's calendars (its
     date range filter and date editor) are this picker. See its `CLAUDE.md`.
   - `dialogs` (`@local/dialogs`) and `toasts` (`@local/toasts`): dialogs and toasts, a package each.
-  - `combo-kit` (`@local/combo-kit`, `createCombo()`): the behavior of a select, combobox or autocomplete, headless and
-    without a framework: the input's keys and typing, loading, the selection, showing and placing the popup; the
-    client renders the popup's content and the chips from its state, and keeps the field. See its `CLAUDE.md`.
-  - `menu-kit` (`@local/menu-kit`, `createMenu()`): the behavior of a menu, headless and without a framework: the
-    trigger, the keys, the focus, submenus, a context menu, showing and placing the popup; the client renders the items
-    from its state. Taken from the cockpit's own menus; the cockpit and the data table (in place of Base UI's menus)
-    are to use it later. See its `CLAUDE.md`.
+  - `combo-kit` (`@local/combo-kit`, `createCombo()`): the behavior of a select, combobox or autocomplete, without a
+    framework: the input's keys and typing, loading, the selection, showing and placing the popup; a ready, themeable
+    popup (`comboPopup()`: the client gives only an option's content), or headless (the client renders the popup from
+    its state); the client keeps the field and the chips. See its `CLAUDE.md`.
+  - `menu-kit` (`@local/menu-kit`, `createMenu()`): the behavior of a menu, without a framework: the trigger, the
+    keys, the focus, submenus, a context menu, showing and placing the popup; a ready, themeable popup menu
+    (`createPopupMenu()`, items of a fixed type, its submenus built by it), or headless (the client renders the items
+    from its state). Taken from the cockpit's own menus; the data table (in place of Base UI's menus) is to use it later; the
+    cockpit keeps its own `Menu` (Lit: an adapter to the kit would cost as much code as it saves). See its `CLAUDE.md`.
   - `vdom` (`@local/vdom`): a small virtual DOM (`h`, `render` with keyed children, `renderToString` for server-side
     rendering), no dependencies; no demo, its tests document it. See its `CLAUDE.md`.
   - `cockpit` (`@local/cockpit`, `createCockpitClass()`; `app-cockpit` until 2026-10-11, the user's wish: the host
@@ -141,7 +147,7 @@ The rules of this repository on top of them:
       decided 2026-10-03.
     - "Internals": the folders by kind (so the topbar's two-pane menu shows them beside their demos): "Data"
       ("Data table", "File upload", "Date picker"), "Overlays" ("Dialogs", "Toasts"), "Kits" ("Mantine kit"
-      (`packages/mantine/mantine-kit/src/demo/mantine-kit-demo.tsx`: the micro-app's header, forms, rich text, the theme), "Combo kit" (`packages/universal/combo-kit/src/demo/combo-kit-demo.ts`), "Menu kit" (`packages/universal/menu-kit/src/demo/menu-kit-demo.ts`)), "Shell" ("Cockpit" (`packages/universal/cockpit/src/demo/cockpit-demo.ts`: the app frame with a made-up router, its switcher, an own theme and an events log; the nav tree on its own; the status view; the system banner; the React components; the cockpit itself is this page)). A folder
+      (`packages/mantine/mantine-kit/src/demo/mantine-kit-demo.tsx`: the micro-app's header, forms, rich text, the theme), "Combo kit" (`packages/universal/combo-kit/src/demo/combo-kit-demo.ts`), "Menu kit" (`packages/universal/menu-kit/src/demo/menu-kit-demo.ts`)), "Shell" ("Cockpit" (`packages/universal/cockpit/src/demo/cockpit-demo.ts`: the app frame with a made-up router, its switcher, an own theme and an events log; the nav tree on its own; the status view; the system banner; the React components; the cockpit itself is this page)), "XWiki" ("XWiki UI", `packages/xwiki/xwiki-ui/src/demo/xwiki-ui-demo.ts`: the attachment manager with a made-up service). A folder
       "Planned" (placeholders of `demo/planned/planned-demo.ts`, `planned-demo`: what it will be, and that there is no
       demo yet, in a light gray box with rounded corners, `demo.css`) comes back when a component is planned; none now.
     - The apps of "Apps" are pinned (`placement: 'pinned'`, 2026-10-08, the user's wish; File Center and User Manager
@@ -256,7 +262,7 @@ The rules of this repository on top of them:
   registration is global, one per TypeScript program).
 
 - `.github/workflows/deploy-demo.yml`: on every push to `main` (and by hand), on Node 26 (the date picker needs Temporal), runs `npm ci`, the tests of
-  `data-table`, `date-picker`, `vdom`, `combo-kit`, `menu-kit`, `file-upload`, `dialogs` and `toasts` (the last three without their browser-mode projects, which need Chromium), builds the page
+  `data-table`, `date-picker`, `vdom`, `combo-kit`, `menu-kit`, `xwiki-ui`, `file-upload`, `dialogs` and `toasts` (the last three without their browser-mode projects, which need Chromium), builds the page
   (`build:pages`) and publishes it on GitHub Pages: https://js-works.github.io/essential-components/
   - The repository needs "Settings → Pages → Build and deployment → Source: GitHub Actions".
   - Workflows only run from the root: the one inside `packages/universal/data-table/.github/` does nothing here (it is kept for

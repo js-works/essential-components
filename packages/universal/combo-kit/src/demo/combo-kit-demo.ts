@@ -1,6 +1,7 @@
+import DE from '../../locales/de.json' with { type: 'json' };
 import { constant } from '../main/core/utils.js';
-import type { Combo, ComboSettings, ComboState } from '../main/index.js';
-import { createCombo } from '../main/index.js';
+import type { Combo, ComboPopupConfig, ComboSettings, ComboState, I18nAdapter } from '../main/index.js';
+import { comboPopup, createCombo, createComboTheme } from '../main/index.js';
 import './demo.css';
 
 export { ComboKitDemo };
@@ -96,20 +97,40 @@ function searchPeople(query: string, { signal }: { signal: AbortSignal }): Promi
   });
 }
 
-// One example: its title, a note, whether its field is a select, the combo's settings (without `render`), and how its
-// options look.
+// The demo's language: its select sets it, the adapter gives the library's German texts.
+let language = 'en';
+
+const i18nAdapter: I18nAdapter = {
+  currentLocale: () => (language === 'de' ? 'de-DE' : 'en-US'),
+  translate: (namespace, key) =>
+    language === 'de' && namespace === 'comboKit' ? (DE as Record<string, string>)[key] ?? null : null,
+};
+
+// One example: its title, a note, whether its field is a select, the combo's settings (without `render`), and its
+// popup: the library's (`comboPopup()` with this config), or the demo's own rendering (`own`).
 type Example<T> = {
   title: string;
   note: string;
   select?: boolean;
   settings: () => Omit<ComboSettings<T>, 'render'>;
-  label: (item: T) => string;
-  group?: (item: T) => string | undefined;
-  content?: (item: T) => Node;
+  popup: Omit<ComboPopupConfig<T>, 'i18n'> | 'own';
   describe: (selected: readonly T[]) => string;
 };
 
 const example = <T>(value: Example<T>) => value as unknown as Example<unknown>;
+
+// The shapes of the theme example's checkbox (only their shape counts: they are masks), as CSS images.
+const TICK_SHAPE =
+  `<path d='M7 12.5l3.5 3.5l6.5 -7' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/>`;
+
+const FILLED_BOX_SHAPE = `<rect x='3' y='3' width='18' height='18' rx='4'/>`;
+const EMPTY_BOX_SHAPE =
+  `<rect x='3.75' y='3.75' width='16.5' height='16.5' rx='3.5' fill='none' stroke='black' stroke-width='1.5'/>`;
+
+const svgUrl = (shape: string) =>
+  `url("data:image/svg+xml,${
+    encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'>${shape}</svg>`)
+  }")`;
 
 const twoLines = (person: Person) => {
   const element = document.createElement('div');
@@ -135,22 +156,21 @@ const EXAMPLES: readonly Example<unknown>[] = [
       getGroup: (fruit) => fruit.kind,
       isDisabled: (fruit) => fruit.soldOut === true,
     }),
-    label: (fruit) => fruit.name,
-    group: (fruit) => fruit.kind,
+    popup: {},
     describe: (selected) => selected.map((fruit) => fruit.id).join(', '),
   }),
   example<string>({
     title: 'Combobox',
     note: 'Plain strings, filtered as you type.',
     settings: () => ({ items: COUNTRIES }),
-    label: String,
+    popup: {},
     describe: (selected) => selected.join(', '),
   }),
   example<string>({
     title: 'Multiple',
     note: '`multiple`: chips; Backspace removes the last one.',
     settings: () => ({ items: COLORS, multiple: true }),
-    label: String,
+    popup: {},
     describe: (selected) => selected.join(', '),
   }),
   example<Person>({
@@ -162,12 +182,12 @@ const EXAMPLES: readonly Example<unknown>[] = [
       getValue: (person) => person.id,
       getLabel: (person) => person.name,
     }),
-    label: (person) => person.name,
+    popup: {},
     describe: (selected) => selected.map((person) => person.id).join(', '),
   }),
   example<Person>({
     title: 'Custom options',
-    note: 'Two lines per option; `multiple`, grouped by department.',
+    note: 'Two lines per option (`renderOption`); `multiple`, grouped by department.',
     settings: () => ({
       items: PEOPLE,
       multiple: true,
@@ -176,10 +196,39 @@ const EXAMPLES: readonly Example<unknown>[] = [
       getGroup: (person) => person.department,
       filter: (person, query) => `${person.name} ${person.email}`.toLowerCase().includes(query.trim().toLowerCase()),
     }),
-    label: (person) => person.name,
-    group: (person) => person.department,
-    content: twoLines,
+    popup: { renderOption: twoLines },
     describe: (selected) => selected.map((person) => person.id).join(', '),
+  }),
+  example<string>({
+    title: 'Theme',
+    note: 'A theme of its own (`createComboTheme({ … })`): checkboxes at the end, two-color icons as masks.',
+    settings: () => ({ items: COUNTRIES, multiple: true }),
+    popup: {
+      theme: createComboTheme({
+        borderRadius: '8px',
+        maxHeight: '12rem',
+        optionActiveBackgroundColor: 'light-dark(#e3fafc, #0b3a40)',
+        optionBorderRadius: '6px',
+        optionSelectedBackgroundColor: 'light-dark(#f3fcfd, #082a2e)',
+        optionSelectedActiveBackgroundColor: 'light-dark(#c5f6fa, #0c4a52)',
+        optionSelectedFontWeight: '600',
+        selectionMarkMultiplePosition: 'end',
+        selectionMarkMultipleIcon: svgUrl(TICK_SHAPE),
+        selectionMarkMultipleColor: 'light-dark(#fff, #111)',
+        selectionMarkMultipleSecondaryIcon: svgUrl(FILLED_BOX_SHAPE),
+        selectionMarkMultipleSecondaryColor: 'light-dark(#0b7285, #66d9e8)',
+        selectionMarkMultipleUnselectedIcon: svgUrl(EMPTY_BOX_SHAPE),
+        selectionMarkMultipleUnselectedColor: 'light-dark(#adb5bd, #5c5f66)',
+      }),
+    },
+    describe: (selected) => selected.join(', '),
+  }),
+  example<string>({
+    title: 'Own rendering',
+    note: 'Headless: the demo renders the popup itself (`render`); its look in `demo.css`.',
+    settings: () => ({ items: COUNTRIES }),
+    popup: 'own',
+    describe: (selected) => selected.join(', '),
   }),
 ];
 
@@ -204,9 +253,9 @@ function element(tag: string, className: string, attributes: Readonly<Record<str
   return result;
 }
 
-// The demo's own rendering of the popup: a listbox (a heading per group), and a status line. The combo gives the ids;
+// The demo's own rendering of the popup (the example "Own rendering"): a listbox (a heading per group), and a status line. The combo gives the ids;
 // a pointer over an option highlights it, a click picks it.
-function renderPopup<T>(popup: HTMLElement, state: ComboState<T>, combo: Combo<T>, example: Example<T>): void {
+function renderPopup<T>(state: ComboState<T>, combo: Combo<T>): void {
   const listbox = element('div', 'combo-kit-demo__listbox', {
     id: state.listboxId,
     role: 'listbox',
@@ -217,7 +266,7 @@ function renderPopup<T>(popup: HTMLElement, state: ComboState<T>, combo: Combo<T
   let currentGroup: string | undefined;
 
   state.options.forEach((item, index) => {
-    const group = example.group?.(item);
+    const group = state.getGroup(item);
 
     if (index === 0 || group !== currentGroup) {
       currentGroup = group;
@@ -249,7 +298,7 @@ function renderPopup<T>(popup: HTMLElement, state: ComboState<T>, combo: Combo<T
       option.setAttribute('aria-disabled', 'true');
     }
 
-    option.append(check, example.content?.(item) ?? example.label(item));
+    option.append(check, state.getLabel(item));
     option.addEventListener('pointermove', () => combo.highlight(index));
     option.addEventListener('click', () => combo.pick(index));
     parent.append(option);
@@ -267,17 +316,17 @@ function renderPopup<T>(popup: HTMLElement, state: ComboState<T>, combo: Combo<T
 
   listbox.hidden = state.options.length === 0;
   status.hidden = status.textContent === '';
-  popup.replaceChildren(listbox, status);
+  combo.popupContainer.replaceChildren(listbox, status);
 }
 
 // The chips: the label and a remove button each (not in the tab order: Backspace in the input removes too; a press on
 // it keeps the focus in the input).
-function renderChips<T>(chips: HTMLElement, state: ComboState<T>, combo: Combo<T>, example: Example<T>): void {
+function renderChips<T>(chips: HTMLElement, state: ComboState<T>, combo: Combo<T>): void {
   chips.replaceChildren(
     ...(state.multiple ? state.selected : []).map((item) => {
       const chip = element('span', 'combo-kit-demo__chip');
       const text = element('span', 'combo-kit-demo__chip-label');
-      const label = example.label(item);
+      const label = state.getLabel(item);
 
       const remove = element('button', 'combo-kit-demo__chip-remove', {
         type: 'button',
@@ -299,9 +348,10 @@ function renderChips<T>(chips: HTMLElement, state: ComboState<T>, combo: Combo<T
 
 // The whole demo of combo-kit, as a light DOM custom element without attributes, so a page can show it alone
 // (index.html) or together with the demos of other components. Exported and not registered: the page registers it
-// under a tag name of its choice. A field per example: the frame, the input, the chips and the popup's content are the
-// demo's (`renderPopup`, `renderChips`, `demo.css`); the combo does the rest. The picks' values below each field; the
-// "Disabled" switch above changes every combo (`update()`).
+// under a tag name of its choice. A field per example: the frame, the input and the chips are the demo's
+// (`renderChips`, `demo.css`), the popup the library's (`comboPopup()`), except in "Own rendering" (`renderPopup`); the
+// combo does the rest. The picks' values below each field; the "Disabled" switch above changes every combo
+// (`update()`), the language the popups' texts.
 class ComboKitDemo extends HTMLElement {
   #combos: Combo<unknown>[] = [];
 
@@ -324,6 +374,12 @@ class ComboKitDemo extends HTMLElement {
   <div class="combo-kit-demo ui-stack">
     <div class="ui-toolbar">
       <label class="ui-field"><input class="ui-checkbox" type="checkbox" data-disabled> Disabled</label>
+      <label class="ui-field">Language
+        <select class="ui-select" data-language>
+          <option value="en">English</option>
+          <option value="de">German</option>
+        </select>
+      </label>
     </div>
     <div class="combo-kit-demo__examples">
       ${
@@ -341,7 +397,7 @@ class ComboKitDemo extends HTMLElement {
           : ''
       }
           </div>
-          <div class="combo-kit-demo__popup" data-popup></div>
+          <div ${each.popup === 'own' ? 'class="combo-kit-demo__popup" ' : ''}data-popup></div>
           <p class="ui-note">${each.note.replace(/`([^`]+)`/g, '<code>$1</code>')}</p>
           <output class="ui-result" data-value>–</output>
         </section>`).join('')
@@ -354,27 +410,22 @@ class ComboKitDemo extends HTMLElement {
     this.#combos = sections.map((section, index) => {
       const definition = EXAMPLES[index]!;
       const output = section.querySelector<HTMLOutputElement>('[data-value]')!;
-      const popup = section.querySelector<HTMLElement>('[data-popup]')!;
       const chips = section.querySelector<HTMLElement>('[data-chips]')!;
+      const popup = definition.popup === 'own' ? renderPopup : comboPopup({ ...definition.popup, i18n: i18nAdapter });
 
       const combo = createCombo<unknown>({
         ...definition.settings(),
         inputElement: section.querySelector('input')!,
-        popupContainer: popup,
+        popupContainer: section.querySelector<HTMLElement>('[data-popup]')!,
         anchorElement: section.querySelector<HTMLElement>('[data-anchor]')!,
+        render: (state, combo) => {
+          popup(state, combo);
+          renderChips(chips, state, combo);
+        },
         onChange: (selected) => {
           output.textContent = definition.describe(selected) || '–';
         },
       });
-
-      // Rendered by a subscription (not `render`): `combo` is there when the handlers are made.
-      const draw = (state: ComboState<unknown>) => {
-        renderPopup(popup, state, combo, definition);
-        renderChips(chips, state, combo, definition);
-      };
-
-      combo.subscribe(draw);
-      draw(combo.state);
 
       // A press on the chevron keeps the focus where it is; a click opens or closes.
       const chevron = section.querySelector<HTMLButtonElement>('[data-chevron]');
@@ -389,6 +440,12 @@ class ComboKitDemo extends HTMLElement {
       const disabled = (event.target as HTMLInputElement).checked;
 
       this.#combos.forEach((combo) => combo.update({ disabled }));
+    });
+
+    // The texts are read on each render: an empty `update()` renders again.
+    this.querySelector<HTMLSelectElement>('[data-language]')!.addEventListener('change', (event) => {
+      language = (event.target as HTMLSelectElement).value;
+      this.#combos.forEach((combo) => combo.update({}));
     });
   }
 }

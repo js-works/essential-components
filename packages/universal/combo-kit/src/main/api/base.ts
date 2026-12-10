@@ -1,4 +1,4 @@
-export type { Combo, ComboConfig, ComboItemSource, ComboItems, ComboSettings, ComboState };
+export type { Combo, ComboConfig, ComboItemSource, ComboItems, ComboRender, ComboSettings, ComboState };
 
 /**
  * Loads the items for a query: with `''` when the popup opens, and after typing (debounced). `signal` aborts when a
@@ -36,17 +36,27 @@ type ComboState<T> = Readonly<{
   optionId: (index: number) => string;
   isSelected: (item: T) => boolean;
   isDisabled: (item: T) => boolean;
+  /** An item's text (the setting `getLabel`). */
+  getLabel: (item: T) => string;
+  /** An item's group (the setting `getGroup`): a heading where it changes. */
+  getGroup: (item: T) => string | undefined;
 }>;
+
+/**
+ * Renders the popup's content (and the client's chips) from the state, on every change; `combo` for its container and
+ * for the handlers (`highlight`, `pick`, `remove`). A ready one: `comboPopup()`.
+ */
+type ComboRender<T> = (state: ComboState<T>, combo: Combo<T>) => void;
 
 /** What can be changed later by `update()`; an `undefined` field changes nothing. */
 type ComboSettings<T> = {
   /** The items to pick from. */
   items: ComboItems<T>;
   /**
-   * Renders the popup's content and the chips from the state; called on every change. Or `subscribe()` to the combo
-   * (several listeners, React's `useSyncExternalStore`).
+   * Renders the popup's content and the chips from the state; called on every change. The library's popup:
+   * `comboPopup()`. Or `subscribe()` to the combo (several listeners, React's `useSyncExternalStore`).
    */
-  render?: (state: ComboState<T>) => void;
+  render?: ComboRender<T>;
   /** An item's identity: two items with the same value are the same. Default: the item itself. */
   getValue?: (item: T) => unknown;
   /** The text of an item: the input's text, the type-ahead and the default filter. Default: `String(item)`. */
@@ -94,6 +104,8 @@ type ComboConfig<T> = ComboSettings<T> & {
 type Combo<T> = {
   /** The current state, as `render` last got it. */
   readonly state: ComboState<T>;
+  /** The client's element for the popup (`popupContainer` of the config). */
+  readonly popupContainer: HTMLElement;
   /** Calls the listener with each new state (like `render`); returns the function that ends the subscription. */
   subscribe: (listener: (state: ComboState<T>) => void) => () => void;
   /** Opens the popup (e.g. a chevron button) and puts the focus into the input, which closes it on blur. */

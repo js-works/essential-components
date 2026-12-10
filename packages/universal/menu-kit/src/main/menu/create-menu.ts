@@ -30,7 +30,7 @@ const INSTANCE = Math.random().toString(36).slice(2, 8);
 let counter = 0;
 
 type Settings<T> =
-  & Required<Omit<MenuSettings<T>, 'render' | 'submenu' | 'placement' | 'returnFocus'>>
+  & Required<Omit<MenuSettings<T>, 'render' | 'submenu' | 'itemMenu' | 'placement' | 'returnFocus'>>
   & MenuSettings<T>;
 
 // What a menu shares with its parent and its submenus, not part of its API.
@@ -71,7 +71,7 @@ function createMenu<T>(config: MenuConfig<T>): Menu<T> {
 
   let isOpen = false;
   let activeIndex = -1;
-  // The open submenu and its item.
+  // The open submenu or item menu, and its item.
   let child: { internal: Internal; index: number } | undefined;
   // The element the popup is placed at while open (its anchor name given), and what had the focus before a menu at a
   // point (it goes back there).
@@ -85,12 +85,15 @@ function createMenu<T>(config: MenuConfig<T>): Menu<T> {
 
   const isDisabled = (item: T) => settings.isDisabled(item);
   const isEnabled = (index: number) => !isDisabled(settings.items[index]!);
-  const submenuOf = (index: number) => {
+  const childOf = (index: number, kind: 'submenu' | 'itemMenu') => {
     const item = settings.items[index];
-    const menu = item === undefined ? undefined : settings.submenu?.(item);
+    const menu = item === undefined ? undefined : settings[kind]?.(item);
 
     return menu === undefined ? undefined : INTERNALS.get(menu);
   };
+
+  const submenuOf = (index: number) => childOf(index, 'submenu');
+  const itemMenuOf = (index: number) => childOf(index, 'itemMenu');
 
   let state = currentState();
 
@@ -100,6 +103,7 @@ function createMenu<T>(config: MenuConfig<T>): Menu<T> {
   popup.setAttribute('popover', 'manual');
   popup.toggleAttribute('data-menu-popup', true);
   popup.addEventListener('keydown', onPopupKeyDown);
+  popup.addEventListener('contextmenu', preventDefault);
 
   if (trigger !== undefined) {
     trigger.setAttribute('aria-haspopup', 'menu');
@@ -290,7 +294,7 @@ function createMenu<T>(config: MenuConfig<T>): Menu<T> {
     const submenu = submenuOf(index);
 
     if (submenu !== undefined) {
-      toggleSubmenu(index, submenu, at);
+      toggleChild(index, submenu, at);
       return;
     }
 
@@ -301,9 +305,10 @@ function createMenu<T>(config: MenuConfig<T>): Menu<T> {
     settings.onSelect(item);
   }
 
-  function toggleSubmenu(index: number, submenu: Internal, at: 'first' | undefined): void {
+  // A submenu or an item menu, at its item; again for the same item: it closes.
+  function toggleChild(index: number, menu: Internal, at: 'first' | undefined): void {
     if (child?.index === index) {
-      submenu.close(false);
+      menu.close(false);
       return;
     }
 
@@ -315,8 +320,8 @@ function createMenu<T>(config: MenuConfig<T>): Menu<T> {
 
     child?.internal.close(false);
     activeIndex = index;
-    child = { internal: submenu, index };
-    submenu.openAt(anchor, at);
+    child = { internal: menu, index };
+    menu.openAt(anchor, at);
     renderAll();
   }
 
@@ -367,14 +372,22 @@ function createMenu<T>(config: MenuConfig<T>): Menu<T> {
 
         break;
 
-      case 'ArrowRight': {
-        const submenu = activeIndex >= 0 ? submenuOf(activeIndex) : undefined;
-
-        if (submenu === undefined || child?.index === activeIndex) {
+      case 'ArrowRight':
+      case 'ContextMenu':
+      case 'F10': {
+        // An item's submenu (→ only) or its own menu (→, the ContextMenu key, Shift+F10), at its first item.
+        if (event.key === 'F10' && !event.shiftKey) {
           return;
         }
 
-        toggleSubmenu(activeIndex, submenu, 'first');
+        const submenu = activeIndex >= 0 && event.key === 'ArrowRight' ? submenuOf(activeIndex) : undefined;
+        const menu = submenu ?? (activeIndex >= 0 ? itemMenuOf(activeIndex) : undefined);
+
+        if (menu === undefined || child?.index === activeIndex) {
+          return;
+        }
+
+        toggleChild(activeIndex, menu, 'first');
         break;
       }
 
@@ -403,6 +416,11 @@ function createMenu<T>(config: MenuConfig<T>): Menu<T> {
         typeAhead(event.key);
     }
 
+    event.preventDefault();
+  }
+
+  // Not the browser's menu over the popup (the ContextMenu key opens an item's own menu).
+  function preventDefault(event: Event): void {
     event.preventDefault();
   }
 
@@ -548,6 +566,14 @@ function createMenu<T>(config: MenuConfig<T>): Menu<T> {
       choose(index, undefined);
     },
 
+    toggleItemMenu(index) {
+      const menu = itemMenuOf(index);
+
+      if (menu !== undefined && isEnabled(index)) {
+        toggleChild(index, menu, undefined);
+      }
+    },
+
     update(changes) {
       const before = settings.items;
 
@@ -574,6 +600,7 @@ function createMenu<T>(config: MenuConfig<T>): Menu<T> {
       INTERNALS.delete(menu);
 
       popup.removeEventListener('keydown', onPopupKeyDown);
+      popup.removeEventListener('contextmenu', preventDefault);
       trigger?.removeEventListener('click', onTriggerClick);
       trigger?.removeEventListener('keydown', onTriggerKeyDown);
 

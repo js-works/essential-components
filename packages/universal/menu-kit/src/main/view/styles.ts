@@ -1,4 +1,4 @@
-export { adoptStyles };
+export { adoptSheet, adoptStyles };
 
 // Only the popup's placement: the look is the client's. `:where()`: no specificity, so the client's CSS overrides any
 // of it (its own `margin`, `max-height`, other position tries). The popover's own `inset` and `margin` (which center
@@ -54,20 +54,25 @@ const CSS = /* css */ `
 
 let sheet: CSSStyleSheet | undefined;
 
-// Adopted into the document or shadow root of the popup, once.
+// The placement's stylesheet, adopted into the document or shadow root of the popup, once.
 function adoptStyles(node: Node): void {
+  if (sheet === undefined) {
+    sheet = new CSSStyleSheet();
+    sheet.replaceSync(CSS);
+  }
+
+  adoptSheet(node, sheet);
+}
+
+// Adopts a stylesheet into the document or shadow root of a node, once.
+function adoptSheet(node: Node, styleSheet: CSSStyleSheet): void {
   const root = node.getRootNode();
 
   if (!(root instanceof Document || root instanceof ShadowRoot)) {
     return;
   }
 
-  if (sheet === undefined) {
-    sheet = new CSSStyleSheet();
-    sheet.replaceSync(CSS);
-  }
-
-  if (!root.adoptedStyleSheets.includes(sheet)) {
-    root.adoptedStyleSheets = [...root.adoptedStyleSheets, sheet];
+  if (!root.adoptedStyleSheets.includes(styleSheet)) {
+    root.adoptedStyleSheets = [...root.adoptedStyleSheets, styleSheet];
   }
 }

@@ -14,7 +14,10 @@ type MenuState<T> = Readonly<{
   items: readonly T[];
   /** The highlighted item (the keyboard's or the pointer's), `-1`: none. */
   activeIndex: number;
-  /** The item whose submenu is open (its `aria-expanded`), `-1`: none. A bottom sheet hides its menu meanwhile. */
+  /**
+   * The item whose submenu (its `aria-expanded`) or item menu is open, `-1`: none. A bottom sheet hides its menu
+   * meanwhile.
+   */
   submenuIndex: number;
   /** The `id` of each item's element (`role="menuitem"`, `menuitemcheckbox` or `menuitemradio`) inside the popup. */
   itemId: (index: number) => string;
@@ -39,8 +42,14 @@ type MenuSettings<T> = {
   isDisabled?: (item: T) => boolean;
   /** Choosing the item keeps the menu open (a check or radio item). Default: it closes. */
   keepOpen?: (item: T) => boolean;
-  /** The item's submenu: a menu created with this one as its `parent`. */
+  /** The item's submenu: a menu created with this one as its `parent`. Choosing the item opens it. */
   submenu?: (item: T) => MenuHandle | undefined;
+  /**
+   * The item's own menu, a menu created with this one as its `parent`, beside an item that stays an action (choosing it
+   * calls `onSelect`): → (the ContextMenu key, Shift+F10) on the highlighted item or `toggleItemMenu()` (its ⋯) opens
+   * it.
+   */
+  itemMenu?: (item: T) => MenuHandle | undefined;
   /** Default: `'bottom-start'`; a submenu's `'right-start'`. */
   placement?: MenuPlacement;
   /** Where the focus goes back to when the menu closes from the keyboard or by a choice. Default: the trigger. */
@@ -68,7 +77,7 @@ type Menu<T> = {
   readonly state: MenuState<T>;
   /** Calls the listener with each new state (like `render`); returns the function that ends the subscription. */
   subscribe: (listener: (state: MenuState<T>) => void) => () => void;
-  /** Opens it at its anchor; `at`: the item highlighted first (from the keyboard), else none. */
+  /** Opens it at its anchor; `at`: the item highlighted first (the first or last enabled one), else none. */
   open: (at?: 'first' | 'last') => void;
   /** Opens it at a point of the window (a context menu: the pointer's, or a row's corner from the keyboard). */
   openAt: (x: number, y: number, at?: 'first') => void;
@@ -80,6 +89,8 @@ type Menu<T> = {
   highlight: (index: number) => void;
   /** A click on an item: chooses it, or opens its submenu. */
   select: (index: number) => void;
+  /** Opens or closes an item's own menu (a click on its ⋯); the client keeps the press from choosing the item. */
+  toggleItemMenu: (index: number) => void;
   /** Changes settings live (an `undefined` field changes nothing). */
   update: (settings: Partial<MenuSettings<T>>) => void;
   /** Gives the elements back as they were. */
@@ -90,4 +101,7 @@ type Menu<T> = {
  * A menu of any items, as its parent and its submenus see it (a `Menu<T>` of any `T` is one): what does not involve
  * its items.
  */
-type MenuHandle = Pick<Menu<never>, 'open' | 'openAt' | 'close' | 'toggle' | 'highlight' | 'select' | 'destroy'>;
+type MenuHandle = Pick<
+  Menu<never>,
+  'open' | 'openAt' | 'close' | 'toggle' | 'highlight' | 'select' | 'toggleItemMenu' | 'destroy'
+>;

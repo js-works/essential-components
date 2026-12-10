@@ -22,6 +22,11 @@
   `buttonHoverBackgroundColor`, `dialogBorderRadius`, `toastTitleColor`, `sidebarWidth`.
   - A part that is only a line, a ring, a bar or a mark ends in `Color` (`dividerColor`, `focusRingColor`,
     `progressColor`, `badgeIconColor`).
+  - A choice between layouts may be an enum of its own instead of CSS values, named after what it chooses
+    (`selectionMarkPosition: 'start' | 'end' | 'none'`); script turns it into CSS (`order`, `display`).
+  - An icon whose color the theme sets is a CSS image (`url(…)` of an SVG, or a UI library's variable), drawn as a
+    `mask` filled with its color (`…Icon` and `…Color`); a two-color one gets a second layer
+    (`…SecondaryIcon`, `…SecondaryColor`).
   - The same pattern in every package, so a theme reads alike everywhere.
 - Placeholders in a stylesheet source: `var(--param-…)`, e.g. `var(--param-text-color)`.
   - Script replaces each by a value (e.g. the theme's) before the browser sees the CSS: no custom property at run time.

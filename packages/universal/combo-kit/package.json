@@ -2,14 +2,15 @@
   "name": "@local/combo-kit",
   "version": "0.0.0",
   "private": true,
-  "description": "The behavior of a select, combobox or autocomplete without a framework: the input's keys and typing, loading, the selection, the popup's placement; the client renders.",
+  "description": "The behavior of a select, combobox or autocomplete without a framework: the input's keys and typing, loading, the selection, the popup's placement; a ready, themeable popup, or the client renders.",
   "license": "MIT",
   "type": "module",
   "exports": {
     ".": {
       "source": "./src/main/index.ts",
       "default": "./dist/index.js"
-    }
+    },
+    "./locales/*.json": "./locales/*.json"
   },
   "scripts": {
     "dev": "vite",

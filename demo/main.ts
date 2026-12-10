@@ -182,6 +182,12 @@ Object.assign(
             '<path d="M4 6a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2z"/><path d="M9 4v16"/>',
           ),
         },
+        {
+          name: 'XWiki',
+          icon: icon(
+            '<path d="M3 19a9 9 0 0 1 9 0a9 9 0 0 1 9 0"/><path d="M3 6a9 9 0 0 1 9 0a9 9 0 0 1 9 0"/><path d="M3 6l0 13"/><path d="M12 6l0 13"/><path d="M21 6l0 13"/>',
+          ),
+        },
       ],
     }],
     // Opened without a hash (2026-10-08, the user's wish; the start page for a few hours that day, Human Resources
@@ -396,6 +402,17 @@ Object.assign(
             'menu-kit-demo',
             (await import('../packages/universal/menu-kit/src/demo/menu-kit-demo.js')).MenuKitDemo,
           );
+        },
+      },
+      {
+        id: 'xwiki-ui',
+        title: 'XWiki UI',
+        description: 'The attachment manager of an XWiki page',
+        group: 'Internals',
+        subgroup: 'XWiki',
+        element: 'xwiki-ui-demo',
+        load: async () => {
+          define('xwiki-ui-demo', (await import('../packages/xwiki/xwiki-ui/src/demo/xwiki-ui-demo.js')).XWikiUiDemo);
         },
       },
     ] satisfies NavItem[]).map(withItemMenu(cockpitElement)),
