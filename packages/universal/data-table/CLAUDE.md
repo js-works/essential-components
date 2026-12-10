@@ -57,32 +57,41 @@ This repository's rules for it (see the root's `CLAUDE.md`):
 - One generic React implementation, customized by the theme (its values go into the stylesheet, see Configuration). One
   theme on a UI library's variables makes it look "good enough" there; such a theme belongs to that library's tier-2
   package (the Mantine one: `createMantineDataTableTheme()` of `@local/mantine-kit/themes`), never to this one.
-- Widgets: native HTML elements with our own CSS, no UI library. Selects, menus and tooltips come from a headless
-  library, Base UI.
+- Widgets: native HTML elements with our own CSS, no UI library. Menus and selects get their behavior from the
+  repository's kits, `@local/menu-kit` and `@local/combo-kit` (headless: we render their items in our look); the
+  tooltip, the date popover and the segmented control are our own small code.
   - Checkbox, radio, button, text input: native elements (`<input type="checkbox">`, `<button>`, ...).
     Checkboxes and radios are real inputs drawn by us (`appearance: none`): a light box (or circle) with a gray border.
     Checked, only the border and the tick (a CSS mask) or the dot take the check color, without a fill (the user found
     the filled native look too loud). The check color is the input's `color`: `--param-color-primary`. Indeterminate (the
     select-all box while some rows are selected) shows a short dash. Disabled ones are half transparent.
-  - Selects (single and multiple): Base UI's `Select` (`@base-ui/react`, MIT), unstyled, styled by us with the theme values.
+  - Selects (single and multiple): `@local/combo-kit` (`createCombo()`, `editable: false`), through our React adapter
+    (`useKitCombo`, `ComboPopup` in `widgets/kit-combo.tsx`): a read-only input with `role="combobox"`, styled by us
+    with the theme values.
     - Not native selects: they cannot be made to look and behave the same in every browser (`::picker(select)` has no Firefox support and no dropdown for `<select multiple>`).
-    - Base UI: it has all the parts we may need (Select, Combobox, Autocomplete, Menu, Tooltip, Popover), is
-      MIT and version 1.x.
-  - Menu buttons: Base UI's `Menu`.
-  - Segmented controls (`Segmented`, the boolean filter's All/Yes/No): Base UI's `RadioGroup` with `Radio.Root` as
-    buttons: one tab stop, the arrow keys move the choice; styled by `aria-checked`.
-  - Tooltips: Base UI's `Tooltip`. Our own code mostly describes the parts instead of implementing positioning, focus
-    and keyboard handling.
-  - The popups of Base UI (the list of a select, a menu) share one look (`.popupPositioner`, `.popup`) and are
-    rendered into the layer of the root (`LayerContext`), so they get the values of the theme.
+  - Menu buttons and the context menu: `@local/menu-kit` (`createMenu()`), through our React adapter (`useKitMenu`,
+    `MenuPopup` in `widgets/kit-menu.tsx`): the kit's items are the indices of ours (React renders them; their texts
+    are the type-ahead's labels). The focus stays on the popup, which names the highlighted item
+    (`aria-activedescendant`).
+  - Segmented controls (`Segmented`, the boolean filter's All/Yes/No): a `radiogroup` of buttons (`role="radio"`): one
+    tab stop (the chosen one), the arrow keys move the choice and the focus, around the ends (mirrored right-to-left);
+    styled by `aria-checked`.
+  - Tooltips: our own (`WithTip`), see Tooltips.
+  - Every popup (a menu, a select's list, the autocomplete's, the date popover, a tooltip) is a popover in the top
+    layer, placed by CSS anchor positioning (the kits', or our rules for the tooltip and the date popover). They share
+    one look (`.popup`) and are rendered into the layer of the root (`LayerContext`), so the theme's rules reach them.
+    An anchor's inline `anchor-name` is a list (`widgets/anchors.ts`): a button may anchor its tooltip and its menu.
+    A closed one is hidden by a rule of ours (`.layer [popover]:not(:popover-open)`): the browser's rule is weaker than
+    a popup's own `display` (the menus' grid).
   - Icons: inline SVGs shipped with the component (the paths of the Tabler icons, `view/icons.tsx`).
-  - Runtime dependency: `@base-ui/react`, besides the peers.
+  - Runtime dependencies: `@local/menu-kit` and `@local/combo-kit` (bundled into our builds like the date picker; a
+    customer copies them along with this package), besides the peers.
   - The calendars (the date range filter, the date editor) are the repository's date picker, `@local/date-picker` (a
     dependency, bundled into our builds; it has none of its own): a customer copies it along with this package. Our
-    Vite config and `tsconfig.json` resolve it from its sources (the `source` condition, `customConditions`), so it
+    Vite config and `tsconfig.json` resolve it and the kits from their sources (the `source` condition, `customConditions`), so it
     needs no build; it needs Temporal (`lib: ESNext`).
   - The builds list the licenses of everything bundled in: `dist/third-party-licenses-react.md` (the React entry) and
-    `dist/third-party-licenses.md` (the custom element, with Preact and Base UI).
+    `dist/third-party-licenses.md` (the custom element, with Preact).
 - Customization: a small set of general design values, the `DataTableTheme` (see Configuration), not one per part.
   - The values (30), with their placeholders in the stylesheet (`colorTextDimmed` → `var(--param-color-text-dimmed)`):
     - Colors: `colorText`, `colorTextDimmed`, `colorSurface`, `colorSurfaceStrong`, `colorBorder`, `colorDivider`, `colorHover`,
@@ -149,7 +158,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   - Hooks exist only in React. Whatever a hook offers (e.g. a reload) needs a plain, framework-free core that the hook
     only wraps, so the custom element can use the core directly.
 - Implementation: the element wraps the React component. Its entry bundles Preact instead of React (`preact/compat`,
-  through aliases in `vite.config.ts`): about 101 kB gzip instead of 166 kB with React. Our code and Base UI work
+  through aliases in `vite.config.ts`): about 88 kB gzip. Our code works
   with it (checked in the browser: rendering, sorting, search, paging, all filters, selection, actions, the menu,
   tooltips, row details, the language switch).
 - Entries (like `file-upload`):
@@ -160,18 +169,8 @@ This repository's rules for it (see the root's `CLAUDE.md`):
     optional peer dependency).
   - `@local/data-table/themes`: `createDataTableTheme`, `createSoftDataTableTheme`
     (used by both; no React, no element). The other entries export no themes.
-  - `@local/data-table/react-query`: `useQuerySource(key, fetch, watch)`, a source through
-    the app's TanStack Query. Each page the table loads is a query (`key(query)`, `fetchQuery` with a `staleTime` of 30
-    seconds), so it is cached and deduplicated like the app's other reads; when a query under `watch` is invalidated,
-    the source reports it (`onChange`), and the table reloads. The query runs on TanStack's own signal (shared), the
-    table's signal only stops waiting for it. `@tanstack/react-query` is an optional peer dependency (`^5.0.0`), only
-    this entry needs it, external in the build like React. Named after TanStack's package. Not the cache itself in the package: it is the app's, for all its reads (one cache, one way to
-    invalidate). Also `useFindSource(scope, sortKeys, toCriteria, find)`: a source over a `find(criteria, sort,
-    paging, signal)` (`FindRows<Row, Criteria, K>`, returning a `FoundPage<Row>`, `{ items, total }`), each page under
-    `[...scope, 'page', query]`, the query mapped by `toCriteria` (e.g. `criteriaOf`), `sortOf` and `pagingOf`; it
-    reloads when a read under `scope` is invalidated. Tests: `src/test/react-query/use-query-source.test.tsx`,
-    `use-find-source.test.tsx`; demo: the "TanStack Query" tab (`src/demo/query-demo.tsx`: a server's find through
-    `useFindSource`, paging back from the cache, "Invalidate" reloads).
+  - No entry for a data library: a source through the app's TanStack Query is the Mantine kit's (`useFindSource`,
+    `useQuerySource` of `@local/mantine-kit/table`), built on `pagingOf` and `sortOf`.
   - Shared types (`Theme`, `I18nAdapter`, `Query`, ...) are in both entries, so a React app needs only `/react`.
   - Needs the built files (`exports` to `dist/`), else the app's bundler resolves `react` itself.
     (Under the `source` condition, e.g. in the root's demo, it is the sources, with the app's React.)
@@ -265,8 +264,8 @@ This repository's rules for it (see the root's `CLAUDE.md`):
     tag name), a `<style>` element added once to the document's `<head>`, or once to the shadow root the element is
     in. The stylesheet of the theme is added the same way, by the table itself (see Configuration).
   - The element stops `input`, `keypress` and `keydown` at its border (`stopPropagation` on the host), so global
-    keyboard shortcuts of the page (e.g. XWiki's) do not react to typing inside it. Except Escape: Base UI closes its
-    popups (selects, menus, the date popover) through the document.
+    keyboard shortcuts of the page (e.g. XWiki's) do not react to typing inside it. Except Escape: it closes our
+    popups (the date popover through the browser's light dismiss).
   - The built-in filters of the element are opaque markers for the React filters (`src/main/element/filters.ts`).
 
 ## Controller
@@ -397,11 +396,9 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   - Single quotes in TS, double quotes in JSX attributes.
 - Peer dependencies (also dev dependencies for the demo and tests): `react`, `react-dom`. No UI library and no i18n
   library is a peer.
-- Runtime dependency: `@base-ui/react` (MIT), for the selects, menus and tooltips. It is external in the library
-  build, like React.
-  - Size (measured): our own bundle is about 44 kB (11.6 kB gzip). With Base UI bundled in, it is 217 kB (62 kB
-    gzip) with the Select, 274 kB (76 kB gzip) with the Menu too, and 291 kB (81 kB gzip) with the Tooltip too. So Base
-    UI costs an app about 69 kB gzip (less if the app uses Base UI itself). Accepted: the size matters less than the behavior.
+- Runtime dependencies: `@local/menu-kit` and `@local/combo-kit` (the menus and the selects), bundled in (from
+  their sources, like `@local/date-picker`). Measured: the element's bundle (`dist/index.js`, Preact and everything
+  in) is about 88 kB gzip.
 
 ## Project layout and commands
 
@@ -414,14 +411,12 @@ This repository's rules for it (see the root's `CLAUDE.md`):
 - `src/main/api/` and `src/main/api/react/`: the spec (types only), see "Working rules".
   - The React code (`src/main/core/`, `src/main/react/`) imports the types by name from `api/react/index.js`; a file
     with the element's types too names the React ones `React…` (`TableFilter as ReactTableFilter`).
-- Four entries (`exports` in `package.json`, to `dist/`):
+- Three entries (`exports` in `package.json`, to `dist/`):
   - `src/main/index.ts` (`@local/data-table`): the custom element (`setupDataTable`, the element's column filters)
     and the types (`src/main/api/index.ts`).
   - `src/main/react/index.ts` (`@local/data-table/react`): the React API and its types
     (`src/main/api/react/index.ts`).
   - `src/main/themes/index.ts` (`@local/data-table/themes`): the themes.
-  - `src/main/react-query/index.ts` (`@local/data-table/react-query`): `useQuerySource`, `useFindSource` and their types
-    (`src/main/api/find.ts`), on TanStack Query.
 - `src/main/element/`: the custom element, a wrapper of the React view:
   - `setup-data-table.tsx`: the setup and the element class (attributes, properties, the React root in the light
     DOM, the i18n subscription).
@@ -463,7 +458,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
       search, page size, the filters' inputs and selects), re-exported by `index.ts`. They never know about rows,
       queries, selection or loading.
     - `icons.tsx` (inline SVGs).
-    - `layer.ts`: the context with the layer element inside the root, where the popups of Base UI are rendered.
+    - `layer.ts`: the context with the layer element inside the root, where the popups of the widgets are rendered.
     - `styles/`: the one stylesheet, a file per part (all rules, no values of its own: the theme's placeholders), and
       `classes.ts`, its class names.
 - `src/main/themes/`: the theme objects: `default.ts` (the neutral look, with hard-coded values, light and dark), `soft.ts`
@@ -565,8 +560,8 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   - `npm run dev:preact`: the same demo on Preact (both tabs; `vite --mode preact`, the aliases of the element's
     build), to see at once when something does not work with `preact/compat`. The unit tests run on React only.
   - `npm run build`: typecheck + library build in two steps: `dist/react.js`, `dist/themes.js` and the stylesheet
-    `dist/data-table.css` (React and Base UI outside), then `--mode element`: `dist/index.js` with everything
-    bundled in (Preact as React, about 101 kB gzip; the stylesheet is inside)
+    `dist/data-table.css` (React outside), then `--mode element`: `dist/index.js` with everything
+    bundled in (Preact as React, about 88 kB gzip; the stylesheet is inside)
   - `npm run build:demo`: typecheck + the demo page for GitHub Pages (`vite build --mode demo`, base `/data-table/`,
     into `demo-dist/`)
   - `npm run typecheck`
@@ -622,9 +617,8 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   - One rule gives it to all buttons (`.data-table__button`, `__icon-button`, `__sort-button`, `__clear-button`), so
     the browser does not draw its own, black and on the edge.
   - The one exception: the items of a menu (the toolbar's menus, the context menu). Their highlight background
-    (Base UI's `data-highlighted`, `--param-color-surface-strong`) marks the item of the keyboard, like in a native menu. Base
-    UI moves the focus to the item under the pointer too, and after a key press the browser counts that as keyboard
-    focus, so an outline came and went on hover.
+    (`data-highlighted`, `--param-color-surface-strong`) marks the item of the keyboard, like in a native menu. The
+    focus is on the popup itself (`aria-activedescendant`), never on an item.
 - The stylesheet is part of the JavaScript (`?inline`): the build emits no CSS file, and apps import none.
 
 ## Look and feel
@@ -684,17 +678,18 @@ This repository's rules for it (see the root's `CLAUDE.md`):
     a translucent color.
   - `--param-color-surface-strong` is used for other soft gray areas (the item highlight of menus and selects,
     the hover of the ghost buttons, the track of the segmented control, the role badges of the demo).
-- Tooltips: Base UI's `Tooltip` (`WithTip` in `widgets/basics.tsx`), shown on hover and on keyboard focus, hidden on leave,
-  blur, Escape and click. Never the native `title` attribute.
-  - It opens after 300 ms, and at once when moving from one trigger to the next (one `Tooltip.Provider` at the root).
-  - It is rendered into the layer of the root, above the trigger (4px gap; the sort hint 12px, so it sits above the
-    whole header cell, not over its padding and hover shape), and gets the values of the theme. It is as wide as
-    its text (`width: max-content`, at most 20rem): the layer has no width of its own, so without that every word would
-    get its own line.
-  - The trigger element is ours; Base UI renders it through `render`. On a menu button, the tooltip trigger renders
-    the menu trigger, and the tooltip is disabled while the menu is open.
-  - Base UI disables tooltips on touch devices (a tap would conflict with the click).
-  - Base UI's tooltip is visual only (no `aria-describedby`). So an element whose name is not the tip (a button with a
+- Tooltips: our own (`WithTip` in `widgets/basics.tsx`), shown on hover and on keyboard focus (`:focus-visible`),
+  hidden on leave, blur, Escape and click. Never the native `title` attribute.
+  - It opens after 300 ms, and at once while another one was hidden less than 400 ms ago (moving from one trigger to
+    the next).
+  - A popover in the top layer (`role="tooltip"`), rendered into the layer of the root, above the trigger by CSS anchor
+    positioning (below it where there is no room); the gap half of `spacingXs` (the sort hint 1.5 × `spacingXs`,
+    `data-gap="wide"`, so it sits above the whole header cell, not over its padding and hover shape). It is as wide as
+    its text (`width: max-content`, at most 20rem).
+  - The trigger element is ours: the tooltip adds its handlers to it (`cloneElement`, the trigger's own called first).
+    On a menu button, the tooltip is disabled while the menu is open.
+  - None on touch (a tap would conflict with the click).
+  - Visual only (no `aria-describedby`). So an element whose name is not the tip (a button with a
     label, a sortable header) carries the tip as its `aria-description`. An icon-only button is named by the tip
     (`aria-label`) and needs no description.
   - This applies to the tips of actions and to the hint of a sortable header ("Sort ascending", "Sort descending").
@@ -892,7 +887,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   - The layout can be chosen in the column menu: a group "Layout" (`Texts.layout`) at its top, radio
     items "Automatic" (the default: cards below the breakpoint), "Table" (always; a narrow table scrolls sideways) and
     "Cards" (always), with a check at the chosen one; the menu stays open. Not kept after a remount (like the hidden
-    columns). While the rows are cards, "Optimize column widths" and "Reset column widths" are disabled. The menu widget: `choice` of `ToggleMenu` (Base UI's `Menu.RadioGroup` in a `Menu.Group` with
+    columns). While the rows are cards, "Optimize column widths" and "Reset column widths" are disabled. The menu widget: `choice` of `ToggleMenu` (`menuitemradio` items in a `role="group"` with
     its label; `.menuGroup` has no box, so the items line up with the others).
 - Fixed header and footer: the toolbar, the column headers and the footer stay fixed.
   - When the data table gets less height than it needs, the rows area shows a vertical scrollbar and only the
@@ -976,7 +971,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   - `localSource(rows, options)`: a source over a fixed array, each page by `localPage`. A new array is a new source, which the table does not
     load again by itself (the rule for every source): a `key` of the rows, or `reload()`.
   - Demo: `src/demo/data.ts` (`pagingOf`; `localSource` for the empty table, `fetchNothing`, without a loading time), `src/demo/query-demo.tsx` (`criteriaOf`), `src/demo/tasks.ts` (`localPage`). The Board
-    Manager's `useFindSource` uses `sortOf` and `pagingOf`, its `MemberTable` `criteriaOf`.
+    Mantine kit's `useFindSource` uses `sortOf` and `pagingOf`, its `MemberTable` `criteriaOf`.
 - Naming: `header` is the heading of a column or column group. `label` is the text of a control (action, menu item).
 - A column's `header` is optional (a group's is not): without one, the app's text of `<labels>.<key>` (`labels`, a
   prop of the table, the element's controller option: an i18n key prefix, `labels="people.columns"`; asked of the
@@ -1017,7 +1012,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
     `data-placement="tool"`), named and tipped `Texts.columns`
     ("Columns"), at the very end of the bar, after a divider. Hidden in the selection bar, like the other view
     controls. Usable while loading (it only changes the view).
-  - The menu (`ToggleMenu` in `widgets/toggle-menu.tsx`, Base UI's `Menu` with `Menu.CheckboxItem`): first the layout (radio items,
+  - The menu (`ToggleMenu` in `widgets/toggle-menu.tsx`, a kit menu with `menuitemcheckbox` items): first the layout (radio items,
     see "Cards in a narrow table") and a separator, then its actions (plain items,
     "Optimize column widths" (our own `fitWidth`: a double arrow between two bars) and "Reset column widths" (`arrow-back-up`, disabled until a column was resized), each with an icon in the checkboxes' place; they close the menu), then a separator (only when
     there are checkboxes too), then one item per hideable column,
@@ -1245,12 +1240,11 @@ This repository's rules for it (see the root's `CLAUDE.md`):
       the left has only its numbers.
     - Its menu: in the look of the other menus (the context menu, the layout choice of
       the column menu): the sizes one below the other, a check at the current one (`PageSizeField` in `widgets/fields.tsx`,
-      Base UI's `Menu`, a `RadioGroup` of `RadioItem`s in `.menuWithIcons`, `.menuItem`, `.pageSizeItem` for the
+      a kit menu, a group of `menuitemradio` items in `.menuWithIcons`, `.menuItem`, `.pageSizeItem` for the
       tabular figures; the group named `Texts.pageSize`, "Page Size", the menu by its button). Above the button, aligned
       to its end (the footer is at the bottom; the button is at its end); another size closes it.
-    - Choosing the current size changes nothing and keeps the menu open (`closeOnClick` only on the other sizes). Base UI
-      reports it as a change, which would clear the selection and go back to page 1: checked in `PageSizeField` and in
-      `changePageSize` (the same size returns at once). The current size has the normal cursor.
+    - Choosing the current size changes nothing and keeps the menu open (the kit's `keepOpen` for it; `PageSizeField`
+      reports no change, and `changePageSize` returns at once for the same size). The current size has the normal cursor.
   - The page numbers (not "Page [18] of 27" with a field: numbers are nicer):
     - Always seven slots once there are more than seven pages (`pagerSlots` in `core/pager.ts`, with its unit test), so
       the pager keeps its width while paging: `[1] 2 3 4 5 … 27` near the start (the current page up to 4),
@@ -1489,7 +1483,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
     - `booleanFilter()`: a segmented control `All` / `Yes` / `No` (`Texts.filterAll`, `filterYes`, `filterNo`); the
       value is `true` or `false`, "All" removes the filter (and shows no pill).
     - `autocompleteFilter({ load, multiple?, minQueryLength?, maxChips? })` (`view/autocomplete-filter.tsx`): a text
-      input whose options are loaded while typing (Base UI's `Combobox`; its `Autocomplete` is for free text). The
+      input whose options are loaded while typing (a combo of `@local/combo-kit`, `editable`, its items a source). The
       value is the `value` of the chosen option, or a list of them with `multiple`.
       - `load(query, signal)` returns `{ value, label, content? }[]` (`AutocompleteOption`). `label` is a string,
         always: the pill, the input text and the accessible name need one. `content` is only the look of the entry in
@@ -1501,7 +1495,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
       - `load` is called 250ms after the last key (`LOAD_DELAY`, fixed), once the trimmed query has `minQueryLength`
         characters (default 1; with 0 it is also called with `''` when the list opens). A newer query aborts the older
         one (`signal`). No cache: the app decides about caching.
-      - The list shows its state (Base UI's `Status`, announced): below the minimum `Texts.typeToSearch` ("Type to
+      - The list shows its state (a `role="status"` in it, announced): typed text below the minimum `Texts.typeToSearch` ("Type to
         search"), while loading `Texts.loading` ("Loading…", also the name of the loading bar) (or the previous
         options, faded), no options `Texts.emptySearch` ("No results found"), a rejected `load` (not an abort)
         `Texts.loadFailed` ("Could not load"; no retry button: typing again tries again; no toast, the package has no
@@ -1513,11 +1507,11 @@ This repository's rules for it (see the root's `CLAUDE.md`):
           (the input keeps at least 4rem); else at most that many chips (the field grows with them), each with a remove
           button (`Texts.removeValue`, "Remove {label}"), and `+N` for the rest: like a chip, without a remove button,
           not focusable, a click opens the list (where every value has its checked box).
-        - Backspace in the empty input removes the last value, in both modes (our own handler: Base UI's removes the
-          last chip shown, which is not the last value while some are hidden).
+        - Backspace in the empty input removes the last value, in both modes (the kit's: the last picked one, also
+          while it is hidden).
       - The placeholder is `Texts.filterAll` while nothing is chosen. The field ends with a clear button
-        (`Texts.clearFilter`) while something is chosen or typed, and always a chevron (not a search icon): Base UI's
-        `Combobox.Trigger`, a click opens or closes the list (a click on the input does not close it; the multiple
+        (`Texts.clearFilter`) while something is chosen or typed, and always a chevron (not a search icon): a button
+        that calls the combo's `toggle()` (its press keeps the focus in the input), a click opens or closes the list (a click on the input does not close it; the multiple
         select's whole field is its trigger, so it has this already). Not reachable with Tab and `aria-hidden` (the
         keyboard has the arrow keys and Escape). It turns while the list is open.
       - The pill shows the labels (like the select: `Ann+2` when long). The table keeps the labels of the options
@@ -1536,7 +1530,9 @@ This repository's rules for it (see the root's `CLAUDE.md`):
     while empty, dimmed; else the range, formatted with `Intl.DateTimeFormat#formatRange` (`dateStyle: 'medium'`) in
     the adapter's locale, e.g. "Sep 12 – 20, 2026"), with a calendar icon at its end (Bootstrap's `BsCalendar4`,
     filled, 16×16), or the clear button while set.
-    It opens a Base UI `Popover` (in the layer of the root, not modal, below the trigger) with the date picker
+    It opens a native popover (`popover="auto"`: Escape and a click outside close it; in the layer of the root, not
+    modal, below the trigger by CSS anchor positioning, `.datePopup`; opened, it has the focus, closed with the focus
+    inside, the focus goes back to the trigger) with the date picker
     (`view/calendar.tsx`, `Calendar`: `selectionMode: 'dateRange'`, `maxSheetCount: 2`, today marked), two months
     side by side (one where they do not fit), which start at the month of today, or with a range at the month of its
     start.
@@ -1559,12 +1555,12 @@ This repository's rules for it (see the root's `CLAUDE.md`):
     - Created again when the theme or the adapter changes (its state is its own: it starts with the range).
   - Text inputs outside the filter view (the search box) have a side padding of
     `0.75 * --param-spacing-sm`.
-  - Every select (the single and the multiple select filter) is one widget, `SelectField`, on Base
-    UI's `Select`. The trigger looks like our text inputs (same classes), with our chevron; in the select filters
+  - Every select (the single and the multiple select filter) is one widget, `SelectField`, on
+    `@local/combo-kit` (`editable: false`). The trigger looks like our text inputs (same classes), with our chevron; in the select filters
     (`FilterSelectField`) the clear button comes before it while something is chosen, and the chevron turns while the
     list is open (only a picture: the whole field is the trigger, a second click on it closes the list). It shows the
     chosen labels (comma separated) or the placeholder, dimmed (`data-empty`) while nothing is chosen.
-  - The list opens below the trigger (`alignItemWithTrigger={false}`, not over it as Base UI does by default), at
+  - The list opens below the trigger (above it where there is more room), at
     least as wide as the trigger, in the look of our menus: `--param-color-surface`, `--param-color-border`,
     `--param-radius`, `--param-shadow`. The highlighted option is `--param-color-surface-strong` (like the menus), a
     chosen one is bold.
@@ -1575,7 +1571,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
       (`--param-color-text-dimmed`), whatever the selection appearance.
   - The list is rendered into a layer element inside the root (`LayerContext`), not at the end of the body, so it
     gets the values of the theme. It is `position: fixed`, so the scroll area does not cut it off.
-  - It is not modal (`modal={false}`): the page stays scrollable and usable while a list is open.
+  - It is not modal: the page stays scrollable and usable while a list is open.
   - A single select closes when an option is chosen. A multiple select stays open while options are chosen (Escape
     or a click outside closes it).
   - Selects (the single select filter, the button of a multiple select) have 1px more padding on every side than the
@@ -1731,16 +1727,16 @@ This repository's rules for it (see the root's `CLAUDE.md`):
       (Reload or the search box; in the selection bar the pill). A `primary` or `danger` variant is the filled button of
       that variant, like the other actions (whoever pins one gets that).
   - They are described declaratively (a list of actions), not by hand-written render functions.
-  - Actions are native buttons, and a menu is Base UI's `Menu` (`role="menu"`, items `role="menuitem"`).
-    - Opened from the keyboard (Enter, Space or ArrowDown on the button), the first item has the focus. Opened with the
+  - Actions are native buttons, and a menu is a kit menu (`ActionMenu`; `role="menu"`, items `role="menuitem"`).
+    - Opened from the keyboard (Enter, Space or ArrowDown on the button), the first item is highlighted. Opened with the
       mouse, no item is highlighted yet (like native menus on the desktop).
     - Arrow keys (wrapping), Home, End and typing move between the items. Escape closes it and gives the focus back to
       its button, a click outside closes it.
     - Choosing an item closes the menu and runs the action once. A second click on the menu button closes it.
     - It opens below the button, aligned to its end: the actions of the toolbar and the action column both sit at the
-      right, so it does not reach past the table. Base UI flips it
-      when there is no room. It is not modal (`modal={false}`).
-    - The item under the pointer or the keyboard focus is `--param-color-surface-strong` (Base UI's `data-highlighted`):
+      right, so it does not reach past the table. It flips
+      when there is no room. It is not modal.
+    - The item under the pointer or of the keyboard is `--param-color-surface-strong` (`data-highlighted`):
       darker than `--param-color-hover` (too light on the popup), an existing theme value.
   - General and multi-row actions are shown in the bar of the toolbar, on the left side.
   - Single-row actions can be shown in an optional action column at the very right, in the toolbar, or in both.
@@ -1751,7 +1747,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
     - `label` only. `icon` and `label`. `icon` and `tip` (icon only, with a tooltip). Or all three.
     - An icon-only action has no label, so `tip` is required (the type checks it). The tip is its accessible name
       (`aria-label`) and its tooltip. On an action with a label, the tip is a tooltip only.
-    - Tooltips are Base UI's (see Tooltips), on hover and on focus.
+    - Tooltips are ours (see Tooltips), on hover and on focus.
     - It applies to toolbar buttons, to the buttons in the action column and to menu buttons (an icon-only menu
       button has a chevron in the toolbar only, see menus below). In a dropdown, an item shows its icon and its label, or its tip if it has no label.
     - Touch devices have no hover, so an icon-only button has no visible name there (screen readers read the tip).
@@ -1828,7 +1824,8 @@ This repository's rules for it (see the root's `CLAUDE.md`):
     - Single-row actions: exactly one row selected.
     - Multi-row actions: at least one row selected.
 
-- Context menu of the rows: Base UI's `ContextMenu` (right-click, long press, the context menu key and Shift+F10),
+- Context menu of the rows: a kit menu at a point (right-click, a long press on touch, the context menu key and
+  Shift+F10; from the keyboard at the corner of the focused element, its first item highlighted),
   with the actions' texts and icons. `view/row-context-menu.tsx`; its entries: `contextMenuItems` in `actions.ts`.
   - Icons, in the context menu and in the toolbar's menus: when at least one entry of a menu (or submenu) has an icon,
     the menu is a grid (icon, text, submenu arrow; `.menuWithIcons`) and every entry takes its columns over (subgrid),
@@ -1854,12 +1851,14 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   - Icon-only actions show their `tip` as the text.
   - The custom element has it too (it renders the same view).
   - Implementation notes:
-    - The table element is the trigger (Base UI's `render` prop), the rows carry `data-row-key` (also the detail
-      rows, which belong to their row).
-    - Base UI's trigger keeps the browser's menu away from everything inside it (a listener on the document), also
-      when its own handler is skipped. So where the browser's menu is wanted, our listener on the table stops the
-      event there (`stopPropagation`): neither Base UI's handler nor its document listener get it.
-    - Base UI keeps the open handler of its first render: it calls our latest `prepare` through a ref.
+    - The table element (its `role="table"` or `"list"` div) listens for `contextmenu` and opens the menu with
+      `openAt()`; where the browser's menu is wanted, it leaves the event alone. The rows carry `data-row-key` (also
+      the detail rows, which belong to their row).
+    - The menu opens after the render with the row's entries (`prepare` changes them).
+    - A long press: 500 ms without moving more than 10px (where the browser fires no `contextmenu`); the press that
+      opened the menu clicks nothing.
+    - The submenus (an action menu's entries) are kit menus with the context menu as their `parent`: opened by →,
+      Enter or a click on their item (not on hover).
 - Row reordering (our own code, no library): the user moves rows, and the table tells the app.
   - `reorder?: (move: Move<Row>) => void | Promise<void>`, `Move<Row> = { row, group, after, before }`: the moved row,
     the group it landed in (with `groupBy`, `''` for the blank group; `undefined` without `groupBy`), and its new
@@ -2162,10 +2161,13 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   share one `rowHandlers(key)` in the view, so they cannot drift apart.
 - Texts: `useTexts` reads the `I18nAdapter` of the instance from the private `ConfigContext`. Without an adapter, or
   without a translation (`null`), the English texts (`src/main/texts/en.ts`) are used. Numbers in texts are formatted with `Intl.NumberFormat`.
-- Popups (the list of a select, a menu, a tooltip) are Base UI's: it positions them (flipped when there is no room,
-  kept inside the viewport, following scrolling). They are all rendered into the layer of the root (`LayerContext`).
-- Tests choose an option of a Base UI select with the pointer sequence of a real mouse (`chooseIn` in the test file):
-  Base UI ignores a bare click event on an option.
+- Popups (the list of a select, a menu, a tooltip, the date popover) are popovers in the top layer, placed by CSS
+  anchor positioning (flipped when there is no room, hidden when the anchor scrolls away). They are all rendered into
+  the layer of the root (`LayerContext`).
+- jsdom has no Popover API and hides every popover: the test setup shows them (`src/test/setup.ts`); the popups render
+  their content only while they are open (a closed kit menu's popup is `aria-hidden`).
+- A key a kit handled already (`defaultPrevented`: a select's Enter and Escape) is not taken by the filter view, the
+  drawer, the edit form or the root (Escape clears the selection).
 - Tests read the stylesheet with a `?raw` import (`vite.config.ts` lets Vitest process it).
 
 ## Todo (later)
@@ -2228,12 +2230,12 @@ This repository's rules for it (see the root's `CLAUDE.md`):
       `Texts.sharedFilter`), `owner` (another user's: "by {name}", `Texts.filterOwner`, dimmed and small below the
       name) and `removable: false` (no ×, its place empty). Sharing and unsharing later: with `sharing` and the
       optional `setShared(id, shared)`, every removable (own) filter has a toggle in the menu between its name and its
-      ×: Base UI's checkbox item (`menuitemcheckbox`, `Texts.shareSavedFilter`, "Share {name}") showing its state as a
+      ×: a checkbox item (`menuitemcheckbox`, `Texts.shareSavedFilter`, "Share {name}") showing its state as a
       round chip with an icon and a word (`.saved-filter-chip`, the small size, a 1px line in its color): "🔒 Private"
       (Tabler's `lock`, `Texts.privateFilter`, dimmed) or "👥 Shared" (`users`, `Texts.sharedFilter`, in the primary
       color; the icon alone does not say which state is which); a click switches it; the menu stays open; a rejection
       is only logged. It replaces the plain mark on those lines; another user's keeps the mark. Not done: sorting the menu into own and shared ones.
-    - `useSavedFilters(store, table)` (in `./react`, not `./react-query`: the cache adds little here): the
+    - `useSavedFilters(store, table)` (in `./react`): the
       `savedFilters` of a table from a store of the app (`SavedFilterStore`: `list`, `save`, `remove`, `setShared` by
       the table's name; its items `StoredFilter`, filters as plain JSON), with sharing; the list is loaded on mount and
       again after each change; a filter with an `owner` (another user's) is not removable. `src/main/core/
@@ -2305,27 +2307,10 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   the popovers, both themes).
   - Not verified visually yet: only the tests and the build were run.
 
-- Combobox and autocomplete (Base UI), when a filter needs one. Select and multiple select are unified already.
-
-- Consider replacing Base UI with Zag.js: all packages would have one headless library. Not now: only with a
-  concrete reason, and then step by step.
-  - For it: one library for all packages (the same concepts, keyboard and focus behavior, one dependency to keep up to
-    date in the customers' copies); Zag's state machines are framework-independent (Base UI is React only), which fits
-    the custom element better (today React on Preact plus Base UI) and a framework-free core (see below); probably a
-    smaller bundle (Base UI costs about 69 kB gzip; Zag's machines come one by one; not measured).
-  - Against it: a large rewrite of finely tuned widgets (the single and multiple selects, the menus with their radio
-    items, the page size menu, the context menu with submenus, the tooltips, the date popover, the autocomplete with
-    chips: the layer, the positioning, Escape, closing on a choice or not), on which many tests depend; more markup of
-    our own (Zag's React adapter gives props to spread, no ready components); Base UI is stable (1.x) and blocks
-    nothing; the choice of Base UI (over React Aria, Headless UI, …; see Theming) did not weigh Zag, so a switch
-    revisits it on purpose.
-  - If done: one kind of widget per step (tooltips, menus, selects, the context menu, the autocomplete), each with its
-    tests; until the last step both libraries are bundled.
-
 - `src/main/api/`: add the final comments to all types, and group the `Props` properties with blank
   lines again.
 
-- Long-press tooltip on touch devices for icon-only actions (Base UI disables tooltips on touch). Try the icon-only
+- Long-press tooltip on touch devices for icon-only actions (there are no tooltips on touch). Try the icon-only
   buttons on a real touch device first.
 - `Query.filters` with keys typed against the row type (`Query<Row>`), a possible later safety net.
 - Controlled query state (`query` and `onQueryChange`), e.g. for URL sync or "reset all" from outside.

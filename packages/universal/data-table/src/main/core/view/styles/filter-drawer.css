@@ -301,7 +301,7 @@
     flex: none;
   }
 
-  &[data-popup-open] > svg {
+  &[aria-expanded='true'] > svg {
     rotate: 180deg;
   }
 }
@@ -340,15 +340,14 @@
     }
   }
 
-  /* Share: a toggle with its state as a chip, "Private" dimmed, "Shared" in the accent (`data-checked` of Base UI's
-     checkbox item). */
+  /* Share: a toggle with its state as a chip, "Private" dimmed, "Shared" in the accent (its `aria-checked`). */
   & > .data-table__menu-item[data-share] {
     grid-column: 3;
     justify-content: center;
     padding-inline: calc(var(--param-spacing-xs) / 2);
     color: var(--param-color-text-dimmed);
 
-    &[data-checked] {
+    &[aria-checked='true'] {
       color: var(--param-color-primary);
     }
   }

@@ -82,12 +82,14 @@ function useRowSelection<Row>({ mode, rows, loadedRows, rowKey, keyOf, actions }
     setSelected(withRows(selected, rows.map((row) => [keyOf(row), included ? row : undefined] as const)));
 
   // Escape clears the selection, but only when nothing else took it: an open menu or select (their popups are in the
-  // layer, and their Escape bubbles up to here through the portal) and a text input keep theirs.
+  // layer, and their Escape bubbles up to here through the portal), a select's input (it closes its list) and a text
+  // input keep theirs.
   const keyDownRoot = (event: KeyboardEvent<HTMLElement>, layer: HTMLElement | null) => {
     const target = event.target;
 
     if (
-      event.key !== 'Escape' || selected.size === 0 || event.nativeEvent.isComposing || isTextEditingTarget(target)
+      event.key !== 'Escape' || selected.size === 0 || event.nativeEvent.isComposing || event.defaultPrevented
+      || isTextEditingTarget(target)
       || (target instanceof Node && layer?.contains(target) === true)
     ) {
       return;

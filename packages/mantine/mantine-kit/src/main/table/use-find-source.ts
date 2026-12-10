@@ -1,16 +1,19 @@
 import type { QueryKey } from '@tanstack/react-query';
 
-import type { FindRows } from '../api/find.js';
-import type { RowQuery, RowSource } from '../api/query.js';
-import { pagingOf, sortOf } from '../core/query-helpers.js';
+import type { RowQuery, RowSource } from '@local/data-table/react';
+import { pagingOf, sortOf } from '@local/data-table/react';
+
+import type { FindRows } from './api/find.js';
 import { useQuerySource } from './use-query-source.js';
 
 export { useFindSource };
 
-// A data table's source over a `find` that takes criteria, a sort and a window of rows (a repository, a server), through
-// TanStack Query: each page under `scope` (keyed by the table's query, plain JSON), with the query as the find's
-// (`toCriteria`, the sort if its key is one of `sortKeys`, the page as offset and limit). The source reports it when a
-// read under `scope` is invalidated (a change), and the table reloads.
+/**
+ * A data table's source over a `find` that takes criteria, a sort and a window of rows (a repository, a server),
+ * through TanStack Query: each page under `[...scope, 'page', query]` (the table's query, plain JSON), the query given
+ * to the find as `toCriteria(query)`, the sort if its key is one of `sortKeys`, and the page as offset and limit. The
+ * table reloads when a read under `scope` is invalidated (a change).
+ */
 function useFindSource<Row, Criteria, K extends string>(
   scope: QueryKey,
   sortKeys: readonly K[],

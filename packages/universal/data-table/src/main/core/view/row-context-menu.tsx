@@ -1,14 +1,16 @@
-import { ContextMenu as BaseContextMenu } from '@base-ui/react/context-menu';
-import type { CSSProperties, ReactNode } from 'react';
-import { useContext, useEffect, useRef } from 'react';
+import type { CSSProperties, MouseEvent, ReactNode, TouchEvent } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
+
+import type { MenuHandle } from '@local/menu-kit';
 
 import type { TableAction } from '../../api/react/index.js';
 import type { ActionItem, ContextMenuItem } from '../actions.js';
 import type { ContextTarget } from '../state/use-context-menu.js';
-import { hasContent } from '../utils.js';
+import { flag, hasContent } from '../utils.js';
 import * as classes from './classes.js';
 import { icons } from './icons.js';
-import { LayerContext } from './layer.js';
+import type { KitMenu } from './widgets/kit-menu.js';
+import { MenuPopup, useKitMenu } from './widgets/kit-menu.js';
 
 export { RowContextMenu };
 
@@ -57,6 +59,11 @@ function targetOf(row: HTMLElement): ContextTarget {
   return group !== undefined ? { type: 'group', key: group } : { type: 'row', key: row.dataset['rowKey'] ?? '' };
 }
 
+// A press on touch this long opens the menu (where the browser fires no `contextmenu` for it), unless the finger moved
+// further than `LONG_PRESS_SLOP` pixels.
+const LONG_PRESS_MS = 500;
+const LONG_PRESS_SLOP = 10;
+
 // The text of an action or menu in the menu: its label, or the tip of an icon-only one.
 function textOf<Row>(item: ActionItem<Row>): ReactNode {
   return item.label ?? item.tip;
@@ -72,113 +79,258 @@ function popupClassOf<Row>(list: readonly ContextMenuItem<Row>[]): string {
   return hasIcons(list) ? `${classes.popup} ${classes.menuWithIcons}` : classes.popup;
 }
 
-// The context menu of the rows and of the group headers (Base UI's ContextMenu: right-click, long press, the context
-// menu key, Shift+F10): the table element is its trigger. See contextMenuItems for its entries. It is rendered in the layer of the root (so it
-// gets the tokens of the theme).
-function RowContextMenu<Row>(props: RowContextMenuProps<Row>) {
-  const { items, available, prepare, invoke, className, style, role = 'table', children } = props;
-  const layer = useContext(LayerContext);
-  const tableRef = useRef<HTMLDivElement>(null);
-  // The latest ones: Base UI keeps the open handler of the first render, and our listener lives across renders.
-  const latest = useRef({ available, prepare });
+// The entries of a menu's list that are its items (not the separators), in order: the kit counts these.
+function itemsOf<Row>(list: readonly ContextMenuItem<Row>[]): readonly ActionItem<Row>[] {
+  return list.filter((item): item is ActionItem<Row> => item.type !== 'separator');
+}
 
-  latest.current = { available, prepare };
+// The entries of the menu, or of a submenu (whose children are actions and separators). With icons in the list, every
+// entry gets the icon's place, empty where it has none. A menu is the item of its submenu.
+function Entries<Row>({ list, kit }: { list: readonly ContextMenuItem<Row>[]; kit: KitMenu }) {
+  const withIcons = hasIcons(list);
+  const indexOf = new Map(itemsOf(list).map((item, index) => [item.key, index]));
 
-  // Where the browser's menu is wanted (outside the data rows, see keepsBrowserMenu, and when there is nothing to show),
-  // the event goes no further than the table: neither Base UI's handler nor its listener on the document (which keeps
-  // the browser's menu away from everything in the trigger) get it. A long press starts the same way on touch.
-  useEffect(() => {
-    const table = tableRef.current;
+  return list.map((item) => {
+    if (item.type === 'separator') {
+      return <div key={item.key} role="separator" className={classes.menuSeparator} />;
+    }
 
-    if (table === null) {
+    const index = indexOf.get(item.key) ?? -1;
+    const icon = withIcons ? <span className={classes.menuIcon}>{item.icon}</span> : null;
+
+    if (item.type === 'menu') {
+      const expanded = kit.submenuIndex === index;
+
+      return (
+        <div
+          key={item.key}
+          role="menuitem"
+          className={classes.menuItem}
+          data-variant={item.variant}
+          aria-haspopup="menu"
+          aria-expanded={expanded}
+          data-popup-open={flag(expanded)}
+          {...kit.itemProps(index)}
+        >
+          {icon}
+          <span className={classes.menuText}>{textOf(item)}</span>
+          <icons.ChevronRight size={14} className={classes.submenuChevron} />
+        </div>
+      );
+    }
+
+    return (
+      <div
+        key={item.key}
+        role="menuitem"
+        className={classes.menuItem}
+        data-variant={item.variant}
+        {...kit.itemProps(index)}
+      >
+        {icon}
+        <span className={classes.menuText}>{textOf(item)}</span>
+      </div>
+    );
+  });
+}
+
+type ContextSubmenuProps<Row> = {
+  parent: MenuHandle | null;
+  index: number;
+  list: readonly ContextMenuItem<Row>[];
+  invoke: (action: TableAction<Row>) => void;
+  register: (index: number, menu: MenuHandle | undefined) => void;
+};
+
+// The submenu of a menu's item: a kit menu with the context menu as its parent, opened at its item (→, Enter, a
+// click). Its popup is a sibling of the menu's in the layer, never inside it.
+function ContextSubmenu<Row>({ parent, index, list, invoke, register }: ContextSubmenuProps<Row>) {
+  const items = itemsOf(list);
+
+  const kit = useKitMenu({
+    count: items.length,
+    trigger: false,
+    parent,
+    onSelect: (child) => {
+      const item = items[child];
+
+      if (item !== undefined && item.type !== 'menu') {
+        invoke(item);
+      }
+    },
+  });
+
+  useLayoutEffect(() => {
+    if (kit.menu === null) {
       return;
     }
 
-    const keepBrowserMenu = (event: Event) => {
-      const row = rowOf(event.target);
+    register(index, kit.menu);
 
-      if (
-        row === null || !latest.current.available(targetOf(row)) || !(event.target instanceof Element)
-        || keepsBrowserMenu(event.target, row)
-      ) {
-        event.stopPropagation();
+    return () => register(index, undefined);
+  }, [kit.menu, index, register]);
+
+  return (
+    <MenuPopup kit={kit} className={popupClassOf(list)}>
+      <Entries list={list} kit={kit} />
+    </MenuPopup>
+  );
+}
+
+// The context menu of the rows and of the group headers (a menu of `@local/menu-kit` at a point): a right-click, a
+// long press on touch, the context menu key or Shift+F10 on a row (at its corner, its first item highlighted). See
+// contextMenuItems for its entries. Where the browser's menu is wanted (outside the data rows, see keepsBrowserMenu,
+// and when there is nothing to show), the event is left alone. It is rendered in the layer of the root (so it gets
+// the tokens of the theme).
+function RowContextMenu<Row>(props: RowContextMenuProps<Row>) {
+  const { items, available, prepare, invoke, className, style, role = 'table', children } = props;
+  const entries = itemsOf(items);
+  const submenus = useRef(new Map<number, MenuHandle>());
+  // Where to open, once the menu's items for that row are rendered (`prepare` changes them).
+  const [pending, setPending] = useState<{ x: number; y: number; at: 'first' | undefined }>();
+  // A long press on touch: its timer and start, and whether it opened the menu.
+  const press = useRef<{ timer: ReturnType<typeof setTimeout>; x: number; y: number; opened: boolean }>(undefined);
+
+  const [register] = useState(() => (index: number, menu: MenuHandle | undefined) => {
+    if (menu === undefined) {
+      submenus.current.delete(index);
+    } else {
+      submenus.current.set(index, menu);
+    }
+  });
+
+  const kit = useKitMenu({
+    count: entries.length,
+    trigger: false,
+    submenu: (index) => submenus.current.get(index),
+    onSelect: (index) => {
+      const item = entries[index];
+
+      if (item !== undefined && item.type !== 'menu') {
+        invoke(item);
       }
-    };
+    },
+  });
 
-    table.addEventListener('contextmenu', keepBrowserMenu);
-    table.addEventListener('touchstart', keepBrowserMenu);
+  const { menu } = kit;
 
-    return () => {
-      table.removeEventListener('contextmenu', keepBrowserMenu);
-      table.removeEventListener('touchstart', keepBrowserMenu);
-    };
-  }, []);
+  useLayoutEffect(() => {
+    if (pending !== undefined && menu !== null) {
+      menu.openAt(pending.x, pending.y, pending.at);
+      setPending(undefined);
+    }
+  }, [pending, menu]);
 
-  // When it opens (after the right-click or the long press): the row or the group gets ready (see prepare).
-  const onOpenChange = (open: boolean, details: { event: Event }) => {
-    const row = rowOf(details.event.target);
+  // Opens the menu for the row or group header of the target, if it has one and the browser's menu is not wanted
+  // there (then false). From the keyboard: at the target's corner, the first item highlighted.
+  const openFor = (target: EventTarget | null, x: number, y: number, keyboard: boolean): boolean => {
+    const row = rowOf(target);
 
-    if (open && row !== null) {
-      latest.current.prepare(targetOf(row));
+    if (
+      row === null || !(target instanceof Element) || !available(targetOf(row)) || keepsBrowserMenu(target, row)
+      || !prepare(targetOf(row))
+    ) {
+      return false;
+    }
+
+    const corner = keyboard ? target.getBoundingClientRect() : undefined;
+
+    setPending({ x: corner?.left ?? x, y: corner?.bottom ?? y, at: keyboard ? 'first' : undefined });
+
+    return true;
+  };
+
+  // A context menu from the keyboard has no pointer (`pointerType` empty, or no position at all).
+  const onContextMenu = (event: MouseEvent<HTMLDivElement>) => {
+    const native = event.nativeEvent;
+    const keyboard = ('pointerType' in native && native.pointerType === '')
+      || (event.clientX === 0 && event.clientY === 0);
+
+    if (openFor(event.target, event.clientX, event.clientY, keyboard)) {
+      event.preventDefault();
     }
   };
 
-  // The entries of the menu, or of a submenu (whose children are actions and separators). With icons in the list, every
-  // entry gets the icon's place, empty where it has none.
-  const entries = (list: readonly ContextMenuItem<Row>[]): ReactNode => {
-    const withIcons = hasIcons(list);
-    const iconOf = (
-      item: ActionItem<Row>,
-    ) => (withIcons ? <span className={classes.menuIcon}>{item.icon}</span> : null);
+  const endPress = () => {
+    clearTimeout(press.current?.timer);
+    press.current = undefined;
+  };
 
-    return list.map((item) => {
-      if (item.type === 'separator') {
-        return <BaseContextMenu.Separator key={item.key} className={classes.menuSeparator} />;
-      }
+  const onTouchStart = (event: TouchEvent<HTMLDivElement>) => {
+    const touch = event.touches[0];
+    const target = event.target;
 
-      if (item.type === 'menu') {
-        return (
-          <BaseContextMenu.SubmenuRoot key={item.key}>
-            <BaseContextMenu.SubmenuTrigger className={classes.menuItem} data-variant={item.variant}>
-              {iconOf(item)}
-              <span className={classes.menuText}>{textOf(item)}</span>
-              <icons.ChevronRight size={14} className={classes.submenuChevron} />
-            </BaseContextMenu.SubmenuTrigger>
-            <BaseContextMenu.Portal container={layer}>
-              <BaseContextMenu.Positioner className={classes.popupPositioner} positionMethod="fixed">
-                <BaseContextMenu.Popup className={popupClassOf(item.actions)}>
-                  {entries(item.actions)}
-                </BaseContextMenu.Popup>
-              </BaseContextMenu.Positioner>
-            </BaseContextMenu.Portal>
-          </BaseContextMenu.SubmenuRoot>
-        );
-      }
+    endPress();
 
-      return (
-        <BaseContextMenu.Item
-          key={item.key}
-          className={classes.menuItem}
-          data-variant={item.variant}
-          onClick={() => invoke(item)}
-        >
-          {iconOf(item)}
-          <span className={classes.menuText}>{textOf(item)}</span>
-        </BaseContextMenu.Item>
-      );
-    });
+    if (event.touches.length !== 1 || touch === undefined) {
+      return;
+    }
+
+    const { clientX: x, clientY: y } = touch;
+
+    press.current = {
+      x,
+      y,
+      opened: false,
+      timer: setTimeout(() => {
+        if (press.current !== undefined) {
+          press.current.opened = openFor(target, x, y, false);
+        }
+      }, LONG_PRESS_MS),
+    };
+  };
+
+  const onTouchMove = (event: TouchEvent<HTMLDivElement>) => {
+    const touch = event.touches[0];
+
+    if (
+      press.current !== undefined && !press.current.opened && touch !== undefined
+      && Math.hypot(touch.clientX - press.current.x, touch.clientY - press.current.y) > LONG_PRESS_SLOP
+    ) {
+      endPress();
+    }
+  };
+
+  // The press that opened the menu clicks nothing (the row would be clicked when the finger is lifted).
+  const onTouchEnd = (event: TouchEvent<HTMLDivElement>) => {
+    if (press.current?.opened === true) {
+      event.preventDefault();
+    }
+
+    endPress();
   };
 
   return (
-    <BaseContextMenu.Root onOpenChange={onOpenChange}>
-      <BaseContextMenu.Trigger ref={tableRef} render={<div role={role} className={className} style={style} />}>
+    <>
+      <div
+        role={role}
+        className={className}
+        style={style}
+        onContextMenu={onContextMenu}
+        onTouchStart={onTouchStart}
+        onTouchMove={onTouchMove}
+        onTouchEnd={onTouchEnd}
+        onTouchCancel={endPress}
+      >
         {children}
-      </BaseContextMenu.Trigger>
-      <BaseContextMenu.Portal container={layer}>
-        <BaseContextMenu.Positioner className={classes.popupPositioner} positionMethod="fixed">
-          <BaseContextMenu.Popup className={popupClassOf(items)}>{entries(items)}</BaseContextMenu.Popup>
-        </BaseContextMenu.Positioner>
-      </BaseContextMenu.Portal>
-    </BaseContextMenu.Root>
+      </div>
+      <MenuPopup kit={kit} className={popupClassOf(items)}>
+        <Entries list={items} kit={kit} />
+      </MenuPopup>
+      {entries.map((item, index) =>
+        item.type === 'menu'
+          ? (
+            <ContextSubmenu
+              key={item.key}
+              parent={menu}
+              index={index}
+              list={item.actions}
+              invoke={invoke}
+              register={register}
+            />
+          )
+          : null
+      )}
+    </>
   );
 }

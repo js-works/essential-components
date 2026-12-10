@@ -1,5 +1,6 @@
-import { Popover as BasePopover } from '@base-ui/react/popover';
-import { useContext, useState } from 'react';
+import type { KeyboardEvent, ReactNode } from 'react';
+import { useContext, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 
 import type { DateRangeFilterValue, FilterProps, FilterValue } from '../../api/react/index.js';
 import { useLocale, useTexts } from '../texts.js';
@@ -8,6 +9,7 @@ import { Calendar } from './calendar.js';
 import * as styles from './classes.js';
 import { icons } from './icons.js';
 import { LayerContext } from './layer.js';
+import { addAnchorName, removeAnchorName } from './widgets/anchors.js';
 import { ClearButton } from './widgets/index.js';
 
 export { DateInput, DateRangeFilterInput, formatRange, rangeOf };
@@ -69,6 +71,107 @@ function formatSelection({ from, to }: RangeSelection, locale: string): string {
   return to === undefined ? `${dateFormatOf(locale).format(localDate(from))} – …` : formatRange({ from, to }, locale);
 }
 
+let popoverCounter = 0;
+
+// A trigger and its popover with a calendar: a native `popover="auto"` in the top layer (Escape and a click outside
+// close it), rendered into the layer of the root (so it gets the theme's rules) and placed below the trigger by CSS
+// anchor positioning (`.datePopup`). Not modal. Opened, it has the focus (Tab goes on into the calendar); closed with
+// the focus inside, the focus goes back to the trigger.
+function useDatePopover() {
+  const [open, setOpen] = useState(false);
+  const [anchorName] = useState(() => `--data-table-popover-${++popoverCounter}`);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const popupRef = useRef<HTMLDivElement>(null);
+  // Whether it was open when the trigger was pressed: the press closes it already (outside the popover).
+  const openOnPress = useRef(false);
+
+  useLayoutEffect(() => {
+    const trigger = triggerRef.current;
+    const popup = popupRef.current;
+
+    if (!open || trigger === null || popup === null) {
+      return;
+    }
+
+    const onToggle = (event: Event) => {
+      if ((event as ToggleEvent).newState === 'closed') {
+        setOpen(false);
+      }
+    };
+
+    addAnchorName(trigger, anchorName);
+    popup.style.setProperty('position-anchor', anchorName);
+    popup.addEventListener('toggle', onToggle);
+
+    // A test's DOM has no Popover API.
+    if ('showPopover' in popup && popup.isConnected) {
+      popup.showPopover();
+    }
+
+    popup.focus({ preventScroll: true });
+
+    return () => {
+      popup.removeEventListener('toggle', onToggle);
+      removeAnchorName(trigger, anchorName);
+
+      if (popup.contains(popup.ownerDocument.activeElement) || popup.matches(':focus-within')) {
+        trigger.focus({ preventScroll: true });
+      }
+
+      if ('hidePopover' in popup && popup.matches(':popover-open')) {
+        popup.hidePopover();
+      }
+    };
+  }, [open, anchorName]);
+
+  const trigger = {
+    ref: triggerRef,
+    'aria-expanded': open,
+    onPointerDown: () => {
+      openOnPress.current = open;
+    },
+    onClick: () => {
+      setOpen(!open && !openOnPress.current);
+      openOnPress.current = false;
+    },
+  };
+
+  return { open, setOpen, popupRef, trigger };
+}
+
+type DatePopoverProps = {
+  popover: ReturnType<typeof useDatePopover>;
+  children: ReactNode;
+};
+
+function DatePopover({ popover, children }: DatePopoverProps) {
+  const layer = useContext(LayerContext);
+
+  // Escape without the Popover API (it closes a popover itself).
+  const keyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === 'Escape') {
+      popover.setOpen(false);
+    }
+  };
+
+  if (!popover.open || layer === null) {
+    return null;
+  }
+
+  return createPortal(
+    <div
+      ref={popover.popupRef}
+      popover="auto"
+      tabIndex={-1}
+      className={`${styles.popup} ${styles.datePopup}`}
+      onKeyDown={keyDown}
+    >
+      {children}
+    </div>,
+    layer,
+  );
+}
+
 type PickerProps = {
   range: DateRangeFilterValue | undefined;
   locale: string;
@@ -121,44 +224,35 @@ type DateInputProps = {
 function DateInput({ value, placeholder, labelledBy, onChange }: DateInputProps) {
   const texts = useTexts();
   const locale = useLocale();
-  const layer = useContext(LayerContext);
-  const [open, setOpen] = useState(false);
+  const popover = useDatePopover();
   const shown = ISO_DATE.test(value) ? dateFormatOf(locale).format(localDate(value)) : value;
 
   return (
     <div className={styles.field}>
-      <BasePopover.Root open={open} onOpenChange={setOpen} modal={false}>
-        <BasePopover.Trigger
-          className={`${styles.input} ${styles.select}`}
-          data-empty={flag(value === '')}
-          aria-labelledby={labelledBy}
-        >
-          <span className={styles.selectText}>{value === '' ? placeholder : shown}</span>
-        </BasePopover.Trigger>
-        <BasePopover.Portal container={layer}>
-          <BasePopover.Positioner
-            className={styles.popupPositioner}
-            align="start"
-            sideOffset={4}
-            positionMethod="fixed"
-          >
-            <BasePopover.Popup className={`${styles.popup} ${styles.datePopup}`}>
-              <Calendar
-                mode="date"
-                value={ISO_DATE.test(value) ? value : ''}
-                onChange={(date) => {
-                  // A click on the picked day unpicks it in the picker: the editor keeps the date.
-                  if (date !== '') {
-                    onChange(date);
-                  }
+      <button
+        type="button"
+        className={`${styles.input} ${styles.select}`}
+        data-empty={flag(value === '')}
+        aria-labelledby={labelledBy}
+        aria-haspopup="dialog"
+        {...popover.trigger}
+      >
+        <span className={styles.selectText}>{value === '' ? placeholder : shown}</span>
+      </button>
+      <DatePopover popover={popover}>
+        <Calendar
+          mode="date"
+          value={ISO_DATE.test(value) ? value : ''}
+          onChange={(date) => {
+            // A click on the picked day unpicks it in the picker: the editor keeps the date.
+            if (date !== '') {
+              onChange(date);
+            }
 
-                  setOpen(false);
-                }}
-              />
-            </BasePopover.Popup>
-          </BasePopover.Positioner>
-        </BasePopover.Portal>
-      </BasePopover.Root>
+            popover.setOpen(false);
+          }}
+        />
+      </DatePopover>
       {value === ''
         ? (
           <span className={styles.fieldEnd}>
@@ -173,46 +267,37 @@ function DateInput({ value, placeholder, labelledBy, onChange }: DateInputProps)
 function DateRangeFilterInput({ value, onChange, labelledBy }: FilterProps) {
   const texts = useTexts();
   const locale = useLocale();
-  const layer = useContext(LayerContext);
-  const [open, setOpen] = useState(false);
+  const popover = useDatePopover();
   const range = rangeOf(value);
 
   return (
     <div className={styles.field}>
-      <BasePopover.Root open={open} onOpenChange={setOpen} modal={false}>
-        <BasePopover.Trigger
-          className={`${styles.input} ${styles.select}`}
-          data-empty={flag(range === undefined)}
-          aria-labelledby={labelledBy}
-        >
-          <span className={styles.selectText}>
-            {range === undefined ? texts.filterAll : formatRange(range, locale)}
-          </span>
-        </BasePopover.Trigger>
-        <BasePopover.Portal container={layer}>
-          <BasePopover.Positioner
-            className={styles.popupPositioner}
-            align="start"
-            sideOffset={4}
-            positionMethod="fixed"
-          >
-            <BasePopover.Popup className={`${styles.popup} ${styles.datePopup}`}>
-              <RangePicker
-                range={range}
-                locale={locale}
-                onPick={(picked) => {
-                  onChange(picked);
-                  setOpen(false);
-                }}
-                onClear={() => {
-                  onChange(undefined);
-                  setOpen(false);
-                }}
-              />
-            </BasePopover.Popup>
-          </BasePopover.Positioner>
-        </BasePopover.Portal>
-      </BasePopover.Root>
+      <button
+        type="button"
+        className={`${styles.input} ${styles.select}`}
+        data-empty={flag(range === undefined)}
+        aria-labelledby={labelledBy}
+        aria-haspopup="dialog"
+        {...popover.trigger}
+      >
+        <span className={styles.selectText}>
+          {range === undefined ? texts.filterAll : formatRange(range, locale)}
+        </span>
+      </button>
+      <DatePopover popover={popover}>
+        <RangePicker
+          range={range}
+          locale={locale}
+          onPick={(picked) => {
+            onChange(picked);
+            popover.setOpen(false);
+          }}
+          onClear={() => {
+            onChange(undefined);
+            popover.setOpen(false);
+          }}
+        />
+      </DatePopover>
       {range === undefined
         ? (
           <span className={styles.fieldEnd}>

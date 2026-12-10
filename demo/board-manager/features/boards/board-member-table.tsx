@@ -1,7 +1,6 @@
-import { useFindSource } from '@local/data-table/react-query';
 import { useFormat } from '@local/mantine-kit';
 import type { TableColumns } from '@local/mantine-kit/table';
-import { criteriaOf, DataTable, dateRangeFilter, useTableActions } from '@local/mantine-kit/table';
+import { criteriaOf, DataTable, dateRangeFilter, useFindSource, useTableActions } from '@local/mantine-kit/table';
 
 import type { Board, BoardMember, BoardMemberCriteria } from '../../domain/index.js';
 import { BOARD_MEMBER_SORT_KEYS } from '../../domain/index.js';

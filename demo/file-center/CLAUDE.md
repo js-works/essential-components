@@ -72,7 +72,7 @@ structure completely (`demo/board-manager/STRUCTURE.md`): a reference for its ph
 ## Data access
 
 - Reads and changes go through TanStack Query: `useQuery` for the folders (tree, breadcrumb, history tips) and the
-  owners; the tables load through `useFindSource()` of `@local/data-table/react-query` (2026-10-17;
+  owners; the tables load through `useFindSource()` of `@local/mantine-kit/table` (2026-10-17;
   `useQuerySource()` with a `browserKeys.entryPage` and the like before): each page they load is a query under the
   table's scope (`[...browserKeys.entries(), folderId]`, `browserKeys.favorites()`, `files()`, `trash()`), and when a
   query under it is invalidated, the table reloads. The query as the service's: the data table's `criteriaOf`,

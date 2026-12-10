@@ -102,7 +102,7 @@
     color: var(--param-color-on-primary);
   }
 
-  &[data-placement='toolbar'][data-popup-open] {
+  &[data-placement='toolbar'][aria-expanded='true'] {
     background-color: var(--param-color-hover);
   }
 
@@ -113,7 +113,7 @@
     background-color: transparent;
   }
 
-  &[data-placement='toolbar'][data-variant='tertiary'][data-popup-open] {
+  &[data-placement='toolbar'][data-variant='tertiary'][aria-expanded='true'] {
     background-color: var(--param-color-surface-strong);
   }
 
@@ -154,7 +154,7 @@
   }
 
   /* While its menu is open, or while it is pressed (the filter button while the filter view is shown). */
-  &[data-placement='tool'][data-popup-open],
+  &[data-placement='tool'][aria-expanded='true'],
   &[data-placement='tool'][aria-pressed='true'] {
     background-color: var(--param-color-surface-strong);
   }

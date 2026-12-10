@@ -17,10 +17,6 @@
       "source": "./src/main/themes/index.ts",
       "default": "./dist/themes.js"
     },
-    "./react-query": {
-      "source": "./src/main/react-query/index.ts",
-      "default": "./dist/react-query.js"
-    },
     "./locales/*.json": "./locales/*.json"
   },
   "scripts": {
@@ -38,11 +34,11 @@
     "format:check": "dprint check"
   },
   "dependencies": {
-    "@base-ui/react": "^1.8.0",
-    "@local/date-picker": "*"
+    "@local/combo-kit": "*",
+    "@local/date-picker": "*",
+    "@local/menu-kit": "*"
   },
   "devDependencies": {
-    "@tanstack/react-query": "^5.104.1",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.7",
@@ -61,14 +57,10 @@
     "vitest": "^5.0.1"
   },
   "peerDependencies": {
-    "@tanstack/react-query": "^5.0.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },
   "peerDependenciesMeta": {
-    "@tanstack/react-query": {
-      "optional": true
-    },
     "react": {
       "optional": true
     },

@@ -162,7 +162,11 @@ function useRowEdit<Row>(params: RowEditParams<Row>) {
   const keyDownEdit = (event: globalThis.KeyboardEvent, layer: HTMLElement | null, cancel = cancelEdit) => {
     const target = event.target;
 
-    if (edit === undefined || event.isComposing || (target instanceof Node && layer?.contains(target) === true)) {
+    // Not a key a control took already (a select's Enter and Escape, which open and close its list).
+    if (
+      edit === undefined || event.isComposing || event.defaultPrevented
+      || (target instanceof Node && layer?.contains(target) === true)
+    ) {
       return;
     }
 

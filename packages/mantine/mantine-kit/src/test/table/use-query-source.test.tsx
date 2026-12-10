@@ -2,9 +2,10 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import type { RowPage, RowQuery, TableColumns } from '../../main/api/react/index.js';
-import { createDataTableComponent } from '../../main/react/create-data-table-component.js';
-import { useQuerySource } from '../../main/react-query/use-query-source.js';
+import type { RowPage, RowQuery, TableColumns } from '@local/data-table/react';
+import { createDataTableComponent } from '@local/data-table/react';
+
+import { useQuerySource } from '../../main/table/use-query-source.js';
 
 const Table = createDataTableComponent();
 

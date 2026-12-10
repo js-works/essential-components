@@ -165,7 +165,10 @@ function FilterSidebar(props: FilterDrawerProps) {
   const keyDown = (event: KeyboardEvent<HTMLElement>) => {
     const target = event.target;
 
-    if (event.nativeEvent.isComposing || (target instanceof Node && layer?.contains(target) === true)) {
+    if (
+      event.nativeEvent.isComposing || event.defaultPrevented
+      || (target instanceof Node && layer?.contains(target) === true)
+    ) {
       return;
     }
 

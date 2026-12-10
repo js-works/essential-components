@@ -1,4 +1,3 @@
-import { Tooltip } from '@base-ui/react/tooltip';
 import type { PointerEvent, ReactElement } from 'react';
 import { useCallback, useContext, useRef, useState } from 'react';
 
@@ -201,213 +200,210 @@ function DataTableView<Row>(props: DataTableProps<Row>) {
     >
       <LayerContext value={layer}>
         <FilterLabelsContext value={filterLabels}>
-          {/* Tooltips open after a short pause, and at once when moving from one trigger to the next. */}
-          <Tooltip.Provider delay={300}>
-            <div className={classes.content}>
-              {/* While a row is edited, the toolbar is blocked too (also the search box and the filter button). */}
-              <div
-                className={classes.blocker}
-                inert={nav.edit !== undefined}
-                data-blocked={flag(nav.edit !== undefined)}
-              >
-                <Toolbar
-                  title={title}
-                  subtitle={subtitle}
-                  // The total of the last finished load (`showTotal`): not before the first one.
-                  total={props.showTotal === true && nav.loaded ? texts.totalCount({ count: nav.total }) : undefined}
-                  generalActions={nav.generalActions}
-                  pinnedActions={nav.pinnedActions}
-                  selectionActions={nav.selectionActions}
-                  invoke={nav.invokeFromToolbar}
-                  texts={texts}
-                  search={nav.searchBox}
-                  // While the filter view is shown, everything of the bar but the filter button is disabled.
-                  filtering={nav.filterPanel.open}
-                  disabled={sidebar.open}
-                  reload={nav.reload}
-                  filterButton={nav.filterColumns.length > 0 && (
-                    drawerFlag
-                      ? (
-                        <FilterButton
-                          count={Object.keys(nav.filters).length}
-                          open={sidebar.open}
-                          texts={texts}
-                          buttonRef={filterButtonRef}
-                          onToggle={() => (sidebar.open ? closeSidebar() : setSidebar({ open: true }))}
-                          onClear={() => {
-                            nav.clearFilters();
-                            if (sidebar.open) closeSidebar();
-                          }}
-                        />
-                      )
-                      : (
-                        <FilterButton
-                          count={Object.keys(nav.filters).length}
-                          open={nav.filterPanel.open}
-                          texts={texts}
-                          buttonRef={filterButtonRef}
-                          onToggle={() => (nav.filterPanel.open ? closeFilterView() : nav.openFilters())}
-                          onClear={() => {
-                            nav.clearFilters();
-                            if (nav.filterPanel.open) closeFilterView();
-                          }}
-                        />
-                      )
-                  )}
-                  columnMenu={
-                    <ToggleMenu
-                      icon={<icons.Columns />}
-                      label={texts.columns}
-                      choice={props.layout === undefined
-                        ? {
-                          label: texts.layout,
-                          value: layoutMode,
-                          options: [
-                            { value: 'auto', label: texts.layoutAuto },
-                            { value: 'table', label: texts.layoutTable },
-                            { value: 'cards', label: texts.layoutCards },
-                          ],
-                          onChange: (value) => setLayoutMode(LAYOUT_MODES.find((mode) => mode === value) ?? 'auto'),
-                        }
-                        : undefined}
-                      // The column widths are the table's: disabled while the rows are cards.
-                      actions={[{
-                        key: 'optimize-widths',
-                        label: texts.optimizeColumnWidths,
-                        icon: <icons.FitWidth size={16} />,
-                        disabled: cards,
-                        onSelect: nav.optimizeColumnWidths,
-                      }, {
-                        key: 'reset-widths',
-                        label: texts.resetColumnWidths,
-                        icon: <icons.ArrowBackUp size={16} />,
-                        disabled: cards || !nav.hasResizedColumns,
-                        onSelect: nav.resetColumnWidths,
-                      }]}
-                      entries={nav.columnToggles}
-                      onToggle={nav.toggleColumn}
-                    />
-                  }
-                  // Shown while the filter view is shown too, but disabled and a bit faded like the bar's other parts.
-                  pills={
-                    <FilterPills
-                      columns={nav.filterColumns}
-                      filters={nav.filters}
-                      texts={texts}
-                      onOpen={nav.selectionActive
-                        ? undefined
-                        : drawerFlag
-                        ? (key) => setSidebar({ open: true, focusKey: key })
-                        : nav.openFilters}
-                      onRemove={nav.removeFilter}
-                      onClearAll={nav.clearFilters}
-                      inactive={nav.filterPanel.open}
-                      disabled={sidebar.open}
-                    />
-                  }
-                  selectable={selection !== 'none'}
-                  selectedCount={nav.selectedRows.length}
-                  onCancelSelection={nav.clearSelection}
-                  loading={nav.loading}
-                />
-              </div>
-              {
-                /* The grid with the footer, and the filter view: stacked in one cell, so the height is the larger of the
+          <div className={classes.content}>
+            {/* While a row is edited, the toolbar is blocked too (also the search box and the filter button). */}
+            <div
+              className={classes.blocker}
+              inert={nav.edit !== undefined}
+              data-blocked={flag(nav.edit !== undefined)}
+            >
+              <Toolbar
+                title={title}
+                subtitle={subtitle}
+                // The total of the last finished load (`showTotal`): not before the first one.
+                total={props.showTotal === true && nav.loaded ? texts.totalCount({ count: nav.total }) : undefined}
+                generalActions={nav.generalActions}
+                pinnedActions={nav.pinnedActions}
+                selectionActions={nav.selectionActions}
+                invoke={nav.invokeFromToolbar}
+                texts={texts}
+                search={nav.searchBox}
+                // While the filter view is shown, everything of the bar but the filter button is disabled.
+                filtering={nav.filterPanel.open}
+                disabled={sidebar.open}
+                reload={nav.reload}
+                filterButton={nav.filterColumns.length > 0 && (
+                  drawerFlag
+                    ? (
+                      <FilterButton
+                        count={Object.keys(nav.filters).length}
+                        open={sidebar.open}
+                        texts={texts}
+                        buttonRef={filterButtonRef}
+                        onToggle={() => (sidebar.open ? closeSidebar() : setSidebar({ open: true }))}
+                        onClear={() => {
+                          nav.clearFilters();
+                          if (sidebar.open) closeSidebar();
+                        }}
+                      />
+                    )
+                    : (
+                      <FilterButton
+                        count={Object.keys(nav.filters).length}
+                        open={nav.filterPanel.open}
+                        texts={texts}
+                        buttonRef={filterButtonRef}
+                        onToggle={() => (nav.filterPanel.open ? closeFilterView() : nav.openFilters())}
+                        onClear={() => {
+                          nav.clearFilters();
+                          if (nav.filterPanel.open) closeFilterView();
+                        }}
+                      />
+                    )
+                )}
+                columnMenu={
+                  <ToggleMenu
+                    icon={<icons.Columns />}
+                    label={texts.columns}
+                    choice={props.layout === undefined
+                      ? {
+                        label: texts.layout,
+                        value: layoutMode,
+                        options: [
+                          { value: 'auto', label: texts.layoutAuto },
+                          { value: 'table', label: texts.layoutTable },
+                          { value: 'cards', label: texts.layoutCards },
+                        ],
+                        onChange: (value) => setLayoutMode(LAYOUT_MODES.find((mode) => mode === value) ?? 'auto'),
+                      }
+                      : undefined}
+                    // The column widths are the table's: disabled while the rows are cards.
+                    actions={[{
+                      key: 'optimize-widths',
+                      label: texts.optimizeColumnWidths,
+                      icon: <icons.FitWidth size={16} />,
+                      disabled: cards,
+                      onSelect: nav.optimizeColumnWidths,
+                    }, {
+                      key: 'reset-widths',
+                      label: texts.resetColumnWidths,
+                      icon: <icons.ArrowBackUp size={16} />,
+                      disabled: cards || !nav.hasResizedColumns,
+                      onSelect: nav.resetColumnWidths,
+                    }]}
+                    entries={nav.columnToggles}
+                    onToggle={nav.toggleColumn}
+                  />
+                }
+                // Shown while the filter view is shown too, but disabled and a bit faded like the bar's other parts.
+                pills={
+                  <FilterPills
+                    columns={nav.filterColumns}
+                    filters={nav.filters}
+                    texts={texts}
+                    onOpen={nav.selectionActive
+                      ? undefined
+                      : drawerFlag
+                      ? (key) => setSidebar({ open: true, focusKey: key })
+                      : nav.openFilters}
+                    onRemove={nav.removeFilter}
+                    onClearAll={nav.clearFilters}
+                    inactive={nav.filterPanel.open}
+                    disabled={sidebar.open}
+                  />
+                }
+                selectable={selection !== 'none'}
+                selectedCount={nav.selectedRows.length}
+                onCancelSelection={nav.clearSelection}
+                loading={nav.loading}
+              />
+            </div>
+            {
+              /* The grid with the footer, and the filter view: stacked in one cell, so the height is the larger of the
               two. While the view is shown, the grid and the footer stay (with their scroll position and state), faded
               and inert below it: the table keeps its height, and nothing below it moves. */
-              }
-              <div className={classes.stack} data-filtering={flag(filtersOpen)}>
-                {/* One list, so the closed view keeps its instance (its key) while it rolls up. */}
-                {[
-                  closingFilterViewKey !== undefined && filterView(closingFilterViewKey, true),
-                  nav.filterPanel.open && filterView(filterViewKey, false),
-                ]}
-                <div className={classes.tableArea} inert={filtersOpen}>
-                  <div className={classes.scrollArea}>
-                    <div
-                      ref={nav.scrollerRef}
-                      className={classes.scroller}
-                      data-overflow-start={flag(scrollEdges.start)}
-                      data-overflow-end={flag(scrollEdges.end)}
-                      onPointerDown={markSelectableCell}
-                    >
-                      {cards
-                        ? (
-                          <RowContextMenu
-                            role="list"
-                            items={nav.contextActions}
-                            available={nav.hasContextMenu}
-                            prepare={nav.prepareContextMenu}
-                            invoke={nav.invokeFromContextMenu}
-                            className={classes.cards}
-                          >
-                            <TableCards parts={parts} />
-                            {nav.isEmpty && (
-                              <div role="listitem" className={classes.cardsEmpty} inert={nav.blocked}>
+            }
+            <div className={classes.stack} data-filtering={flag(filtersOpen)}>
+              {/* One list, so the closed view keeps its instance (its key) while it rolls up. */}
+              {[
+                closingFilterViewKey !== undefined && filterView(closingFilterViewKey, true),
+                nav.filterPanel.open && filterView(filterViewKey, false),
+              ]}
+              <div className={classes.tableArea} inert={filtersOpen}>
+                <div className={classes.scrollArea}>
+                  <div
+                    ref={nav.scrollerRef}
+                    className={classes.scroller}
+                    data-overflow-start={flag(scrollEdges.start)}
+                    data-overflow-end={flag(scrollEdges.end)}
+                    onPointerDown={markSelectableCell}
+                  >
+                    {cards
+                      ? (
+                        <RowContextMenu
+                          role="list"
+                          items={nav.contextActions}
+                          available={nav.hasContextMenu}
+                          prepare={nav.prepareContextMenu}
+                          invoke={nav.invokeFromContextMenu}
+                          className={classes.cards}
+                        >
+                          <TableCards parts={parts} />
+                          {nav.isEmpty && (
+                            <div role="listitem" className={classes.cardsEmpty} inert={nav.blocked}>
+                              {emptyContent}
+                            </div>
+                          )}
+                        </RowContextMenu>
+                      )
+                      : (
+                        <RowContextMenu
+                          items={nav.contextActions}
+                          available={nav.hasContextMenu}
+                          prepare={nav.prepareContextMenu}
+                          invoke={nav.invokeFromContextMenu}
+                          className={classes.table}
+                          style={{ gridTemplateColumns: nav.gridTemplateColumns }}
+                        >
+                          <TableHeader parts={parts} />
+                          <TableLines parts={parts} />
+                          {nav.isEmpty && (
+                            <div role="row" className={classes.row} inert={nav.blocked}>
+                              <div role="cell" className={classes.emptyCell}>
                                 {emptyContent}
                               </div>
-                            )}
-                          </RowContextMenu>
-                        )
-                        : (
-                          <RowContextMenu
-                            items={nav.contextActions}
-                            available={nav.hasContextMenu}
-                            prepare={nav.prepareContextMenu}
-                            invoke={nav.invokeFromContextMenu}
-                            className={classes.table}
-                            style={{ gridTemplateColumns: nav.gridTemplateColumns }}
-                          >
-                            <TableHeader parts={parts} />
-                            <TableLines parts={parts} />
-                            {nav.isEmpty && (
-                              <div role="row" className={classes.row} inert={nav.blocked}>
-                                <div role="cell" className={classes.emptyCell}>
-                                  {emptyContent}
-                                </div>
-                              </div>
-                            )}
-                          </RowContextMenu>
-                        )}
-                    </div>
-                    {nav.spinnerVisible && (
-                      <div
-                        className={classes.overlay}
-                        style={{ top: cards ? 0 : nav.headerHeight, right: nav.scrollbarWidth }}
-                      >
-                        <LoadingBar label={texts.loading} />
-                      </div>
-                    )}
+                            </div>
+                          )}
+                        </RowContextMenu>
+                      )}
                   </div>
-                  {nav.footerShown && (
-                    <div inert={nav.blocked} data-blocked={flag(nav.edit !== undefined)}>
-                      <Footer
-                        texts={texts}
-                        total={nav.total}
-                        page={nav.shownPage}
-                        pageCount={nav.shownPageCount}
-                        pageSize={nav.shownPageSize}
-                        // The indicators of what is loading: the page's ring after the delay of the loading bar, like it;
-                        // the page size's spinner at once (it replaces the chevron as the menu closes, which would else
-                        // turn back first).
-                        pendingPage={nav.spinnerVisible ? nav.pendingPage : undefined}
-                        pendingPageSize={nav.pendingPageSize}
-                        pageSizeOptions={nav.pageSizeOptions}
-                        onPage={nav.goToPage}
-                        onPageSize={nav.changePageSize}
-                      />
+                  {nav.spinnerVisible && (
+                    <div
+                      className={classes.overlay}
+                      style={{ top: cards ? 0 : nav.headerHeight, right: nav.scrollbarWidth }}
+                    >
+                      <LoadingBar label={texts.loading} />
                     </div>
                   )}
                 </div>
-                {/* The filter drawer (a prototype): in the same cell, over the table area, at its end. */}
-                {/* One list, so the closed drawer keeps its instance (its key) while it is covered up. */}
-                {drawerFlag && [
-                  closingSidebarKey !== undefined && filterDrawer(closingSidebarKey, true),
-                  sidebar.open && filterDrawer(sidebarKey, false),
-                ]}
+                {nav.footerShown && (
+                  <div inert={nav.blocked} data-blocked={flag(nav.edit !== undefined)}>
+                    <Footer
+                      texts={texts}
+                      total={nav.total}
+                      page={nav.shownPage}
+                      pageCount={nav.shownPageCount}
+                      pageSize={nav.shownPageSize}
+                      // The indicators of what is loading: the page's ring after the delay of the loading bar, like it;
+                      // the page size's spinner at once (it replaces the chevron as the menu closes, which would else
+                      // turn back first).
+                      pendingPage={nav.spinnerVisible ? nav.pendingPage : undefined}
+                      pendingPageSize={nav.pendingPageSize}
+                      pageSizeOptions={nav.pageSizeOptions}
+                      onPage={nav.goToPage}
+                      onPageSize={nav.changePageSize}
+                    />
+                  </div>
+                )}
               </div>
+              {/* The filter drawer (a prototype): in the same cell, over the table area, at its end. */}
+              {/* One list, so the closed drawer keeps its instance (its key) while it is covered up. */}
+              {drawerFlag && [
+                closingSidebarKey !== undefined && filterDrawer(closingSidebarKey, true),
+                sidebar.open && filterDrawer(sidebarKey, false),
+              ]}
             </div>
-          </Tooltip.Provider>
+          </div>
         </FilterLabelsContext>
       </LayerContext>
       {nav.hasHandleColumn && (

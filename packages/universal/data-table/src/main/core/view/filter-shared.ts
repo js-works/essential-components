@@ -12,7 +12,7 @@ type Filters = Readonly<Record<string, FilterValue>>;
 
 // What the view may focus in a filter: its first text or number input (not the select in front of a text filter), else
 // its first control. A select may have a hidden input of its own for forms.
-const TEXT_INPUT = 'input:not([type="hidden"], [type="checkbox"], [tabindex="-1"], [aria-hidden="true"])';
+const TEXT_INPUT = 'input:not([type="hidden"], [type="checkbox"], [tabindex="-1"], [aria-hidden="true"], [readonly])';
 const FOCUSABLE = `${TEXT_INPUT}, button:not([tabindex="-1"]), [role="combobox"]`;
 
 // The least distance (px) of the nose of the filter view from its corners.

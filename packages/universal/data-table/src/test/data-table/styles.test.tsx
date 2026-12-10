@@ -169,26 +169,30 @@ describe('native widgets', () => {
     expect(button.getAttribute('aria-haspopup')).toBe('menu');
     expect(button.getAttribute('aria-expanded')).toBe('false');
 
-    // opened from the keyboard, the first item has the focus (opened with the mouse, none has it yet)
+    // opened from the keyboard, the first item is highlighted (opened with the mouse, none is yet); the focus is on the
+    // menu, which names the highlighted item as its active descendant
     act(() => button.focus());
     fireEvent.keyDown(button, { key: 'ArrowDown' });
 
     const items = await screen.findAllByRole('menuitem');
+    const popup = screen.getByRole('menu');
+    const active = () => popup.getAttribute('aria-activedescendant');
 
     expect(button.getAttribute('aria-expanded')).toBe('true');
-    await waitFor(() => expect(document.activeElement).toBe(items[0]));
+    await waitFor(() => expect(document.activeElement).toBe(popup));
+    expect(active()).toBe(items[0]!.id);
 
-    fireEvent.keyDown(items[0]!, { key: 'ArrowDown' });
-    await waitFor(() => expect(document.activeElement).toBe(items[1]));
+    fireEvent.keyDown(popup, { key: 'ArrowDown' });
+    await waitFor(() => expect(active()).toBe(items[1]!.id));
 
-    // the focus wraps around at the end
-    fireEvent.keyDown(items[1]!, { key: 'ArrowDown' });
-    await waitFor(() => expect(document.activeElement).toBe(items[0]));
+    // the highlight wraps around at the end
+    fireEvent.keyDown(popup, { key: 'ArrowDown' });
+    await waitFor(() => expect(active()).toBe(items[0]!.id));
 
-    fireEvent.keyDown(items[0]!, { key: 'End' });
-    await waitFor(() => expect(document.activeElement).toBe(items[1]));
+    fireEvent.keyDown(popup, { key: 'End' });
+    await waitFor(() => expect(active()).toBe(items[1]!.id));
 
-    fireEvent.keyDown(items[1]!, { key: 'Escape' });
+    fireEvent.keyDown(popup, { key: 'Escape' });
     await waitFor(() => expect(screen.queryByRole('menu')).toBeNull());
     await waitFor(() => expect(document.activeElement).toBe(button));
   });

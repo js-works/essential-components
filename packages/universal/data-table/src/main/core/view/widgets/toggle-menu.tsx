@@ -1,14 +1,13 @@
-import { Menu as BaseMenu } from '@base-ui/react/menu';
 import type { ReactNode } from 'react';
-import { useContext, useState } from 'react';
+import { useId } from 'react';
 
 import type { ActionLook } from '../../../api/react/index.js';
 import * as styles from '../classes.js';
 import { icons } from '../icons.js';
-import { LayerContext } from '../layer.js';
 import type { Option } from './basics.js';
 import { WithTip } from './basics.js';
 import { buttonAttributes, buttonContent } from './buttons.js';
+import { MenuPopup, useKitMenu } from './kit-menu.js';
 
 export type { ToggleEntry };
 export { ToggleMenu };
@@ -39,100 +38,108 @@ type ToggleMenuProps = {
   onToggle: (key: string, checked: boolean) => void;
 };
 
-// An icon-only ghost button with a menu of checkbox items (Base UI's Menu.CheckboxItem), e.g. the columns to show. The
-// menu stays open while its items are toggled or chosen (Escape or a click outside closes it). Every item shows a
-// checkbox in front, only as a picture of its state (like the options of a multiple select). It opens below the button,
-// aligned to its end. A choice (radio items with a check at the chosen one, under its label) comes first, then the
-// actions (plain items), then the entries, with separators between them.
+// An icon-only ghost button with a menu of checkbox items (a menu of `@local/menu-kit`), e.g. the columns to show. The
+// menu stays open while its items are toggled or chosen (Escape or a click outside closes it); its actions close it.
+// Every checkbox item shows a checkbox in front, only as a picture of its state (like the options of a multiple
+// select). It opens below the button, aligned to its end. A choice (radio items with a check at the chosen one, under
+// its label) comes first, then the actions (plain items), then the entries, with separators between them. The items
+// are counted in that order.
 function ToggleMenu({ icon, label, choice, actions = [], entries, onToggle }: ToggleMenuProps) {
-  const layer = useContext(LayerContext);
-  const [open, setOpen] = useState(false);
+  const options = choice?.options ?? [];
   const look: ActionLook = { icon, tip: label };
 
+  const itemAt = (index: number) =>
+    index < options.length
+      ? { type: 'option' as const, option: options[index]! }
+      : index < options.length + actions.length
+      ? { type: 'action' as const, action: actions[index - options.length]! }
+      : { type: 'entry' as const, entry: entries[index - options.length - actions.length]! };
+
+  const kit = useKitMenu({
+    count: options.length + actions.length + entries.length,
+    placement: 'bottom-end',
+    keepOpen: (index) => itemAt(index).type !== 'action',
+    isDisabled: (index) => {
+      const item = itemAt(index);
+
+      return item.type === 'action' ? item.action.disabled : item.type === 'entry' && item.entry.disabled;
+    },
+    onSelect: (index) => {
+      const item = itemAt(index);
+
+      if (item.type === 'option') {
+        choice?.onChange(item.option.value);
+      } else if (item.type === 'action') {
+        item.action.onSelect();
+      } else {
+        onToggle(item.entry.key, !item.entry.checked);
+      }
+    },
+  });
+
+  const groupLabelId = useId();
+
   return (
-    <BaseMenu.Root modal={false} open={open} onOpenChange={setOpen}>
-      <WithTip tip={label} describe={false} disabled={open}>
-        <BaseMenu.Trigger {...buttonAttributes(look, 'secondary', 'tool')}>
+    <>
+      <WithTip tip={label} describe={false} disabled={kit.open}>
+        <button ref={kit.triggerRef} {...buttonAttributes(look, 'secondary', 'tool')}>
           {buttonContent(look, false)}
-        </BaseMenu.Trigger>
+        </button>
       </WithTip>
-      <BaseMenu.Portal container={layer}>
-        <BaseMenu.Positioner
-          className={styles.popupPositioner}
-          side="bottom"
-          align="end"
-          sideOffset={4}
-          positionMethod="fixed"
-        >
-          <BaseMenu.Popup className={`${styles.popup} ${styles.menuWithIcons}`}>
-            {choice !== undefined && (
-              <>
-                <BaseMenu.Group className={styles.menuGroup}>
-                  <BaseMenu.GroupLabel className={styles.menuGroupLabel}>{choice.label}</BaseMenu.GroupLabel>
-                  <BaseMenu.RadioGroup
-                    className={styles.menuGroup}
-                    value={choice.value}
-                    onValueChange={(value: string) => choice.onChange(value)}
-                  >
-                    {choice.options.map((option) => (
-                      <BaseMenu.RadioItem
-                        key={option.value}
-                        value={option.value}
-                        className={styles.menuItem}
-                        closeOnClick={false}
-                      >
-                        <span className={styles.menuIcon}>
-                          <span className={styles.selectCheck}>
-                            <BaseMenu.RadioItemIndicator>
-                              <icons.Check size={14} />
-                            </BaseMenu.RadioItemIndicator>
-                          </span>
-                        </span>
-                        <span className={styles.menuText}>{option.label}</span>
-                      </BaseMenu.RadioItem>
-                    ))}
-                  </BaseMenu.RadioGroup>
-                </BaseMenu.Group>
-                {(actions.length > 0 || entries.length > 0) && <BaseMenu.Separator className={styles.menuSeparator} />}
-              </>
-            )}
-            {actions.map((action) => (
-              <BaseMenu.Item
-                key={action.key}
-                className={styles.menuItem}
-                disabled={action.disabled}
-                onClick={action.onSelect}
-              >
-                <span className={styles.menuIcon}>{action.icon}</span>
-                <span className={styles.menuText}>{action.label}</span>
-              </BaseMenu.Item>
-            ))}
-            {actions.length > 0 && entries.length > 0 && <BaseMenu.Separator className={styles.menuSeparator} />}
-            {entries.map((entry) => (
-              <BaseMenu.CheckboxItem
-                key={entry.key}
-                className={styles.menuItem}
+      <MenuPopup kit={kit} className={`${styles.popup} ${styles.menuWithIcons}`} label={label}>
+        {choice !== undefined && (
+          <>
+            <div role="group" className={styles.menuGroup} aria-labelledby={groupLabelId}>
+              <div id={groupLabelId} className={styles.menuGroupLabel}>{choice.label}</div>
+              {options.map((option, index) => (
+                <div
+                  key={option.value}
+                  role="menuitemradio"
+                  className={styles.menuItem}
+                  aria-checked={option.value === choice.value}
+                  {...kit.itemProps(index)}
+                >
+                  <span className={styles.menuIcon}>
+                    <span className={styles.selectCheck}>
+                      {option.value === choice.value && <icons.Check size={14} />}
+                    </span>
+                  </span>
+                  <span className={styles.menuText}>{option.label}</span>
+                </div>
+              ))}
+            </div>
+            {(actions.length > 0 || entries.length > 0) && <div role="separator" className={styles.menuSeparator} />}
+          </>
+        )}
+        {actions.map((action, index) => (
+          <div key={action.key} role="menuitem" className={styles.menuItem} {...kit.itemProps(options.length + index)}>
+            <span className={styles.menuIcon}>{action.icon}</span>
+            <span className={styles.menuText}>{action.label}</span>
+          </div>
+        ))}
+        {actions.length > 0 && entries.length > 0 && <div role="separator" className={styles.menuSeparator} />}
+        {entries.map((entry, index) => (
+          <div
+            key={entry.key}
+            role="menuitemcheckbox"
+            className={styles.menuItem}
+            aria-checked={entry.checked}
+            {...kit.itemProps(options.length + actions.length + index)}
+          >
+            <span className={styles.menuIcon}>
+              <input
+                type="checkbox"
+                className={styles.check}
                 checked={entry.checked}
-                disabled={entry.disabled}
-                closeOnClick={false}
-                onCheckedChange={(checked) => onToggle(entry.key, checked)}
-              >
-                <span className={styles.menuIcon}>
-                  <input
-                    type="checkbox"
-                    className={styles.check}
-                    checked={entry.checked}
-                    readOnly
-                    tabIndex={-1}
-                    aria-hidden
-                  />
-                </span>
-                <span className={styles.menuText}>{entry.label}</span>
-              </BaseMenu.CheckboxItem>
-            ))}
-          </BaseMenu.Popup>
-        </BaseMenu.Positioner>
-      </BaseMenu.Portal>
-    </BaseMenu.Root>
+                readOnly
+                tabIndex={-1}
+                aria-hidden
+              />
+            </span>
+            <span className={styles.menuText}>{entry.label}</span>
+          </div>
+        ))}
+      </MenuPopup>
+    </>
   );
 }

@@ -3,7 +3,6 @@ import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
 
-import { useFindSource } from '@local/data-table/react-query';
 import { AnchorLink, useFormat } from '@local/mantine-kit';
 import type { TableColumns } from '@local/mantine-kit/table';
 import {
@@ -11,6 +10,7 @@ import {
   DataTable,
   dateRangeFilter,
   singleRowAction,
+  useFindSource,
   useSavedTableFilters,
 } from '@local/mantine-kit/table';
 

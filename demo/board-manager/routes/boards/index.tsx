@@ -1,6 +1,5 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
 
-import { useFindSource } from '@local/data-table/react-query';
 import { AnchorLink, useFormat } from '@local/mantine-kit';
 import type { TableColumns } from '@local/mantine-kit/table';
 import {
@@ -8,6 +7,7 @@ import {
   DataTable,
   dateRangeFilter,
   textFilter,
+  useFindSource,
   useSavedTableFilters,
   useTableActions,
 } from '@local/mantine-kit/table';

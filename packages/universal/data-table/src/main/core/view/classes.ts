@@ -125,7 +125,6 @@ export {
   pill,
   pillIcon,
   popup,
-  popupPositioner,
   prefixedField,
   prefixSelect,
   resizer,
@@ -170,7 +169,6 @@ export {
   toolbarReload,
   toolbarSpacer,
   tooltip,
-  tooltipPositioner,
   unsortedIcon,
 };
 
@@ -307,7 +305,6 @@ const pillIcon = 'data-table__pill-icon';
 const popup = 'data-table__popup';
 const prefixedField = 'data-table__prefixed-field';
 const prefixSelect = 'data-table__prefix-select';
-const popupPositioner = 'data-table__popup-positioner';
 const resizer = 'data-table__resizer';
 const root = 'data-table';
 const row = 'data-table__row';
@@ -343,5 +340,4 @@ const toolbarPinned = 'data-table__toolbar-pinned data-table__toolbar-actions';
 const toolbarReload = 'data-table__toolbar-reload';
 const toolbarSpacer = 'data-table__toolbar-spacer';
 const tooltip = 'data-table__tooltip';
-const tooltipPositioner = 'data-table__tooltip-positioner';
 const unsortedIcon = 'data-table__unsorted-icon';

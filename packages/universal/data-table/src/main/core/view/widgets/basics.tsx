@@ -1,56 +1,173 @@
-import { Radio as BaseRadio } from '@base-ui/react/radio';
-import { RadioGroup as BaseRadioGroup } from '@base-ui/react/radio-group';
-import { Tooltip as BaseTooltip } from '@base-ui/react/tooltip';
-import type { ReactElement, ReactNode } from 'react';
-import { useContext, useLayoutEffect, useRef } from 'react';
+import type { FocusEvent, KeyboardEvent, MouseEvent, PointerEvent, ReactElement, ReactNode } from 'react';
+import { cloneElement, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 
 import { flag, isShiftClick } from '../../utils.js';
 import * as styles from '../classes.js';
 import { icons } from '../icons.js';
 import { LayerContext } from '../layer.js';
+import { addAnchorName, removeAnchorName } from './anchors.js';
 
 export type { Option };
 export { Checkbox, ChevronButton, ClearButton, LoadingBar, Pill, Segmented, TextButton, WithTip };
 
 type Option = { value: string; label: string };
 
-// The tooltip of a trigger (Base UI's Tooltip): shown on hover (after the delay of the provider at the root) and on
-// keyboard focus, hidden on leave, blur, Escape and click. The trigger element itself is ours: Base UI renders it
-// through `render` and adds its handlers. Without a tip, the trigger is returned as it is. The popup is rendered into
-// the layer of the root, so it gets the tokens of the theme.
-// Base UI's tooltip is visual only (no aria-describedby). So with `describe`, the trigger carries the tip as its
+// A tooltip opens after this pause on its trigger, and at once while another one was hidden less than
+// `TIP_INSTANT_MS` ago (moving from one trigger to the next).
+const TIP_DELAY_MS = 300;
+const TIP_INSTANT_MS = 400;
+
+let lastTipHidden = 0;
+let tipCounter = 0;
+
+// The handlers of a trigger that the tooltip adds to its own (the trigger's are called first).
+type TipTriggerProps = {
+  onPointerEnter?: (event: PointerEvent<HTMLElement>) => void;
+  onPointerLeave?: (event: PointerEvent<HTMLElement>) => void;
+  onFocus?: (event: FocusEvent<HTMLElement>) => void;
+  onBlur?: (event: FocusEvent<HTMLElement>) => void;
+  onClick?: (event: MouseEvent<HTMLElement>) => void;
+  onKeyDown?: (event: KeyboardEvent<HTMLElement>) => void;
+};
+
+// The tooltip of a trigger: shown on hover (not on touch: a tap would conflict with the click) and on keyboard focus,
+// hidden on leave, blur, Escape and click. The trigger element itself is ours: the tooltip adds its handlers to it.
+// Without a tip, the trigger is returned as it is. The tip is a popover in the top layer, rendered into the layer of
+// the root (so it gets the theme's rules), placed above the trigger by CSS anchor positioning (below it where there is
+// no room). Visual only (no `aria-describedby`): with `describe`, the trigger carries the tip as its
 // `aria-description`, for triggers whose name is not the tip already (a button with a label, a sortable header).
-// `offset`: the gap to the trigger in pixels (4 by default).
+// `gap`: `wide` for a trigger inside a larger shape (the sort button in its header cell).
 type WithTipProps = {
   tip: string | undefined;
   describe: boolean;
   disabled?: boolean;
-  offset?: number;
-  children: ReactElement;
+  gap?: 'normal' | 'wide';
+  children: ReactElement<TipTriggerProps>;
 };
 
-function WithTip({ tip, describe, disabled = false, offset = 4, children }: WithTipProps) {
+function WithTip({ tip, describe, disabled = false, gap = 'normal', children }: WithTipProps) {
   const layer = useContext(LayerContext);
+  const [anchorName] = useState(() => `--data-table-tip-${++tipCounter}`);
+  // The trigger the tip is shown at, `null` while hidden.
+  const [anchor, setAnchor] = useState<HTMLElement | null>(null);
+  const tipRef = useRef<HTMLDivElement>(null);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+  const hide = () => {
+    clearTimeout(timer.current);
+    setAnchor((shown) => {
+      if (shown !== null) {
+        lastTipHidden = Date.now();
+      }
+
+      return null;
+    });
+  };
+
+  const showSoon = (element: HTMLElement) => {
+    clearTimeout(timer.current);
+
+    if (disabled) {
+      return;
+    }
+
+    if (Date.now() - lastTipHidden < TIP_INSTANT_MS) {
+      setAnchor(element);
+    } else {
+      timer.current = setTimeout(() => setAnchor(element), TIP_DELAY_MS);
+    }
+  };
+
+  useEffect(() => {
+    if (disabled) {
+      hide();
+    }
+  }, [disabled]);
+
+  useEffect(() => () => clearTimeout(timer.current), []);
+
+  // Shown: placed at its trigger, in the top layer (a test's DOM has no Popover API).
+  useLayoutEffect(() => {
+    const element = tipRef.current;
+
+    if (anchor === null || element === null) {
+      return;
+    }
+
+    addAnchorName(anchor, anchorName);
+    element.style.setProperty('position-anchor', anchorName);
+
+    if ('showPopover' in element && element.isConnected) {
+      element.showPopover();
+    }
+
+    return () => removeAnchorName(anchor, anchorName);
+  }, [anchor, anchorName]);
 
   if (tip === undefined) {
     return children;
   }
 
+  const own = children.props;
+
+  const trigger = cloneElement(children, {
+    'aria-description': describe ? tip : undefined,
+    onPointerEnter: (event: PointerEvent<HTMLElement>) => {
+      own.onPointerEnter?.(event);
+
+      if (event.pointerType !== 'touch') {
+        showSoon(event.currentTarget);
+      }
+    },
+    onPointerLeave: (event: PointerEvent<HTMLElement>) => {
+      own.onPointerLeave?.(event);
+      hide();
+    },
+    onFocus: (event: FocusEvent<HTMLElement>) => {
+      own.onFocus?.(event);
+
+      if (focusVisible(event.currentTarget)) {
+        showSoon(event.currentTarget);
+      }
+    },
+    onBlur: (event: FocusEvent<HTMLElement>) => {
+      own.onBlur?.(event);
+      hide();
+    },
+    onClick: (event: MouseEvent<HTMLElement>) => {
+      own.onClick?.(event);
+      hide();
+    },
+    onKeyDown: (event: KeyboardEvent<HTMLElement>) => {
+      own.onKeyDown?.(event);
+
+      if (event.key === 'Escape') {
+        hide();
+      }
+    },
+  } as TipTriggerProps);
+
   return (
-    <BaseTooltip.Root disabled={disabled}>
-      <BaseTooltip.Trigger render={children} aria-description={describe ? tip : undefined} />
-      <BaseTooltip.Portal container={layer}>
-        <BaseTooltip.Positioner
-          className={styles.tooltipPositioner}
-          side="top"
-          sideOffset={offset}
-          positionMethod="fixed"
-        >
-          <BaseTooltip.Popup className={styles.tooltip}>{tip}</BaseTooltip.Popup>
-        </BaseTooltip.Positioner>
-      </BaseTooltip.Portal>
-    </BaseTooltip.Root>
+    <>
+      {trigger}
+      {anchor !== null && layer !== null && createPortal(
+        <div ref={tipRef} popover="manual" role="tooltip" className={styles.tooltip} data-gap={gap}>
+          {tip}
+        </div>,
+        layer,
+      )}
+    </>
   );
+}
+
+// Whether the focus came from the keyboard (an environment without `:focus-visible` counts it as such).
+function focusVisible(element: HTMLElement): boolean {
+  try {
+    return element.matches(':focus-visible');
+  } catch {
+    return true;
+  }
 }
 
 function Pill({ children }: { children: ReactNode }) {
@@ -78,32 +195,58 @@ type SegmentedProps<V extends string> = {
   onChange: (value: V) => void;
 };
 
-// A row of connected buttons of which exactly one is chosen: Base UI's radio group (one tab stop, the arrow keys
-// move the choice).
+// The arrow keys of a radio group: the next or the previous choice (mirrored right-to-left).
+const SEGMENT_STEPS: Readonly<Record<string, 1 | -1>> = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
+
+// A row of connected buttons of which exactly one is chosen: a radio group (WAI-ARIA's pattern) of buttons with
+// `role="radio"`: one tab stop (the chosen one), the arrow keys move the choice and the focus, around the ends.
 function Segmented<V extends string>(props: SegmentedProps<V>) {
   const { value, options, label, labelledBy, small = false, onChange } = props;
+  const chosen = Math.max(0, options.findIndex((option) => option.value === value));
+
+  const keyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    const step = SEGMENT_STEPS[event.key];
+
+    if (step === undefined || options.length === 0) {
+      return;
+    }
+
+    event.preventDefault();
+
+    const horizontal = event.key === 'ArrowLeft' || event.key === 'ArrowRight';
+    const rtl = horizontal && getComputedStyle(event.currentTarget).direction === 'rtl';
+    const index = (chosen + (rtl ? -step : step) + options.length) % options.length;
+    const next = options[index];
+
+    if (next !== undefined) {
+      onChange(next.value);
+      event.currentTarget.querySelectorAll<HTMLElement>('[role="radio"]')[index]?.focus();
+    }
+  };
 
   return (
-    <BaseRadioGroup<V>
+    <div
+      role="radiogroup"
       className={styles.segmented}
       data-small={flag(small)}
       aria-label={label}
       aria-labelledby={labelledBy}
-      value={value}
-      onValueChange={onChange}
+      onKeyDown={keyDown}
     >
-      {options.map((option) => (
-        <BaseRadio.Root<V>
+      {options.map((option, index) => (
+        <button
           key={option.value}
-          value={option.value}
+          type="button"
+          role="radio"
           className={styles.segment}
-          nativeButton
-          render={<button type="button" />}
+          aria-checked={option.value === value}
+          tabIndex={index === chosen ? 0 : -1}
+          onClick={() => onChange(option.value)}
         >
           {option.label}
-        </BaseRadio.Root>
+        </button>
       ))}
-    </BaseRadioGroup>
+    </div>
   );
 }
 

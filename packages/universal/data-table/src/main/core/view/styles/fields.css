@@ -72,7 +72,7 @@
     transition: transform 150ms ease;
   }
 
-  &[data-popup-open] > svg {
+  &[aria-expanded='true'] > svg {
     transform: rotate(180deg);
   }
 }

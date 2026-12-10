@@ -49,7 +49,7 @@ Started 2026-10-03.
   missing param is a type error.
 - `shared/`: icons, page parts (header, avatar, a user's or group's label), formatting, `lib/i18n.ts` (the app's
   i18next instance by the kit's `createMicroAppI18n`, English only, with the building blocks' texts), the forms by the kit's `useForm`; the
-  tables' source through `useQuerySource` of `@local/data-table/react-query`.
+  tables' source through `useQuerySource` of `@local/mantine-kit/table`.
 - `app/`: `user-manager-demo.tsx` (the element `user-manager-demo`; the wiring, the look), `app.tsx` (the routes, the
   header, the hash), `router-types.ts`, `user-manager.css`.
   - The theme (2026-10-04): `createMantineTheme()` of `@local/mantine-kit/themes` (through `createLook`) merged with the app's own, like the Board Manager's:

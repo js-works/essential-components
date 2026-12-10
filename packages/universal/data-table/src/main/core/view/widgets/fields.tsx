@@ -1,14 +1,13 @@
-import { Menu as BaseMenu } from '@base-ui/react/menu';
-import { Select as BaseSelect } from '@base-ui/react/select';
 import type { KeyboardEventHandler } from 'react';
-import { useContext } from 'react';
+import { useLayoutEffect } from 'react';
 
 import { flag } from '../../utils.js';
 import * as styles from '../classes.js';
 import { icons } from '../icons.js';
-import { LayerContext } from '../layer.js';
 import type { Option } from './basics.js';
 import { ClearButton } from './basics.js';
+import { ComboPopup, useKitCombo } from './kit-combo.js';
+import { MenuPopup, useKitMenu } from './kit-menu.js';
 
 export { FilterSelectField, FilterTextField, PageSizeField, PrefixedTextField, SearchField, SelectInput };
 
@@ -57,65 +56,57 @@ type PageSizeFieldProps = {
   onChange: (value: string) => void;
 };
 
-// The page size of the footer: a ghost button with
-// the size as text and a chevron, like the view controls of the toolbar, so it does not look like a form field (which
-// never matched the selects of the app's UI library). It opens a menu in the look of the other menus (the context menu,
-// the column menu's layout): the sizes one below the other, a check at the current one (Base UI's `Menu` with radio
-// items). Above the button (the footer is at the bottom), aligned to its end; another size closes it, the current one
-// changes nothing and keeps it open.
+// The page size of the footer: a ghost button with the size as text and a chevron, like the view controls of the
+// toolbar, so it does not look like a form field (which never matched the selects of the app's UI library). It opens a
+// menu in the look of the other menus (the context menu, the column menu's layout): the sizes one below the other, a
+// check at the current one (radio items of a `@local/menu-kit` menu). Above the button (the footer is at the bottom),
+// aligned to its end; another size closes it, the current one changes nothing and keeps it open.
 function PageSizeField({ value, label, text, pending = false, options, onChange }: PageSizeFieldProps) {
-  const layer = useContext(LayerContext);
+  const kit = useKitMenu({
+    count: options.length,
+    placement: 'top-end',
+    keepOpen: (index) => options[index]?.value === value,
+    onSelect: (index) => {
+      const next = options[index];
+
+      if (next !== undefined && next.value !== value) {
+        onChange(next.value);
+      }
+    },
+  });
 
   return (
-    <BaseMenu.Root modal={false}>
-      <BaseMenu.Trigger
+    <>
+      <button
+        ref={kit.triggerRef}
+        type="button"
         className={`${styles.button} ${styles.pageSizeButton}`}
         data-placement="tool"
         data-pending={flag(pending)}
       >
         <span>{text}</span>
         {pending ? <span className={styles.pendingSpinner} aria-hidden="true" /> : <icons.ChevronDown size={14} />}
-      </BaseMenu.Trigger>
-      <BaseMenu.Portal container={layer}>
-        <BaseMenu.Positioner
-          className={styles.popupPositioner}
-          side="top"
-          align="end"
-          sideOffset={4}
-          positionMethod="fixed"
-        >
-          {/* The menu is named by its button (Base UI), the group of sizes by `label`. */}
-          <BaseMenu.Popup className={`${styles.popup} ${styles.menuWithIcons}`}>
-            <BaseMenu.RadioGroup
-              aria-label={label}
-              className={styles.menuGroup}
-              value={value}
-              // Base UI reports a click on the current size as a change too: that one changes nothing.
-              onValueChange={(next: string) => next !== value && onChange(next)}
+      </button>
+      {/* The menu is named by its button's text, the group of sizes by `label`. */}
+      <MenuPopup kit={kit} className={`${styles.popup} ${styles.menuWithIcons}`} label={text}>
+        <div role="group" aria-label={label} className={styles.menuGroup}>
+          {options.map((option, index) => (
+            <div
+              key={option.value}
+              role="menuitemradio"
+              className={`${styles.menuItem} ${styles.pageSizeItem}`}
+              aria-checked={option.value === value}
+              {...kit.itemProps(index)}
             >
-              {options.map((option) => (
-                <BaseMenu.RadioItem
-                  key={option.value}
-                  value={option.value}
-                  className={`${styles.menuItem} ${styles.pageSizeItem}`}
-                  // The current size changes nothing: the menu stays open.
-                  closeOnClick={option.value !== value}
-                >
-                  <span className={styles.menuIcon}>
-                    <span className={styles.selectCheck}>
-                      <BaseMenu.RadioItemIndicator>
-                        <icons.Check size={14} />
-                      </BaseMenu.RadioItemIndicator>
-                    </span>
-                  </span>
-                  <span className={styles.menuText}>{option.label}</span>
-                </BaseMenu.RadioItem>
-              ))}
-            </BaseMenu.RadioGroup>
-          </BaseMenu.Popup>
-        </BaseMenu.Positioner>
-      </BaseMenu.Portal>
-    </BaseMenu.Root>
+              <span className={styles.menuIcon}>
+                <span className={styles.selectCheck}>{option.value === value && <icons.Check size={14} />}</span>
+              </span>
+              <span className={styles.menuText}>{option.label}</span>
+            </div>
+          ))}
+        </div>
+      </MenuPopup>
+    </>
   );
 }
 
@@ -185,7 +176,7 @@ type FilterSelectFieldProps = {
   onChange: (value: readonly string[]) => void;
 };
 
-// A select of Base UI, for a single and for a multiple select. The value is a list of none, one or several option
+// A select (`SelectField`), for a single and for a multiple select. The value is a list of none, one or several option
 // values, whatever the mode. Both show a clear button while something is selected, before their arrow (which is always
 // there, and turns while the list is open). A single select also has an option for "nothing" (the placeholder, value
 // ''), so it can be cleared from its list as well.
@@ -246,53 +237,75 @@ type SelectFieldProps = {
   onChange: (value: readonly string[]) => void;
 };
 
-// The trigger looks like our text inputs. The list opens below it (not over it, as Base UI does by default), in the
-// look of our menus: a single select with a checkmark in front of the chosen option, a multiple select with a checkbox
-// in front of every option. It is rendered into the layer of the root, so it gets the
-// tokens of the theme. It is not modal: the page stays usable while it is open.
+// A select of `@local/combo-kit` (`editable: false`): a read-only input that looks like our text inputs and shows the
+// chosen labels (comma separated) or the placeholder. The list opens below it, at least as wide, in the look of our
+// menus: a single select with a checkmark in front of the chosen option, a multiple select with a checkbox in front of
+// every option. It is rendered into the layer of the root, so it gets the tokens of the theme. It is not modal: the
+// page stays usable while it is open.
 function SelectField({ value, multiple, options, placeholder, naming, onChange }: SelectFieldProps) {
-  const layer = useContext(LayerContext);
   const chosen = value.filter((item) => item !== '');
   const labelOf = (item: string) => options.find((option) => option.value === item)?.label ?? item;
+  const text = chosen.length === 0 ? placeholder ?? '' : chosen.map(labelOf).join(', ');
 
-  // One root for both modes: its value is a list with `multiple`, a single value (or null) without.
+  // A single select without a choice has the option of '' (the placeholder's), if it has one.
+  const selected = (multiple ? chosen : [value[0] ?? ''])
+    .map((item) => options.find((option) => option.value === item))
+    .filter((option) => option !== undefined);
+
+  const kit = useKitCombo({
+    items: options,
+    selected,
+    multiple,
+    editable: false,
+    onChange: (next) => onChange(next.map((option) => option.value)),
+  });
+
+  const { combo, state, input } = kit;
+
+  // The input shows the chosen labels (the kit writes a single pick's label, and nothing for a multiple one).
+  useLayoutEffect(() => {
+    if (input !== null && input.value !== text) {
+      input.value = text;
+    }
+  });
+
   return (
-    <BaseSelect.Root<string, boolean>
-      multiple={multiple}
-      modal={false}
-      value={multiple ? chosen : value[0] ?? ''}
-      onValueChange={(next) => onChange(Array.isArray(next) ? next : next === null ? [] : [next])}
-    >
-      <BaseSelect.Trigger
+    <>
+      <input
+        ref={kit.inputRef}
+        type="text"
         className={`${styles.input} ${styles.select}`}
         data-empty={flag(chosen.length === 0)}
         {...naming}
-      >
-        <BaseSelect.Value className={styles.selectText}>
-          {() => (chosen.length === 0 ? placeholder : chosen.map(labelOf).join(', '))}
-        </BaseSelect.Value>
-      </BaseSelect.Trigger>
-      <BaseSelect.Portal container={layer}>
-        <BaseSelect.Positioner
-          className={styles.popupPositioner}
-          alignItemWithTrigger={false}
-          align="start"
-          sideOffset={4}
-          positionMethod="fixed"
-        >
-          <BaseSelect.Popup className={styles.popup}>
-            <BaseSelect.List>
-              {options.map((option) => (
-                <BaseSelect.Item key={option.value} value={option.value} className={styles.selectItem}>
-                  <OptionMark multiple={multiple} checked={chosen.includes(option.value)} />
-                  <BaseSelect.ItemText>{option.label}</BaseSelect.ItemText>
-                </BaseSelect.Item>
-              ))}
-            </BaseSelect.List>
-          </BaseSelect.Popup>
-        </BaseSelect.Positioner>
-      </BaseSelect.Portal>
-    </BaseSelect.Root>
+      />
+      <ComboPopup popupRef={kit.popupRef} open={state?.open ?? false} className={styles.popup}>
+        {state !== null && (
+          <div role="listbox" id={state.listboxId} aria-multiselectable={multiple || undefined} {...naming}>
+            {state.options.map((option, index) => {
+              const checked = state.isSelected(option);
+
+              return (
+                <div
+                  key={option.value}
+                  id={state.optionId(index)}
+                  role="option"
+                  className={styles.selectItem}
+                  aria-selected={checked}
+                  data-selected={flag(checked)}
+                  data-highlighted={flag(state.activeIndex === index)}
+                  onPointerMove={() => combo?.highlight(index)}
+                  onClick={() =>
+                    combo?.pick(index)}
+                >
+                  <OptionMark multiple={multiple} checked={checked} />
+                  <span className={styles.selectText}>{option.label}</span>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </ComboPopup>
+    </>
   );
 }
 
@@ -302,11 +315,5 @@ function SelectField({ value, multiple, options, placeholder, naming, onChange }
 function OptionMark({ multiple, checked }: { multiple: boolean; checked: boolean }) {
   return multiple
     ? <input type="checkbox" className={styles.check} checked={checked} readOnly tabIndex={-1} aria-hidden />
-    : (
-      <span className={styles.selectCheck}>
-        <BaseSelect.ItemIndicator>
-          <icons.Check size={14} />
-        </BaseSelect.ItemIndicator>
-      </span>
-    );
+    : <span className={styles.selectCheck}>{checked && <icons.Check size={14} />}</span>;
 }

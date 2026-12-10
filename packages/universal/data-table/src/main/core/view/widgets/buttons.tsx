@@ -1,13 +1,11 @@
-import { Menu as BaseMenu } from '@base-ui/react/menu';
 import type { ReactNode } from 'react';
-import { useContext, useState } from 'react';
 
 import type { ActionLook, ActionVariant, SortDirection } from '../../../api/react/index.js';
 import { flag, hasContent } from '../../utils.js';
 import * as styles from '../classes.js';
 import { icons } from '../icons.js';
-import { LayerContext } from '../layer.js';
 import { WithTip } from './basics.js';
+import { MenuPopup, useKitMenu } from './kit-menu.js';
 
 export type { ButtonPlacement, MenuEntry };
 export { ActionButton, ActionMenu, buttonAttributes, buttonContent, PageButton, PagerButton, SortButton };
@@ -99,7 +97,7 @@ function SortButton(
   return (
     // The tooltip is anchored to the header text, so it keeps a bigger gap: it sits above the whole header cell (its
     // padding and the rounded hover shape), not over it.
-    <WithTip tip={tip} describe offset={12}>
+    <WithTip tip={tip} describe gap="wide">
       <button type="button" className={styles.sortButton}>
         <span className={styles.headerText}>{header}</span>
         {icon}
@@ -165,51 +163,47 @@ type ActionMenuProps = Omit<ActionButtonProps, 'onClick' | 'busy' | 'disabled'> 
   entries: readonly MenuEntry[];
 };
 
-// A button with a flat list of actions (Base UI's Menu): arrow keys, Home, End and typing move between the items,
-// Enter chooses one, Escape and a click outside close it, and the focus goes back to the button. The list opens below
-// the button, aligned to its end (the actions of the toolbar and the action column both sit at the right), so it does
-// not reach past the table. It is rendered in the layer of the root (so it gets the tokens of the theme). It is not modal. The
-// tooltip of the button is disabled while the menu is open.
+// A button with a flat list of actions (a menu of `@local/menu-kit`): arrow keys, Home, End and typing move between
+// the items, Enter chooses one, Escape and a click outside close it, and the focus goes back to the button. The list
+// opens below the button, aligned to its end (the actions of the toolbar and the action column both sit at the right),
+// so it does not reach past the table. It is rendered in the layer of the root (so it gets the tokens of the theme). It
+// is not modal. The tooltip of the button is disabled while the menu is open.
 function ActionMenu({ look, variant, placement, chevron, entries }: ActionMenuProps) {
-  const layer = useContext(LayerContext);
-  const [open, setOpen] = useState(false);
-  const withIcons = entries.some((entry) => entry.type !== 'separator' && hasContent(entry.icon));
+  const actions = entries.filter((entry) => entry.type === 'action');
+  const indexOf = new Map(actions.map((action, index) => [action.key, index]));
+  const withIcons = actions.some((entry) => hasContent(entry.icon));
+  const kit = useKitMenu({
+    count: actions.length,
+    placement: 'bottom-end',
+    onSelect: (index) => actions[index]?.onClick(),
+  });
 
   return (
-    <BaseMenu.Root modal={false} open={open} onOpenChange={setOpen}>
-      <WithTip tip={look.tip} describe={look.label !== undefined} disabled={open}>
-        <BaseMenu.Trigger {...buttonAttributes(look, variant, placement)} data-chevron={flag(chevron)}>
+    <>
+      <WithTip tip={look.tip} describe={look.label !== undefined} disabled={kit.open}>
+        <button ref={kit.triggerRef} {...buttonAttributes(look, variant, placement)} data-chevron={flag(chevron)}>
           {buttonContent(look, chevron)}
-        </BaseMenu.Trigger>
+        </button>
       </WithTip>
-      <BaseMenu.Portal container={layer}>
-        <BaseMenu.Positioner
-          className={styles.popupPositioner}
-          side="bottom"
-          align="end"
-          sideOffset={4}
-          positionMethod="fixed"
-        >
-          {/* With icons (at least one entry has one), every entry gets the icon's place, so the texts line up. */}
-          <BaseMenu.Popup className={withIcons ? `${styles.popup} ${styles.menuWithIcons}` : styles.popup}>
-            {entries.map((entry) =>
-              entry.type === 'separator'
-                ? <BaseMenu.Separator key={entry.key} className={styles.menuSeparator} />
-                : (
-                  <BaseMenu.Item
-                    key={entry.key}
-                    className={styles.menuItem}
-                    data-variant={entry.variant}
-                    onClick={entry.onClick}
-                  >
-                    {withIcons && <span className={styles.menuIcon}>{entry.icon}</span>}
-                    <span className={styles.menuText}>{entry.label}</span>
-                  </BaseMenu.Item>
-                )
-            )}
-          </BaseMenu.Popup>
-        </BaseMenu.Positioner>
-      </BaseMenu.Portal>
-    </BaseMenu.Root>
+      {/* With icons (at least one entry has one), every entry gets the icon's place, so the texts line up. */}
+      <MenuPopup kit={kit} className={withIcons ? `${styles.popup} ${styles.menuWithIcons}` : styles.popup}>
+        {entries.map((entry) =>
+          entry.type === 'separator'
+            ? <div key={entry.key} role="separator" className={styles.menuSeparator} />
+            : (
+              <div
+                key={entry.key}
+                role="menuitem"
+                className={styles.menuItem}
+                data-variant={entry.variant}
+                {...kit.itemProps(indexOf.get(entry.key) ?? -1)}
+              >
+                {withIcons && <span className={styles.menuIcon}>{entry.icon}</span>}
+                <span className={styles.menuText}>{entry.label}</span>
+              </div>
+            )
+        )}
+      </MenuPopup>
+    </>
   );
 }

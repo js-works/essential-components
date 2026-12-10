@@ -1,20 +1,29 @@
-/* Tooltips (Base UI). The tooltip turns the colors around: text color as background. */
-.data-table__tooltip-positioner {
-  z-index: 4;
-}
-
+/* Tooltips (`WithTip`): a popover above its trigger (below it where there is no room), placed by CSS anchor
+   positioning; the sort hint further away (`data-gap='wide'`), so it sits above the whole header cell. The tooltip
+   turns the colors around: text color as background. */
 .data-table__tooltip {
+  position-area: block-start;
+  position-try-fallbacks: flip-block;
+  position-visibility: anchors-visible;
+  inset: auto;
   box-sizing: border-box;
-  /* As wide as its text (up to a limit): the layer it is rendered into has no width of its own. */
+  /* As wide as its text (up to a limit). */
   width: max-content;
   max-width: 20rem;
+  margin: calc(var(--param-spacing-xs) / 2) 0;
   padding: calc(var(--param-spacing-xs) / 2) var(--param-spacing-xs);
+  overflow: visible;
+  border: none;
   border-radius: var(--param-radius);
   background-color: var(--param-color-text);
   color: var(--param-color-surface);
   box-shadow: var(--param-shadow);
   font-size: var(--param-font-size-sm);
   pointer-events: none;
+
+  &[data-gap='wide'] {
+    margin-block: calc(1.5 * var(--param-spacing-xs));
+  }
 }
 
 .data-table__menu-item {
@@ -32,13 +41,13 @@
   text-align: start;
   white-space: nowrap;
   cursor: pointer;
-  /* No focus outline (the exception to our rule, see the CSS guidelines): the highlight below marks the item of the
-     keyboard, like in a native menu. Base UI moves the focus to the item under the pointer too, and after a key press
-     the browser counts that as keyboard focus, so an outline would come and go on hover. */
+  /* The focus stays on the popup (the item is its `aria-activedescendant`): the highlight below marks the item of the
+     keyboard, like in a native menu. */
   outline: none;
 
-  /* Base UI marks the item under the pointer or the keyboard focus, and the item of an open submenu. The header color:
-     darker than the hover color of the rows, so the item stands out on the popup (it is also the keyboard's mark). */
+  /* The item under the pointer or of the keyboard (`data-highlighted`), and the item of an open submenu
+     (`data-popup-open`). The header color: darker than the hover color of the rows, so the item stands out on the popup
+     (it is also the keyboard's mark). */
   &[data-highlighted],
   &[data-popup-open] {
     background-color: var(--param-color-surface-strong);
@@ -87,19 +96,15 @@
   background-color: var(--param-color-surface-strong);
 }
 
-/* The popup of a select or a menu (Base UI): at least as wide as its trigger, and never higher than the room below or
-   above it. Base UI sets --anchor-width and --available-height on the positioner. */
-.data-table__popup-positioner {
-  z-index: 3;
-  outline: none;
-}
-
-/* Every popup fades in with a tiny downward move. */
+/* Every popup (a menu, a select's list, an autocomplete's, the date popover) is a popover in the top layer, placed at
+   its anchor by CSS anchor positioning (the kits' placement, or the date popover's below), at least as wide as it, never
+   higher than its room. It fades in with a tiny downward move. A submenu sits at its item, a context menu at its
+   point (no gap). */
 .data-table__popup {
   animation: data-table-popup-in 120ms ease;
   box-sizing: border-box;
-  min-width: var(--anchor-width);
-  max-height: var(--available-height);
+  min-width: anchor-size(width);
+  margin: calc(var(--param-spacing-xs) / 2) 0;
   overflow-y: auto;
   overscroll-behavior: none;
   padding: calc(var(--param-spacing-xs) / 2);
@@ -109,6 +114,11 @@
   color: var(--param-color-text);
   box-shadow: var(--param-shadow);
   outline: none;
+
+  &[data-at-point],
+  &[data-placement^='right'] {
+    margin: 0;
+  }
 }
 
 /* A menu whose entries have icons (at least one): three columns (icon, text, the arrow of a submenu), and every entry
@@ -150,9 +160,16 @@
   align-items: center;
 }
 
-/* The popover of a date range filter: the date picker, with a little room around it. Not as wide as its trigger at
-   least (like a select's list): the picker has its own size. */
+/* The popover of a date filter or editor: the date picker, with a little room around it, below its trigger (above it,
+   or on the other side, where there is no room). Not as wide as its trigger at least (like a select's list): the
+   picker has its own size. */
 .data-table__date-popup {
+  position-area: block-end span-inline-end;
+  position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+  position-try-order: most-height;
+  position-visibility: anchors-visible;
+  inset: auto;
+  max-height: 100%;
   min-width: 0;
   padding: calc(var(--param-spacing-xs) / 2) var(--param-spacing-xs);
 }
@@ -287,7 +304,7 @@
     }
   }
 
-  &:has(> [data-popup-open]) > :is(.data-table__field-end, .data-table__field-toggle) svg {
+  &:has([aria-expanded='true']) > :is(.data-table__field-end, .data-table__field-toggle) svg {
     rotate: 180deg;
   }
 }
@@ -332,7 +349,7 @@
 /* The list of an autocomplete: no wider than 24rem, its options cut off with an ellipsis. While a newer query loads,
    the previous options stay, faded. */
 .data-table__autocomplete-popup {
-  max-width: min(24rem, var(--available-width));
+  max-width: min(24rem, 100%);
 
   & .data-table__select-item {
     overflow: hidden;
@@ -370,14 +387,16 @@
   pointer-events: none;
 }
 
-/* Where the popups of the widgets are rendered: inside the root, so they get the tokens, and out of the flow. */
+/* Where the popups of the widgets are rendered: inside the root, so the theme's rules reach them, and out of the flow.
+   The popups themselves are popovers in the top layer, above everything. */
 .data-table__layer {
   position: absolute;
-  /* Above everything of the table, also the filter drawer (`z-index: 4`): the popups of its filters (selects, the date
-     popover, the autocomplete) open over it. A stacking context of its own, so the popups and tooltips keep their order
-     inside it. */
-  z-index: 5;
   inset: 0 auto auto 0;
   width: 0;
   height: 0;
+}
+
+/* A closed popup is hidden, whatever its own `display` (the browser's rule for a closed popover is weaker than ours). */
+.data-table__layer [popover]:not(:popover-open) {
+  display: none;
 }

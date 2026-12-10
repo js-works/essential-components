@@ -2,11 +2,11 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import type { FoundPage } from '../../main/api/find.js';
-import type { RowPaging, RowSort, TableColumns } from '../../main/api/react/index.js';
-import { criteriaOf } from '../../main/core/query-helpers.js';
-import { createDataTableComponent } from '../../main/react/create-data-table-component.js';
-import { useFindSource } from '../../main/react-query/use-find-source.js';
+import type { RowPaging, RowSort, TableColumns } from '@local/data-table/react';
+import { createDataTableComponent, criteriaOf } from '@local/data-table/react';
+
+import type { FoundPage } from '../../main/table/api/find.js';
+import { useFindSource } from '../../main/table/use-find-source.js';
 
 const Table = createDataTableComponent();
 

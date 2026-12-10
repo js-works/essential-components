@@ -1,6 +1,5 @@
-import { Menu as BaseMenu } from '@base-ui/react/menu';
 import type { KeyboardEvent } from 'react';
-import { Fragment, useContext, useState } from 'react';
+import { Fragment, useState } from 'react';
 
 import type { SavedFilter, SavedFilters } from '../../api/react/index.js';
 import { sameValue } from '../filters.js';
@@ -8,8 +7,8 @@ import type { Texts } from '../texts.js';
 import * as styles from './classes.js';
 import type { Filters } from './filter-shared.js';
 import { icons } from './icons.js';
-import { LayerContext } from './layer.js';
 import { ActionButton } from './widgets/index.js';
+import { MenuPopup, useKitMenu } from './widgets/kit-menu.js';
 
 export { SavedFilterMenu, SaveFilterFooter };
 
@@ -26,7 +25,6 @@ type SavedFilterMenuProps = {
 // name loads it into the draft (Apply applies it, as always), the × after it deletes it (the menu stays open). The
 // check marks the one the draft equals.
 function SavedFilterMenu({ savedFilters, draft, texts, onLoad }: SavedFilterMenuProps) {
-  const layer = useContext(LayerContext);
   const filled = Object.keys(draft).length > 0;
   const current = filled ? savedFilters.items.find((item) => sameValue(item.filters, draft)) : undefined;
 
@@ -41,9 +39,45 @@ function SavedFilterMenu({ savedFilters, draft, texts, onLoad }: SavedFilterMenu
   const toggles = (item: SavedFilter) =>
     savedFilters.sharing === true && savedFilters.setShared !== undefined && item.removable !== false;
 
+  // The menu's items, in order: per saved filter its name (load), its share toggle and its ×, where it has them.
+  const items = savedFilters.items.flatMap((item) => [
+    { kind: 'load' as const, item },
+    ...(toggles(item) ? [{ kind: 'share' as const, item }] : []),
+    ...(item.removable !== false ? [{ kind: 'delete' as const, item }] : []),
+  ]);
+
+  const indexOf = (kind: 'load' | 'share' | 'delete', item: SavedFilter) =>
+    items.findIndex((each) => each.kind === kind && each.item === item);
+
+  const kit = useKitMenu({
+    count: items.length,
+    placement: 'top-start',
+    // Sharing and deleting keep the menu open.
+    keepOpen: (index) => items[index]?.kind !== 'load',
+    onSelect: (index) => {
+      const entry = items[index];
+
+      if (entry === undefined) {
+        return;
+      }
+
+      const { item } = entry;
+
+      if (entry.kind === 'load') {
+        onLoad(item.filters);
+      } else if (entry.kind === 'share') {
+        run(() => savedFilters.setShared?.(item.id, item.shared !== true));
+      } else {
+        run(() => savedFilters.remove(item.id));
+      }
+    },
+  });
+
   return (
-    <BaseMenu.Root modal={false}>
-      <BaseMenu.Trigger
+    <>
+      <button
+        ref={kit.triggerRef}
+        type="button"
         className={`${styles.button} ${styles.savedFilterButton}`}
         data-placement="tool"
         // With a name shown, what the button is for.
@@ -51,79 +85,66 @@ function SavedFilterMenu({ savedFilters, draft, texts, onLoad }: SavedFilterMenu
       >
         <span className={styles.buttonLabel}>{current?.name ?? texts.savedFilters}</span>
         <icons.ChevronDown size={14} />
-      </BaseMenu.Trigger>
-      <BaseMenu.Portal container={layer}>
-        <BaseMenu.Positioner
-          className={styles.popupPositioner}
-          side="top"
-          align="start"
-          sideOffset={4}
-          positionMethod="fixed"
-        >
-          <BaseMenu.Popup className={`${styles.popup} ${styles.savedFilterMenu}`}>
-            {savedFilters.items.map((item) => (
-              <Fragment key={item.id}>
-                <BaseMenu.Item className={styles.menuItem} data-load="" onClick={() => onLoad(item.filters)}>
-                  <span className={styles.menuIcon}>
-                    <span className={styles.selectCheck}>{item === current && <icons.Check size={14} />}</span>
-                  </span>
-                  <span className={styles.menuText}>
-                    <span>
-                      <span className={styles.buttonLabel}>{item.name}</span>
-                      {
-                        /* Shared: Tabler's `users`, named for screen readers; the toggle's instead,
-                      where it has one. */
-                      }
-                      {item.shared === true && !toggles(item) && (
-                        <span className={styles.savedFilterShared} role="img" aria-label={texts.sharedFilter}>
-                          <icons.Users size={14} />
-                        </span>
-                      )}
+      </button>
+      <MenuPopup kit={kit} className={`${styles.popup} ${styles.savedFilterMenu}`} label={texts.savedFilters}>
+        {savedFilters.items.map((item) => (
+          <Fragment key={item.id}>
+            <div role="menuitem" className={styles.menuItem} data-load="" {...kit.itemProps(indexOf('load', item))}>
+              <span className={styles.menuIcon}>
+                <span className={styles.selectCheck}>{item === current && <icons.Check size={14} />}</span>
+              </span>
+              <span className={styles.menuText}>
+                <span>
+                  <span className={styles.buttonLabel}>{item.name}</span>
+                  {/* Shared: Tabler's `users`, named for screen readers; the toggle's instead, where it has one. */}
+                  {item.shared === true && !toggles(item) && (
+                    <span className={styles.savedFilterShared} role="img" aria-label={texts.sharedFilter}>
+                      <icons.Users size={14} />
                     </span>
-                    {/* Someone else's: their name below, dimmed. */}
-                    {item.owner !== undefined && (
-                      <span className={styles.savedFilterOwner}>{texts.filterOwner({ name: item.owner })}</span>
-                    )}
-                  </span>
-                </BaseMenu.Item>
-                {
-                  /* Share or unshare (a checkable item; the menu stays open): a chip with the state, "🔒 Private" or
-                  "👥 Shared" (in the accent): the icon alone, dimmed or in the accent,
-                  did not say which state was which. */
-                }
-                {toggles(item) && (
-                  <BaseMenu.CheckboxItem
-                    className={styles.menuItem}
-                    data-share=""
-                    aria-label={texts.shareSavedFilter({ name: item.name })}
-                    checked={item.shared === true}
-                    closeOnClick={false}
-                    onCheckedChange={(checked) => run(() => savedFilters.setShared?.(item.id, checked))}
-                  >
-                    <span className={styles.savedFilterChip}>
-                      {item.shared === true ? <icons.Users size={14} /> : <icons.Lock size={14} />}
-                      {item.shared === true ? texts.sharedFilter : texts.privateFilter}
-                    </span>
-                  </BaseMenu.CheckboxItem>
+                  )}
+                </span>
+                {/* Someone else's: their name below, dimmed. */}
+                {item.owner !== undefined && (
+                  <span className={styles.savedFilterOwner}>{texts.filterOwner({ name: item.owner })}</span>
                 )}
-                {/* Not removable (e.g. another user's): no ×. */}
-                {item.removable !== false && (
-                  <BaseMenu.Item
-                    className={styles.menuItem}
-                    data-delete=""
-                    aria-label={texts.deleteSavedFilter({ name: item.name })}
-                    closeOnClick={false}
-                    onClick={() => run(() => savedFilters.remove(item.id))}
-                  >
-                    <icons.Close size={14} />
-                  </BaseMenu.Item>
-                )}
-              </Fragment>
-            ))}
-          </BaseMenu.Popup>
-        </BaseMenu.Positioner>
-      </BaseMenu.Portal>
-    </BaseMenu.Root>
+              </span>
+            </div>
+            {
+              /* Share or unshare (a checkable item; the menu stays open): a chip with the state, "🔒 Private" or
+              "👥 Shared" (in the accent): the icon alone, dimmed or in the accent, did not say which state was
+              which. */
+            }
+            {toggles(item) && (
+              <div
+                role="menuitemcheckbox"
+                className={styles.menuItem}
+                data-share=""
+                aria-label={texts.shareSavedFilter({ name: item.name })}
+                aria-checked={item.shared === true}
+                {...kit.itemProps(indexOf('share', item))}
+              >
+                <span className={styles.savedFilterChip}>
+                  {item.shared === true ? <icons.Users size={14} /> : <icons.Lock size={14} />}
+                  {item.shared === true ? texts.sharedFilter : texts.privateFilter}
+                </span>
+              </div>
+            )}
+            {/* Not removable (e.g. another user's): no ×. */}
+            {item.removable !== false && (
+              <div
+                role="menuitem"
+                className={styles.menuItem}
+                data-delete=""
+                aria-label={texts.deleteSavedFilter({ name: item.name })}
+                {...kit.itemProps(indexOf('delete', item))}
+              >
+                <icons.Close size={14} />
+              </div>
+            )}
+          </Fragment>
+        ))}
+      </MenuPopup>
+    </>
   );
 }
 

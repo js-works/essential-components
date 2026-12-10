@@ -37,7 +37,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   of the types in `frontend/i18n.md`).
 - The license: MIT (`LICENSE`).
 - Taken from the cockpit's own `Menu` (`packages/universal/cockpit/src/main/element/menu.ts`), framework-free; the
-  data table is to use it later. The cockpit keeps its own: a Lit element needs adapter code for the kit (a registry
+  data table uses it (headless, its own React adapter). The cockpit keeps its own: a Lit element needs adapter code for the kit (a registry
   of popup menus, controllers for headless ones), and its menus draw items the popup menu cannot (the current app,
   descriptions, host icons), so moving it saved no code.
 
@@ -202,7 +202,6 @@ This repository's rules for it (see the root's `CLAUDE.md`):
 
 ## Todo
 
-- The data table on it (with combo-kit, in place of Base UI's menus).
 - The ARIA of an item with an item menu: nothing tells assistive tech that → opens a menu (not `aria-haspopup`: the
   item's own action is not to open it). To be decided with the data table.
 - Whether a child menu of the popup menu may open on the other side of its item after all (the core's flip, before

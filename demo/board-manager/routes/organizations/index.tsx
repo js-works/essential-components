@@ -1,9 +1,15 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
 
-import { useFindSource } from '@local/data-table/react-query';
 import { AnchorLink } from '@local/mantine-kit';
 import type { TableColumns } from '@local/mantine-kit/table';
-import { criteriaOf, DataTable, textFilter, useSavedTableFilters, useTableActions } from '@local/mantine-kit/table';
+import {
+  criteriaOf,
+  DataTable,
+  textFilter,
+  useFindSource,
+  useSavedTableFilters,
+  useTableActions,
+} from '@local/mantine-kit/table';
 
 import type { OrganizationCriteria, OrganizationSummary } from '../../domain/index.js';
 import { ORGANIZATION_SORT_KEYS } from '../../domain/index.js';

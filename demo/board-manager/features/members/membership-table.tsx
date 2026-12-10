@@ -1,9 +1,8 @@
 import { useNavigate } from '@tanstack/react-router';
 
-import { useFindSource } from '@local/data-table/react-query';
 import { AnchorLink, useFormat } from '@local/mantine-kit';
 import type { TableColumns } from '@local/mantine-kit/table';
-import { DataTable, useTableActions } from '@local/mantine-kit/table';
+import { DataTable, useFindSource, useTableActions } from '@local/mantine-kit/table';
 
 import type { PersonMembership } from '../../domain/index.js';
 import { PERSON_MEMBERSHIP_SORT_KEYS } from '../../domain/index.js';

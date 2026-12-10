@@ -309,11 +309,11 @@ describe('filters', () => {
         ),
       )
         .toBe(true);
-      const match = screen.getByRole('combobox', { name: 'Match' });
+      const match = screen.getByRole<HTMLInputElement>('combobox', { name: 'Match' });
 
-      expect(match.textContent).toBe('contains');
+      expect(match.value).toBe('contains');
       await chooseIn(match, 'starts with');
-      expect(match.textContent).toBe('starts with');
+      expect(match.value).toBe('starts with');
       click('Apply');
 
       await filteredWith(source, { name: { text: 'ber', match: 'startsWith' } }, 300);

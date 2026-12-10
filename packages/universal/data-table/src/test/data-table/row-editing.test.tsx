@@ -64,7 +64,7 @@ describe('row editing', () => {
     expect(input.value).toBe('Person 01');
     expect(document.activeElement).toBe(input);
     expect(within(form()).getByRole('group', { name: 'Edit row' })).toBeTruthy();
-    expect(within(form()).getByRole('combobox', { name: 'City' }).textContent).toBe('Vienna');
+    expect(within(form()).getByRole<HTMLInputElement>('combobox', { name: 'City' }).value).toBe('Vienna');
     // Right after its row.
     expect(rowOf('1').nextElementSibling).toBe(form());
     expect(rowOf('1').hasAttribute('data-editing')).toBe(true);

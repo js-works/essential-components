@@ -61,7 +61,7 @@ The rules of this repository on top of them:
     only their default themes; a theme on a UI library's variables belongs to that library's tier-2 package
     (Mantine's: `@local/mantine-kit/themes`). Expensive to build: only for packages that important.
   - Tier 2, opinionated, for apps built on Mantine: `mantine-kit`. Mantine and
-    react-i18next (with i18next and `i18next-mf2`: MessageFormat 2 messages everywhere) and Zod as peers, and TanStack Router where routing is involved; their look from Mantine's
+    react-i18next (with i18next and `i18next-mf2`: MessageFormat 2 messages everywhere) and Zod as peers, TanStack Router where routing is involved, and TanStack Query where data is loaded (the tables' sources); their look from Mantine's
     theme and variables (`var(--mantine-…)`, never new custom properties of their own), their texts from an i18next
     namespace of their own.
   - A tier-2 package may depend on a tier-1 one, never the other way round.
@@ -111,7 +111,7 @@ The rules of this repository on top of them:
   - `menu-kit` (`@local/menu-kit`, `createMenu()`): the behavior of a menu, without a framework: the trigger, the
     keys, the focus, submenus, a context menu, showing and placing the popup; a ready, themeable popup menu
     (`createPopupMenu()`, items of a fixed type, its submenus built by it), or headless (the client renders the items
-    from its state). Taken from the cockpit's own menus; the data table (in place of Base UI's menus) is to use it later; the
+    from its state). Taken from the cockpit's own menus; the data table uses it (and combo-kit for its selects); the
     cockpit keeps its own `Menu` (Lit: an adapter to the kit would cost as much code as it saves). See its `CLAUDE.md`.
   - `vdom` (`@local/vdom`): a small virtual DOM (`h`, `render` with keyed children, `renderToString` for server-side
     rendering), no dependencies; no demo, its tests document it. See its `CLAUDE.md`.
@@ -127,7 +127,7 @@ The rules of this repository on top of them:
     (`useForm` with field components: `<TextField bind={form.field.name} />`), the Mantine theme
     (`createMantineTheme()`) and the universal packages' themes on Mantine's variables, the rich-text editor (BlockNote), and the universal packages in Mantine's look and the
     app's texts (`/table`, `/dialogs`, `/upload`): an app imports from it, not from the universal packages (except
-    what it does not wrap: `@local/data-table/react-query`, the locales of the file upload, the cockpit).
+    what it does not wrap: the locales of the file upload, the cockpit).
     Its UI-free part (`src/main/core/`) could be shared by another kit. All five root apps and the root's login are
     built on it. A demo (`npm run dev` inside it). See its `CLAUDE.md`.
   - No package for what is only types or a shared file: their masters are in `packages/ai/instructions/`, copied

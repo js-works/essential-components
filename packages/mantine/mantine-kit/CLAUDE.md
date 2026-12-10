@@ -19,8 +19,8 @@ The general rules (`packages/ai`, always copied along with this package):
 
 This repository's rules for it (see the root's `CLAUDE.md`):
 
-- Tier 2 (for apps built on Mantine): Mantine, i18next (with MessageFormat 2, `i18next-mf2`), react-i18next, Zod and TanStack Router
-  as peers; its look from Mantine's theme and variables (it may read `var(--mantine-…)`, never new custom properties of
+- Tier 2 (for apps built on Mantine): Mantine, i18next (with MessageFormat 2, `i18next-mf2`), react-i18next, Zod, TanStack Router and
+  TanStack Query as peers; its look from Mantine's theme and variables (it may read `var(--mantine-…)`, never new custom properties of
   its own), its texts from an i18next namespace of its own. It depends on the tier-1 packages (`cockpit`, `data-table`,
   `date-picker`, `dialogs`, `file-upload`, `toasts`), never the other way round.
 - It knows nothing of the root's design language (`ui.css`, its `--ui-*` tokens): its look is Mantine's, with the
@@ -132,7 +132,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   look's scope only (`cssVariablesSelector`, no variables on `:root`, no scheme on `<html>`: the app shares its page),
   the dialogs and toasts (`DialogsProvider`, `ToastsProvider`) in the look and the app's texts (the adapter of `i18n`, `i18nAdapterOf`), the scope, the
   router. The color scheme is the page's, or `scheme` (e.g. an element's own in a shadow root), also for the dialogs'
-  content (a context the scopes read). What is the app's own goes around it: TanStack Query (no peer of the kit), the
+  content (a context the scopes read). What is the app's own goes around it: TanStack Query's `QueryClientProvider`, the
   services, providers that need no Mantine (e.g. `DatesProvider`).
 - `createLook({ scope, accent?, danger?, success?, warning?, tokens? })`: a micro-app's whole look: Mantine's theme on
   top of `createMantineTheme()` (the app's colors as Mantine's ten shades), its CSS variables (the links one step
@@ -287,6 +287,17 @@ How an app writes a table with the kit (the shape of `PersonTable` of the root's
   `reloadable`), then the table's own props; in a `mantine-kit__table` (`display: contents`, so a page's layout
   reaches the table); its texts from the app's i18next. The data table's `labels` (an i18n prefix) gives a column
   without `header` the app's text `<labels>.<key>`; `rowKey` is `'id'` by default.
+- `useFindSource(scope, sortKeys, toCriteria, find)` and `useQuerySource(key, fetch, watch)` (`table/`, the types
+  `FindRows`, `FoundPage` in `table/api/find.ts`): a data table's source through the app's TanStack Query.
+  - `useQuerySource`: each page the table loads is a query (`key(query)`, `fetchQuery` with a `staleTime` of 30
+    seconds), cached and deduplicated like the app's other reads; when a query under `watch` is invalidated, the source
+    reports it (`onChange`), and the table reloads once. The query runs on TanStack's own signal (shared); the
+    table's signal only stops waiting for it.
+  - `useFindSource`: over a `find(criteria, sort, paging, signal)` returning `{ items, total }`, each page under
+    `[...scope, 'page', query]`, the query mapped by `toCriteria` (e.g. `criteriaOf`), `sortOf` and `pagingOf`; it
+    reloads when a read under `scope` is invalidated. So a flow only invalidates, and every table of that data reloads.
+  - Tests: `src/test/table/use-query-source.test.tsx`, `use-find-source.test.tsx`; used by every table of the root's
+    apps.
 - `useTableActions()`: `newAction`, `openAction`, `editAction`, `deleteAction`, with the package's texts and icons (a
   hook: their texts follow the language). `useSavedTableFilters(table)`: the data table's `useSavedFilters` over the
   provider's store.
@@ -377,7 +388,7 @@ How an app writes a table with the kit (the shape of `PersonTable` of the root's
 ## Dependencies
 
 - Peers: `react`, `react-dom` (`>=19`), `@mantine/core`, `@mantine/hooks` (`^9.5.1`), `@tanstack/react-router`
-  (`^1.170.0`), `i18next` (`>=26`), `i18next-mf2` (`>=2.1`), `react-i18next` (`>=17`), `zod` (`^4`); optional:
+  (`^1.170.0`), `@tanstack/react-query` (`^5.0.0`, the tables' sources), `i18next` (`>=26`), `i18next-mf2` (`>=2.1`), `react-i18next` (`>=17`), `zod` (`^4`); optional:
   `@mantine/dates` (`^9.5.1`), `dayjs` (`^1.11.0`).
 - Dependencies: `@local/cockpit`, `@local/data-table`, `@local/file-upload`, `@local/dialogs`, `@local/toasts`, `@blocknote/core`,
   `@blocknote/react`, `@blocknote/mantine` (`^0.55.0`), `@fontsource-variable/inter` (`5.3.0`).

@@ -2,14 +2,16 @@ import type { QueryKey } from '@tanstack/react-query';
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useRef } from 'react';
 
-import type { RowPage, RowQuery, RowSource } from '../api/query.js';
+import type { RowPage, RowQuery, RowSource } from '@local/data-table/react';
 
 export { useQuerySource };
 
-// A data table's source through TanStack Query: every page the table loads is a query (`key(query)`), so it is cached
-// and deduplicated like any other read of the app. When a query under `watch` is invalidated (a change,
-// `invalidateQueries`), the source reports it (`onChange`), and the table reloads: the table loads its pages itself, it
-// does not observe them.
+/**
+ * A data table's source through TanStack Query: every page the table loads is a query (`key(query)`, fetched with a
+ * `staleTime` of 30 seconds), so it is cached and deduplicated like any other read of the app. When a query under
+ * `watch` is invalidated (a change, `invalidateQueries`), the source reports it (`onChange`), and the table reloads:
+ * the table loads its pages itself, it does not observe them.
+ */
 function useQuerySource<Row>(
   key: (query: RowQuery) => QueryKey,
   fetch: (query: RowQuery, signal: AbortSignal) => Promise<RowPage<Row>>,

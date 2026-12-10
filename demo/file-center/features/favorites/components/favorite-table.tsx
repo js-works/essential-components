@@ -1,7 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 
-import { useFindSource } from '@local/data-table/react-query';
 import { AnchorLink, useFormat } from '@local/mantine-kit';
 import { useToasts } from '@local/mantine-kit/dialogs';
 import type { TableColumns } from '@local/mantine-kit/table';
@@ -10,6 +9,7 @@ import {
   DataTable,
   multiRowAction,
   singleRowAction,
+  useFindSource,
   useSavedTableFilters,
   useTableActions,
 } from '@local/mantine-kit/table';

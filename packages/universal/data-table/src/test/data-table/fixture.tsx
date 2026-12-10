@@ -212,7 +212,7 @@ async function chooseFilterOption(header: string, option: string): Promise<void>
 
 // What a select filter shows: the chosen options, or its placeholder.
 function shownIn(header: string): string {
-  return filterField(header).textContent ?? '';
+  return (filterField(header) as HTMLInputElement).value;
 }
 
 // jsdom has no layout: the widths of the column headers by their text (0 for anything else), for what measures them.

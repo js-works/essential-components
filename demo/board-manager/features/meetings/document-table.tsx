@@ -1,4 +1,3 @@
-import { useFindSource } from '@local/data-table/react-query';
 import { useFormat } from '@local/mantine-kit';
 import type { TableColumns } from '@local/mantine-kit/table';
 import {
@@ -8,6 +7,7 @@ import {
   generalAction,
   singleRowAction,
   textFilter,
+  useFindSource,
   useTableActions,
 } from '@local/mantine-kit/table';
 
