@@ -23,4 +23,7 @@ type AppFrameConnection = {
   readonly setNavigation: (navigation: AppFrameNavigation | null) => void;
   // The cockpit's, set when it takes the header: called by the header when it is disconnected.
   disconnect?: () => void;
+  // The cockpit's, set when it takes the header: called by the header when its tree shows or hides (the cockpit
+  // leaves out its padding on top and at the start, so the tree and the header reach its edges).
+  treeChange?: (tree: boolean) => void;
 };

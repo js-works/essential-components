@@ -656,11 +656,15 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   visit starts fresh. A host that wants more keeps it itself. Inside the cockpit its nav trees (the sidebar's, the
   sheet's, "Recent", one made again for another layout) share the user's choices in memory
   (`embedNavTree()`, internal).
-- No `rem` in the cockpit's CSS: a page's root font size must not change the shell. Every length is in `px` (a `rem`
-  quoted in this file is 16px). Every `font-size` (the texts and the icons, which are sized by it) is a multiple of
-  the theme's `fontSize` (default `14px`, the apps' normal text: Mantine's `sm`): `calc(${v.fontSize} * N / 14)` with N
-  the size in px at 14 (the sidebar's text 13, the title 15, the icons 18 ...). The boxes (widths, heights, paddings)
-  stay in px and do not scale with it.
+- No `rem` in the package's CSS: a page's root font size must not change the shell (a `rem` quoted in this file is
+  16px). Every `font-size` (the texts and the icons, which are sized by it) is a multiple of the theme's `fontSize`
+  (default `14px`, the apps' normal text: Mantine's `sm`): `calc(${v.fontSize} * N / 14)` with N the size in px at 14
+  (the sidebar's text 13, the title 15, the icons 18 ...).
+  - `em` for what is sized by its text: the heights of rows and lines (a header's line, the tree's rows, the menus'
+    items) and the paddings around text, so they grow with `fontSize`.
+  - `px` for the layout's widths (the sidebar, the rail, the app frame's tree), borders and lines, radii.
+  - Much of the CSS still has px where `em` belongs: it moves over step by step. Done: the app frame's line with the
+    tree and its tree's brand (`2.75em`).
   - The same as the apps' Mantine text size: the root page sets the cockpit's `theme.fontSize` (`demo/main.ts`) and
     each app's own `--…-font-size` (`--board-manager-font-size` ...: Mantine's `sm`, from which every other Mantine
     size follows) in `demo/demo.css` to the same `14px`.
@@ -671,7 +675,9 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   `16px 20px`). In the topbars and beside the rail a plain `12px 16px` (less room there), in a phone's layout `12px`
   (`PHONE_PADDING`; in the phone's top bar none on top when the open app's header is the bar, `.main[data-app-frame]`,
   and the header reaches over the sides itself, `margin-inline: -12px` from the connection's `inset`); not the theme's,
-  so the host's value counts only beside the expanded sidebar.
+  so the host's value counts only beside the expanded sidebar. Only half the theme's text size (`0.5em`, 7px at 14) on top
+  and at the start when the open app's app frame shows its tree (`.main[data-app-frame-tree]`; the frame tells it by
+  the connection's `treeChange`).
 
 ## The login
 
@@ -1003,7 +1009,8 @@ This repository's rules for it (see the root's `CLAUDE.md`):
     levels at most, enforced by the type). In the tabs a folder is a tab with a dropdown (`.tab--folder`, current
     while it holds `activeModule`); in the narrow menu its links under its label.
   - `nav` (`tabs`, the default; `tree`; an invalid attribute is `tabs`, an invalid value a `RangeError`): with `tree`, a
-    column at the start (`.tree`, 232px, a line at its end) with the icon and the title (the switcher) on top, the
+    column at the start (`.tree`, 232px, a line at its end) with the icon (no tile: in the tile's color,
+    `headerIconBackgroundColor`, the accent by default) and the title (the switcher) on top, the
     modules (a folder opens and closes; the folder of the current module is open until the user closes it, a closed
     one holding it in the accent; a folder's links indented, without icons), at the bottom the toggle; the header's
     line holds the breadcrumb (first), the slot `end` and Back and Forward. The modules' icons: `icon` (SVG markup) or

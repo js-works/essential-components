@@ -28,8 +28,9 @@ function appFrameStyles(theme: CockpitTheme): string {
   flex: 1 1 auto;
   min-height: 0;
 
+  /* 1em of the theme's text: the frame itself has the page's font size (its slotted content inherits it). */
   &[data-tree] {
-    gap: 16px;
+    gap: ${v.fontSize};
   }
 }
 
@@ -100,6 +101,11 @@ a {
   color: ${v.textColor};
   font-family: ${v.fontFamily};
   font-size: ${v.fontSize};
+
+  /* With the tree: as wide as the content below it. */
+  [data-tree] > .column > & {
+    padding-inline: 0;
+  }
 }
 
 .line {
@@ -348,7 +354,7 @@ a {
   display: flex;
   align-items: center;
   gap: 12px;
-  min-height: 52px;
+  min-height: 2.75em;
   border-bottom: 1px solid ${v.dividerColor};
 
   .line {
@@ -361,6 +367,7 @@ a {
   .crumbs {
     flex: 1;
     min-width: 0;
+    min-height: 0;
   }
 }
 
@@ -390,7 +397,7 @@ a {
   flex: none;
   align-items: center;
   gap: 10px;
-  min-height: 52px;
+  min-height: 2.75em;
   margin-bottom: 8px;
   border-bottom: 1px solid ${v.dividerColor};
 
@@ -398,6 +405,12 @@ a {
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+
+  /* No tile: the icon in the tile's color (the accent by default). */
+  .app-icon {
+    background: none;
+    color: ${v.iconBackgroundColor};
   }
 }
 

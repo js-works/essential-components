@@ -119,6 +119,8 @@ class AppFrameElementBase extends LitElement implements AppFrameElement {
   // The cockpit around it (`connectedCallback`), and its navigation (`null`: no ☰).
   #connection: AppFrameConnection | undefined;
   #navigation: AppFrameNavigation | null = null;
+  // The tree as last told to the cockpit (`treeChange`).
+  #reportedTree = false;
   readonly #i18n: I18nController;
   // `data-tip`: `back`, `forward` (their texts), else the text itself (the rail's). Beside the tree, else below.
   #tip: { text: string; target: HTMLElement; side: 'bottom' | 'right' } | undefined;
@@ -216,6 +218,7 @@ class AppFrameElementBase extends LitElement implements AppFrameElement {
     this.#connection?.disconnect?.();
     this.#connection = undefined;
     this.#navigation = null;
+    this.#reportedTree = false;
     this.#resizeObserver?.disconnect();
     this.#resizeObserver = undefined;
 
@@ -245,6 +248,11 @@ class AppFrameElementBase extends LitElement implements AppFrameElement {
   protected override updated(): void {
     for (const menu of this.#menus) {
       menu.rendered();
+    }
+
+    if (this.#tree !== this.#reportedTree) {
+      this.#reportedTree = this.#tree;
+      this.#connection?.treeChange?.(this.#tree);
     }
 
     this.#placeTip();

@@ -155,6 +155,9 @@ class CockpitElementBase extends LitElement implements CockpitElement {
   // The app frames inside the apps (`app-frame-connection.ts`), with the app each is in: in the phone's top bar, the
   // open app's header has the ☰ (the cockpit's own bar is left out).
   readonly #headers = new Map<AppFrameConnection, HTMLElement>();
+  // The app frames that show their tree: around the open app's, the cockpit leaves out its padding on top and at the
+  // start.
+  readonly #treeHeaders = new Set<AppFrameConnection>();
   #headersNavigation: AppFrameNavigation | null = null;
   readonly #status = new Map<string, Status>();
 
@@ -695,6 +698,13 @@ class CockpitElementBase extends LitElement implements CockpitElement {
     return app !== undefined && [...this.#headers.values()].includes(app);
   }
 
+  // Whether the open app's app frame shows its tree.
+  get #activeTree(): boolean {
+    const app = this.#active === undefined ? undefined : this.#elements.get(this.#active);
+
+    return app !== undefined && [...this.#treeHeaders].some((connection) => this.#headers.get(connection) === app);
+  }
+
   // An app frame inside an app: the cockpit takes it (an outer cockpit does not), gives it the ☰ in the phone's top
   // bar, and forgets it when it is disconnected.
   readonly #onHeaderConnect = (event: Event) => {
@@ -711,6 +721,16 @@ class CockpitElementBase extends LitElement implements CockpitElement {
     this.#headers.set(connection, app);
     connection.disconnect = () => {
       this.#headers.delete(connection);
+      this.#treeHeaders.delete(connection);
+      this.requestUpdate();
+    };
+    connection.treeChange = (tree) => {
+      if (tree) {
+        this.#treeHeaders.add(connection);
+      } else {
+        this.#treeHeaders.delete(connection);
+      }
+
       this.requestUpdate();
     };
     connection.setNavigation(this.#headerNavigation);
@@ -796,7 +816,11 @@ class CockpitElementBase extends LitElement implements CockpitElement {
         ? nothing
         : this.#sidebar.render(texts, rail)
     }
-          <main class="main" ?data-app-frame=${phoneTop && this.#activeHeader}>
+          <main
+            class="main"
+            ?data-app-frame=${phoneTop && this.#activeHeader}
+            ?data-app-frame-tree=${this.#activeTree}
+          >
             <slot></slot>
             ${active === undefined && this.startPage ? this.#startPage.render(texts) : nothing}
             ${

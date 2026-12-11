@@ -31,6 +31,13 @@ function contentStyles(v: ThemeValues): string {
   .mount[data-layout='phone-top'] &[data-app-frame] {
     padding-top: 0;
   }
+
+  /* The open app's app frame shows its tree: only a little room on top and at the start (half the theme's text size:
+     the main area's own font size is the page's). */
+  .mount &[data-app-frame-tree] {
+    padding-block-start: calc(${v.fontSize} / 2);
+    padding-inline-start: calc(${v.fontSize} / 2);
+  }
 }
 
 /* An app that is not open is hidden, even if its own CSS sets a display (an outer rule would win over a normal one). */
