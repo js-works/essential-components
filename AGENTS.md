@@ -61,7 +61,7 @@ The rules of this repository on top of them:
 - Two tiers of packages; each package's `AGENTS.md` states its own in one line (`xwiki-ui` is a tier-2 package for
   XWiki pages, see "Layout"):
   - Tier 1, framework-free where possible, for any customer's stack: `dialogs`, `toasts`, `file-upload`, `data-table`,
-    `cockpit` (with the login), `date-picker`, `vdom`, `combo-kit`, `menu-kit`, `upload-manager`, `archive`. No UI library, no i18n library (an `I18nAdapter`), themes as JS objects:
+    `cockpit` (with the login), `date-picker`, `vdom`, `combo-kit`, `menu-kit`, `upload-manager`, `archive`, `forms`. No UI library, no i18n library (an `I18nAdapter`), themes as JS objects:
     only their default themes; a theme on a UI library's variables belongs to that library's tier-2 package
     (Mantine's: `@local/mantine-kit/themes`). Expensive to build: only for packages that important.
   - Tier 2, opinionated, for apps built on Mantine: `mantine-kit`. Mantine and
@@ -75,7 +75,7 @@ The rules of this repository on top of them:
   - Radii: `2px` for controls (inputs, selects, menus), `5px` for buttons, larger surfaces a bit rounder (dialogs
     `6px`).
   - The `--ui-*` tokens are allowed ONLY in demos: never in a package's library code (`src/main/`), not even read with
-    a fallback.
+    a fallback. The one exception: `forms`, whose look is the design language's tokens (see its `AGENTS.md`).
 - In the root's apps, a feature's flows and filters are named after its subject (`board-flows.tsx`,
   `board-filters.ts`, not `flows.tsx` in every feature).
 - The import order (`common/typescript.md`): the repository's `npm run format` does it, the packages included (Biome's
@@ -90,7 +90,7 @@ The rules of this repository on top of them:
 - `packages/`: the components, npm workspaces (`"workspaces": ["packages/*/*"]`), each private and self-contained, so it
   can be copied as it is (the package's folder, with `packages/ai`), in folders by what an app needs to use it (2026-10-30, the
   user's decision, proposed at about 75%):
-  - `universal/`: for any stack (tier 1): `cockpit`, `combo-kit`, `data-table`, `date-picker`, `dialogs`, `file-upload`, `menu-kit`, `toasts`, `upload-manager`, `vdom`, `archive`, `i18n`. Inside they
+  - `universal/`: for any stack (tier 1): `cockpit`, `combo-kit`, `data-table`, `date-picker`, `dialogs`, `file-upload`, `forms`, `menu-kit`, `toasts`, `upload-manager`, `vdom`, `archive`, `i18n`. Inside they
     may use Lit or React; a `/react` entry is an add-on.
   - `mantine/`: for Mantine apps with i18next and Zod (tier 2): `mantine-kit`.
   - `xwiki/`: for XWiki pages (tier 2, without a framework: custom elements built from the tier-1 packages):
@@ -117,6 +117,12 @@ The rules of this repository on top of them:
   - `date-picker` (`@local/date-picker`): a date picker without a custom element, `createDatePicker()` rendering into any container's shadow root and to a string for server-side rendering (dates, weeks, months, quarters, years, times;
     one, several or a range), vanilla, rendered as HTML strings (no virtual DOM). The data table's calendars (its
     date range filter and date editor) are this picker. See its `AGENTS.md`.
+  - `forms` (`@local/forms`, `AbstractTextField`, `AbstractButton`, `AbstractSelectField`, `AbstractComboField`,
+    `AbstractAutocompleteField`, `AbstractDateField`, `AbstractCheckbox`, `AbstractCheckboxGroup`, `AbstractRadioGroup`):
+    form-associated fields (the text field, the button, the choices on `combo-kit`, the date field on `date-picker`, the
+    checkbox and the checkbox and radio groups) in the design language's look (its `--ui-*` tokens), abstract classes the host subclasses with its `I18nAdapter`;
+    React wrappers (`/react`) that register their own subclasses (`internal-text-field-<n>`, one per adapter;
+    `internal-button-<n>`). See its `AGENTS.md`.
   - `dialogs` (`@local/dialogs`) and `toasts` (`@local/toasts`): dialogs and toasts, a package each.
   - `combo-kit` (`@local/combo-kit`, `createCombo()`): the behavior of a select, combobox or autocomplete, without a
     framework: the input's keys and typing, loading, the selection, showing and placing the popup; a ready, themeable
@@ -160,7 +166,7 @@ The rules of this repository on top of them:
       and a valid custom element name of its own, like `<board-manager>`),
       decided 2026-10-03.
     - "Internals": the folders by kind (so the topbar's two-pane menu shows them beside their demos): "Data"
-      ("Data table", "File upload", "Upload manager" (`packages/universal/upload-manager/src/demo/upload-manager-demo.ts`), "Archive" (`packages/universal/archive/src/demo/archive-demo.ts`), "Date picker"), "Overlays" ("Dialogs", "Toasts"), "Kits" ("Mantine kit"
+      ("Data table", "File upload", "Upload manager" (`packages/universal/upload-manager/src/demo/upload-manager-demo.ts`), "Archive" (`packages/universal/archive/src/demo/archive-demo.ts`), "Date picker", "Forms" (`packages/universal/forms/src/demo/forms-demo.ts`)), "Overlays" ("Dialogs", "Toasts"), "Kits" ("Mantine kit"
       (`packages/mantine/mantine-kit/src/demo/mantine-kit-demo.tsx`: the micro-app's header, forms, rich text, the theme), "Combo kit" (`packages/universal/combo-kit/src/demo/combo-kit-demo.ts`), "Menu kit" (`packages/universal/menu-kit/src/demo/menu-kit-demo.ts`)), "Shell" ("Cockpit" (`packages/universal/cockpit/src/demo/cockpit-demo.ts`: the app frame with a made-up router, its switcher, an own theme and an events log; the nav tree on its own; the status view; the system banner; the React components; the cockpit itself is this page)), "XWiki" ("XWiki UI", `packages/xwiki/xwiki-ui/src/demo/xwiki-ui-demo.ts`: XWiki's attachment manager with a made-up service). A folder
       "Planned" (placeholders of `demo/planned/planned-demo.ts`, `planned-demo`: what it will be, and that there is no
       demo yet, in a light gray box with rounded corners, `demo.css`) comes back when a component is planned; none now.
@@ -204,7 +210,7 @@ The rules of this repository on top of them:
     signed-in user) with
     the demos. Each is loaded when it is opened
     the first time (`load`: a dynamic `import()` by a relative path, e.g. `../packages/universal/file-upload/src/demo/file-upload-demo.js`)
-    and registered then (`data-table-demo`, `file-upload-demo`, `upload-manager-demo`, `archive-demo`, `date-picker-demo`, `dialogs-demo`, `toasts-demo`; the root's own `file-center-demo`,
+    and registered then (`data-table-demo`, `file-upload-demo`, `upload-manager-demo`, `archive-demo`, `date-picker-demo`, `forms-demo`, `dialogs-demo`, `toasts-demo`; the root's own `file-center-demo`,
     `board-manager-demo`, `user-manager-demo`, `time-tracker-demo` and `human-resources-demo`). Each demo element is a light DOM custom element of its package (see "Demo element" in
     the package's `AGENTS.md`), exported and not registered.
   - `demo/file-center/`: the "File Center" app (2026-10-08; the "Media Manager", `demo/media-manager/`, before), a demo of the
@@ -280,7 +286,7 @@ The rules of this repository on top of them:
   registration is global, one per TypeScript program).
 
 - `.github/workflows/deploy-demo.yml`: on every push to `main` (and by hand), on Node 26 (the date picker needs Temporal), runs `npm ci`, the tests of
-  `data-table`, `date-picker`, `vdom`, `combo-kit`, `menu-kit`, `upload-manager`, `archive`, `xwiki-ui`, `file-upload`, `dialogs` and `toasts` (the last three without their browser-mode projects, which need Chromium), builds the page
+  `data-table`, `date-picker`, `vdom`, `combo-kit`, `menu-kit`, `upload-manager`, `archive`, `xwiki-ui`, `forms`, `file-upload`, `dialogs` and `toasts` (the last four without their browser-mode projects, which need Chromium), builds the page
   (`build:pages`) and publishes it on GitHub Pages: https://js-works.github.io/essential-components/
   - The repository needs "Settings → Pages → Build and deployment → Source: GitHub Actions".
   - Workflows only run from the root: the one inside `packages/universal/data-table/.github/` does nothing here (it is kept for

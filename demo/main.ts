@@ -355,6 +355,17 @@ Object.assign(
         },
       },
       {
+        id: 'forms',
+        title: 'Forms',
+        description: 'Form-associated fields in the design language\'s look, with React wrappers',
+        group: 'Internals',
+        subgroup: 'Data',
+        element: 'forms-demo',
+        load: async () => {
+          define('forms-demo', (await import('../packages/universal/forms/src/demo/forms-demo.js')).FormsDemo);
+        },
+      },
+      {
         id: 'dialogs',
         title: 'Dialogs',
         description: 'Confirmations, prompts and forms in dialogs',

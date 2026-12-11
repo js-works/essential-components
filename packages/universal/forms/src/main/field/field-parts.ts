@@ -1,0 +1,168 @@
+export { FIELD_PARTS_CSS, FieldParts, setAttribute, takeFocus, UserInvalid };
+
+// What every field has around its control: the label, the description, the message. The control's id is `control`:
+// the label points to it, its `aria-describedby` to the description and the message (`describedBy()`).
+const FIELD_PARTS_CSS = /* css */ `
+  :host {
+    display: inline-flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    vertical-align: top;
+    color: var(--ui-color-text);
+  }
+
+  :host([hidden]),
+  [hidden] {
+    display: none;
+  }
+
+  .label {
+    font-size: var(--ui-font-size-sm);
+    font-weight: 600;
+  }
+
+  .required-mark {
+    margin-inline-start: 0.25em;
+    color: var(--ui-color-danger);
+  }
+
+  .description {
+    color: var(--ui-color-muted);
+    font-size: var(--ui-font-size-xs);
+  }
+
+  .error {
+    color: var(--ui-color-danger);
+    font-size: var(--ui-font-size-xs);
+  }
+`;
+
+/** The label, the description and the message of a field, in its shadow root (the parts `label`, `description`, `error`). */
+class FieldParts {
+  readonly label: HTMLLabelElement;
+
+  readonly description: HTMLDivElement;
+
+  readonly error: HTMLDivElement;
+
+  readonly #labelText: HTMLSpanElement;
+
+  readonly #requiredMark: HTMLSpanElement;
+
+  constructor() {
+    this.label = element('label', { class: 'label', part: 'label', for: 'control' });
+    this.#labelText = element('span', {});
+    this.#requiredMark = element('span', { class: 'required-mark', 'aria-hidden': 'true' });
+    this.#requiredMark.textContent = '*';
+    this.label.append(this.#labelText, this.#requiredMark);
+    this.description = element('div', { class: 'description', part: 'description', id: 'description' });
+    this.error = element('div', { class: 'error', part: 'error', id: 'error' });
+  }
+
+  /** An empty label, description or message is not shown. */
+  render(parts: { label: string; description: string; required: boolean; message: string }): void {
+    this.#labelText.textContent = parts.label;
+    this.label.hidden = parts.label === '';
+    this.#requiredMark.hidden = !parts.required;
+    this.description.textContent = parts.description;
+    this.description.hidden = parts.description === '';
+    this.error.textContent = parts.message;
+    this.error.hidden = parts.message === '';
+  }
+
+  /** The control's `aria-describedby`: the description and the message, where shown; `null` for none. */
+  describedBy(): string | null {
+    const ids = [this.description.hidden ? '' : 'description', this.error.hidden ? '' : 'error'].filter(Boolean);
+
+    return ids.length === 0 ? null : ids.join(' ');
+  }
+}
+
+/**
+ * When an invalid field shows as such, like the browser's `:user-invalid`: nothing while untouched; marked invalid
+ * as soon as the user changed it; its message after the focus left it changed, or on a submit (`report()`).
+ */
+class UserInvalid {
+  #edited = false;
+
+  #reported = false;
+
+  /** The user changed the value. */
+  edit(): void {
+    this.#edited = true;
+  }
+
+  /** The focus left the field; whether its message shows now for the first time. */
+  blur(): boolean {
+    if (!this.#edited || this.#reported) {
+      return false;
+    }
+
+    this.#reported = true;
+
+    return true;
+  }
+
+  /** A submit (or `reportValidity()`): the message shows. */
+  report(): void {
+    this.#reported = true;
+  }
+
+  reset(): void {
+    this.#edited = false;
+    this.#reported = false;
+  }
+
+  /** Marked invalid (`aria-invalid`, the danger border). */
+  marked(invalid: boolean): boolean {
+    return invalid && (this.#edited || this.#reported);
+  }
+
+  /** The message shows. */
+  shown(invalid: boolean): boolean {
+    return invalid && this.#reported;
+  }
+}
+
+// While one field takes the focus for an invalid form (the first in the tree: the `invalid` events come in its
+// order), the others leave it. Reset after the task's synchronous part, so the next submit starts anew.
+let focusTaken = false;
+
+/** Focuses the control of the first invalid field of a submit; the later ones leave the focus. */
+function takeFocus(control: HTMLElement): void {
+  if (focusTaken) {
+    return;
+  }
+
+  focusTaken = true;
+  queueMicrotask(() => {
+    focusTaken = false;
+  });
+  control.focus();
+}
+
+// Sets an attribute, or removes it for `null`; only when it changes.
+function setAttribute(target: Element, name: string, value: string | null): void {
+  if (target.getAttribute(name) === value) {
+    return;
+  }
+
+  if (value === null) {
+    target.removeAttribute(name);
+  } else {
+    target.setAttribute(name, value);
+  }
+}
+
+function element<K extends keyof HTMLElementTagNameMap>(
+  tag: K,
+  attributes: Record<string, string>,
+): HTMLElementTagNameMap[K] {
+  const result = document.createElement(tag);
+
+  for (const [name, value] of Object.entries(attributes)) {
+    result.setAttribute(name, value);
+  }
+
+  return result;
+}

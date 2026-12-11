@@ -1,0 +1,9 @@
+{
+  "valueMissing": "Please fill in this field.",
+  "valueMissingCheckbox": "Please check this box.",
+  "valueMissingOption": "Please choose an option.",
+  "tooShort": ".input {$count :number} .match $count one {{Please enter at least {$count} character.}} * {{Please enter at least {$count} characters.}}",
+  "tooLong": ".input {$count :number} .match $count one {{Please enter at most {$count} character.}} * {{Please enter at most {$count} characters.}}",
+  "clearValue": "Clear",
+  "chipRemove": "Remove {$label}"
+}

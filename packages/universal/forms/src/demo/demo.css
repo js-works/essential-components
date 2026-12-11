@@ -1,0 +1,21 @@
+/* The demo's layout; the fields' look is their own. */
+.forms-demo__form {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 1rem;
+  max-width: 24rem;
+}
+
+.forms-demo__fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+  border: 1px solid var(--ui-color-border);
+  border-radius: var(--ui-radius-sm);
+}
+
+.forms-demo__result:empty {
+  display: none;
+}

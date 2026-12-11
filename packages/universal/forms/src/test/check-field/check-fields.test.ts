@@ -1,0 +1,133 @@
+import { describe, expect, it, vi } from 'vitest';
+
+import type { FieldOption } from '../../main/index.js';
+import { AbstractCheckbox, AbstractCheckboxGroup, AbstractRadioGroup } from '../../main/index.js';
+
+class PlainCheckbox extends AbstractCheckbox {}
+
+class PlainCheckboxGroup extends AbstractCheckboxGroup {}
+
+class PlainRadioGroup extends AbstractRadioGroup {}
+
+customElements.define('plain-checkbox', PlainCheckbox);
+customElements.define('plain-checkbox-group', PlainCheckboxGroup);
+customElements.define('plain-radio-group', PlainRadioGroup);
+
+const OPTIONS: readonly FieldOption[] = [
+  { value: 'a', label: 'Apple', description: 'Red or green' },
+  { value: 'b', label: 'Banana' },
+  { value: 'c', label: 'Cherry', disabled: true },
+];
+
+function mount<E extends HTMLElement>(html: string): E {
+  document.body.innerHTML = html;
+
+  return document.body.firstElementChild as E;
+}
+
+const inputsOf = (field: HTMLElement) => [...field.shadowRoot!.querySelectorAll<HTMLInputElement>('input')];
+
+const errorOf = (field: HTMLElement) => field.shadowRoot!.querySelector<HTMLElement>('[part="error"]')!;
+
+describe('AbstractCheckbox', () => {
+  it('starts with the attribute, and the property and the user change it', () => {
+    const box = mount<AbstractCheckbox>('<plain-checkbox label="Accept" checked></plain-checkbox>');
+    const changes = vi.fn();
+
+    expect(box.checked).toBe(true);
+    expect(box.value).toBe('on');
+
+    box.addEventListener('change', changes);
+    inputsOf(box)[0]!.click();
+    expect(box.checked).toBe(false);
+    expect(changes).toHaveBeenCalledOnce();
+
+    box.formResetCallback();
+    expect(box.checked).toBe(true);
+  });
+
+  it('must be checked when required, with its own message', () => {
+    const box = mount<AbstractCheckbox>('<plain-checkbox label="Accept" required></plain-checkbox>');
+
+    expect(box.validationMessage).toBe('Please check this box.');
+
+    box.dispatchEvent(new Event('invalid', { cancelable: true }));
+    expect(errorOf(box).hidden).toBe(false);
+
+    box.checked = true;
+    expect(box.validationMessage).toBe('');
+    expect(errorOf(box).hidden).toBe(true);
+  });
+});
+
+describe('AbstractCheckboxGroup', () => {
+  it('has a checkbox per option, and the checked ones as its values', () => {
+    const group = mount<AbstractCheckboxGroup>('<plain-checkbox-group label="Fruit"></plain-checkbox-group>');
+    const changes = vi.fn();
+
+    group.options = OPTIONS;
+    group.values = ['b'];
+    group.addEventListener('change', changes);
+
+    const inputs = inputsOf(group);
+
+    expect(inputs.map((input) => input.type)).toEqual(['checkbox', 'checkbox', 'checkbox']);
+    expect(inputs.map((input) => input.checked)).toEqual([false, true, false]);
+    expect(inputs[2]!.disabled).toBe(true);
+
+    inputs[0]!.click();
+    expect(group.values).toEqual(['a', 'b']);
+    expect(group.selectedOptions.map((option) => option.label)).toEqual(['Apple', 'Banana']);
+    expect(changes).toHaveBeenCalledOnce();
+
+    group.formResetCallback();
+    expect(group.values).toEqual(['b']);
+  });
+
+  it('needs one option when required', () => {
+    const group = mount<AbstractCheckboxGroup>('<plain-checkbox-group required></plain-checkbox-group>');
+
+    group.options = OPTIONS;
+    expect(group.validationMessage).toBe('Please choose an option.');
+
+    group.values = ['a'];
+    expect(group.validationMessage).toBe('');
+  });
+});
+
+describe('AbstractRadioGroup', () => {
+  it('has a radio button per option, one chosen', () => {
+    const group = mount<AbstractRadioGroup>('<plain-radio-group label="Fruit"></plain-radio-group>');
+    const changes = vi.fn();
+
+    group.options = OPTIONS;
+    group.value = 'a';
+    group.addEventListener('change', changes);
+
+    const inputs = inputsOf(group);
+
+    expect(inputs.map((input) => input.type)).toEqual(['radio', 'radio', 'radio']);
+    expect(group.shadowRoot!.querySelector('[role="radiogroup"]')).not.toBeNull();
+
+    inputs[1]!.click();
+    expect(group.value).toBe('b');
+    expect(inputs.map((input) => input.checked)).toEqual([false, true, false]);
+    expect(changes).toHaveBeenCalledOnce();
+
+    group.value = '';
+    expect(inputs.every((input) => !input.checked)).toBe(true);
+  });
+
+  it('lays out its options vertically by default, or horizontally', () => {
+    const group = mount<AbstractRadioGroup>('<plain-radio-group orientation="diagonal"></plain-radio-group>');
+    const list = group.shadowRoot!.querySelector<HTMLElement>('[part="options"]')!;
+
+    expect(group.orientation).toBe('vertical');
+
+    group.orientation = 'horizontal';
+    expect(list.dataset['orientation']).toBe('horizontal');
+    expect(() => {
+      group.orientation = 'diagonal' as 'vertical';
+    }).toThrow(RangeError);
+  });
+});

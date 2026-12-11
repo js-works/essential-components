@@ -41,6 +41,8 @@ jobs:
       - run: npm test -w @local/upload-manager
       - run: npm test -w @local/archive
       - run: npm test -w @local/xwiki-ui
+      # Without its browser-mode project (`test:browser`), which needs Chromium.
+      - run: npm test -w @local/forms
       # dialogs and toasts without their browser-mode projects, like file-upload.
       - run: npx vitest run --project node
         working-directory: packages/universal/dialogs

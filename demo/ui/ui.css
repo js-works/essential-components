@@ -350,6 +350,36 @@ body {
   }
 }
 
+/* A side column (e.g. vertical tabs) next to the main content. Every main element takes the same cell: only one of
+   them is shown at a time (e.g. the panels of tabs). Stacked on narrow screens. */
+.ui-split {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 2rem;
+  align-items: start;
+}
+
+.ui-split__side {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.ui-split__main {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+@media (width < 48rem) {
+  .ui-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ui-split__main {
+    grid-column: 1;
+    grid-row: 2;
+  }
+}
+
 /* Tabs: the selected one is underlined in the accent color. */
 .ui-tabs {
   display: flex;
