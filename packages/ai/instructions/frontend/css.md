@@ -34,7 +34,8 @@
   - No package name in it.
 - CSS without shadow DOM and without CSS modules: BEM.
   - The block is the package's name (`data-table`), its elements `data-table__cell-text` (kebab case), state as `data-*`
-    attributes (`data-selected`), no modifiers so far.
+    attributes (`data-selected`), no modifiers.
+  - Except the design language (`ui-*`, only in demos): a variant of a block is a modifier (`ui-button--primary`).
   - Every selector is scoped to a block of its own (e.g. `.demo-fields .mantine-TextInput-error`), never bare classes
     of a library like Mantine's (they reach every app on the page).
   - Keyframes and container names carry the prefix too (`data-table-spin`).

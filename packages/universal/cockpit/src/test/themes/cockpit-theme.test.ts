@@ -13,7 +13,7 @@ describe('the cockpit theme', () => {
     const css = appFrameStyles({ accentColor: 'teal' });
 
     expect(css).toContain('color-mix(in srgb, light-dark(teal, color-mix(in oklab, teal 60%, white)) 11%');
-    expect(css).not.toContain('#0a5cc2');
+    expect(css).not.toContain('#1a1a1a');
   });
 
   it('a header key wins over the accent', () => {

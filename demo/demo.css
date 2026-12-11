@@ -109,3 +109,11 @@ time-tracker-demo {
 human-resources-demo {
   --human-resources-accent-color: var(--app-accent-color, var(--ui-color-accent));
 }
+
+/* The same accent for the design language (`ui.css`), which only the package demos use: their own ui-* controls and
+   what they theme with it (the dialogs' primary buttons, mounted in the body); lighter in a dark scheme, like the
+   cockpit's. The components keep their default themes. `html:root`: a package demo loads its own `ui.css` later, whose
+   `:root` must not win. */
+html:root {
+  --ui-color-accent: light-dark(var(--app-accent-color), color-mix(in oklab, var(--app-accent-color) 60%, white));
+}

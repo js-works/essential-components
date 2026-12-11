@@ -528,8 +528,8 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   - The language switch of the page sets `<html lang>`. The demo's `I18nAdapter` (`src/demo/i18n.ts`, no i18n library, the same idea
     as in the `file-upload` demo) reads the locale from it, looks up its German texts, and watches the attribute with
     a `MutationObserver`.
-- `src/demo/ui/`: `ui.css` and `ui.ts`, a small general-purpose design language (BEM classes and tokens with the prefix
-  `ui-`, tabs), copied between projects (identical copies in every project that uses it). Its purpose, usage and the
+- `src/demo/ui/ui.css` and `src/demo/ui.ts` (its tabs): a small general-purpose design language (BEM classes and tokens
+  with the prefix `ui-`, tabs), taken from the master (only the parts this demo uses). Its purpose, usage and the
   rules for changing it are documented in the header of `ui.css`: read them before changing it.
 - Demo element (decided): the demo is a light DOM custom element without attributes, so a "meta demo" can combine the
   demos of several components (e.g. with vertical tabs on the left). Rules (the same for the demos of all components):

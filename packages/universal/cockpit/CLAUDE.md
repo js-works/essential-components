@@ -605,7 +605,7 @@ This repository's rules for it (see the root's `CLAUDE.md`):
   live (a new object).
   - Its keys (what a host can override, and the accent; the colors stay the design language's, a key is added when
     needed). Shared: `accentColor` (one color; lighter in a dark scheme, e.g. the dark navigation, by `color-mix(in
-    oklab, <accent> 60%, white)`, `accentOf()`; without it the design language's, `light-dark(#0a5cc2, #78b0ff)`),
+    oklab, <accent> 60%, white)`, `accentOf()`; without it the design language's, `light-dark(#1a1a1a, #f0f0f0)`),
     `fontSize` (`14px`), `fontFamily` (`system-ui, sans-serif`), `buttonActiveTransform` (a pressed push
     button's CSS `transform`, e.g. `translateY(1px)`, `scale(0.96)`; `none` by default; the push buttons: the cockpit's search, footer and topbar icon buttons, the app frame's switcher, Back and Forward,
     the login's and the status view's buttons; not tabs, menu items or list entries; one value for all, small and

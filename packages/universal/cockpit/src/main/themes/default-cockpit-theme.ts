@@ -17,7 +17,7 @@ type AccentKey =
 // the size of the apps' normal text (Mantine's `sm`). The keys that follow the accent (`AccentKey`) are not in it, so
 // they follow a host's accent.
 const DEFAULT_COCKPIT_THEME: Readonly<Required<Omit<CockpitTheme, AccentKey>>> = Object.freeze({
-  accentColor: 'light-dark(#0a5cc2, #78b0ff)',
+  accentColor: 'light-dark(#1a1a1a, #f0f0f0)',
   fontSize: '14px',
   fontFamily: 'system-ui, sans-serif',
   buttonActiveTransform: 'none',

@@ -4,7 +4,7 @@ import type { DatePickerTheme } from '../index.js';
 export { createDatePickerTheme, DEFAULT_THEME };
 
 // The accent of the design language, and its darker and lighter mixes.
-const ACCENT = 'light-dark(#0a5cc2, #78b0ff)';
+const ACCENT = 'light-dark(#1a1a1a, #f0f0f0)';
 const ON_ACCENT = 'light-dark(#fff, #111)';
 const HOVER = 'light-dark(#f5f5f5, #1d1d1d)';
 const MUTED = 'light-dark(#666, #bbb)';

@@ -37,8 +37,9 @@ function logFormResult(label: string, result: FormDialogResult<string>): void {
 // A single controller for the whole page. i18n / icons are optional;
 // omitting them uses the library's built-in English texts and default icons, and the
 // library's own (native) action buttons.
-// The demo's primary color: the dialogs' primary buttons, and the focus of the form fields below.
-const DEMO_PRIMARY = "#1677ff";
+// The demo's primary color, the design language's accent (the root page sets it): the dialogs' primary buttons, and the
+// focus of the form fields below.
+const DEMO_PRIMARY = "var(--ui-color-accent)";
 
 // The answers of the dialogs the user opted out of ("Don't ask again"). In memory, so a
 // reload brings them back; an app keeps them with the user's settings.
@@ -48,7 +49,11 @@ const dialogs = createDialogsController({
   adapter: litDialogAdapter,
   icons: true,
   // The named widths' sizes are the theme's (mediumWidth, wideWidth, extraWideWidth): one place for the app.
-  theme: createDialogTheme({ primaryBackground: DEMO_PRIMARY, wideWidth: "52em" }),
+  theme: createDialogTheme({
+    primaryBackground: DEMO_PRIMARY,
+    primaryText: "var(--ui-color-on-accent)",
+    wideWidth: "52em",
+  }),
   optOutStore: {
     get: (key) => optedOut.get(key),
     set: (key, action) => void optedOut.set(key, action),

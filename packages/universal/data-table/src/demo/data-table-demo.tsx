@@ -8,7 +8,7 @@ import { mountElementDemo } from './element-demo.js';
 import { GroupedReorderDemo } from './grouped-reorder-demo.js';
 import { GroupingDemo } from './grouping-demo.js';
 import { ReorderDemo } from './reorder-demo.js';
-import { setupUi } from './ui/ui.js';
+import { setupUi } from './ui.js';
 
 export { DataTableDemo };
 

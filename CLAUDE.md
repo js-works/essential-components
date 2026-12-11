@@ -132,7 +132,7 @@ The rules of this repository on top of them:
     built on it. A demo (`npm run dev` inside it). See its `CLAUDE.md`.
   - No package for what is only types or a shared file: their masters are in `packages/ai/instructions/`, copied
     verbatim into each package that needs them (TypeScript compares types by their shape, so the copies fit
-    together): the i18n adapter's types (`frontend/i18n.md`), the design language (`frontend/design-language.md`).
+    together): the i18n adapter's types (`frontend/i18n.md`), the design language (`frontend/design-language/`).
   - A package keeps its own tests, demo (`npm run dev` inside it) and `package-lock.json` (unused in the workspace,
     where the root lock file counts; it matters again in a standalone copy).
 - The root is the demo page of all packages:
@@ -163,7 +163,7 @@ The rules of this repository on top of them:
       two made-up groups ("Human Resources", "Finance") to show a larger navigation: all removed.
       In the cockpit's footer the cockpit's navigation (one button, 2026-10-03: which one, one attribute `nav` (2026-10-04; its values `auto`, `side`, `top`, `top-switcher`, `bottom`; `top` the topbar of one line with the groups as two-pane menus since 2026-10-08, `top-compact` before, when `top` was a topbar of two lines, removed that day): automatic (the sidebar, the bottom bar in a narrow window; the page's default until 2026-10-08), sidebar, topbar (the page's default since 2026-10-08, the user's wish: `nav: 'top'` of `navigationSetting`), app switcher, or bottom bar,
       and its colors, dark or like the page; dark by default since 2026-10-08, the user's wish: `navigationSetting(…,
-      { scheme: 'dark' })` in `demo/main.ts`; a stored choice counts; the cockpit's own demo keeps "Match page" ("Like the page" until 2026-10-08)), the settings in one "Settings" menu (`createSettingsMenu` of the cockpit, in `demo/main.ts`: the color scheme, the accent and the language (`en-US`/`de-DE`), each a submenu; remembered under `demo-page:theme` and `demo-page:language`): the accent color (one of Mantine's usual colors, indigo by default since 2026-10-07 (violet before; the cockpit's own demo keeps violet); it sets the cockpit's `theme` (2026-10-10; the cockpit read `--app-accent-color` before) and `--app-accent-color` on `<html>`, which `demo/demo.css` maps to the apps' `--board-manager-accent-color`, `--file-center-accent-color`, `--user-manager-accent-color`, `--time-tracker-accent-color`, `--human-resources-accent-color`, with the design language's accent as the fallback, so the cockpit and the apps have one color; the package demos keep `ui.css`'s) and the page's kebab menu (a section "Prototypes", before "Reset demo", only on the root page (2026-10-09, `demo/main.ts`): "Tree navigation", a check item that makes every app's modules a tree beside its content, collapsible to a rail (`data-micro-app-frame-tree` on `<html>`, which `@local/mantine-kit`'s `MicroAppFrame` follows), off by default; "Filter drawer", a check item that switches every data
+      { scheme: 'dark' })` in `demo/main.ts`; a stored choice counts; the cockpit's own demo keeps "Match page" ("Like the page" until 2026-10-08)), the settings in one "Settings" menu (`createSettingsMenu` of the cockpit, in `demo/main.ts`: the color scheme, the accent and the language (`en-US`/`de-DE`), each a submenu; remembered under `demo-page:theme` and `demo-page:language`): the accent color (one of Mantine's usual colors, indigo by default since 2026-10-07 (violet before; the cockpit's own demo keeps violet); it sets the cockpit's `theme` (2026-10-10; the cockpit read `--app-accent-color` before) and `--app-accent-color` on `<html>`, which `demo/demo.css` maps to the apps' `--board-manager-accent-color`, `--file-center-accent-color`, `--user-manager-accent-color`, `--time-tracker-accent-color`, `--human-resources-accent-color`, with the design language's accent as the fallback, so the cockpit and the apps have one color; the package demos' `ui-*` controls take it as `--ui-color-accent`, lighter in a dark scheme; the components inside them keep their default themes) and the page's kebab menu (a section "Prototypes", before "Reset demo", only on the root page (2026-10-09, `demo/main.ts`): "Tree navigation", a check item that makes every app's modules a tree beside its content, collapsible to a rail (`data-micro-app-frame-tree` on `<html>`, which `@local/mantine-kit`'s `MicroAppFrame` follows), off by default; "Filter drawer", a check item that switches every data
       table to the filter drawer, on by default since 2026-10-11 (the user's wish; off before), see the todo in `packages/universal/data-table/CLAUDE.md`; the color scheme of the settings menu: Light (the default), System, Dark; from
       `packages/universal/cockpit/src/demo/footer.ts`, with a made-up menu), which change `<html>` (`lang`, `data-scheme`) for every
       demo.
@@ -221,9 +221,13 @@ The rules of this repository on top of them:
     `demo/board-manager/CLAUDE.md`.
   - `demo/demo.css`: (2026-10-04: the apps' own text size, `--board-manager-font-size` and the like, the same `14px` as the cockpit's `theme.fontSize` in `demo/main.ts`: one text size for the shell and the apps; it read the cockpit's `--app-cockpit-font-size` until 2026-10-10) only what is specific to this page: the cockpit fills the window (`100dvh`). (Its frame is not
     selectable, by the cockpit's own CSS; inside the demos, selecting stays as their packages have it.)
-  - `demo/ui/`: the design language (`ui.css`, `ui.ts`), the same files as in every package. The master is
-    `packages/ai/instructions/frontend/design-language.md`: change it there, then copy the change into all copies by
-    hand (`demo/ui/` here, and in each package; no sync script). Read the header of `ui.css` before changing it.
+  - `demo/ui/`: the design language (`ui.css`), like each package's demo (the tabs' script, `ui.ts`, is each tabbed
+    demo's own, in its folder: none in the root). The master is
+    `packages/ai/instructions/frontend/design-language/design-language.css` (its rules in `design-language.md` beside
+    the folder, its demo `demo.html` in it: every class and token on one page, opened from the file system). A demo's
+    `ui.css` has only the parts of the master that demo really uses (the root's: what every demo on the page uses, as
+    it shows the package demos without their own `ui.css`); a change of the master is taken when a demo needs
+    it (no sync script). Read the header of the master before changing it.
     - Its `ui-*` tokens are the default look: the packages' default themes follow them, and a change of a token is
       made in the packages' defaults too. The radius: `--ui-radius-sm: 2px` for controls (inputs, selects, menus);
       the data table's `radius` is `2px`, the file upload's small parts `2px` (its thumbnails and tooltip), its preview dialog `6px`.
@@ -430,8 +434,6 @@ The rules of this repository on top of them:
   (`0.11em` wide) down the rest. Not the whole arrow scaled up: its width cannot follow its stretched height in CSS
   (scaling it would need a line of script in `FieldError`, measuring the lines). The upload's error badge
   (`::part(error)`, inline) keeps the short arrow.
-- A demo page for the design language (`frontend/design-language.md`; later): every `ui-*` class and token on one page,
-  so a change to the design language can be seen at once.
 - The look of the data table (the user does not like it yet; details in its `CLAUDE.md`, "Todo (later)").
 - Maybe rename the file upload to file uploader (2026-10-06, the user's idea; not decided): `@local/file-uploader`,
   `<file-uploader>`, stressing that the component does the uploading (queue, the app's `upload` per file, progress,

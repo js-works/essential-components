@@ -23,7 +23,7 @@ import { wireAppFrame } from './app-frame-demo.js';
 import { DEMO_I18N } from './i18n.js';
 import { mountReactDemo } from './react-demo.js';
 import './cockpit-demo.css';
-import { setupUi } from './ui/ui.js';
+import { setupUi } from './ui.js';
 
 export { CockpitDemo };
 

@@ -1,5 +1,5 @@
 import { mountLitDemo } from "./demo.js";
-import { setupUi } from "./ui/ui.js";
+import { setupUi } from "./ui.js";
 
 import "./demo.css";
 

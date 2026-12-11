@@ -6,12 +6,12 @@ import { createDialogsController, createDialogTheme } from "../main/index.js";
 
 export { mountDomDemo };
 
-const DEMO_PRIMARY = "#1677ff";
+const DEMO_PRIMARY = "var(--ui-color-accent)";
 
 const dialogs = createDialogsController({
   adapter: domDialogAdapter,
   icons: true,
-  theme: createDialogTheme({ primaryBackground: DEMO_PRIMARY }),
+  theme: createDialogTheme({ primaryBackground: DEMO_PRIMARY, primaryText: "var(--ui-color-on-accent)" }),
 });
 
 function mountDomDemo(container: HTMLElement): void {

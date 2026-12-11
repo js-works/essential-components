@@ -5,7 +5,7 @@ import './demo.css';
 import { submitted, summarize } from './format.js';
 import { createDemoI18n } from './i18n.js';
 import { mountReactDemo } from './react/react-demo.js';
-import { setupUi } from './ui/ui.js';
+import { setupUi } from './ui.js';
 import { createUpload, isUploadBehavior } from './upload.js';
 
 export { FileUploadDemo };

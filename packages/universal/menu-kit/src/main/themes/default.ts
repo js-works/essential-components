@@ -4,7 +4,7 @@ import type { MenuTheme } from '../index.js';
 export { createMenuTheme, DEFAULT_THEME };
 
 const MUTED = 'light-dark(#666, #bbb)';
-const ACCENT = 'light-dark(#0a5cc2, #78b0ff)';
+const ACCENT = 'light-dark(#1a1a1a, #f0f0f0)';
 
 // An SVG's shape as a CSS image, for a mask: only its shape counts.
 const svgUrl = (shape: string) =>

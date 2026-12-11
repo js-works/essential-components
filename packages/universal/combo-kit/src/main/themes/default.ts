@@ -30,7 +30,7 @@ const DEFAULT_THEME = constant<ComboTheme>({
   optionSelectedBackgroundColor: 'transparent',
   optionSelectedFontWeight: 'inherit',
   optionSelectedTextColor: 'inherit',
-  selectionMarkColor: 'light-dark(#0a5cc2, #78b0ff)',
+  selectionMarkColor: 'light-dark(#1a1a1a, #f0f0f0)',
   selectionMarkIcon: TICK_ICON,
   selectionMarkMultipleUnselectedColor: 'transparent',
   selectionMarkMultipleUnselectedIcon: 'none',

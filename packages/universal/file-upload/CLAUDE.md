@@ -137,8 +137,8 @@ This repository's rules for it (see the root's `CLAUDE.md`):
     own language (a React context read by `useI18n`, adapter `createLocaleI18n`), a `required` switch and a
     `<form>` whose submit shows the `FormData`. The second one has a JSX label and fills the `prompt` slot.
   - `demo.css`: only what is specific to this demo.
-- `src/demo/ui/`: `ui.css` and `ui.ts`, a small general-purpose design language (BEM classes and tokens with the prefix
-  `ui-`, tabs), copied between projects. Its purpose, usage and the rules for changing it are documented in the header
+- `src/demo/ui/ui.css` and `src/demo/ui.ts` (its tabs): a small general-purpose design language (BEM classes and tokens
+  with the prefix `ui-`, tabs), copied between projects. Its purpose, usage and the rules for changing it are documented in the header
   of `ui.css`: read them before changing it.
 - Commands:
   - `npm run dev`: the demo

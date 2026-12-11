@@ -103,7 +103,7 @@ describe('theming', () => {
       /:is\(\.data-table__button, \.data-table__icon-button, \.data-table__sort-button, \.data-table__clear-button\):focus-visible \{\s*outline: var\(--param-focus-ring-width\) solid var\(--param-color-focus\);\s*outline-offset: var\(--param-focus-ring-offset\);/,
     );
     expect(stylesheetOf(rootOf(container))).toMatch(
-      /outline: 3px solid light-dark\(#0a5cc2, #78b0ff\);\s*outline-offset: 1px;/,
+      /outline: 3px solid light-dark\(#1a1a1a, #f0f0f0\);\s*outline-offset: 1px;/,
     );
   });
 

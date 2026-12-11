@@ -2,7 +2,7 @@ import { mountLitDemo } from "./demo.js";
 import { mountDomDemo } from "./dom.js";
 import { mountReactFormDemo } from "./react.js";
 import { mountReactI18nDemo } from "./react-i18n.js";
-import { setupUi } from "./ui/ui.js";
+import { setupUi } from "./ui.js";
 
 import "./demo.css";
 
