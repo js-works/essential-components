@@ -6,6 +6,7 @@ import type {
   ControllerOptions,
   CreateTableController,
   FooterMode,
+  PagerPosition,
   RowActionLook,
   SavedFilters,
   SelectionAppearance,
@@ -28,6 +29,7 @@ import type {
 import { createDataTableController, pageSizeOf, setPageSizeOf, subscribeToSelection } from '../core/controller.js';
 import { DataTableView } from '../core/view/data-table-view.js';
 import type { ContentRenderer } from './content.js';
+import { ContentRefreshContext } from './content.js';
 import { editorOf } from './editors.js';
 import { reactFilterOf } from './filters.js';
 
@@ -39,6 +41,7 @@ type ElementSettings = {
   density: TableDensity;
   layout: TableLayout | undefined;
   footer: FooterMode;
+  pagerPosition: PagerPosition;
   striped: boolean;
   searchable: boolean;
   reloadable: boolean;
@@ -93,12 +96,17 @@ function controllerFactoryOf<C>(setup: object): CreateTableController<C> {
       },
     };
 
+    // One function per controller, so the content's subscriptions stay while the element renders again.
+    const refreshOnSelection = (listener: () => void) => subscribeToSelection(core, listener);
+
     internals.set(controller, {
       setup,
       core,
       element: undefined,
       render: (settings, content) => (
-        <DataTableView<Row> {...propsOf(options, content)} {...settings} controller={core} />
+        <ContentRefreshContext.Provider value={refreshOnSelection}>
+          <DataTableView<Row> {...propsOf(options, content)} {...settings} controller={core} />
+        </ContentRefreshContext.Provider>
       ),
     });
 

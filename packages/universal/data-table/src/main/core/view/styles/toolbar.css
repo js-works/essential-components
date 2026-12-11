@@ -129,6 +129,22 @@
   margin-inline-end: calc(var(--param-spacing-xs) / 2);
 }
 
+/* The pager in the toolbar (`pagerPosition: 'toolbar'`), at the end of the bar: the item range (a ghost button with
+   the menu of the page sizes, or plain text with one size), then previous and next. The text has tabular figures, so
+   it keeps its width while paging. */
+.data-table__toolbar-pager {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: calc(var(--param-spacing-xs) / 4);
+}
+
+.data-table__toolbar-pager-range {
+  padding-inline: calc(var(--param-spacing-xs) / 2);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
 /* Between the filter button and the actions, before "Cancel" in the selection bar, and after the pinned actions. */
 .data-table__toolbar-divider {
   flex: none;

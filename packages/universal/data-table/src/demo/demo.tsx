@@ -232,6 +232,7 @@ function Demo({ controls }: { controls: Controls }) {
           density={controls.density}
           layout={controls.layout === 'user' ? undefined : controls.layout}
           footer={controls.footer}
+          pagerPosition={controls.pagerPosition}
           striped={controls.striped === 'on'}
           actions={actions}
           saveRow={async (_user, draft) => {

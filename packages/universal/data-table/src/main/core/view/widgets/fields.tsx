@@ -1,5 +1,5 @@
 import type { KeyboardEventHandler } from 'react';
-import { useLayoutEffect } from 'react';
+import { useId, useLayoutEffect } from 'react';
 
 import { flag } from '../../utils.js';
 import * as styles from '../classes.js';
@@ -52,6 +52,11 @@ type PageSizeFieldProps = {
   text: string;
   // A new page size is being loaded: a small turning spinner in place of the chevron.
   pending?: boolean;
+  // Where the menu opens: above the button (the footer, at the bottom; the default) or below it (the toolbar).
+  below?: boolean;
+  // The group's name as a heading above the sizes (the toolbar, where the button shows only the item range); else it
+  // only names the group for assistive technology (the footer's button says "10 per page").
+  heading?: boolean;
   options: readonly Option[];
   onChange: (value: string) => void;
 };
@@ -61,10 +66,13 @@ type PageSizeFieldProps = {
 // menu in the look of the other menus (the context menu, the column menu's layout): the sizes one below the other, a
 // check at the current one (radio items of a `@local/menu-kit` menu). Above the button (the footer is at the bottom),
 // aligned to its end; another size closes it, the current one changes nothing and keeps it open.
-function PageSizeField({ value, label, text, pending = false, options, onChange }: PageSizeFieldProps) {
+function PageSizeField(
+  { value, label, text, pending = false, below = false, heading = false, options, onChange }: PageSizeFieldProps,
+) {
+  const headingId = useId();
   const kit = useKitMenu({
     count: options.length,
-    placement: 'top-end',
+    placement: below ? 'bottom-end' : 'top-end',
     keepOpen: (index) => options[index]?.value === value,
     onSelect: (index) => {
       const next = options[index];
@@ -89,7 +97,13 @@ function PageSizeField({ value, label, text, pending = false, options, onChange 
       </button>
       {/* The menu is named by its button's text, the group of sizes by `label`. */}
       <MenuPopup kit={kit} className={`${styles.popup} ${styles.menuWithIcons}`} label={text}>
-        <div role="group" aria-label={label} className={styles.menuGroup}>
+        <div
+          role="group"
+          aria-label={heading ? undefined : label}
+          aria-labelledby={heading ? headingId : undefined}
+          className={styles.menuGroup}
+        >
+          {heading && <div id={headingId} className={styles.menuGroupLabel}>{label}</div>}
           {options.map((option, index) => (
             <div
               key={option.value}

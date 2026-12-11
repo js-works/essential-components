@@ -1,0 +1,29 @@
+{
+  "name": "@local/archive",
+  "version": "0.0.0",
+  "private": true,
+  "description": "A ZIP, a TAR (also gzipped) or a gzipped file, made in the browser without dependencies: the browser compresses (CompressionStream), the formats are ours.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": {
+      "source": "./src/main/index.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "npm run typecheck && vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "format": "dprint fmt",
+    "format:check": "dprint check"
+  },
+  "devDependencies": {
+    "dprint": "^0.57.4",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.0",
+    "vitest": "^5.0.1"
+  }
+}

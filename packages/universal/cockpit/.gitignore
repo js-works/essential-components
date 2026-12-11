@@ -22,7 +22,7 @@ coverage/
 *.log
 npm-debug.log*
 
-# Claude Code: personal files only (.claude/settings.json and CLAUDE.md are shared and tracked)
+# Claude Code: personal files only (.claude/settings.json, AGENTS.md and CLAUDE.md are shared and tracked)
 .claude/settings.local.json
 CLAUDE.local.md
 

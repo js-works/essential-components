@@ -1,0 +1,81 @@
+---
+// A live example on the documentation site (`docs/index.mdx`): a few sample files packed in the chosen format,
+// downloaded.
+---
+
+<figure class="archive-example">
+  <div class="archive-example__buttons">
+    <button type="button" data-format="zip">sample.zip</button>
+    <button type="button" data-format="tgz">sample.tar.gz</button>
+    <button type="button" data-format="tar">sample.tar</button>
+    <button type="button" data-format="gz">readme.txt.gz</button>
+  </div>
+  <figcaption class="archive-example__result">
+    Three files: a text, one with an umlaut in a folder, random bytes (the GZ: the text only).
+  </figcaption>
+</figure>
+
+<script>
+  import { createGzip, createTar, createZip } from '@local/archive';
+  import type { ArchiveEntry } from '@local/archive';
+
+  function samples(): ArchiveEntry[] {
+    return [
+      { name: 'readme.txt', data: 'An archive made in the browser.\n'.repeat(100) },
+      { name: 'notes/Übersicht.md', data: '# Übersicht\n\nGrüße aus dem Browser.\n' },
+      { name: 'random.bin', data: crypto.getRandomValues(new Uint8Array(2048)) },
+    ];
+  }
+
+  const MAKE: Record<string, (entries: ArchiveEntry[]) => Promise<Blob>> = {
+    zip: (entries) => createZip(entries),
+    tgz: (entries) => createTar(entries, { gzip: true }),
+    tar: (entries) => createTar(entries),
+    gz: (entries) => createGzip(entries[0]?.data ?? ''),
+  };
+
+  for (const figure of document.querySelectorAll<HTMLElement>('.archive-example')) {
+    const result = figure.querySelector('.archive-example__result')!;
+
+    for (const button of figure.querySelectorAll<HTMLButtonElement>('button')) {
+      button.addEventListener('click', async () => {
+        const archive = await MAKE[button.dataset['format'] ?? 'zip']!(samples());
+        const link = document.createElement('a');
+
+        link.href = URL.createObjectURL(archive);
+        link.download = button.textContent ?? 'sample';
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+        result.textContent = `${link.download}: ${new Intl.NumberFormat('en-US').format(archive.size)} bytes`;
+      });
+    }
+  }
+</script>
+
+<style>
+  .archive-example {
+    display: inline-flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin: 1rem 0;
+    padding: 0.75rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 6px;
+  }
+
+  .archive-example__buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .archive-example__buttons button {
+    padding: 0.35rem 0.9rem;
+    border: 1px solid var(--sl-color-gray-4);
+    border-radius: 5px;
+    background: var(--sl-color-bg);
+    color: var(--sl-color-text);
+    font: inherit;
+    cursor: pointer;
+  }
+</style>

@@ -3,6 +3,7 @@ export type {
   ActionVariant,
   ColumnAlign,
   FooterMode,
+  PagerPosition,
   RowActionLook,
   SelectionAppearance,
   SelectionMode,
@@ -15,6 +16,8 @@ type SelectionMode = 'none' | 'single' | 'multi';
 type TableDensity = 'compact' | 'normal' | 'comfortable';
 
 type FooterMode = 'always' | 'auto' | 'never';
+
+type PagerPosition = 'footer' | 'toolbar';
 
 type TableLayout = 'auto' | 'table' | 'cards';
 

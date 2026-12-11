@@ -161,6 +161,8 @@ describe('rows and paging', () => {
     );
 
     expect(menu.getAttribute('aria-orientation')).not.toBe('horizontal');
+    // no heading: the button says it already
+    expect(menu.textContent).not.toContain('Page Size');
     expect(ten!.getAttribute('aria-checked')).toBe('true');
     expect(twentyFive!.getAttribute('aria-checked')).toBe('false');
     expect(ten!.classList.contains('data-table__menu-item')).toBe(true);
@@ -378,6 +380,44 @@ describe('rows and paging', () => {
       await loaded();
 
       expect(screen.getByText('1-10 of 60')).toBeTruthy();
+    });
+  });
+
+  describe('the pager in the toolbar (pagerPosition="toolbar")', () => {
+    it('shows the range and previous and next in the toolbar, and no footer', async () => {
+      const { container } = renderNav({ pagerPosition: 'toolbar', searchable: true });
+
+      await loaded();
+      const bar = container.querySelector('.data-table__toolbar-bar')!;
+
+      expect(within(bar as HTMLElement).getByRole('button', { name: '1-10 of 60' })).toBeTruthy();
+      expect(container.querySelector('.data-table__footer')).toBeNull();
+      expect(screen.queryByRole('button', { name: 'Page 6' })).toBeNull();
+
+      click('Next page');
+      await loaded();
+      expect(screen.getByText('Person 11')).toBeTruthy();
+      expect(within(bar as HTMLElement).getByRole('button', { name: '11-20 of 60' })).toBeTruthy();
+    });
+
+    it('chooses the page size in the menu of the range', async () => {
+      renderNav({ pagerPosition: 'toolbar' });
+
+      await loaded();
+      fireEvent.click(screen.getByRole('button', { name: '1-10 of 60' }));
+      // The group's name is a heading in this menu: the button shows only the range.
+      expect((await screen.findByRole('group', { name: 'Page Size' })).textContent).toContain('Page Size');
+      fireEvent.click(await screen.findByRole('menuitemradio', { name: '25' }));
+      await loaded();
+      expect(screen.getByRole('button', { name: '1-25 of 60' })).toBeTruthy();
+    });
+
+    it('shows the range as plain text with one page size', async () => {
+      renderNav({ pagerPosition: 'toolbar', pageSizeOptions: [10] });
+
+      await loaded();
+      expect(screen.getByText('1-10 of 60').closest('button')).toBeNull();
+      expect(screen.getByRole('button', { name: 'Next page' })).toBeTruthy();
     });
   });
 

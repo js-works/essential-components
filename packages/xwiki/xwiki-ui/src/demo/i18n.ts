@@ -9,10 +9,9 @@ import FILE_UPLOAD_DE from '@local/file-upload/locales/de.json' with { type: 'js
 import FILE_UPLOAD_EN from '@local/file-upload/locales/en.json' with { type: 'json' };
 import TOASTS_DE from '@local/toasts/locales/de.json' with { type: 'json' };
 import TOASTS_EN from '@local/toasts/locales/en.json' with { type: 'json' };
-
-import MANAGER_DE from '../../locales/xwiki-attachment-manager/de.json' with { type: 'json' };
-import MANAGER_EN from '../../locales/xwiki-attachment-manager/en.json' with { type: 'json' };
-import type { I18nAdapter } from '../main/index.js';
+import type { I18nAdapter } from '@local/upload-manager';
+import UPLOAD_MANAGER_DE from '@local/upload-manager/locales/de.json' with { type: 'json' };
+import UPLOAD_MANAGER_EN from '@local/upload-manager/locales/en.json' with { type: 'json' };
 
 export { i18n };
 
@@ -26,14 +25,14 @@ void instance.use(new MF2({ bidiIsolation: 'none' })).init({
   fallbackLng: 'en',
   resources: {
     en: {
-      xwikiAttachmentManager: MANAGER_EN,
+      uploadManager: UPLOAD_MANAGER_EN,
       dataTable: DATA_TABLE_EN,
       fileUpload: FILE_UPLOAD_EN,
       dialogs: DIALOGS_EN,
       toasts: TOASTS_EN,
     },
     de: {
-      xwikiAttachmentManager: MANAGER_DE,
+      uploadManager: UPLOAD_MANAGER_DE,
       dataTable: DATA_TABLE_DE,
       fileUpload: FILE_UPLOAD_DE,
       dialogs: DIALOGS_DE,

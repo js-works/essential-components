@@ -1,5 +1,5 @@
 // The API data of the packages for the site, into `.generated/`: TypeDoc's JSON of every package with a
-// `typedoc.json` (`api/<package>.json`; TypeDoc from `tools/typedoc/`, with its own TypeScript 6, see `CLAUDE.md`),
+// `typedoc.json` (`api/<package>.json`; TypeDoc from `tools/typedoc/`, with its own TypeScript 6, see `AGENTS.md`),
 // and the Custom Elements Manifest of every package with a `custom-elements-manifest.config.mjs` (the analyzer writes
 // it into the package's own `.generated/`, where its `package.json`'s `customElements` points; copied to
 // `cem/<package>/custom-elements.json`).

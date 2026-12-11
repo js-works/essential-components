@@ -1,0 +1,100 @@
+---
+title: Archive
+description: A ZIP, a TAR (also gzipped) or a gzipped file, made in the browser without dependencies.
+---
+
+import ApiReference from '@docs/ApiReference.astro';
+import ArchiveExample from './archive-example.astro';
+
+Archives made in the browser, without dependencies: `createZip()`, `createTar()` and `createGzip()`, each giving a
+`Blob`. The browser compresses (`CompressionStream`); the formats (the ZIP's records and CRC-32, the TAR's headers) are
+the package's own, about 2 kB gzipped for all three.
+
+<ArchiveExample />
+
+- ZIP: every system opens it without a tool (Windows, macOS, `unzip`, 7-Zip).
+- TAR, also gzipped (`.tar.gz`, `.tgz`): GNU tar, bsdtar, 7-Zip and the file managers of Linux and macOS.
+- GZ: one file, compressed.
+- Names in UTF-8 (umlauts, folders: `notes/Übersicht.md`).
+
+## Requirements
+
+- The latest Chrome, Edge, Firefox or Safari, or Node (they have `CompressionStream`).
+
+## Quick start
+
+```ts
+import { createZip } from '@local/archive';
+
+const zip = await createZip([
+  { name: 'report.pdf', data: file }, // a File or a Blob
+  { name: 'notes/readme.txt', data: 'Hello', date: new Date(2026, 11, 11) },
+]);
+
+const link = document.createElement('a');
+
+link.href = URL.createObjectURL(zip);
+link.download = 'files.zip';
+link.click();
+```
+
+- An entry (`ArchiveEntry`): `name`, `data` and `date`, the same for a ZIP and a TAR.
+- `data`: a `Blob` (also a `File`), an `ArrayBuffer`, a `Uint8Array`, or a string (written as UTF-8).
+- `date`: when the file was last changed; now by default. A ZIP keeps it to two seconds (1980 to 2107), a TAR to the
+  second.
+
+## ZIP
+
+```ts
+await createZip(files, { compression: 'store' });
+```
+
+`compression`: `'auto'` (the default) deflates a file only when that makes it smaller (a PDF or a JPEG is compressed
+already), `'deflate'` always, `'store'` never (fast).
+
+## TAR
+
+```ts
+await createTar(files, { gzip: true }); // a .tar.gz; without gzip a plain .tar
+```
+
+POSIX ustar; a name longer than 100 bytes or not in ASCII gets a pax header, so names have any length. Only files: the
+folders come from their paths. Every file has the mode `0644`, owner and group `0`.
+
+## GZ
+
+```ts
+const gz = await createGzip(file); // report.pdf.gz
+```
+
+gzip holds one file and no name (the name of the `.gz` tells it): several files are a TAR first.
+
+## Files loaded while packing
+
+The entries of a ZIP or a TAR may be an async iterable: each file is loaded only when its turn comes, not all at once
+before.
+
+```ts
+async function* fetched(urls: readonly string[]) {
+  for (const url of urls) {
+    const response = await fetch(url);
+
+    yield { name: url.split('/').at(-1) ?? 'file', data: await response.blob() };
+  }
+}
+
+const zip = await createZip(fetched(['/files/a.pdf', '/files/b.pdf']));
+```
+
+The upload manager (`@local/upload-manager`) downloads the files this way.
+
+## Limits
+
+- A ZIP has no ZIP64: at most 65,535 files and 4 GB.
+- A file in a TAR has less than 8 GB; the number of files has no limit.
+- Past that, and for an empty name, a `RangeError`.
+- Everything stays in memory until the `Blob` is made. No reading, no encryption.
+
+## API
+
+<ApiReference package="archive" />

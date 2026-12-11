@@ -50,6 +50,8 @@ type FileUploadElement = HTMLElement & {
   manualUpload: boolean;
   /** Thumbnails of images. */
   previews: boolean;
+  /** Uploaded files leave the list by themselves after a moment (e.g. when the app shows them elsewhere). */
+  removeDone: boolean;
   /** The vertical room of the rows; 'normal' by default. */
   density: FileUploadDensity;
   /** Nothing can be added or changed. */

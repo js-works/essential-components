@@ -2,6 +2,7 @@ import { createXWikiAttachmentManagerClass } from '../main/index.js';
 import type { ServerBehavior } from './fake-service.js';
 import { createFakeService, isServerBehavior } from './fake-service.js';
 import { i18n } from './i18n.js';
+import './demo.css';
 
 export { XWikiUiDemo };
 
@@ -20,8 +21,8 @@ function defineComponents(): void {
 // (index.html) or together with the demos of other components. Exported and not registered: the page registers it
 // under a tag name of its choice. The global switches (language, color scheme) belong to the page.
 //
-// The manager here gets a made-up service (`fake-service.ts`); on an XWiki page it talks to XWiki's REST API by
-// itself (no `service`).
+// XWiki's attachment manager with a made-up service (`fake-service.ts`, set as its `service`): on an XWiki page it
+// talks to XWiki's REST API by itself (no `service`, the attribute `page`).
 class XWikiUiDemo extends HTMLElement {
   #rendered = false;
 
@@ -48,10 +49,10 @@ class XWikiUiDemo extends HTMLElement {
       </label>
     </form>
     <p class="ui-note">
-      The attachments of a made-up XWiki page (120 files): search, filters, sorting and paging in the table; "Upload"
-      opens a drawer with the file upload (a file of the same name becomes its next version); delete asks first.
+      XWiki's attachment manager (the upload manager of <code>@local/upload-manager</code>), here with a made-up
+      service (120 files) instead of XWiki's REST API: drop files on the dropzone below the table.
     </p>
-    <${TAG} heading="Sandbox.WebHome"></${TAG}>
+    <${TAG} class="xwiki-ui-demo__manager"></${TAG}>
   </div>
     `;
 

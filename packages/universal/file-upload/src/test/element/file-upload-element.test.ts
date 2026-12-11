@@ -171,6 +171,47 @@ describe('file upload element', () => {
       expect(within(rowOf('a.txt')).getByText('Uploading 100%')).toBeTruthy();
     });
 
+    it('with removeDone, an uploaded file fades out and leaves the list after a moment; a failed one stays', async () => {
+      vi.useFakeTimers();
+
+      try {
+        const { element, choose, rowOf, pending, ui } = mount({ multiple: true, removeDone: true });
+
+        choose(file('a.txt'), file('b.txt'));
+        pending[0]!.resolve();
+        pending[1]!.reject(new Error('Server down'));
+        await vi.advanceTimersByTimeAsync(0);
+
+        expect(rowOf('a.txt').getAttribute('data-status')).toBe('done');
+
+        await vi.advanceTimersByTimeAsync(2000);
+        expect(rowOf('a.txt').hasAttribute('data-leaving')).toBe(true);
+
+        await vi.advanceTimersByTimeAsync(300);
+        expect(ui.queryByText('a.txt')).toBeNull();
+        expect(rowOf('b.txt').getAttribute('data-status')).toBe('error');
+        expect(element.items.map((item) => item.file.name)).toEqual(['b.txt']);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it('without removeDone, an uploaded file stays', async () => {
+      vi.useFakeTimers();
+
+      try {
+        const { choose, rowOf, pending } = mount();
+
+        choose(file('a.txt'));
+        pending[0]!.resolve();
+        await vi.advanceTimersByTimeAsync(5000);
+
+        expect(rowOf('a.txt').getAttribute('data-status')).toBe('done');
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
     it('marks a file as uploaded when the promise resolves', async () => {
       const { choose, rowOf, pending } = mount();
 
@@ -705,6 +746,7 @@ describe('file upload element', () => {
       element.multiple = true;
       element.manualUpload = true;
       element.previews = true;
+      element.removeDone = true;
       element.disabled = true;
       element.name = 'files';
       element.required = true;
@@ -715,7 +757,7 @@ describe('file upload element', () => {
       expect(element.getAttribute('accept')).toBe('.pdf');
       expect(element.getAttribute('name')).toBe('files');
 
-      for (const name of ['multiple', 'manual-upload', 'previews', 'disabled', 'required']) {
+      for (const name of ['multiple', 'manual-upload', 'previews', 'remove-done', 'disabled', 'required']) {
         expect(element.hasAttribute(name)).toBe(true);
       }
 
@@ -775,6 +817,7 @@ describe('file upload element', () => {
       expect(element.multiple).toBe(false);
       expect(element.manualUpload).toBe(false);
       expect(element.previews).toBe(false);
+      expect(element.removeDone).toBe(false);
       expect(element.name).toBe('');
       expect(element.accept).toBe('');
       expect(element.label).toBe('');
@@ -1125,13 +1168,13 @@ describe('file upload element', () => {
       return { element, upload, pending, ...queries(element) };
     }
 
-    it('asks the adapter for every text, with the namespace and the raw params; without a translation, English', () => {
+    it('asks the adapter for every text, with the namespace, the raw params and the locale; without a translation, English', () => {
       const { i18n } = createI18n();
       const { ui } = mountWith(i18n, { maxFiles: 3000 });
 
       expect(ui.getByRole('button', { name: 'Browse' })).toBeTruthy();
-      expect(i18n.translate).toHaveBeenCalledWith('fileUpload', 'browse', null);
-      expect(i18n.translate).toHaveBeenCalledWith('fileUpload', 'hintMaxFiles', { count: 3000 });
+      expect(i18n.translate).toHaveBeenCalledWith('fileUpload', 'browse', null, 'en-US');
+      expect(i18n.translate).toHaveBeenCalledWith('fileUpload', 'hintMaxFiles', { count: 3000 }, 'en-US');
       expect(ui.getByText(/Maximum number of files: 3,000/)).toBeTruthy();
     });
 

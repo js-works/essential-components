@@ -165,6 +165,8 @@ export {
   toolbarDivider,
   toolbarGroup,
   toolbarHeading,
+  toolbarPager,
+  toolbarPagerRange,
   toolbarPinned,
   toolbarReload,
   toolbarSpacer,
@@ -334,6 +336,8 @@ const toolbar = 'data-table__toolbar';
 const toolbarActions = 'data-table__toolbar-actions';
 const toolbarBar = 'data-table__toolbar-bar';
 const toolbarDivider = 'data-table__toolbar-divider';
+const toolbarPager = 'data-table__toolbar-pager';
+const toolbarPagerRange = 'data-table__toolbar-pager-range';
 const toolbarGroup = 'data-table__toolbar-group';
 const toolbarHeading = 'data-table__toolbar-heading';
 const toolbarPinned = 'data-table__toolbar-pinned data-table__toolbar-actions';

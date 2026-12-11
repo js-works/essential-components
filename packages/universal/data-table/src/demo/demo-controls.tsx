@@ -95,6 +95,12 @@ function DemoControls({ controls }: { controls: Controls }) {
         onChange={controls.setFooter}
       />
       <Select
+        label="Pager"
+        value={controls.pagerPosition}
+        options={same('footer', 'toolbar')}
+        onChange={controls.setPagerPosition}
+      />
+      <Select
         label="Striped"
         value={controls.striped}
         options={same('off', 'on')}

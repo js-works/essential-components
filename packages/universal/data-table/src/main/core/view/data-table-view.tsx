@@ -15,7 +15,7 @@ import type { FilterLabels } from './filter-labels.js';
 import { FilterLabelsContext } from './filter-labels.js';
 import { FilterButton, FilterPills } from './filter-panel.js';
 import { FilterView } from './filter-view.js';
-import { Footer } from './footer.js';
+import { Footer, ToolbarPager } from './footer.js';
 import { icons } from './icons.js';
 import { LayerContext } from './layer.js';
 import { RowContextMenu } from './row-context-menu.js';
@@ -71,6 +71,7 @@ function DataTableView<Row>(props: DataTableProps<Row>) {
   // Set by the app (`layout`): fixed, and no choice in the menu.
   const [chosenLayout, setLayoutMode] = useState<LayoutMode>('auto');
   const layoutMode = props.layout ?? chosenLayout;
+  const pagerInToolbar = props.pagerPosition === 'toolbar';
   const narrow = useNarrowerThan(rootElement, CARDS_BELOW);
   const cards = layoutMode === 'cards' || (layoutMode === 'auto' && narrow);
   const sticky = useStickyColumns(nav);
@@ -220,6 +221,22 @@ function DataTableView<Row>(props: DataTableProps<Row>) {
                 search={nav.searchBox}
                 // While the filter view is shown, everything of the bar but the filter button is disabled.
                 filtering={nav.filterPanel.open}
+                // The pager in the toolbar (`pagerPosition: 'toolbar'`), when the footer would be shown; no footer then.
+                pager={pagerInToolbar && nav.footerShown
+                  ? (
+                    <ToolbarPager
+                      texts={texts}
+                      total={nav.total}
+                      page={nav.shownPage}
+                      pageCount={nav.shownPageCount}
+                      pageSize={nav.shownPageSize}
+                      pendingPageSize={nav.pendingPageSize}
+                      pageSizeOptions={nav.pageSizeOptions}
+                      onPage={nav.goToPage}
+                      onPageSize={nav.changePageSize}
+                    />
+                  )
+                  : undefined}
                 disabled={sidebar.open}
                 reload={nav.reload}
                 filterButton={nav.filterColumns.length > 0 && (
@@ -376,7 +393,7 @@ function DataTableView<Row>(props: DataTableProps<Row>) {
                     </div>
                   )}
                 </div>
-                {nav.footerShown && (
+                {nav.footerShown && !pagerInToolbar && (
                   <div inert={nav.blocked} data-blocked={flag(nav.edit !== undefined)}>
                     <Footer
                       texts={texts}

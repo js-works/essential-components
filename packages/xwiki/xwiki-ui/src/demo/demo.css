@@ -1,0 +1,6 @@
+/* Only what is specific to this demo (global CSS: the demo is light DOM). */
+
+/* A low limit, so the table shows about five rows and its rows scroll (the element's own limit is 40rem). */
+.xwiki-ui-demo__manager {
+  max-height: 15rem;
+}

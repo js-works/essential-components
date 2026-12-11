@@ -1,4 +1,11 @@
-import type { FooterMode, RowActionLook, SelectionAppearance, TableDensity, TableLayout } from '../main/react/index.js';
+import type {
+  FooterMode,
+  PagerPosition,
+  RowActionLook,
+  SelectionAppearance,
+  TableDensity,
+  TableLayout,
+} from '../main/react/index.js';
 
 export type {
   Controls,
@@ -53,6 +60,8 @@ type Controls = {
   setLayout: (layout: DemoLayout) => void;
   footer: FooterMode;
   setFooter: (footer: FooterMode) => void;
+  pagerPosition: PagerPosition;
+  setPagerPosition: (position: PagerPosition) => void;
   striped: DemoStriped;
   setStriped: (striped: DemoStriped) => void;
   filters: DemoFilters;

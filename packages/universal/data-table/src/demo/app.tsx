@@ -1,6 +1,12 @@
 import { useState } from 'react';
 
-import type { FooterMode, RowActionLook, SelectionAppearance, TableDensity } from '../main/react/index.js';
+import type {
+  FooterMode,
+  PagerPosition,
+  RowActionLook,
+  SelectionAppearance,
+  TableDensity,
+} from '../main/react/index.js';
 import type {
   Controls,
   DemoActions,
@@ -26,6 +32,7 @@ function App() {
   const [density, setDensity] = useState<TableDensity>('normal');
   const [layout, setLayout] = useState<DemoLayout>('user');
   const [footer, setFooter] = useState<FooterMode>('always');
+  const [pagerPosition, setPagerPosition] = useState<PagerPosition>('footer');
   const [striped, setStriped] = useState<DemoStriped>('on');
   const [columns, setColumns] = useState<DemoColumns>('flat');
   const [filters, setFilters] = useState<DemoFilters>('on');
@@ -49,6 +56,8 @@ function App() {
     setLayout,
     footer,
     setFooter,
+    pagerPosition,
+    setPagerPosition,
     striped,
     setStriped,
     filters,

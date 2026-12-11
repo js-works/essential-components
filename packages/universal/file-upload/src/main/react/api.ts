@@ -30,6 +30,7 @@ type FileUploadProps = AriaAttributes & {
   multiple?: boolean;
   manualUpload?: boolean;
   previews?: boolean;
+  removeDone?: boolean;
   density?: FileUploadDensity;
   disabled?: boolean;
   name?: string;

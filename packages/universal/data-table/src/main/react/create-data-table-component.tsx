@@ -46,6 +46,7 @@ function defaultsOf<Row>(
     density: props.density ?? defaults.density,
     layout: props.layout ?? defaults.layout,
     footer: props.footer ?? defaults.footer,
+    pagerPosition: props.pagerPosition ?? defaults.pagerPosition,
     rowActionLook: props.rowActionLook ?? defaults.rowActionLook,
     selectionAppearance: props.selectionAppearance ?? defaults.selectionAppearance,
     defaultPageSize: props.defaultPageSize ?? defaults.pageSize,

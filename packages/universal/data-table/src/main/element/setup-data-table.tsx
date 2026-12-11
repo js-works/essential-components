@@ -8,6 +8,7 @@ import type {
   DataTableClass,
   DataTableSetupConfig,
   FooterMode,
+  PagerPosition,
   RowActionLook,
   SavedFilters,
   SelectionAppearance,
@@ -35,6 +36,7 @@ export { setupDataTable };
 const DENSITIES: readonly TableDensity[] = ['compact', 'normal', 'comfortable'];
 const LAYOUTS: readonly TableLayout[] = ['auto', 'table', 'cards'];
 const FOOTER_MODES: readonly FooterMode[] = ['always', 'auto', 'never'];
+const PAGER_POSITIONS: readonly PagerPosition[] = ['footer', 'toolbar'];
 const ROW_ACTION_LOOKS: readonly RowActionLook[] = ['icon', 'label', 'iconAndLabel'];
 const SELECTION_APPEARANCES: readonly SelectionAppearance[] = ['neutral', 'accent'];
 
@@ -47,6 +49,7 @@ const UPGRADED_PROPERTIES = [
   'density',
   'layout',
   'footer',
+  'pagerPosition',
   'striped',
   'searchable',
   'reloadable',
@@ -77,6 +80,7 @@ function setupDataTable<C = Node>(
       'density',
       'layout',
       'footer',
+      'pager-position',
       'striped',
       'searchable',
       'reloadable',
@@ -170,6 +174,16 @@ function setupDataTable<C = Node>(
 
     set footer(footer: FooterMode) {
       this.setAttribute('footer', footer);
+    }
+
+    get pagerPosition(): PagerPosition {
+      const value = this.getAttribute('pager-position');
+
+      return PAGER_POSITIONS.find((position) => position === value) ?? defaults.pagerPosition ?? 'footer';
+    }
+
+    set pagerPosition(position: PagerPosition) {
+      this.setAttribute('pager-position', position);
     }
 
     get striped(): boolean {
@@ -314,6 +328,7 @@ function setupDataTable<C = Node>(
         density: this.density,
         layout: this.layout,
         footer: this.footer,
+        pagerPosition: this.pagerPosition,
         striped: this.striped,
         searchable: this.searchable,
         reloadable: this.reloadable,

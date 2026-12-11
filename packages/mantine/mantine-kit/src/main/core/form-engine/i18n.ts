@@ -41,17 +41,17 @@ function createTranslator(config: FormCoreConfig) {
   /** A message of the library, or of the schema or the server: a key of the app if translated, else a literal text. */
   function message(err: ErrorData, adapter: I18nAdapter | undefined): string {
     const params = err.params ?? null;
-    if (err.custom) return adapter?.translate(appNamespace, err.key, params) ?? err.key;
+    const locale = adapter?.currentLocale() ?? DEFAULT_LOCALE;
+    if (err.custom) return adapter?.translate(appNamespace, err.key, params, locale) ?? err.key;
     // The keys and their values come from `issues.ts`, which only gives keys of `EN` with their values.
     const english = (EN[err.key as FormValidationTextKey] ?? EN.invalid) as (values: unknown, locale: string) => string;
-    const locale = adapter?.currentLocale() ?? DEFAULT_LOCALE;
-    return adapter?.translate(LIBRARY_NAMESPACE, err.key, params && withFormattedDates(params, locale))
+    return adapter?.translate(LIBRARY_NAMESPACE, err.key, params && withFormattedDates(params, locale), locale)
       ?? english(params ?? {}, locale);
   }
 
   /** The label's translation, else the humanized field name, with a warning. */
   function label(key: string, path: string, adapter: I18nAdapter | undefined): string {
-    const translated = adapter?.translate(appNamespace, key, null);
+    const translated = adapter?.translate(appNamespace, key, null, adapter.currentLocale());
     if (translated != null) return translated;
     warnOnce(`label:${key}`, `No translation for the label "${key}".`);
     return humanize(path.split('.').pop() ?? path);

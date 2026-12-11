@@ -28,13 +28,18 @@ Project-independent instructions for AI agents: plain Markdown, for any AI tool.
 
 ## Usage
 
-- Claude Code: import the fitting files in the project's `CLAUDE.md`, by a path relative to it:
+- A project's instruction file is `AGENTS.md` (read by most coding agents); beside it a `CLAUDE.md` with only the line
+  `@AGENTS.md`, for Claude Code.
+- In `AGENTS.md`, the fitting files of these instructions, each in two forms: a sentence that tells the agent to read
+  them (for agents without imports), and the paths as imports, one per line, bare (not in backticks), relative to the
+  file (Claude Code and Gemini CLI read them in):
   ```md
+  Read these general rules before changing anything here; they apply to this package:
+
   @../../ai/instructions/common/general.md
   @../../ai/instructions/frontend/css.md
   ```
-- Tools without imports: list the paths in their instruction file (e.g. `AGENTS.md`) and tell the agent to read them.
-- A project's own rules stay in its own instruction file, on top of these.
+- A project's own rules stay in its own `AGENTS.md`, on top of these.
 
 ## Copying
 

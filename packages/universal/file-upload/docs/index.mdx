@@ -57,6 +57,8 @@ upload.upload = async ({ file, signal, onProgress }) => {
 - `onProgress(fraction)` takes a number from 0 to 1.
 - At most `max-parallel` uploads run at a time (3 by default); the others wait. With `manual-upload`, files wait until
   the user starts them ("Upload all", or each row's button).
+- With `remove-done`, an uploaded file leaves the list by itself after a moment (it fades out after 2 s); failed,
+  stopped and rejected ones stay. For an app that shows the uploaded files elsewhere (e.g. a table below).
 
 <FileUploadExample multiple manual-upload />
 

@@ -2,7 +2,7 @@
   "name": "@local/xwiki-ui",
   "version": "0.0.0",
   "private": true,
-  "description": "UI for XWiki pages, built from the repository's components: the attachment manager.",
+  "description": "UI for XWiki pages, built from the repository's components: the attachment manager (the upload manager bound to XWiki's REST API).",
   "license": "MIT",
   "type": "module",
   "exports": {
@@ -26,6 +26,7 @@
     "@local/dialogs": "*",
     "@local/file-upload": "*",
     "@local/toasts": "*",
+    "@local/upload-manager": "*",
     "react": "^19.3.0",
     "react-dom": "^19.3.0"
   },

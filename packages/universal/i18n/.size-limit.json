@@ -1,0 +1,28 @@
+[
+  {
+    "name": "Core only",
+    "path": "dist/index.js"
+  },
+  {
+    "name": "Core + React bindings",
+    "path": "scripts/size/app-react.js",
+    "ignore": ["react", "react-dom"]
+  },
+  {
+    "name": "Core + Web Components bindings",
+    "path": "scripts/size/app-web-components.js"
+  },
+  {
+    "name": "Core + React bindings + MessageFormat 2",
+    "path": "scripts/size/app-react-mf2.js",
+    "ignore": ["react", "react-dom"]
+  },
+  {
+    "name": "Core + Web Components bindings + MessageFormat 2",
+    "path": "scripts/size/app-web-components-mf2.js"
+  },
+  {
+    "name": "@local/i18n/dev (tooling, not shipped)",
+    "path": "dist/dev/index.js"
+  }
+]

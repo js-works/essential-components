@@ -54,7 +54,7 @@ function useTexts(): Texts {
     const text = (key: DataTableTextKey, params: Readonly<Record<string, unknown>> | null): string => {
       const english = EN[key] as (params: unknown, locale: string) => string;
 
-      return i18n?.translate(NAMESPACE, key, params) ?? english(params ?? {}, locale);
+      return i18n?.translate(NAMESPACE, key, params, locale) ?? english(params ?? {}, locale);
     };
 
     return Object.fromEntries(

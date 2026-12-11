@@ -32,6 +32,8 @@ type ToolbarProps<Row> = {
   columnMenu: ReactNode;
   // The pills of the active filters, below the bar.
   pills: ReactNode;
+  // The pager (`pagerPosition: 'toolbar'`), at the very end of the bar.
+  pager: ReactNode;
   // Whether the table has a selection mode at all, whether rows are selected now, and how many.
   selectable: boolean;
   selectedCount: number;
@@ -56,13 +58,14 @@ type ToolbarProps<Row> = {
 // filters replace the running load, and the search box must not lose its focus while the user types.
 function Toolbar<Row>(props: ToolbarProps<Row>) {
   const { title, subtitle, generalActions, pinnedActions, selectionActions, invoke, texts, search, reload } = props;
-  const { filterButton, pills } = props;
+  const { filterButton, pills, pager } = props;
   const { columnMenu, filtering, disabled = false, selectable, selectedCount, onCancelSelection, loading, total } =
     props;
   const heading = hasContent(title) || hasContent(subtitle);
   const selecting = selectable && selectedCount > 0;
   const tools = hasContent(filterButton) || hasContent(columnMenu) || reload !== undefined;
-  const bar = selecting || search !== undefined || tools || generalActions.length > 0 || pinnedActions.length > 0;
+  const bar = selecting || search !== undefined || tools || generalActions.length > 0 || pinnedActions.length > 0
+    || hasContent(pager);
 
   if (!heading && !bar && !hasContent(pills)) {
     return null;
@@ -198,6 +201,16 @@ function Toolbar<Row>(props: ToolbarProps<Row>) {
                   {columnMenu}
                 </span>
               </fieldset>
+            )}
+            {hasContent(pager) && (
+              <>
+                <span className={classes.toolbarDivider} />
+                <fieldset className={classes.toolbarGroup} disabled={disabled}>
+                  <span className={classes.toolbarActions} inert={loading || filtering}>
+                    {pager}
+                  </span>
+                </fieldset>
+              </>
             )}
           </div>
         ))}

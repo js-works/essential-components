@@ -118,7 +118,7 @@ describe('the status view', () => {
     }, { currentLocale: () => 'de-DE', translate });
 
     expect(text(view, '.heading')).toBe('Kein Zugriff');
-    expect(translate).toHaveBeenCalledWith('cockpit', 'statusViewForbidden', null);
+    expect(translate).toHaveBeenCalledWith('cockpit', 'statusViewForbidden', null, 'de-DE');
   });
 
   it('the button fires action; the footer\'s line only with a footer; no children of its own', async () => {

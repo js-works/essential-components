@@ -1,6 +1,6 @@
 import { afterEach } from 'vitest';
 
-// What jsdom lacks and the data table uses.
+// What jsdom lacks and the data table uses (the page is emptied after each test).
 afterEach(() => {
   document.body.replaceChildren();
 });
@@ -23,3 +23,9 @@ globalThis.ResizeObserver ??= class {
 };
 
 Element.prototype.scrollIntoView ??= () => {};
+
+// What jsdom lacks and the file upload (the dropzone) uses: form association, the object URLs of its files.
+ElementInternals.prototype.setFormValue ??= () => {};
+ElementInternals.prototype.setValidity ??= () => {};
+URL.createObjectURL = () => 'blob:test';
+URL.revokeObjectURL = () => {};

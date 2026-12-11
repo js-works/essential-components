@@ -387,11 +387,21 @@ describe('attributes', () => {
     expect(screen.getByRole('button', { name: 'Reload' })).toBeTruthy();
     expect(screen.getByRole('button', { name: / per page$/ })).toBeTruthy();
 
+    expect(element.pagerPosition).toBe('footer');
+
+    await act(async () => {
+      element.pagerPosition = 'toolbar';
+    });
+    expect(element.getAttribute('pager-position')).toBe('toolbar');
+    expect(screen.queryByRole('button', { name: / per page$/ })).toBeNull();
+    expect(element.querySelector('.data-table__toolbar-pager')).not.toBeNull();
+
     await act(async () => {
       element.footer = 'never';
     });
     expect(element.getAttribute('footer')).toBe('never');
     expect(screen.queryByRole('button', { name: / per page$/ })).toBeNull();
+    expect(element.querySelector('.data-table__toolbar-pager')).toBeNull();
   });
 
   it('takes the saved filters of the filter drawer as a property', async () => {
@@ -574,6 +584,35 @@ describe('action builders', () => {
     expect(add).toHaveBeenCalledTimes(1);
     expect(edit).toHaveBeenCalledWith(people[0]);
     expect(remove).toHaveBeenCalledWith([people[1]]);
+  });
+
+  it('calls a label function again when the selection changes, so it may follow the selection', async () => {
+    const [ElementClass, createController] = setupDataTable();
+    const controller = createController({
+      source: createSource(),
+      rowKey: 'id',
+      columns: [{ key: 'name', header: 'Name' }],
+      actions: [
+        multiRowAction('remove', () => {}, {
+          label: (): string => (controller.getSelectedRows().length === 1 ? 'Remove row' : 'Remove rows'),
+        }),
+      ],
+    });
+    const element = create(ElementClass);
+
+    element.controller = controller;
+    await mount(element);
+    await waitFor(() => expect(screen.getByText('Person 01')).toBeTruthy());
+
+    await act(async () => {
+      fireEvent.click(screen.getAllByRole('checkbox', { name: 'Select row' })[0]!);
+    });
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Remove row' })).toBeTruthy());
+
+    await act(async () => {
+      fireEvent.click(screen.getAllByRole('checkbox', { name: 'Select row' })[0]!);
+    });
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Remove rows' })).toBeTruthy());
   });
 });
 

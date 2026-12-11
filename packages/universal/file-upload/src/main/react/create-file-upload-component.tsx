@@ -25,6 +25,7 @@ const PROPERTY_DEFAULTS = constant(
     multiple: false,
     manualUpload: false,
     previews: false,
+    removeDone: false,
     density: 'normal',
     disabled: false,
     name: '',

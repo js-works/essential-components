@@ -4,7 +4,7 @@ import type { Texts } from '../texts.js';
 import * as classes from './classes.js';
 import { PageButton, PagerButton, PageSizeField } from './widgets/index.js';
 
-export { Footer };
+export { Footer, ToolbarPager };
 
 type FooterProps = {
   texts: Texts;
@@ -95,6 +95,54 @@ function Footer(props: FooterProps) {
           onChange={(value) => onPageSize(Number(value))}
         />
       </div>
+    </div>
+  );
+}
+
+type ToolbarPagerProps = {
+  texts: Texts;
+  total: number;
+  page: number;
+  pageCount: number;
+  pageSize: number;
+  pendingPageSize?: number | undefined;
+  pageSizeOptions: readonly number[];
+  onPage: (page: number) => void;
+  onPageSize: (pageSize: number) => void;
+};
+
+// The pager in the toolbar (`pagerPosition: 'toolbar'`), at the end of the bar: the item range ("1-10 of 57"), then
+// previous and next. With more than one page size the range is a button that opens the menu of the sizes (below it);
+// with one size it is plain text.
+function ToolbarPager(props: ToolbarPagerProps) {
+  const { texts, total, page, pageCount, pageSize, pendingPageSize, pageSizeOptions, onPage, onPageSize } = props;
+  const from = total === 0 ? 0 : (page - 1) * pageSize + 1;
+  const to = Math.min(page * pageSize, total);
+  const range = from === to ? texts.itemSingle({ item: from, total }) : texts.itemRange({ from, to, total });
+
+  return (
+    <div className={classes.toolbarPager}>
+      {pageSizeOptions.length > 1
+        ? (
+          <PageSizeField
+            value={String(pageSize)}
+            label={texts.pageSize}
+            text={range}
+            pending={pendingPageSize !== undefined}
+            below
+            heading
+            options={pageSizeOptions.map((option) => ({ value: String(option), label: String(option) }))}
+            onChange={(value) => onPageSize(Number(value))}
+          />
+        )
+        : <span className={classes.toolbarPagerRange}>{range}</span>}
+      <PagerButton icon="previous" label={texts.previousPage} disabled={page <= 1} onClick={() => onPage(page - 1)} />
+      <PagerButton
+        icon="next"
+        label={texts.nextPage}
+        disabled={page >= pageCount}
+        onClick={() => onPage(page + 1)}
+      />
     </div>
   );
 }

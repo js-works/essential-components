@@ -10,15 +10,18 @@ interface I18nAdapter {
   /** The current locale, e.g. `'de-DE'`. */
   currentLocale: () => string;
   /**
-   * The translation of a key in the current language, or `null` when there is none: then the library uses its own
-   * English text. `namespace`: the library's (its name in camelCase, e.g. `'formValidation'`), one the app names for
+   * The translation of a key in `locale`, or `null` when there is none: then the library uses its own English
+   * text. `namespace`: the library's (its name in camelCase, e.g. `'formValidation'`), one the app names for
    * its own keys, or `null` for the app's default namespace. `params`: the raw values (numbers; a date the
-   * library formats), `null` for none; the translation formats them and picks the plural (by `count`).
+   * library formats), `null` for none; the translation formats them and picks the plural (by `count`). `locale`:
+   * the one the library formats in (`currentLocale()`, unless it has its own), also for the values: so one text of
+   * `de` serves `de-CH`, with its numbers formatted for `de-CH`.
    */
   translate: (
     namespace: string | null,
     key: string,
     params: Readonly<Record<string, unknown>> | null,
+    locale: string,
   ) => string | null;
   /** Reports a change of the language; returns the function that ends the subscription. */
   onChange?: (listener: () => void) => () => void;

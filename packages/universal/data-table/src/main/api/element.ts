@@ -2,7 +2,14 @@ import type { ContentAdapter } from './content.js';
 import type { CreateTableController, TableController } from './controller.js';
 import type { I18nAdapter } from './i18n.js';
 import type { SavedFilters } from './saved-filters.js';
-import type { FooterMode, RowActionLook, SelectionAppearance, TableDensity, TableLayout } from './settings.js';
+import type {
+  FooterMode,
+  PagerPosition,
+  RowActionLook,
+  SelectionAppearance,
+  TableDensity,
+  TableLayout,
+} from './settings.js';
 import type { DataTableTheme } from './theme.js';
 
 export type { DataTableClass, DataTableDefaults, DataTableElement, DataTableSetupConfig, SetupDataTable };
@@ -21,6 +28,7 @@ type DataTableDefaults = {
   density?: TableDensity;
   layout?: TableLayout;
   footer?: FooterMode;
+  pagerPosition?: PagerPosition;
   rowActionLook?: RowActionLook;
   selectionAppearance?: SelectionAppearance;
   pageSize?: number;
@@ -32,6 +40,7 @@ type DataTableElement<C> = HTMLElement & {
   density: TableDensity;
   layout: TableLayout | undefined;
   footer: FooterMode;
+  pagerPosition: PagerPosition;
   striped: boolean;
   searchable: boolean;
   reloadable: boolean;

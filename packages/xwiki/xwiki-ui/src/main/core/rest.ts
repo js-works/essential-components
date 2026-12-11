@@ -1,6 +1,6 @@
-import type { XWikiAttachment, XWikiAttachmentService, XWikiUploadParams } from '../index.js';
+import type { UploadedFile, UploadService, UploadServiceParams } from '@local/upload-manager';
 
-export { attachmentsUrlOf, createRestAttachmentService, splitReference };
+export { attachmentsUrlOf, authorNameOf, createRestAttachmentService, splitReference };
 
 // XWiki's REST API for the attachments of one page (XWiki 17.10). The requests go to the same server as the page and
 // carry the session cookie of the signed-in user, so XWiki checks that user's rights. Writing requests also carry the
@@ -10,10 +10,8 @@ export { attachmentsUrlOf, createRestAttachmentService, splitReference };
 type RestAttachment = {
   name: string;
   longSize: number;
-  mimeType: string;
   author: string;
   date: number;
-  version: string;
   xwikiAbsoluteUrl: string;
 };
 
@@ -21,7 +19,7 @@ type RestAttachment = {
  * The attachments of a page through XWiki's REST API. `reference`: the page as XWiki writes it (`Space.Page`,
  * `A.B.Page`, `wiki:Space.Page`); without it, the current page (`<html data-xwiki-rest-url>`).
  */
-function createRestAttachmentService(reference = ''): XWikiAttachmentService {
+function createRestAttachmentService(reference = ''): UploadService {
   const url = attachmentsUrlOf(reference, document.documentElement.dataset);
 
   return {
@@ -74,6 +72,11 @@ function splitReference(reference: string): string[] {
   return names;
 }
 
+// "XWiki.Admin" → "Admin" (the name of the user's page).
+function authorNameOf(author: string): string {
+  return author.slice(author.lastIndexOf('.') + 1);
+}
+
 const formToken = () => document.documentElement.dataset['xwikiFormToken'] ?? '';
 
 function check(response: Response): Response {
@@ -84,7 +87,7 @@ function check(response: Response): Response {
   return response;
 }
 
-async function listAttachments(url: string, signal: AbortSignal): Promise<readonly XWikiAttachment[]> {
+async function listAttachments(url: string, signal: AbortSignal): Promise<readonly UploadedFile[]> {
   const response = check(
     await fetch(url, { headers: { Accept: 'application/json' }, credentials: 'same-origin', signal }),
   );
@@ -93,17 +96,15 @@ async function listAttachments(url: string, signal: AbortSignal): Promise<readon
   return (json.attachments ?? []).map((attachment) => ({
     name: attachment.name,
     size: attachment.longSize,
-    mimeType: attachment.mimeType,
-    author: attachment.author,
+    author: authorNameOf(attachment.author),
     date: new Date(attachment.date),
-    version: attachment.version,
     url: attachment.xwikiAbsoluteUrl,
   }));
 }
 
 // Adds a file, or a new version of an attachment with the same name. With XMLHttpRequest, not fetch: fetch cannot
 // report the progress of an upload.
-function uploadAttachment(url: string, { file, signal, onProgress }: XWikiUploadParams): Promise<void> {
+function uploadAttachment(url: string, { file, signal, onProgress }: UploadServiceParams): Promise<void> {
   return new Promise((resolve, reject) => {
     const request = new XMLHttpRequest();
 

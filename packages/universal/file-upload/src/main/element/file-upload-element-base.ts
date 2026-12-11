@@ -27,6 +27,11 @@ type Row = {
 // (`undefined` goes back to it). The React wrapper uses it for the adapter of its hook (`useI18n`).
 const setI18nAdapter = Symbol('setI18nAdapter');
 
+// `removeDone`: how long a done file stays in the list, and how long it fades out (ms; the stylesheet's `.row[data-leaving]`).
+const REMOVE_DONE_DELAY = 2000;
+
+const LEAVE_TIME = 300;
+
 // On hover, a tooltip appears only after this delay (ms), so a pointer passing over the buttons shows none.
 const TOOLTIP_DELAY = 500;
 
@@ -41,6 +46,7 @@ const PROPERTIES = constant(
     'multiple',
     'manualUpload',
     'previews',
+    'removeDone',
     'density',
     'disabled',
     'name',
@@ -94,6 +100,7 @@ class FileUploadElementBase extends HTMLElement implements FileUploadElement {
     'multiple',
     'manual-upload',
     'previews',
+    'remove-done',
     'density',
     'disabled',
     'name',
@@ -110,6 +117,8 @@ class FileUploadElementBase extends HTMLElement implements FileUploadElement {
   #unsubscribeI18n: (() => void) | undefined;
   readonly #store: FileUploadStore;
   readonly #rows = new Map<string, Row>();
+  // `removeDone`: a timer per done file, until it leaves the list.
+  readonly #removals = new Map<string, ReturnType<typeof setTimeout>>();
   readonly #root: HTMLElement;
   readonly #input: HTMLInputElement;
   readonly #browse: HTMLButtonElement;
@@ -206,6 +215,7 @@ class FileUploadElementBase extends HTMLElement implements FileUploadElement {
     this.#store = new FileUploadStore(this.#storeOptions());
     this.#store.subscribe(() => {
       this.#render(false);
+      this.#scheduleRemovals();
       this.#renderForm();
       this.dispatchEvent(new Event('change', { bubbles: true }));
     });
@@ -308,6 +318,14 @@ class FileUploadElementBase extends HTMLElement implements FileUploadElement {
     this.toggleAttribute('previews', value);
   }
 
+  get removeDone(): boolean {
+    return this.hasAttribute('remove-done');
+  }
+
+  set removeDone(value: boolean) {
+    this.toggleAttribute('remove-done', value);
+  }
+
   // Missing or unknown: `normal`.
   get density(): FileUploadDensity {
     const value = this.getAttribute('density');
@@ -400,6 +418,8 @@ class FileUploadElementBase extends HTMLElement implements FileUploadElement {
     // Only the look: the list is not rendered again.
     if (name === 'density') {
       this.#root.dataset['density'] = this.density;
+    } else if (name === 'remove-done') {
+      this.#scheduleRemovals();
     } else {
       this.#optionsChanged();
     }
@@ -409,6 +429,7 @@ class FileUploadElementBase extends HTMLElement implements FileUploadElement {
   connectedCallback(): void {
     this.#subscribeI18n();
     this.#refreshTexts();
+    this.#scheduleRemovals();
   }
 
   // Called by the browser when an ancestor `<fieldset>` is disabled or enabled.
@@ -456,6 +477,7 @@ class FileUploadElementBase extends HTMLElement implements FileUploadElement {
         this.#hideTooltip();
         this.#closePreview();
         this.#store.dispose();
+        this.#cancelRemovals();
 
         for (const row of this.#rows.values()) {
           this.#renderThumbnail(row);
@@ -1021,6 +1043,53 @@ class FileUploadElementBase extends HTMLElement implements FileUploadElement {
 
       row.thumbnail.append(create('span', { class: 'badge', 'data-badge': badge }, children));
     }
+  }
+
+  // `removeDone`: a done file stays for a moment (`REMOVE_DONE_DELAY`), then fades out (`data-leaving`,
+  // `LEAVE_TIME`) and leaves the list, like a click on its remove button. Only while on the page; switched off, the
+  // waiting ones stay.
+  #scheduleRemovals(): void {
+    const items = this.#store.getItems();
+    const done = new Set(
+      this.removeDone && this.isConnected
+        ? items.filter((item) => item.status === 'done').map((item) => item.id)
+        : [],
+    );
+
+    for (const [id, timer] of this.#removals) {
+      if (!done.has(id)) {
+        clearTimeout(timer);
+        this.#removals.delete(id);
+        this.#rows.get(id)?.li.removeAttribute('data-leaving');
+      }
+    }
+
+    for (const id of done) {
+      if (!this.#removals.has(id)) {
+        this.#removals.set(
+          id,
+          setTimeout(() => {
+            this.#rows.get(id)?.li.setAttribute('data-leaving', '');
+            this.#removals.set(
+              id,
+              setTimeout(() => {
+                this.#removals.delete(id);
+                this.#store.remove(id);
+              }, LEAVE_TIME),
+            );
+          }, REMOVE_DONE_DELAY),
+        );
+      }
+    }
+  }
+
+  #cancelRemovals(): void {
+    for (const [id, timer] of this.#removals) {
+      clearTimeout(timer);
+      this.#rows.get(id)?.li.removeAttribute('data-leaving');
+    }
+
+    this.#removals.clear();
   }
 
   #removeRow(id: string, row: Row): void {

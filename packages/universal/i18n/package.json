@@ -1,0 +1,101 @@
+{
+  "name": "@local/i18n",
+  "version": "0.0.2-dev.1",
+  "private": true,
+  "description": "A small, type-safe i18n facade for vanilla JS, web components and React",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/core/index.d.ts",
+  "exports": {
+    ".": {
+      "source": "./src/main/core/index.ts",
+      "types": "./dist/core/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./message-format": {
+      "source": "./src/main/message-format/index.ts",
+      "types": "./dist/message-format/index.d.ts",
+      "import": "./dist/message-format/index.js"
+    },
+    "./web-components": {
+      "source": "./src/main/web-components/index.ts",
+      "types": "./dist/web-components/index.d.ts",
+      "import": "./dist/web-components/index.js"
+    },
+    "./react": {
+      "source": "./src/main/react/index.ts",
+      "types": "./dist/react/index.d.ts",
+      "import": "./dist/react/index.js"
+    },
+    "./i18n-adapter": {
+      "source": "./src/main/i18n-adapter/index.ts",
+      "types": "./dist/i18n-adapter/index.d.ts",
+      "import": "./dist/i18n-adapter/index.js"
+    },
+    "./dev": {
+      "source": "./src/main/dev/index.ts",
+      "types": "./dist/dev/index.d.ts",
+      "import": "./dist/dev/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": [
+    "**/web-components/**"
+  ],
+  "scripts": {
+    "build": "vite build && tsc --emitDeclarationOnly",
+    "build:release": "npm run build && node scripts/pack-source.mts",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "coverage": "vitest run --coverage",
+    "size": "npm run build && size-limit",
+    "loc": "sloc src/main",
+    "loc:json": "sloc src/main --format json"
+  },
+  "keywords": [
+    "i18n",
+    "internationalization",
+    "localization",
+    "l10n",
+    "intl",
+    "typescript",
+    "web-components",
+    "custom-elements",
+    "react"
+  ],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "@size-limit/esbuild": "13.0.3",
+    "@size-limit/file": "13.0.3",
+    "@types/archiver": "7.0.0",
+    "@types/node": "26.0.0",
+    "@types/react": "19.2.18",
+    "@types/react-dom": "19.2.5",
+    "@vitest/coverage-v8": "4.1.9",
+    "archiver": "7.0.1",
+    "esbuild": "0.28.1",
+    "jsdom": "29.1.1",
+    "messageformat": "4.1.0",
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
+    "size-limit": "13.0.3",
+    "sloc": "0.3.2",
+    "typescript": "6.0.3",
+    "vite": "8.0.16",
+    "vitest": "4.1.9"
+  },
+  "peerDependencies": {
+    "react": ">=18"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
+  "allowScripts": {
+    "esbuild": false
+  }
+}

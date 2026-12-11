@@ -33,7 +33,7 @@ function createLocalizer(i18n: I18nAdapter | undefined): Localizer {
     text: (key, params) => {
       const english = EN[key] as (params: unknown, locale: string) => string;
 
-      return i18n?.translate(NAMESPACE, key, params) ?? english(params ?? {}, locale);
+      return i18n?.translate(NAMESPACE, key, params, locale) ?? english(params ?? {}, locale);
     },
     formatSize: (bytes) => formatSize(bytes, locale),
   };

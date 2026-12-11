@@ -8,7 +8,7 @@ import { Demo } from './demo.js';
 
 export { MantineKitDemo };
 
-// The demo of the kit, as a light DOM custom element without attributes (see "Demo element" in the `CLAUDE.md` of the
+// The demo of the kit, as a light DOM custom element without attributes (see "Demo element" in the `AGENTS.md` of the
 // file upload): exported and not registered, the page registers it under a tag name of its choice. The language
 // follows `<html lang>`, the color scheme the page's.
 class MantineKitDemo extends HTMLElement {

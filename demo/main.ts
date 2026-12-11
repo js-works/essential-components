@@ -53,7 +53,7 @@ const settingsMenu = createSettingsMenu({
 // Prototypes to try out, in a section of the kebab menu (2026-10-09, the user's wish), before "Reset demo": a check
 // item each, remembered per browser. "Filter drawer": the data table's filters in a drawer at the right edge
 // instead of the filter view, for every table (the attribute `data-data-table-filter-drawer` on `<html>`, which every
-// table follows live; a page flag of the prototype, not an API, see the todo in `packages/universal/data-table/CLAUDE.md`). On
+// table follows live; a page flag of the prototype, not an API, see the todo in `packages/universal/data-table/AGENTS.md`). On
 // by default (2026-10-11, the user's wish; off before): only an "off" remembered turns it off.
 const FILTER_DRAWER = 'data-data-table-filter-drawer';
 const FILTER_DRAWER_KEY = 'demo-page:filter-drawer';
@@ -313,6 +313,31 @@ Object.assign(
             'file-upload-demo',
             (await import('../packages/universal/file-upload/src/demo/file-upload-demo.js')).FileUploadDemo,
           );
+        },
+      },
+      {
+        id: 'upload-manager',
+        title: 'Upload manager',
+        description: 'The files of a place: a table with search, filters and paging, and a dropzone',
+        group: 'Internals',
+        subgroup: 'Data',
+        element: 'upload-manager-demo',
+        load: async () => {
+          define(
+            'upload-manager-demo',
+            (await import('../packages/universal/upload-manager/src/demo/upload-manager-demo.js')).UploadManagerDemo,
+          );
+        },
+      },
+      {
+        id: 'archive',
+        title: 'Archive',
+        description: 'A ZIP, a TAR (also gzipped) or a gzipped file, made in the browser without dependencies',
+        group: 'Internals',
+        subgroup: 'Data',
+        element: 'archive-demo',
+        load: async () => {
+          define('archive-demo', (await import('../packages/universal/archive/src/demo/archive-demo.js')).ArchiveDemo);
         },
       },
       {

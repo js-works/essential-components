@@ -21,7 +21,7 @@ function createLocalizer(i18n: I18nAdapter | undefined): Localizer {
 
   return {
     locale,
-    text: (key) => i18n?.translate(NAMESPACE, key, null) ?? EN[key](),
+    text: (key) => i18n?.translate(NAMESPACE, key, null, locale) ?? EN[key](),
   };
 }
 

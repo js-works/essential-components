@@ -7,7 +7,7 @@ import { reducedMotion } from './motion.js';
 export { useFilterPanels };
 
 // A prototype: the filters in a sidebar at the right edge (like AG Grid's), instead of the filter view.
-// Which one stays is open (see the todo in `CLAUDE.md`). Until then a page flag, not an API (a check item in the root
+// Which one stays is open (see the todo in `AGENTS.md`). Until then a page flag, not an API (a check item in the root
 // page's kebab menu): the attribute `data-data-table-filter-drawer` on `<html>`; every
 // table follows it live.
 const FILTER_DRAWER_FLAG = 'data-data-table-filter-drawer';

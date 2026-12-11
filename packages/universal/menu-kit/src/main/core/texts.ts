@@ -15,7 +15,7 @@ function createLocalizer(i18n: I18nAdapter | undefined) {
   return <K extends MenuTextKey>(key: K, params: MenuParams[K]): string => {
     const english = EN[key] as (values: MenuParams[K], locale: string) => string;
 
-    return i18n?.translate(NAMESPACE, key, params) ?? english(params, locale);
+    return i18n?.translate(NAMESPACE, key, params, locale) ?? english(params, locale);
   };
 }
 

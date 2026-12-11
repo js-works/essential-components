@@ -1,10 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
-import { attachmentsUrlOf, splitReference } from '../../main/core/rest.js';
+import { attachmentsUrlOf, authorNameOf, splitReference } from '../../main/core/rest.js';
 
 const PAGE = { xwikiRestUrl: '/xwiki/rest/wikis/xwiki/spaces/Sandbox/pages/WebHome', xwikiWiki: 'xwiki' };
 
 describe('XWiki references', () => {
+  it('the name of an author: the name of the user\'s page', () => {
+    expect(authorNameOf('XWiki.Admin')).toBe('Admin');
+  });
+
   it('splits nested spaces, with escaped dots', () => {
     expect(splitReference('A.B\\.C.Page')).toEqual(['A', 'B.C', 'Page']);
     expect(splitReference('Page')).toEqual(['Page']);

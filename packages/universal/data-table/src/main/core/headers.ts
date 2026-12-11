@@ -10,7 +10,7 @@ function withHeaders<Row>(
   i18n: I18nAdapter | undefined,
 ): TableColumns<Row> {
   const headerOf = (key: string) =>
-    (labels === undefined ? null : i18n?.translate(null, `${labels}.${key}`, null)) ?? humanize(key);
+    (labels === undefined ? null : i18n?.translate(null, `${labels}.${key}`, null, i18n.currentLocale())) ?? humanize(key);
   const leafOf = (column: TableColumn<Row>): TableColumn<Row> =>
     column.header === undefined ? { ...column, header: headerOf(column.key) } : column;
 

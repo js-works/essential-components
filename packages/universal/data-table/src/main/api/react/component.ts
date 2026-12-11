@@ -5,7 +5,14 @@ import type { I18nAdapter } from '../i18n.js';
 import type { ColumnSort, FilterValue, GroupBy, RowGroup, RowSource } from '../query.js';
 import type { CreateRow, ReorderRows, SaveRow } from '../rows.js';
 import type { SavedFilters } from '../saved-filters.js';
-import type { FooterMode, RowActionLook, SelectionAppearance, TableDensity, TableLayout } from '../settings.js';
+import type {
+  FooterMode,
+  PagerPosition,
+  RowActionLook,
+  SelectionAppearance,
+  TableDensity,
+  TableLayout,
+} from '../settings.js';
 import type { DataTableTheme } from '../theme.js';
 import type { TableActions } from './actions.js';
 import type { EditField, TableColumns, TableFilters } from './columns.js';
@@ -28,6 +35,7 @@ type DataTableProps<Row> = {
   density?: TableDensity;
   layout?: TableLayout;
   footer?: FooterMode;
+  pagerPosition?: PagerPosition;
   striped?: boolean;
   renderDetail?: (row: Row) => ReactNode;
   groupBy?: GroupBy<Row>;

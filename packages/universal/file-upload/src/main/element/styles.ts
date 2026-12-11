@@ -222,6 +222,12 @@ button {
     padding-block: ${DENSITY_PADDING.comfortable.row}em;
   }
 
+  /* With \`removeDone\`: a done file fades out before it leaves the list (the element's \`LEAVE_TIME\`). */
+  &[data-leaving] {
+    opacity: 0;
+    transition: opacity 0.3s ease-in;
+  }
+
   & + & {
     border-top: 1px solid ${divider};
   }
@@ -333,6 +339,10 @@ button {
 @media (prefers-reduced-motion: reduce) {
   .thumbnail :is([data-icon='spinner'], [data-badge='pulse']) {
     animation: none;
+  }
+
+  .row[data-leaving] {
+    transition: none;
   }
 }
 

@@ -31,7 +31,7 @@ describe('texts', () => {
       expect(screen.getByText('1-10 of 60')).toBeTruthy();
     });
 
-    it('asks the adapter with the namespace, the key and the raw params', async () => {
+    it('asks the adapter with the namespace, the key, the raw params and the locale', async () => {
       const translate = vi.fn((_: string | null, __: string, ___: unknown): string | null => null);
       const Tracked = createDataTableComponent({
         useI18n: shared({ currentLocale: () => 'en-US', translate }),
@@ -40,8 +40,8 @@ describe('texts', () => {
       render(<Tracked source={createSource()} rowKey="id" columns={columns} defaultPageSize={10} />);
       await loaded();
 
-      expect(translate).toHaveBeenCalledWith('dataTable', 'pageSize', null);
-      expect(translate).toHaveBeenCalledWith('dataTable', 'itemRange', { from: 1, to: 10, total: 60 });
+      expect(translate).toHaveBeenCalledWith('dataTable', 'pageSize', null, 'en-US');
+      expect(translate).toHaveBeenCalledWith('dataTable', 'itemRange', { from: 1, to: 10, total: 60 }, 'en-US');
     });
 
     it('takes a column\'s header from the app\'s texts (`labels`), else its key made readable; `id` the default row key', async () => {
