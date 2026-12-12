@@ -5,6 +5,7 @@ export type {
   UploadManagerClass,
   UploadManagerClassConfig,
   UploadManagerElement,
+  UploadPosition,
   UploadService,
   UploadServiceParams,
 };
@@ -19,7 +20,8 @@ type UploadManagerClassConfig = {
   /**
    * The service of an element whose app sets none (`service` null), asked whenever the element sets its table up:
    * when it is connected, on a new `heading` or `service`, and on any attribute a subclass observes. For a subclass
-   * bound to one system: XWiki's reads its attribute `page` (`static observedAttributes = ['heading', 'page']`).
+   * bound to one system: XWiki's reads its attribute `page` (`static observedAttributes = ['heading',
+   * 'upload-position', 'page']`).
    */
   defaultService?: (element: UploadManagerElement) => UploadService | null;
 };
@@ -36,9 +38,18 @@ type UploadManagerElement = HTMLElement & {
   heading: string;
   /** Where the files come from; null (the default): none, the element is empty. */
   service: UploadService | null;
+  /**
+   * Where the upload is (the attribute `upload-position`): `inline` (the default) a dropzone below the table, `drawer`
+   * an "Upload" action in the table's toolbar that opens a drawer with it. An invalid attribute is `inline`; an invalid
+   * property throws a `RangeError`.
+   */
+  uploadPosition: UploadPosition;
   /** Loads the files again. */
   reload: () => void;
 };
+
+/** Where the upload manager's upload is: below the table, or in a drawer (see `uploadPosition`). */
+type UploadPosition = 'inline' | 'drawer';
 
 /** A file, in its current version. */
 type UploadedFile = {

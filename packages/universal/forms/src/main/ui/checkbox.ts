@@ -1,0 +1,12 @@
+import { CheckboxElement } from '../check-field/checkbox-element.js';
+import { defineUiElement } from './define.js';
+// The provider too: it configures every field.
+import './forms-provider.js';
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'ui-checkbox': CheckboxElement;
+  }
+}
+
+defineUiElement('ui-checkbox', CheckboxElement);

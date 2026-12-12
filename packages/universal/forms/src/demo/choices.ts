@@ -1,6 +1,6 @@
 import type { FieldOption } from '../main/index.js';
 
-export { COUNTRIES, DELIVERIES, LANGUAGES, loadPeople, PIZZA_SIZES, SKILLS, TOPPINGS };
+export { COUNTRIES, DELIVERIES, LANGUAGES, loadPeople, PIZZA_SIZES, SKILLS, START_TEAM, TOPPINGS, USERNAME_TAKEN };
 
 // The demo's options: made up.
 
@@ -90,3 +90,9 @@ function loadPeople(query: string, signal: AbortSignal): Promise<readonly FieldO
     });
   });
 }
+
+// The team's start: a person picked before (the autocomplete needs its label).
+const START_TEAM: readonly FieldOption[] = [{ value: 'u10', label: 'Jane Doe' }];
+
+// The made-up form engine's error of the username.
+const USERNAME_TAKEN = 'This username is taken.';

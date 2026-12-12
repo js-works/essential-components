@@ -10,6 +10,9 @@ const GERMAN: Record<string, (params: Readonly<Record<string, unknown>> | null) 
   valueMissingOption: () => 'Bitte wählen Sie eine Option.',
   tooShort: (params) => `Bitte geben Sie mindestens ${String(params?.['count'])} Zeichen ein.`,
   tooLong: (params) => `Bitte geben Sie höchstens ${String(params?.['count'])} Zeichen ein.`,
+  badInput: () => 'Bitte geben Sie eine Zahl ein.',
+  rangeUnderflow: (params) => `Der Wert muss mindestens ${Number(params?.['min']).toLocaleString('de-DE')} sein.`,
+  rangeOverflow: (params) => `Der Wert darf höchstens ${Number(params?.['max']).toLocaleString('de-DE')} sein.`,
 };
 
 const demoI18nAdapter: I18nAdapter = {

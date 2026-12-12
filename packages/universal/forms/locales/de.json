@@ -1,9 +1,17 @@
 {
   "valueMissing": "Bitte füllen Sie dieses Feld aus.",
   "valueMissingCheckbox": "Bitte aktivieren Sie dieses Kontrollkästchen.",
+  "valueMissingSwitch": "Bitte schalten Sie dies ein.",
+  "typeMismatchEmail": "Bitte geben Sie eine E-Mail-Adresse ein.",
   "valueMissingOption": "Bitte wählen Sie eine Option.",
   "tooShort": ".input {$count :number} .match $count one {{Bitte geben Sie mindestens {$count} Zeichen ein.}} * {{Bitte geben Sie mindestens {$count} Zeichen ein.}}",
   "tooLong": ".input {$count :number} .match $count one {{Bitte geben Sie höchstens {$count} Zeichen ein.}} * {{Bitte geben Sie höchstens {$count} Zeichen ein.}}",
+  "badInput": "Bitte geben Sie eine Zahl ein.",
+  "rangeUnderflow": "Der Wert muss mindestens {$min} sein.",
+  "rangeOverflow": "Der Wert darf höchstens {$max} sein.",
   "clearValue": "Leeren",
+  "stepDown": "Verringern",
+  "stepUp": "Erhöhen",
+  "showPassword": "Passwort anzeigen",
   "chipRemove": "{$label} entfernen"
 }

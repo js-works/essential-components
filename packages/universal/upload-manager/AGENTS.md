@@ -1,7 +1,7 @@
 # upload-manager
 
 The files of one place (a page, a record): a data table of them (search, filters, sorting, paging, download, delete)
-and a dropzone below it for uploads. A custom element, without any framework.
+and the upload, a dropzone below it or in a drawer. A custom element, without any framework.
 
 ## Conventions
 
@@ -39,7 +39,7 @@ This repository's rules for it (see the root's `AGENTS.md`):
 - The class config: `i18n`, and `defaultService(element)`: the service of an element whose app sets none, asked
   whenever the element sets its table up (connected, a new `heading` or `service`, any attribute a subclass
   observes). For a subclass bound to one system, e.g. `@local/xwiki-ui`'s `<xwiki-attachment-manager>`: its attribute
-  `page` (`static observedAttributes = ['heading', 'page']`), read by its `defaultService`.
+  `page` (`static observedAttributes = ['heading', 'upload-position', 'page']`), read by its `defaultService`.
 - Inside its shadow root: the data table, registered as an internal element (`internal-upload-manager-table-<n>`),
   searchable, reloadable, compact (`density`), the pager in the toolbar on the search's line (`pagerPosition`; its
   range "1-25 of 57" has the total, and is the menu of the page sizes: 10, 25, 50, 100), 25 rows a page at the start.
@@ -58,6 +58,20 @@ This repository's rules for it (see the root's `AGENTS.md`):
   drawer: each file goes to the service at once (no staging), the table loads again after each, so a new file shows
   in it at once. An uploaded file then leaves the dropzone's list by itself (`removeDone` of the file upload: after
   2 s, faded out); a failed one stays there (retry, remove). Hidden without a service.
+- Where the upload is: `uploadPosition` (`UploadPosition`; the attribute `upload-position`, reflected, observed: the
+  table is set up again), `inline` (the default) or `drawer`; an invalid attribute is `inline`, an invalid property
+  throws a `RangeError`.
+  - `drawer`: no dropzone below the table (the table gets the whole height). An action "Upload" (`primary`, the
+    upload icon; a general action, so only without a selection and in the context menu of the table's background)
+    opens a drawer of the dialogs (an info dialog, no icon, the title "Upload files", the button "Close") with the
+    file upload in normal density. The uploads as inline: each file at once, the table loads again after each.
+  - Closing the drawer while files upload: they go on. The file upload is one element per manager, moved into the
+    drawer and back (hidden in the manager's shadow root while the drawer is closed): the file upload aborts its
+    uploads when it leaves the page, so the internal class (`createParts`) puts it back (`goHome`) in its
+    `disconnectedCallback`, when the drawer is taken off the page after its slide-out, before the file upload's own
+    callback sees it gone. Reopened, the drawer shows them (a failed one with retry and remove).
+  - A failure while the drawer is closed is a toast ("Could not upload "name": …"); with the drawer open the file
+    upload shows it.
 - The actions: per row download (the file as it is) and delete (icons in the row); "Delete" for the selected rows; a
   menu "Download" (its menus have no submenus):
   - In the selection bar: "Selected file" while one is selected (the file as it is; a `singleRowAction` shown in the
@@ -99,7 +113,7 @@ This repository's rules for it (see the root's `AGENTS.md`):
   dropzone); `setup.ts`: jsdom polyfills (the data table's and the file upload's).
 - `src/demo/` + `index.html`: the demo (`npm run dev`): `upload-manager-demo.ts` (a light DOM custom element,
   registered by the page as `upload-manager-demo`; the root page shows it under Internals, "Data"), with
-  `fake-service.ts` (120 made-up files, the server's behavior switchable: works, slow, fails), `i18n.ts` (i18next with
+  `fake-service.ts` (120 made-up files, the server's behavior switchable: works, slow, fails; and the upload's position: inline, drawer), `i18n.ts` (i18next with
   MessageFormat 2 and the translations of all five namespaces; i18next only in the demo, a dev dependency), `ui/` (the
   design language), `demo.css` (the manager's height limited to `15rem`, about five rows, so its rows scroll).
 - Commands: `npm run dev`, `npm run build`, `npm run typecheck`, `npm test`, `npm run format`.

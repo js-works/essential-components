@@ -352,7 +352,8 @@ body {
 
 /* An action that reads like a link (in text): the text's color, no padding, background or border, not even on hover.
    Hovered, its text takes the accent and looks bold: a stroke around the letters, not a heavier weight, which would
-   widen it and move the text around it. Its ring a bit further out, as it has no padding. */
+   widen it and move the text around it; pressed, a darker accent (lighter in a dark scheme: towards the text's color).
+   Its ring a bit further out, as it has no padding. */
 .ui-button--link {
   padding: 0;
   border-color: transparent;
@@ -368,6 +369,10 @@ body {
   &:hover:not(:disabled) {
     color: var(--ui-color-accent);
     -webkit-text-stroke: 0.04em currentColor;
+  }
+
+  &:active:not(:disabled) {
+    color: color-mix(in srgb, var(--ui-color-accent) 80%, var(--ui-color-text));
   }
 
   &:focus-visible {

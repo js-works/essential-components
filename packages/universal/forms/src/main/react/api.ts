@@ -1,23 +1,32 @@
 import type { CSSProperties, MouseEvent, ReactNode, Ref } from 'react';
 
 import type {
-  AbstractAutocompleteField,
-  AbstractButton,
-  AbstractCheckbox,
-  AbstractCheckboxGroup,
-  AbstractComboField,
-  AbstractDateField,
-  AbstractRadioGroup,
-  AbstractSelectField,
-  AbstractTextField,
+  AutocompleteFieldElement,
+  ButtonElement,
   ButtonSize,
   ButtonType,
   ButtonVariant,
+  CheckboxElement,
+  CheckboxGroupElement,
+  ComboFieldElement,
+  DateFieldElement,
   DatePickerSelectionMode,
+  EmailFieldElement,
   FieldOption,
   FieldOptionLoader,
+  FormsTheme,
   I18nAdapter,
+  MenuButtonElement,
+  MenuEntry,
+  MenuPlacement,
+  NumberFieldElement,
   OptionsOrientation,
+  PasswordFieldElement,
+  RadioGroupElement,
+  SelectFieldElement,
+  SwitchElement,
+  TextareaFieldElement,
+  TextFieldElement,
 } from '../index.js';
 
 export type {
@@ -28,25 +37,60 @@ export type {
   ChoiceFieldProps,
   ComboFieldProps,
   DateFieldProps,
-  FormsComponentConfig,
+  EmailFieldProps,
+  FieldBinding,
+  FormsProviderProps,
+  MenuButtonProps,
+  NumberFieldProps,
+  PasswordFieldProps,
   RadioGroupProps,
   SelectFieldProps,
+  SwitchProps,
+  TextareaFieldProps,
   TextFieldProps,
 };
 
-/** The config of a factory of a field with texts (`createTextFieldComponent`, `createSelectFieldComponent`, …). */
-type FormsComponentConfig = {
+/** The props of `FormsProvider`. */
+type FormsProviderProps = {
   /**
-   * The app's i18n adapter, called on every render (a hook: it may use other hooks). It must give the same object
-   * while nothing changes: each adapter gets an element class of its own, registered under its own tag. Without it,
-   * the English texts.
+   * The app's i18n adapter for the fields inside; the outer provider's when left out, else English. It should stay
+   * the same object while nothing changes (a new one renders every field's texts anew); a change of the language is
+   * its `onChange`.
    */
-  useI18n?: () => I18nAdapter | undefined;
+  i18n?: I18nAdapter;
+  /**
+   * The look of the fields and buttons inside (`createFormsTheme()` of `@local/forms/themes`); the outer provider's
+   * when left out, else the design language's. Compared by its values: a new object with the same values is no change.
+   */
+  theme?: FormsTheme;
+  children?: ReactNode;
+};
+
+/**
+ * A field's binding to a field of the app's form (its form engine's): `<TextField bind={…} />`. The value and its
+ * change, the blur, the error and the schema's constraints. A prop given explicitly wins over the binding's; the
+ * binding's `onChange` and `onBlur` are called before the props'.
+ */
+type FieldBinding<V> = {
+  value: V;
+  onChange: (value: V) => void;
+  onBlur?: () => void;
+  /** The name in the form's data. */
+  name?: string;
+  /** The form's message for the field, shown at once (the element's `error`); `''` or none: no error. */
+  error?: string;
+  required?: boolean;
+  /** A number field's limits. */
+  min?: number;
+  max?: number;
+  /** A text field's limits. */
+  minLength?: number;
+  maxLength?: number;
 };
 
 /** The props of the text field; each sets the element's property of the same name. */
-type TextFieldProps = {
-  ref?: Ref<AbstractTextField>;
+type TextFieldProps<E extends HTMLElement = TextFieldElement> = {
+  ref?: Ref<E>;
   id?: string;
   className?: string;
   style?: CSSProperties;
@@ -64,17 +108,67 @@ type TextFieldProps = {
   readOnly?: boolean;
   minLength?: number;
   maxLength?: number;
-  /** The input's `autocomplete`. */
+  /** The input's `autocomplete`: `'off'` by default; suggestions with a value (`'on'`, `'email'`, …). */
   autoComplete?: string;
   /** Every change of the value by the user. */
   onChange?: (value: string) => void;
   /** The field lost the focus. */
   onBlur?: () => void;
+  /** The form's message, shown at once (the element's `error`); `''` or none: no error. */
+  error?: string;
+  /** The binding to a field of the app's form. */
+  bind?: FieldBinding<string>;
+};
+
+/** The props of the email field: the text field's. */
+type EmailFieldProps = TextFieldProps<EmailFieldElement>;
+
+/** The props of the password field: the text field's. */
+type PasswordFieldProps = TextFieldProps<PasswordFieldElement>;
+
+/** The props of the textarea field: the text field's, and its lines. */
+type TextareaFieldProps = TextFieldProps<TextareaFieldElement> & {
+  /** The least number of lines: `2` by default. */
+  rows?: number;
+  /** The most lines before it scrolls: none by default. */
+  maxRows?: number;
+};
+
+/** The props of the number field; each sets the element's property of the same name. */
+type NumberFieldProps = {
+  ref?: Ref<NumberFieldElement>;
+  id?: string;
+  className?: string;
+  style?: CSSProperties;
+  lang?: string;
+  name?: string;
+  label?: string;
+  description?: string;
+  placeholder?: string;
+  /** The number, `null` for none; set whenever it changes (not set: the field keeps the user's value). */
+  value?: number | null;
+  /** The value of a new field and after a form's reset. */
+  defaultValue?: number | null;
+  required?: boolean;
+  disabled?: boolean;
+  readOnly?: boolean;
+  min?: number;
+  max?: number;
+  /** The step of the step buttons (shown only with one), ArrowUp and ArrowDown; without one, the arrows step by 1. */
+  step?: number;
+  /** Every change of the value by the user (`null` while the text is empty or no number). */
+  onChange?: (value: number | null) => void;
+  /** The field lost the focus. */
+  onBlur?: () => void;
+  /** The form's message, shown at once (the element's `error`); `''` or none: no error. */
+  error?: string;
+  /** The binding to a field of the app's form. */
+  bind?: FieldBinding<number | null>;
 };
 
 /** The props of the button; each sets the element's property of the same name. */
 type ButtonProps = {
-  ref?: Ref<AbstractButton>;
+  ref?: Ref<ButtonElement>;
   id?: string;
   className?: string;
   style?: CSSProperties;
@@ -87,7 +181,28 @@ type ButtonProps = {
   /** The content: text, icons. */
   children?: ReactNode;
   /** A click; not while disabled. Canceling it (`preventDefault()`) keeps the form from being submitted or reset. */
-  onClick?: (event: MouseEvent<AbstractButton>) => void;
+  onClick?: (event: MouseEvent<ButtonElement>) => void;
+};
+
+/** The props of the menu button; each sets the element's property of the same name. */
+type MenuButtonProps = {
+  ref?: Ref<MenuButtonElement>;
+  id?: string;
+  className?: string;
+  style?: CSSProperties;
+  lang?: string;
+  variant?: ButtonVariant;
+  size?: ButtonSize;
+  disabled?: boolean;
+  /** Where the menu opens: `bottom-start` by default. */
+  placement?: MenuPlacement;
+  /**
+   * The menu's entries (menu-kit's: actions with their `onSelect`, checkbox and radio items, sections, submenus). A
+   * new array is a change: keep it the same while nothing changes, or let it change (the menu takes it at once).
+   */
+  items?: readonly MenuEntry[];
+  /** The button's content: text, icons (the chevron is its own). */
+  children?: ReactNode;
 };
 
 /** The props the select, combo and autocomplete fields share; each sets the element's property of the same name. */
@@ -112,20 +227,24 @@ type ChoiceFieldProps<E extends HTMLElement> = {
   onChange?: (values: readonly string[]) => void;
   /** The field lost the focus. */
   onBlur?: () => void;
+  /** The form's message, shown at once (the element's `error`); `''` or none: no error. */
+  error?: string;
+  /** The binding to a field of the app's form: one value, or several (with `multiple`). */
+  bind?: FieldBinding<string> | FieldBinding<readonly string[]>;
 };
 
 /** The props of the select field. */
-type SelectFieldProps = ChoiceFieldProps<AbstractSelectField> & {
+type SelectFieldProps = ChoiceFieldProps<SelectFieldElement> & {
   options: readonly FieldOption[];
 };
 
 /** The props of the combo field. */
-type ComboFieldProps = ChoiceFieldProps<AbstractComboField> & {
+type ComboFieldProps = ChoiceFieldProps<ComboFieldElement> & {
   options: readonly FieldOption[];
 };
 
 /** The props of the autocomplete field. */
-type AutocompleteFieldProps = ChoiceFieldProps<AbstractAutocompleteField> & {
+type AutocompleteFieldProps = ChoiceFieldProps<AutocompleteFieldElement> & {
   load: FieldOptionLoader;
   minQueryLength?: number;
   /** The values with their labels (the options come and go); in place of `values`. */
@@ -134,7 +253,7 @@ type AutocompleteFieldProps = ChoiceFieldProps<AbstractAutocompleteField> & {
 
 /** The props of the date field; each sets the element's property of the same name. */
 type DateFieldProps = {
-  ref?: Ref<AbstractDateField>;
+  ref?: Ref<DateFieldElement>;
   id?: string;
   className?: string;
   style?: CSSProperties;
@@ -159,11 +278,15 @@ type DateFieldProps = {
   onChange?: (value: string) => void;
   /** The field lost the focus. */
   onBlur?: () => void;
+  /** The form's message, shown at once (the element's `error`); `''` or none: no error. */
+  error?: string;
+  /** The binding to a field of the app's form. */
+  bind?: FieldBinding<string>;
 };
 
 /** The props of the checkbox; each sets the element's property of the same name. */
-type CheckboxProps = {
-  ref?: Ref<AbstractCheckbox>;
+type CheckboxProps<E extends HTMLElement = CheckboxElement> = {
+  ref?: Ref<E>;
   id?: string;
   className?: string;
   style?: CSSProperties;
@@ -183,7 +306,14 @@ type CheckboxProps = {
   onChange?: (checked: boolean) => void;
   /** The box lost the focus. */
   onBlur?: () => void;
+  /** The form's message, shown at once (the element's `error`); `''` or none: no error. */
+  error?: string;
+  /** The binding to a field of the app's form. */
+  bind?: FieldBinding<boolean>;
 };
+
+/** The props of the switch: the checkbox's (`checked`: on). */
+type SwitchProps = CheckboxProps<SwitchElement>;
 
 /** The props the two groups share; each sets the element's property of the same name. */
 type OptionGroupProps<E> = {
@@ -202,20 +332,26 @@ type OptionGroupProps<E> = {
   orientation?: OptionsOrientation;
   /** The focus left the group. */
   onBlur?: () => void;
+  /** The form's message, shown at once (the element's `error`); `''` or none: no error. */
+  error?: string;
 };
 
 /** The props of the checkbox group. */
-type CheckboxGroupProps = OptionGroupProps<AbstractCheckboxGroup> & {
+type CheckboxGroupProps = OptionGroupProps<CheckboxGroupElement> & {
   /** The checked options' values; set whenever they change (not set: the group keeps the user's choice). */
   values?: readonly string[];
   /** The user checked or unchecked an option. */
   onChange?: (values: readonly string[]) => void;
+  /** The binding to a field of the app's form. */
+  bind?: FieldBinding<readonly string[]>;
 };
 
 /** The props of the radio group. */
-type RadioGroupProps = OptionGroupProps<AbstractRadioGroup> & {
+type RadioGroupProps = OptionGroupProps<RadioGroupElement> & {
   /** The chosen option's value (`''` for none); set whenever it changes (not set: the group keeps the user's choice). */
   value?: string;
   /** The user chose an option. */
   onChange?: (value: string) => void;
+  /** The binding to a field of the app's form. */
+  bind?: FieldBinding<string>;
 };

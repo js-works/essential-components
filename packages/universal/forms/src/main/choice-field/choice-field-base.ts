@@ -1,10 +1,13 @@
 import type { Combo, ComboItems, ComboRender, ComboState } from '@local/combo-kit';
 import { comboPopup, createCombo } from '@local/combo-kit';
 
+import { FormsConfigLink } from '../core/forms-config.js';
+import { askFormsConfig } from '../core/forms-context.js';
 import { createLocalizer } from '../core/texts.js';
+import type { FieldValidity } from '../field/field-parts.js';
 import { FieldParts, setAttribute, takeFocus, UserInvalid } from '../field/field-parts.js';
 import type { FieldOption, I18nAdapter } from '../index.js';
-import { choiceFieldStyleSheet, POPUP_THEME } from './styles.js';
+import { choiceFieldStyleSheet, popupThemeOf } from './styles.js';
 
 export type { ChoiceKind };
 export { CHOICE, ChoiceFieldBase };
@@ -15,7 +18,16 @@ type ChoiceKind = 'select' | 'combo' | 'autocomplete';
 /** The base's internal channel to its subclasses: a symbol the package's entries do not export. */
 const CHOICE = Symbol('choiceField');
 
-const OBSERVED_ATTRIBUTES = ['label', 'description', 'placeholder', 'required', 'disabled', 'multiple', 'name'];
+const OBSERVED_ATTRIBUTES = [
+  'error',
+  'label',
+  'description',
+  'placeholder',
+  'required',
+  'disabled',
+  'multiple',
+  'name',
+];
 
 const CHEVRON_ICON =
   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6l6 -6"/></svg>';
@@ -35,7 +47,7 @@ abstract class ChoiceFieldBase extends HTMLElement {
 
   readonly #internals: ElementInternals;
 
-  readonly #i18n: I18nAdapter | undefined;
+  readonly #link: FormsConfigLink;
 
   readonly #kind: ChoiceKind;
 
@@ -53,7 +65,7 @@ abstract class ChoiceFieldBase extends HTMLElement {
 
   readonly #popup: HTMLDivElement;
 
-  readonly #renderPopup: ComboRender<FieldOption>;
+  #renderPopup: ComboRender<FieldOption>;
 
   #items: ComboItems<FieldOption> = [];
 
@@ -76,8 +88,6 @@ abstract class ChoiceFieldBase extends HTMLElement {
   // `checkValidity()` fires `invalid` too, but shows nothing (like the browser's).
   #quiet = false;
 
-  #unsubscribe: (() => void) | undefined;
-
   /** The subclasses' channel: their items and their least query length. */
   readonly [CHOICE] = {
     setItems: (items: ComboItems<FieldOption>) => {
@@ -98,15 +108,19 @@ abstract class ChoiceFieldBase extends HTMLElement {
     },
   };
 
-  constructor(i18n: I18nAdapter | undefined, kind: ChoiceKind) {
+  constructor(kind: ChoiceKind) {
     super();
-    this.#i18n = i18n;
+
+    this.#link = new FormsConfigLink({ config: () => this.#configure(), texts: () => this.#retranslate() });
+
+    const theme = this.#link.theme;
+
     this.#kind = kind;
     this.#internals = this.attachInternals();
 
     const root = this.attachShadow({ mode: 'open', delegatesFocus: true });
 
-    root.adoptedStyleSheets = [choiceFieldStyleSheet()];
+    root.adoptedStyleSheets = [choiceFieldStyleSheet(theme)];
 
     this.#frame = element('div', 'frame');
     this.#chips = element('span', 'chips');
@@ -128,7 +142,7 @@ abstract class ChoiceFieldBase extends HTMLElement {
 
     root.append(this.#parts.label, this.#parts.description, this.#frame, this.#parts.error, this.#popup);
 
-    this.#renderPopup = comboPopup<FieldOption>({ theme: POPUP_THEME, i18n, renderOption });
+    this.#renderPopup = this.#createPopup();
 
     // The typed text is the combo's, not the field's value: its events stay inside (the field fires its own).
     for (const type of ['input', 'change']) {
@@ -200,6 +214,18 @@ abstract class ChoiceFieldBase extends HTMLElement {
 
   set label(value: string) {
     this.setAttribute('label', value);
+  }
+
+  /**
+   * An error of the app's form (e.g. its schema's or the server's), shown at once, not after the user-invalid rule;
+   * it counts as a custom error (an invalid form is not submitted) until set to `''`. The attribute `error`.
+   */
+  get error(): string {
+    return this.getAttribute('error') ?? '';
+  }
+
+  set error(value: string) {
+    this.setAttribute('error', value);
   }
 
   /** A note between the label and the field; none when empty. */
@@ -290,10 +316,7 @@ abstract class ChoiceFieldBase extends HTMLElement {
   }
 
   connectedCallback(): void {
-    this.#unsubscribe = this.#i18n?.onChange?.(() => {
-      this.#combo?.update({});
-      this.#render();
-    });
+    this.#link.connect(this);
 
     this.#combo ??= createCombo<FieldOption>({
       inputElement: this.#input,
@@ -319,10 +342,35 @@ abstract class ChoiceFieldBase extends HTMLElement {
   }
 
   disconnectedCallback(): void {
-    this.#unsubscribe?.();
-    this.#unsubscribe = undefined;
+    this.#link.disconnect();
     this.#combo?.destroy();
     this.#combo = undefined;
+  }
+
+  /** Internal: asks the provider again. */
+  [askFormsConfig](): void {
+    this.#link.ask();
+  }
+
+  get #i18n(): I18nAdapter | undefined {
+    return this.#link.i18n;
+  }
+
+  // A provider's new adapter or theme: the look and the popup anew.
+  #configure(): void {
+    this.shadowRoot!.adoptedStyleSheets = [choiceFieldStyleSheet(this.#link.theme)];
+    this.#renderPopup = this.#createPopup();
+    this.#combo?.update({});
+    this.#render();
+  }
+
+  #retranslate(): void {
+    this.#combo?.update({});
+    this.#render();
+  }
+
+  #createPopup(): ComboRender<FieldOption> {
+    return comboPopup<FieldOption>({ theme: popupThemeOf(this.#link.theme), i18n: this.#i18n, renderOption });
   }
 
   attributeChangedCallback(name: string): void {
@@ -376,9 +424,13 @@ abstract class ChoiceFieldBase extends HTMLElement {
     return listed ?? this.#known.get(value) ?? { value, label: value };
   }
 
-  #validity(): { flags: ValidityStateFlags; message: string } | undefined {
+  #validity(): FieldValidity | undefined {
     if (this.#isDisabled()) {
       return undefined;
+    }
+
+    if (this.error !== '') {
+      return { flags: { customError: true }, message: this.error, shown: true };
     }
 
     if (this.#customMessage !== '') {
@@ -415,14 +467,13 @@ abstract class ChoiceFieldBase extends HTMLElement {
 
   #render(): void {
     const validity = this.#validity();
-    const invalid = validity !== undefined;
     const disabled = this.#isDisabled();
 
     this.#parts.render({
       label: this.label,
       description: this.description,
       required: this.required,
-      message: this.#userInvalid.shown(invalid) ? validity?.message ?? '' : '',
+      message: this.#userInvalid.message(validity),
     });
 
     this.#combo?.update({ disabled });
@@ -430,9 +481,9 @@ abstract class ChoiceFieldBase extends HTMLElement {
     this.#clear.hidden = this.required || disabled || this.#values.length === 0;
     this.#clear.setAttribute('aria-label', createLocalizer(this.#i18n)('clearValue', null));
     this.#frame.toggleAttribute('data-disabled', disabled);
-    this.#frame.toggleAttribute('data-invalid', this.#userInvalid.marked(invalid));
+    this.#frame.toggleAttribute('data-invalid', this.#userInvalid.marked(validity));
     setAttribute(this.#input, 'aria-required', this.required ? 'true' : null);
-    setAttribute(this.#input, 'aria-invalid', this.#userInvalid.marked(invalid) ? 'true' : null);
+    setAttribute(this.#input, 'aria-invalid', this.#userInvalid.marked(validity) ? 'true' : null);
     setAttribute(this.#input, 'aria-describedby', this.#parts.describedBy());
     this.#internals.setFormValue(this.#formValue());
     this.#internals.setValidity(validity?.flags ?? {}, validity?.message, this.#input);

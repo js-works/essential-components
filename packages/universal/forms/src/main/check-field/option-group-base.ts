@@ -1,5 +1,8 @@
+import { FormsConfigLink } from '../core/forms-config.js';
+import { askFormsConfig } from '../core/forms-context.js';
 import { createLocalizer } from '../core/texts.js';
 import { constant } from '../core/utils.js';
+import type { FieldValidity } from '../field/field-parts.js';
 import { FieldParts, setAttribute, takeFocus, UserInvalid } from '../field/field-parts.js';
 import type { FieldOption, I18nAdapter, OptionsOrientation } from '../index.js';
 import { checkFieldStyleSheet } from './styles.js';
@@ -16,7 +19,15 @@ type GroupChannel = {
   readonly setValues: (values: readonly string[]) => void;
 };
 
-const OBSERVED_ATTRIBUTES = ['name', 'label', 'description', 'required', 'disabled', 'orientation'];
+const OBSERVED_ATTRIBUTES = [
+  'error',
+  'name',
+  'label',
+  'description',
+  'required',
+  'disabled',
+  'orientation',
+];
 
 const ORIENTATIONS = constant<readonly OptionsOrientation[]>(['vertical', 'horizontal']);
 
@@ -31,7 +42,7 @@ abstract class OptionGroupBase extends HTMLElement {
 
   readonly #internals: ElementInternals;
 
-  readonly #i18n: I18nAdapter | undefined;
+  readonly #link: FormsConfigLink;
 
   readonly #kind: GroupKind;
 
@@ -57,8 +68,6 @@ abstract class OptionGroupBase extends HTMLElement {
   // `checkValidity()` fires `invalid` too, but shows nothing (like the browser's).
   #quiet = false;
 
-  #unsubscribe: (() => void) | undefined;
-
   readonly [GROUP]: GroupChannel = {
     values: () => this.#values,
     setValues: (values) => {
@@ -70,15 +79,19 @@ abstract class OptionGroupBase extends HTMLElement {
     },
   };
 
-  constructor(kind: GroupKind, i18n: I18nAdapter | undefined) {
+  constructor(kind: GroupKind) {
     super();
+
+    this.#link = new FormsConfigLink({ config: () => this.#configure(), texts: () => this.#retranslate() });
+
+    const theme = this.#link.theme;
+
     this.#kind = kind;
-    this.#i18n = i18n;
     this.#internals = this.attachInternals();
 
     const root = this.attachShadow({ mode: 'open', delegatesFocus: true });
 
-    root.adoptedStyleSheets = [checkFieldStyleSheet()];
+    root.adoptedStyleSheets = [checkFieldStyleSheet(theme)];
 
     // The label names the group (no control of its own to point to).
     this.#parts.label.removeAttribute('for');
@@ -171,6 +184,18 @@ abstract class OptionGroupBase extends HTMLElement {
     this.setAttribute('label', value);
   }
 
+  /**
+   * An error of the app's form (e.g. its schema's or the server's), shown at once, not after the user-invalid rule;
+   * it counts as a custom error (an invalid form is not submitted) until set to `''`. The attribute `error`.
+   */
+  get error(): string {
+    return this.getAttribute('error') ?? '';
+  }
+
+  set error(value: string) {
+    this.setAttribute('error', value);
+  }
+
   /** A note between the label and the options; none when empty. */
   get description(): string {
     return this.getAttribute('description') ?? '';
@@ -241,13 +266,31 @@ abstract class OptionGroupBase extends HTMLElement {
   }
 
   connectedCallback(): void {
-    this.#unsubscribe = this.#i18n?.onChange?.(() => this.#render());
+    this.#link.connect(this);
     this.#render();
   }
 
   disconnectedCallback(): void {
-    this.#unsubscribe?.();
-    this.#unsubscribe = undefined;
+    this.#link.disconnect();
+  }
+
+  /** Internal: asks the provider again. */
+  [askFormsConfig](): void {
+    this.#link.ask();
+  }
+
+  get #i18n(): I18nAdapter | undefined {
+    return this.#link.i18n;
+  }
+
+  // A provider's new adapter or theme.
+  #configure(): void {
+    this.shadowRoot!.adoptedStyleSheets = [checkFieldStyleSheet(this.#link.theme)];
+    this.#render();
+  }
+
+  #retranslate(): void {
+    this.#render();
   }
 
   attributeChangedCallback(): void {
@@ -296,9 +339,13 @@ abstract class OptionGroupBase extends HTMLElement {
     return this.disabled || this.#formDisabled;
   }
 
-  #validity(): { flags: ValidityStateFlags; message: string } | undefined {
+  #validity(): FieldValidity | undefined {
     if (this.#isDisabled()) {
       return undefined;
+    }
+
+    if (this.error !== '') {
+      return { flags: { customError: true }, message: this.error, shown: true };
     }
 
     if (this.#customMessage !== '') {
@@ -314,14 +361,13 @@ abstract class OptionGroupBase extends HTMLElement {
 
   #render(): void {
     const validity = this.#validity();
-    const invalid = validity !== undefined;
     const disabled = this.#isDisabled();
 
     this.#parts.render({
       label: this.label,
       description: this.description,
       required: this.required,
-      message: this.#userInvalid.shown(invalid) ? validity?.message ?? '' : '',
+      message: this.#userInvalid.message(validity),
     });
 
     for (const [index, input] of this.#inputs.entries()) {
@@ -331,11 +377,11 @@ abstract class OptionGroupBase extends HTMLElement {
 
     this.#list.dataset['orientation'] = this.orientation;
     setAttribute(this.#list, 'aria-required', this.required ? 'true' : null);
-    setAttribute(this.#list, 'aria-invalid', this.#userInvalid.marked(invalid) ? 'true' : null);
+    setAttribute(this.#list, 'aria-invalid', this.#userInvalid.marked(validity) ? 'true' : null);
     setAttribute(this.#list, 'aria-describedby', this.#parts.describedBy());
 
     for (const input of this.#inputs) {
-      setAttribute(input, 'aria-invalid', this.#userInvalid.marked(invalid) ? 'true' : null);
+      setAttribute(input, 'aria-invalid', this.#userInvalid.marked(validity) ? 'true' : null);
     }
 
     this.#internals.setFormValue(this.#formValue());

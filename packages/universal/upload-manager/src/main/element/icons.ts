@@ -16,12 +16,13 @@ export { createIcon };
 // COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
 // OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-type IconName = 'download' | 'delete';
+type IconName = 'download' | 'delete' | 'upload';
 
 // The paths of each icon, drawn on a 24 x 24 grid with round ends.
 const PATHS = constant(
   {
     download: ['M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2', 'M7 11l5 5l5 -5', 'M12 4l0 12'],
+    upload: ['M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2', 'M7 9l5 -5l5 5', 'M12 4l0 12'],
     delete: [
       'M4 7l16 0',
       'M10 11l0 6',

@@ -25,7 +25,7 @@ function createXWikiAttachmentManagerClass(
 
   return class extends UploadManager implements XWikiAttachmentManagerElement {
     // A new `page` sets the table up again, with the service for it.
-    static readonly observedAttributes: readonly string[] = ['heading', 'page'];
+    static readonly observedAttributes: readonly string[] = ['heading', 'upload-position', 'page'];
 
     constructor() {
       super();

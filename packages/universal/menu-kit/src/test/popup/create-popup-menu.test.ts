@@ -113,6 +113,8 @@ describe('createPopupMenu', () => {
     expect(popup.hasAttribute('data-icons')).toBe(true);
     expect(items()[0]!.querySelector<HTMLElement>('.menu-popup__icon')!.style.maskImage).toContain('edit.svg');
     expect(items()[1]!.querySelector<HTMLElement>('.menu-popup__icon')!.style.maskImage).toBe('');
+    expect(items()[1]!.querySelector<HTMLElement>('.menu-popup__icon')!.hasAttribute('data-empty')).toBe(true);
+    expect(items()[0]!.querySelector<HTMLElement>('.menu-popup__icon')!.hasAttribute('data-empty')).toBe(false);
   });
 
   it('creates the submenus with popups of their own after the popup, and opens them', () => {

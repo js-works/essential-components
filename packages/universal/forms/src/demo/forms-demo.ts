@@ -1,86 +1,39 @@
-import {
-  AbstractAutocompleteField,
-  AbstractButton,
-  AbstractCheckbox,
-  AbstractCheckboxGroup,
-  AbstractComboField,
-  AbstractDateField,
-  AbstractRadioGroup,
-  AbstractSelectField,
-  AbstractTextField,
+import type {
+  AutocompleteFieldElement,
+  CheckboxGroupElement,
+  ComboFieldElement,
+  MenuButtonElement,
+  RadioGroupElement,
+  SelectFieldElement,
+  TextFieldElement,
 } from '../main/index.js';
-import { COUNTRIES, DELIVERIES, LANGUAGES, loadPeople, PIZZA_SIZES, SKILLS, TOPPINGS } from './choices.js';
+import { createFormsTheme } from '../main/themes/index.js';
+// Every element under the design language's prefix (`<ui-text-field>`, …).
+import '../main/ui/index.js';
+import {
+  COUNTRIES,
+  DELIVERIES,
+  LANGUAGES,
+  loadPeople,
+  PIZZA_SIZES,
+  SKILLS,
+  START_TEAM,
+  TOPPINGS,
+  USERNAME_TAKEN,
+} from './choices.js';
+import type { DemoNote } from './content.js';
+import { DEMO_TABS, noteHtml } from './content.js';
 import './demo.css';
 import { demoI18nAdapter } from './i18n.js';
-import { mountReactDemo, REACT_TABS } from './react/react-demo.js';
+import type { DemoView } from './menus.js';
+import { actionItems, exportItems, viewItems } from './menus.js';
+import { mountReactDemo } from './react/react-demo.js';
 import { setupUi } from './ui.js';
 
 export { FormsDemo };
 
-// The host's own element: the abstract class with the app's adapter, under a tag of the host's choice.
-class TextFieldElement extends AbstractTextField {
-  constructor() {
-    super(demoI18nAdapter);
-  }
-}
-
-class SelectFieldElement extends AbstractSelectField {
-  constructor() {
-    super(demoI18nAdapter);
-  }
-}
-
-class ComboFieldElement extends AbstractComboField {
-  constructor() {
-    super(demoI18nAdapter);
-  }
-}
-
-class AutocompleteFieldElement extends AbstractAutocompleteField {
-  constructor() {
-    super(demoI18nAdapter);
-  }
-}
-
-class DateFieldElement extends AbstractDateField {
-  constructor() {
-    super(demoI18nAdapter);
-  }
-}
-
-class CheckboxElement extends AbstractCheckbox {
-  constructor() {
-    super(demoI18nAdapter);
-  }
-}
-
-class CheckboxGroupElement extends AbstractCheckboxGroup {
-  constructor() {
-    super(demoI18nAdapter);
-  }
-}
-
-class RadioGroupElement extends AbstractRadioGroup {
-  constructor() {
-    super(demoI18nAdapter);
-  }
-}
-
-// The button has no texts: no adapter.
-class ButtonElement extends AbstractButton {}
-
-// The host's tags: the design language's prefix.
-const ELEMENTS: Readonly<Record<string, CustomElementConstructor>> = {
-  'ui-text-field': TextFieldElement,
-  'ui-select-field': SelectFieldElement,
-  'ui-combo-field': ComboFieldElement,
-  'ui-autocomplete-field': AutocompleteFieldElement,
-  'ui-date-field': DateFieldElement,
-  'ui-checkbox': CheckboxElement,
-  'ui-checkbox-group': CheckboxGroupElement,
-  'ui-radio-group': RadioGroupElement,
-  'ui-button': ButtonElement,
-};
+// The theme switch's other theme: rounder fields and round buttons.
+const ROUND_THEME = createFormsTheme({ borderRadius: '8px', buttonBorderRadius: '999px', popupBorderRadius: '10px' });
 
 const BUTTON_TAG = 'ui-button';
 
@@ -103,10 +56,10 @@ const BUTTONS =
   }</div>`;
 
 // A tab of a component: a note, then its fields in a form of their own, with Submit, Reset and the submitted data.
-function panel(note: string, fields: string): string {
+function panel(note: DemoNote, fields: string): string {
   return `
     <section class="ui-tabs__panel ui-split__main ui-stack">
-      <p class="ui-note">${note}</p>
+      <p class="ui-note">${noteHtml(note, 'universal')}</p>
       <form class="forms-demo__form">
         ${fields}
         <div class="ui-toolbar">
@@ -119,78 +72,83 @@ function panel(note: string, fields: string): string {
   `;
 }
 
+// A kind of field inside a tab's form: its heading and its note.
+function heading(title: string, note: DemoNote): string {
+  return `<h3 class="forms-demo__heading">${title}</h3><p class="ui-note">${noteHtml(note, 'universal')}</p>`;
+}
+
 const UNIVERSAL = `
   <p class="ui-note">
-    The host's subclasses (<code>class TextFieldElement extends AbstractTextField</code>, …) under tags of its choice,
-    each in a plain <code>&lt;form&gt;</code>: submit it empty to see the messages; the language follows the page.
+    The elements registered by <code>@local/forms/all</code> (<code>&lt;ui-text-field&gt;</code>, …), each in a plain
+    <code>&lt;form&gt;</code>: submit it empty to see the messages; the language follows the page. All inside a
+    <code>&lt;ui-forms-provider&gt;</code> with the demo's adapter: its <code>theme</code> changes every field in place.
   </p>
+  <ui-forms-provider>
   <div class="ui-split">
     <nav class="ui-tabs ui-tabs--vertical ui-split__side" aria-label="Components">
-      <button class="ui-tabs__tab" type="button">Text field</button>
-      <button class="ui-tabs__tab" type="button">Select</button>
-      <button class="ui-tabs__tab" type="button">Combo</button>
-      <button class="ui-tabs__tab" type="button">Autocomplete</button>
-      <button class="ui-tabs__tab" type="button">Date field</button>
-      <button class="ui-tabs__tab" type="button">Checkbox</button>
-      <button class="ui-tabs__tab" type="button">Checkbox group</button>
-      <button class="ui-tabs__tab" type="button">Radio group</button>
-      <button class="ui-tabs__tab" type="button">Button</button>
+      ${DEMO_TABS.map((tab) => `<button class="ui-tabs__tab" type="button">${tab.title}</button>`).join('')}
     </nav>
     ${
   panel(
-    '<code>&lt;ui-text-field&gt;</code>: required with a minimum, a description and a maximum, read-only, in a disabled fieldset.',
+    'inputs',
     `
-      <ui-text-field name="name" label="Name" placeholder="Jane Doe" required minlength="2" autocomplete="off"></ui-text-field>
+      ${heading('Text field', 'textField')}
+      <ui-text-field name="name" label="Name" placeholder="Jane Doe" required minlength="2"></ui-text-field>
       <ui-text-field name="city" label="City" description="Where the invoices go" value="Berlin" maxlength="30"></ui-text-field>
       <ui-text-field name="customer" label="Customer number" value="C-1042" readonly></ui-text-field>
+      <ui-text-field name="username" label="Username" required data-username></ui-text-field>
       <fieldset class="forms-demo__fieldset" disabled>
         <legend>A disabled fieldset</legend>
         <ui-text-field name="note" label="Note" value="Not submitted"></ui-text-field>
       </fieldset>
+      ${heading('Textarea', 'textarea')}
+      <ui-textarea-field name="message" label="Message" description="Grows up to 6 lines" rows="3" max-rows="6" required minlength="10"></ui-textarea-field>
+      <ui-textarea-field name="remarks" label="Remarks" value="Grows without a limit."></ui-textarea-field>
+      ${heading('Email', 'email')}
+      <ui-email-field name="email" label="Email" placeholder="jane@example.com" required></ui-email-field>
+      <ui-email-field name="cc" label="Copy to" description="Optional"></ui-email-field>
+      ${heading('Password', 'password')}
+      <ui-password-field name="password" label="Password" required minlength="8" autocomplete="new-password"></ui-password-field>
+      <ui-password-field name="old" label="Current password" value="secret" disabled></ui-password-field>
+      ${heading('Number field', 'number')}
+      <ui-number-field name="amount" label="Amount" description="From 0 to 10,000, steps of 0.5" min="0" max="10000" step="0.5" required></ui-number-field>
+      <ui-number-field name="temperature" label="Temperature" value="-3.5"></ui-number-field>
+      <ui-number-field name="population" label="Population" value="83200000" readonly></ui-number-field>
     `,
   )
 }
     ${
   panel(
-    '<code>&lt;ui-select-field&gt;</code>: a fixed list (<code>options</code>, set by script); typing jumps to an option.',
+    'choices',
     `
+      ${heading('Select', 'select')}
       <ui-select-field name="language" label="Language" placeholder="Pick one" required></ui-select-field>
       <ui-select-field name="languages" label="Other languages" multiple></ui-select-field>
-    `,
-  )
-}
-    ${
-  panel(
-    '<code>&lt;ui-combo-field&gt;</code>: a fixed list, narrowed by typing.',
-    `
+      ${heading('Combo', 'combo')}
       <ui-combo-field name="country" label="Country" placeholder="Type to search"></ui-combo-field>
       <ui-combo-field name="skills" label="Skills" description="As many as fit" multiple></ui-combo-field>
-    `,
-  )
-}
-    ${
-  panel(
-    '<code>&lt;ui-autocomplete-field&gt;</code>: options loaded while typing (<code>load</code>), here after 400 ms.',
-    `
-      <ui-autocomplete-field name="mentor" label="Mentor" placeholder="Type a name (&quot;fail&quot; fails)"></ui-autocomplete-field>
+      ${heading('Autocomplete', 'autocomplete')}
+      <ui-autocomplete-field name="mentor" label="Mentor" placeholder="Type a name"></ui-autocomplete-field>
       <ui-autocomplete-field name="team" label="Team" multiple></ui-autocomplete-field>
     `,
   )
 }
     ${
   panel(
-    '<code>&lt;ui-date-field&gt;</code>: every mode of the date picker (<code>selection-mode</code>); the value is its text.',
+    'date',
     `
       <ui-date-field name="start" label="Start" placeholder="Pick a day" required></ui-date-field>
       <ui-date-field name="period" label="Period" selection-mode="dateRange" min-date="2026-01-01" max-sheet-count="2"></ui-date-field>
+      <ui-date-field name="days" label="Days off" selection-mode="dates"></ui-date-field>
       <ui-date-field name="week" label="Week" selection-mode="week"></ui-date-field>
+      <ui-date-field name="quarter" label="Quarter" selection-mode="quarter"></ui-date-field>
       <ui-date-field name="meeting" label="Meeting" selection-mode="dateTime"></ui-date-field>
     `,
   )
 }
     ${
   panel(
-    '<code>&lt;ui-checkbox&gt;</code>: like a checkbox input (<code>checked</code>, <code>value</code>); required: it must be checked.',
+    'checkbox',
     `
       <ui-checkbox name="terms" label="I accept the terms" required></ui-checkbox>
       <ui-checkbox name="newsletter" label="Newsletter" description="Once a month, no more" checked></ui-checkbox>
@@ -200,7 +158,17 @@ const UNIVERSAL = `
 }
     ${
   panel(
-    '<code>&lt;ui-checkbox-group&gt;</code>: a checkbox per option (<code>options</code>, set by script); its <code>values</code>.',
+    'switch',
+    `
+      <ui-switch name="notifications" label="Notifications" description="By email" checked></ui-switch>
+      <ui-switch name="consent" label="I agree to be contacted" required></ui-switch>
+      <ui-switch name="beta" label="Beta features" disabled></ui-switch>
+    `,
+  )
+}
+    ${
+  panel(
+    'checkboxGroup',
     `
       <ui-checkbox-group name="toppings" label="Toppings" description="As many as you like" required></ui-checkbox-group>
     `,
@@ -208,7 +176,7 @@ const UNIVERSAL = `
 }
     ${
   panel(
-    '<code>&lt;ui-radio-group&gt;</code>: a radio button per option; its <code>value</code>. One tab stop, the arrow keys choose.',
+    'radioGroup',
     `
       <ui-radio-group name="size" label="Size" orientation="horizontal" required></ui-radio-group>
       <ui-radio-group name="delivery" label="Delivery"></ui-radio-group>
@@ -216,16 +184,30 @@ const UNIVERSAL = `
   )
 }
     <section class="ui-tabs__panel ui-split__main ui-stack">
-      <p class="ui-note">
-        <code>class ButtonElement extends AbstractButton</code>, registered as <code>&lt;${BUTTON_TAG}&gt;</code>: the
-        variants in the three sizes, then disabled. Every form of this page submits and resets with it.
-      </p>
+      <p class="ui-note">${noteHtml('buttons', 'universal')}</p>
       <div class="ui-stack">${BUTTONS}</div>
+      <p class="ui-note">${noteHtml('menuButtons', 'universal')}</p>
+      <div class="ui-toolbar">
+        <ui-menu-button variant="primary" data-menu="actions">Actions</ui-menu-button>
+        <ui-menu-button data-menu="view">View</ui-menu-button>
+        <ui-menu-button data-menu="export" placement="bottom-end">Export</ui-menu-button>
+        <ui-menu-button disabled>Disabled</ui-menu-button>
+      </div>
+      <output class="ui-result" data-menu-chosen>Nothing chosen yet</output>
     </section>
   </div>
+  </ui-forms-provider>
 `;
 
 const HTML = `
+  <div class="ui-toolbar">
+    <label class="ui-field">Theme
+      <select class="ui-select" data-theme-switch>
+        <option value="default">Default</option>
+        <option value="round">Round</option>
+      </select>
+    </label>
+  </div>
   <nav class="ui-tabs" aria-label="Forms">
     <button class="ui-tabs__tab" type="button">Universal</button>
     <button class="ui-tabs__tab" type="button">React</button>
@@ -233,16 +215,16 @@ const HTML = `
   <section class="ui-tabs__panel ui-stack">${UNIVERSAL}</section>
   <section class="ui-tabs__panel ui-stack" hidden>
     <p class="ui-note">
-      <code>createTextFieldComponent({ useI18n })</code>, <code>createSelectFieldComponent({ useI18n })</code>, …,
-      <code>createButtonComponent()</code>: they register their own classes (<code>&lt;internal-text-field-1&gt;</code>,
+      <code>TextField</code>, <code>SelectField</code>, …, <code>Button</code> inside a
+      <code>FormsProvider i18n={…}</code>: they register their own classes (<code>&lt;internal-text-field-1&gt;</code>,
       <code>&lt;internal-button-1&gt;</code>, …).
     </p>
     <div class="ui-split">
       <nav class="ui-tabs ui-tabs--vertical ui-split__side" aria-label="Components">
-        ${REACT_TABS.map((tab) => `<button class="ui-tabs__tab" type="button">${tab.title}</button>`).join('')}
+        ${DEMO_TABS.map((tab) => `<button class="ui-tabs__tab" type="button">${tab.title}</button>`).join('')}
       </nav>
       ${
-  REACT_TABS.map((tab) => `<section class="ui-tabs__panel ui-split__main" data-react-demo="${tab.id}"></section>`)
+  DEMO_TABS.map((tab) => `<section class="ui-tabs__panel ui-split__main" data-react-demo="${tab.id}"></section>`)
     .join('')
 }
     </div>
@@ -256,36 +238,76 @@ class FormsDemo extends HTMLElement {
   #cleanups: (() => void)[] = [];
 
   connectedCallback(): void {
-    for (const [tag, element] of Object.entries(ELEMENTS)) {
-      if (customElements.get(tag) === undefined) {
-        customElements.define(tag, element);
-      }
-    }
-
     this.classList.add('forms-demo', 'ui-stack');
     this.innerHTML = HTML;
+
+    const provider = this.querySelector('ui-forms-provider')!;
+    const themeSwitch = this.querySelector<HTMLSelectElement>('[data-theme-switch]')!;
+
+    provider.i18n = demoI18nAdapter;
+
+    const reactDemo = mountReactDemo(this);
+
+    // One theme for both pages.
+    themeSwitch.addEventListener('change', () => {
+      const theme = themeSwitch.value === 'round' ? ROUND_THEME : null;
+
+      provider.theme = theme;
+      reactDemo.setTheme(theme ?? undefined);
+    });
 
     const field = <E extends Element>(name: string) => this.querySelector<E>(`[name="${name}"]`)!;
 
     // The options are a property (JS), not markup.
-    field<AbstractSelectField>('language').options = LANGUAGES;
-    field<AbstractSelectField>('languages').options = LANGUAGES;
-    field<AbstractComboField>('country').options = COUNTRIES;
-    field<AbstractComboField>('skills').options = SKILLS;
-    field<AbstractAutocompleteField>('mentor').load = loadPeople;
+    field<SelectFieldElement>('language').options = LANGUAGES;
+    field<SelectFieldElement>('languages').options = LANGUAGES;
+    field<ComboFieldElement>('country').options = COUNTRIES;
+    field<ComboFieldElement>('skills').options = SKILLS;
+    field<AutocompleteFieldElement>('mentor').load = loadPeople;
 
-    field<AbstractCheckboxGroup>('toppings').options = TOPPINGS;
-    field<AbstractRadioGroup>('size').options = PIZZA_SIZES;
+    field<CheckboxGroupElement>('toppings').options = TOPPINGS;
+    field<RadioGroupElement>('size').options = PIZZA_SIZES;
 
-    const delivery = field<AbstractRadioGroup>('delivery');
+    const delivery = field<RadioGroupElement>('delivery');
 
     delivery.options = DELIVERIES;
     delivery.value = 'standard';
 
-    const team = field<AbstractAutocompleteField>('team');
+    const team = field<AutocompleteFieldElement>('team');
 
     team.load = loadPeople;
-    team.selectedOptions = [{ value: 'u10', label: 'Jane Doe' }];
+    team.selectedOptions = START_TEAM;
+
+    // An error of the app's form, like a form engine's: "admin" is taken, shown once the field was left.
+    const username = this.querySelector<TextFieldElement>('[data-username]')!;
+    let usernameLeft = false;
+
+    const checkUsername = () => {
+      username.error = usernameLeft && username.value === 'admin' ? USERNAME_TAKEN : '';
+    };
+
+    username.addEventListener('input', checkUsername);
+
+    username.addEventListener('focusout', () => {
+      usernameLeft = true;
+      checkUsername();
+    });
+
+    // The menu buttons' items, and what was chosen.
+    const chosenOutput = this.querySelector<HTMLOutputElement>('[data-menu-chosen]')!;
+    const menuButton = (menu: string) => this.querySelector<MenuButtonElement>(`[data-menu="${menu}"]`)!;
+    const chosen = (text: string) => {
+      chosenOutput.value = `Chosen: ${text}`;
+    };
+
+    const changeView = (view: DemoView) => {
+      menuButton('view').items = viewItems(view, changeView);
+      chosen(`View: ${JSON.stringify(view)}`);
+    };
+
+    menuButton('actions').items = actionItems(chosen);
+    menuButton('view').items = viewItems({ grid: true, details: false, sort: 'name' }, changeView);
+    menuButton('export').items = exportItems(chosen);
 
     // Each form shows its data in the output after it.
     for (const form of this.querySelectorAll('form')) {
@@ -301,7 +323,7 @@ class FormsDemo extends HTMLElement {
       });
     }
 
-    this.#cleanups = [setupUi(this), mountReactDemo(this)];
+    this.#cleanups = [setupUi(this), reactDemo.unmount];
   }
 
   disconnectedCallback(): void {

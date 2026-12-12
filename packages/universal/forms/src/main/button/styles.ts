@@ -1,10 +1,11 @@
-import { withUiFallbacks } from '../core/ui-tokens.js';
+import type { FormsTheme } from '../api/theme.js';
+import { themedStyleSheet } from '../core/stylesheet.js';
 
-export { buttonStyleSheet };
+export { buttonStyleSheet, menuButtonStyleSheet };
 
 // The look of the design language's `.ui-button` and its variants (the host's `variant` and `size`), read from its
 // `--ui-*` tokens, each with its default as the fallback (`withUiFallbacks`).
-const CSS = /* css */ `
+const BUTTON_CSS = /* css */ `
   :host {
     display: inline-flex;
     vertical-align: middle;
@@ -22,20 +23,20 @@ const CSS = /* css */ `
     gap: 0.5em;
     /* In em: the size sets only the text size, the padding follows it (6px and 14px at the medium size). */
     padding: 0.43em 1em;
-    border: 1px solid var(--ui-color-border);
-    border-radius: var(--ui-radius-md);
-    background-color: var(--ui-color-field);
-    color: var(--ui-color-field-text);
+    border: 1px solid var(--param-border-color);
+    border-radius: var(--param-button-border-radius);
+    background-color: var(--param-field-background-color);
+    color: var(--param-field-text-color);
     font: inherit;
-    font-size: var(--ui-font-size-sm);
+    font-size: var(--param-font-size);
     cursor: pointer;
 
     &:hover:not(:disabled) {
-      background-color: var(--ui-color-hover);
+      background-color: var(--param-hover-background-color);
     }
 
     &:active:not(:disabled) {
-      background-color: var(--ui-color-active);
+      background-color: var(--param-active-background-color);
     }
 
     &:disabled {
@@ -44,50 +45,50 @@ const CSS = /* css */ `
     }
 
     &:focus-visible {
-      outline: 2px solid var(--ui-color-accent);
+      outline: 2px solid var(--param-accent-color);
       outline-offset: 2px;
     }
   }
 
   :host([size='small']) .button {
-    font-size: var(--ui-font-size-xs);
+    font-size: var(--param-small-font-size);
   }
 
   :host([size='large']) .button {
-    font-size: var(--ui-font-size-md);
+    font-size: var(--param-large-font-size);
   }
 
   /* The main action: filled in the accent; hovered and pressed a step towards the background. */
   :host([variant='primary']) .button {
-    border-color: var(--ui-color-accent);
-    background-color: var(--ui-color-accent);
-    color: var(--ui-color-on-accent);
+    border-color: var(--param-accent-color);
+    background-color: var(--param-accent-color);
+    color: var(--param-accent-text-color);
 
     &:hover:not(:disabled) {
-      background-color: color-mix(in srgb, var(--ui-color-accent) 85%, var(--ui-color-background));
+      background-color: color-mix(in srgb, var(--param-accent-color) 85%, var(--param-background-color));
     }
 
     &:active:not(:disabled) {
-      background-color: color-mix(in srgb, var(--ui-color-accent) 72%, var(--ui-color-background));
+      background-color: color-mix(in srgb, var(--param-accent-color) 72%, var(--param-background-color));
     }
   }
 
   /* A destructive main action: filled in the danger color, its ring too (an accent ring next to red looks foreign). */
   :host([variant='danger']) .button {
-    border-color: var(--ui-color-danger);
-    background-color: var(--ui-color-danger);
-    color: var(--ui-color-on-accent);
+    border-color: var(--param-danger-color);
+    background-color: var(--param-danger-color);
+    color: var(--param-accent-text-color);
 
     &:hover:not(:disabled) {
-      background-color: color-mix(in srgb, var(--ui-color-danger) 85%, var(--ui-color-background));
+      background-color: color-mix(in srgb, var(--param-danger-color) 85%, var(--param-background-color));
     }
 
     &:active:not(:disabled) {
-      background-color: color-mix(in srgb, var(--ui-color-danger) 72%, var(--ui-color-background));
+      background-color: color-mix(in srgb, var(--param-danger-color) 72%, var(--param-background-color));
     }
 
     &:focus-visible {
-      outline-color: var(--ui-color-danger);
+      outline-color: var(--param-danger-color);
     }
   }
 
@@ -98,21 +99,22 @@ const CSS = /* css */ `
 
     /* Again: the rule above is as specific as the base's hover, and comes later. */
     &:hover:not(:disabled) {
-      background-color: var(--ui-color-hover);
+      background-color: var(--param-hover-background-color);
     }
 
     &:active:not(:disabled) {
-      background-color: var(--ui-color-active);
+      background-color: var(--param-active-background-color);
     }
   }
 
   /* Like a link: the text's color, no padding, background or border; hovered, the accent and a stroke around the
-     letters (bold without widening). Its ring further out, as it has no padding. */
+     letters (bold without widening); pressed, a darker accent (towards the text's color). Its ring further out, as it
+     has no padding. */
   :host([variant='link']) .button {
     padding: 0;
     border-color: transparent;
     border-radius: 0;
-    color: var(--ui-color-text);
+    color: var(--param-text-color);
 
     &,
     &:hover:not(:disabled),
@@ -121,8 +123,12 @@ const CSS = /* css */ `
     }
 
     &:hover:not(:disabled) {
-      color: var(--ui-color-accent);
+      color: var(--param-accent-color);
       -webkit-text-stroke: 0.04em currentColor;
+    }
+
+    &:active:not(:disabled) {
+      color: color-mix(in srgb, var(--param-accent-color) 80%, var(--param-text-color));
     }
 
     &:focus-visible {
@@ -131,14 +137,36 @@ const CSS = /* css */ `
   }
 `;
 
-let sheet: CSSStyleSheet | undefined;
+// One stylesheet per theme, shared by its fields.
+function buttonStyleSheet(theme: FormsTheme): CSSStyleSheet {
+  return themedStyleSheet(BUTTON_CSS, theme);
+}
 
-// One stylesheet for every button, made on first use (not when the module loads: no DOM needed to import it).
-function buttonStyleSheet(): CSSStyleSheet {
-  if (sheet === undefined) {
-    sheet = new CSSStyleSheet();
-    sheet.replaceSync(withUiFallbacks(CSS));
+// The menu button: the button with a chevron at its end, turned while the menu is open.
+const MENU_BUTTON_CSS = /* css */ `
+  .chevron {
+    display: inline-grid;
+    margin-inline-end: -0.25em;
+
+    & svg {
+      width: 1em;
+      height: 1em;
+      transition: rotate 0.15s;
+    }
   }
 
-  return sheet;
+  .button[aria-expanded='true'] .chevron svg {
+    rotate: 180deg;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .chevron svg {
+      transition: none;
+    }
+  }
+`;
+
+// One stylesheet per theme, shared by its menu buttons.
+function menuButtonStyleSheet(theme: FormsTheme): CSSStyleSheet {
+  return themedStyleSheet(BUTTON_CSS + MENU_BUTTON_CSS, theme);
 }

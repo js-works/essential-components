@@ -1,17 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import type { FieldOption } from '../../main/index.js';
-import { AbstractCheckbox, AbstractCheckboxGroup, AbstractRadioGroup } from '../../main/index.js';
+import { CheckboxElement, CheckboxGroupElement, RadioGroupElement } from '../../main/index.js';
 
-class PlainCheckbox extends AbstractCheckbox {}
-
-class PlainCheckboxGroup extends AbstractCheckboxGroup {}
-
-class PlainRadioGroup extends AbstractRadioGroup {}
-
-customElements.define('plain-checkbox', PlainCheckbox);
-customElements.define('plain-checkbox-group', PlainCheckboxGroup);
-customElements.define('plain-radio-group', PlainRadioGroup);
+customElements.define('plain-checkbox', class extends CheckboxElement {});
+customElements.define('plain-checkbox-group', class extends CheckboxGroupElement {});
+customElements.define('plain-radio-group', class extends RadioGroupElement {});
 
 const OPTIONS: readonly FieldOption[] = [
   { value: 'a', label: 'Apple', description: 'Red or green' },
@@ -29,9 +23,9 @@ const inputsOf = (field: HTMLElement) => [...field.shadowRoot!.querySelectorAll<
 
 const errorOf = (field: HTMLElement) => field.shadowRoot!.querySelector<HTMLElement>('[part="error"]')!;
 
-describe('AbstractCheckbox', () => {
+describe('CheckboxElement', () => {
   it('starts with the attribute, and the property and the user change it', () => {
-    const box = mount<AbstractCheckbox>('<plain-checkbox label="Accept" checked></plain-checkbox>');
+    const box = mount<CheckboxElement>('<plain-checkbox label="Accept" checked></plain-checkbox>');
     const changes = vi.fn();
 
     expect(box.checked).toBe(true);
@@ -47,7 +41,7 @@ describe('AbstractCheckbox', () => {
   });
 
   it('must be checked when required, with its own message', () => {
-    const box = mount<AbstractCheckbox>('<plain-checkbox label="Accept" required></plain-checkbox>');
+    const box = mount<CheckboxElement>('<plain-checkbox label="Accept" required></plain-checkbox>');
 
     expect(box.validationMessage).toBe('Please check this box.');
 
@@ -60,9 +54,9 @@ describe('AbstractCheckbox', () => {
   });
 });
 
-describe('AbstractCheckboxGroup', () => {
+describe('CheckboxGroupElement', () => {
   it('has a checkbox per option, and the checked ones as its values', () => {
-    const group = mount<AbstractCheckboxGroup>('<plain-checkbox-group label="Fruit"></plain-checkbox-group>');
+    const group = mount<CheckboxGroupElement>('<plain-checkbox-group label="Fruit"></plain-checkbox-group>');
     const changes = vi.fn();
 
     group.options = OPTIONS;
@@ -85,7 +79,7 @@ describe('AbstractCheckboxGroup', () => {
   });
 
   it('needs one option when required', () => {
-    const group = mount<AbstractCheckboxGroup>('<plain-checkbox-group required></plain-checkbox-group>');
+    const group = mount<CheckboxGroupElement>('<plain-checkbox-group required></plain-checkbox-group>');
 
     group.options = OPTIONS;
     expect(group.validationMessage).toBe('Please choose an option.');
@@ -95,9 +89,9 @@ describe('AbstractCheckboxGroup', () => {
   });
 });
 
-describe('AbstractRadioGroup', () => {
+describe('RadioGroupElement', () => {
   it('has a radio button per option, one chosen', () => {
-    const group = mount<AbstractRadioGroup>('<plain-radio-group label="Fruit"></plain-radio-group>');
+    const group = mount<RadioGroupElement>('<plain-radio-group label="Fruit"></plain-radio-group>');
     const changes = vi.fn();
 
     group.options = OPTIONS;
@@ -119,7 +113,7 @@ describe('AbstractRadioGroup', () => {
   });
 
   it('lays out its options vertically by default, or horizontally', () => {
-    const group = mount<AbstractRadioGroup>('<plain-radio-group orientation="diagonal"></plain-radio-group>');
+    const group = mount<RadioGroupElement>('<plain-radio-group orientation="diagonal"></plain-radio-group>');
     const list = group.shadowRoot!.querySelector<HTMLElement>('[part="options"]')!;
 
     expect(group.orientation).toBe('vertical');

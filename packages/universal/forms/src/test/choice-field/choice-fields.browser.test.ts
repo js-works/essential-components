@@ -1,11 +1,9 @@
 import { afterEach, describe, expect, it } from 'vitest';
 
 import type { FieldOption } from '../../main/index.js';
-import { AbstractSelectField } from '../../main/index.js';
+import { SelectFieldElement } from '../../main/index.js';
 
-class BrowserSelectField extends AbstractSelectField {}
-
-customElements.define('browser-select-field', BrowserSelectField);
+customElements.define('browser-select-field', class extends SelectFieldElement {});
 
 afterEach(() => {
   document.body.replaceChildren();
@@ -16,11 +14,11 @@ const LANGUAGES: readonly FieldOption[] = [
   { value: 'en', label: 'English' },
 ];
 
-function mountForm(attributes: string): { form: HTMLFormElement; field: AbstractSelectField } {
+function mountForm(attributes: string): { form: HTMLFormElement; field: SelectFieldElement } {
   document.body.innerHTML = `<form><browser-select-field name="language" ${attributes}></browser-select-field></form>`;
 
   const form = document.querySelector('form')!;
-  const field = form.querySelector<AbstractSelectField>('browser-select-field')!;
+  const field = form.querySelector<SelectFieldElement>('browser-select-field')!;
 
   field.options = LANGUAGES;
 

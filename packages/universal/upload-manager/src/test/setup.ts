@@ -29,3 +29,14 @@ ElementInternals.prototype.setFormValue ??= () => {};
 ElementInternals.prototype.setValidity ??= () => {};
 URL.createObjectURL = () => 'blob:test';
 URL.revokeObjectURL = () => {};
+
+// What jsdom lacks and the dialogs (the upload's drawer) use.
+HTMLDialogElement.prototype.showModal ??= function(this: HTMLDialogElement) {
+  this.open = true;
+};
+HTMLDialogElement.prototype.close ??= function(this: HTMLDialogElement) {
+  this.open = false;
+};
+Element.prototype.animate ??= function() {
+  return { finished: Promise.resolve(), cancel: () => {}, onfinish: null } as unknown as Animation;
+};

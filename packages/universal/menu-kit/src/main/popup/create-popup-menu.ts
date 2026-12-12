@@ -342,7 +342,10 @@ function renderItem(
     const icon = element('span', 'menu-popup__icon', { 'aria-hidden': 'true' });
 
     // Per item, only known at run time: the real property, inline.
-    if (item.icon !== undefined) {
+    // An item without an icon keeps the room of one (the labels stay aligned), painted nothing.
+    if (item.icon === undefined) {
+      icon.toggleAttribute('data-empty', true);
+    } else {
       icon.style.maskImage = item.icon;
     }
 

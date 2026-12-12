@@ -30,6 +30,10 @@ const EN = {
     `Packing ${files(count, locale)} as ${format}…`,
   packed: ({ count, format }: { count: number; format: string }, locale: string) =>
     `Packed ${files(count, locale)} as ${format}`,
+  upload: () => 'Upload',
+  uploadTitle: () => 'Upload files',
+  uploadFailed: ({ name, error }: { name: string; error: string }) => `Could not upload "${name}": ${error}`,
+  close: () => 'Close',
   delete: () => 'Delete',
   deleteOne: () => 'Delete file',
   deleteTitle: ({ count }: { count: number }) => (count === 1 ? 'Delete file' : 'Delete files'),

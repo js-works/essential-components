@@ -1,17 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import type { FieldOption } from '../../main/index.js';
-import { AbstractAutocompleteField, AbstractComboField, AbstractSelectField } from '../../main/index.js';
+import { AutocompleteFieldElement, ComboFieldElement, SelectFieldElement } from '../../main/index.js';
 
-class PlainSelectField extends AbstractSelectField {}
-
-class PlainComboField extends AbstractComboField {}
-
-class PlainAutocompleteField extends AbstractAutocompleteField {}
-
-customElements.define('plain-select-field', PlainSelectField);
-customElements.define('plain-combo-field', PlainComboField);
-customElements.define('plain-autocomplete-field', PlainAutocompleteField);
+customElements.define('plain-select-field', class extends SelectFieldElement {});
+customElements.define('plain-combo-field', class extends ComboFieldElement {});
+customElements.define('plain-autocomplete-field', class extends AutocompleteFieldElement {});
 
 const LANGUAGES: readonly FieldOption[] = [
   { value: 'de', label: 'German' },
@@ -46,9 +40,9 @@ function type(input: HTMLInputElement, text: string): void {
   input.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
 }
 
-describe('AbstractSelectField', () => {
+describe('SelectFieldElement', () => {
   it('shows the label of its value, also when the options come after it', () => {
-    const field = mount<PlainSelectField>('<plain-select-field label="Language"></plain-select-field>');
+    const field = mount<SelectFieldElement>('<plain-select-field label="Language"></plain-select-field>');
 
     field.value = 'en';
     expect(field.selectedOptions).toEqual([{ value: 'en', label: 'en' }]);
@@ -61,7 +55,7 @@ describe('AbstractSelectField', () => {
   });
 
   it('picks with the keyboard, and fires `input` and `change`', () => {
-    const field = mount<PlainSelectField>('<plain-select-field></plain-select-field>');
+    const field = mount<SelectFieldElement>('<plain-select-field></plain-select-field>');
     const changes = vi.fn();
     const inputs = vi.fn();
 
@@ -79,7 +73,7 @@ describe('AbstractSelectField', () => {
   });
 
   it('shows the values of `multiple` as chips, which remove them', () => {
-    const field = mount<PlainSelectField>('<plain-select-field multiple></plain-select-field>');
+    const field = mount<SelectFieldElement>('<plain-select-field multiple></plain-select-field>');
     const changes = vi.fn();
 
     field.options = LANGUAGES;
@@ -96,7 +90,7 @@ describe('AbstractSelectField', () => {
   });
 
   it('has a clear button only with a value, and never when required', () => {
-    const field = mount<PlainSelectField>('<plain-select-field></plain-select-field>');
+    const field = mount<SelectFieldElement>('<plain-select-field></plain-select-field>');
     const changes = vi.fn();
 
     field.options = LANGUAGES;
@@ -118,7 +112,7 @@ describe('AbstractSelectField', () => {
   });
 
   it('is invalid while required and empty, and shows its message on a submit', () => {
-    const field = mount<PlainSelectField>('<plain-select-field required></plain-select-field>');
+    const field = mount<SelectFieldElement>('<plain-select-field required></plain-select-field>');
 
     field.options = LANGUAGES;
     expect(field.validationMessage).toBe('Please fill in this field.');
@@ -133,7 +127,7 @@ describe('AbstractSelectField', () => {
   });
 
   it('goes back to the values the app set last on a form\'s reset', () => {
-    const field = mount<PlainSelectField>('<plain-select-field></plain-select-field>');
+    const field = mount<SelectFieldElement>('<plain-select-field></plain-select-field>');
 
     field.options = LANGUAGES;
     field.value = 'de';
@@ -149,7 +143,7 @@ describe('AbstractSelectField', () => {
   });
 
   it('keeps the typed text\'s events inside', () => {
-    const field = mount<PlainComboField>('<plain-combo-field></plain-combo-field>');
+    const field = mount<ComboFieldElement>('<plain-combo-field></plain-combo-field>');
     const inputs = vi.fn();
 
     field.options = LANGUAGES;
@@ -160,9 +154,9 @@ describe('AbstractSelectField', () => {
   });
 });
 
-describe('AbstractComboField', () => {
+describe('ComboFieldElement', () => {
   it('narrows its list by the typed text, and picks', () => {
-    const field = mount<PlainComboField>('<plain-combo-field></plain-combo-field>');
+    const field = mount<ComboFieldElement>('<plain-combo-field></plain-combo-field>');
 
     field.options = LANGUAGES;
     inputOf(field).focus();
@@ -175,11 +169,11 @@ describe('AbstractComboField', () => {
   });
 });
 
-describe('AbstractAutocompleteField', () => {
+describe('AutocompleteFieldElement', () => {
   it('loads its options while typing, and keeps the label of a pick', async () => {
     vi.useFakeTimers();
 
-    const field = mount<PlainAutocompleteField>('<plain-autocomplete-field></plain-autocomplete-field>');
+    const field = mount<AutocompleteFieldElement>('<plain-autocomplete-field></plain-autocomplete-field>');
     const load = vi.fn((query: string) =>
       Promise.resolve(LANGUAGES.filter((each) => each.label.toLowerCase().includes(query.toLowerCase())))
     );
@@ -197,7 +191,7 @@ describe('AbstractAutocompleteField', () => {
   });
 
   it('takes its values with their labels', () => {
-    const field = mount<PlainAutocompleteField>('<plain-autocomplete-field multiple></plain-autocomplete-field>');
+    const field = mount<AutocompleteFieldElement>('<plain-autocomplete-field multiple></plain-autocomplete-field>');
 
     field.selectedOptions = [{ value: 'u1', label: 'Jane Doe' }, { value: 'u2', label: 'John Roe' }];
 
@@ -206,7 +200,7 @@ describe('AbstractAutocompleteField', () => {
   });
 
   it('has a minimum query length of 1, and throws on a negative one', () => {
-    const field = mount<PlainAutocompleteField>('<plain-autocomplete-field></plain-autocomplete-field>');
+    const field = mount<AutocompleteFieldElement>('<plain-autocomplete-field></plain-autocomplete-field>');
 
     expect(field.minQueryLength).toBe(1);
     expect(() => {

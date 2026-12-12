@@ -17,7 +17,7 @@ import type { FileUploadElement } from '@local/file-upload';
 import type { ToastsController } from '@local/toasts';
 
 import type { I18nAdapter } from '../api/i18n.js';
-import type { UploadManagerElement, UploadService } from '../api/upload-manager.js';
+import type { UploadManagerElement, UploadPosition, UploadService } from '../api/upload-manager.js';
 import type { Localizer } from '../core/texts.js';
 import { createLocalizer } from '../core/texts.js';
 import type { UploadedFileRow } from '../core/uploaded-files.js';
@@ -25,7 +25,7 @@ import { pageOfFiles, rowsOf, SIZE_CLASSES } from '../core/uploaded-files.js';
 import { constant } from '../core/utils.js';
 import { createIcon } from './icons.js';
 
-export type { UploadManagerParts };
+export type { ManagedUpload, UploadManagerParts };
 export { UploadManagerElementBase };
 
 // What every element of one class shares: the internal elements (registered once per class), the dialogs and toasts.
@@ -40,11 +40,20 @@ type UploadManagerParts = {
   readonly defaultService: ((element: UploadManagerElement) => UploadService | null) | undefined;
 };
 
+// The manager's file upload (the internal class of `createParts`): `goHome` puts it back into its manager when the
+// drawer it is in leaves the page.
+type ManagedUpload = FileUploadElement & { goHome: (() => void) | null };
+
+const UPLOAD_POSITIONS = constant(['inline', 'drawer'] as const satisfies readonly UploadPosition[]);
+
+const isUploadPosition = (value: unknown): value is UploadPosition =>
+  (UPLOAD_POSITIONS as readonly unknown[]).includes(value);
+
 const SIZE_TEXTS = constant({ small: 'sizeSmall', medium: 'sizeMedium', large: 'sizeLarge' } as const);
 
 // The properties that an app may set before the element is upgraded (see `#upgradeProperty`).
 const PROPERTIES = constant(
-  ['heading', 'service'] as const satisfies readonly (keyof UploadManagerElement)[],
+  ['heading', 'service', 'uploadPosition'] as const satisfies readonly (keyof UploadManagerElement)[],
 );
 
 // The archives the files download as: a ZIP (every system opens it without a tool) and a gzipped TAR.
@@ -68,7 +77,8 @@ const PAGE_SIZE = 25;
 const PAGE_SIZE_OPTIONS = constant([10, 25, 50, 100]);
 
 // The table, and the dropzone below it, a little apart (like the file upload's own drop line below its list: the
-// uploaded files, the running uploads, where to drop more). The element's height is limited (a rule of the page wins over
+// uploaded files, the running uploads, where to drop more); with the upload in a drawer, the table alone (the hidden
+// upload takes no row). The element's height is limited (a rule of the page wins over
 // `:host`): the dropzone keeps its height, the table gets the rest, and its rows scroll.
 const STYLES = `
   :host { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 0.5rem; max-height: 40rem; }
@@ -83,10 +93,11 @@ const STYLES = `
  * @customElement
  */
 class UploadManagerElementBase extends HTMLElement implements UploadManagerElement {
-  static readonly observedAttributes: readonly string[] = ['heading'];
+  static readonly observedAttributes: readonly string[] = ['heading', 'upload-position'];
 
   readonly #parts: UploadManagerParts;
-  readonly #upload: FileUploadElement;
+  readonly #shadow: ShadowRoot;
+  readonly #upload: ManagedUpload;
   readonly #table: DataTableElement<Node>;
   #service: UploadService | null = null;
   #controller: TableController<UploadedFileRow, Node> | undefined;
@@ -97,15 +108,18 @@ class UploadManagerElementBase extends HTMLElement implements UploadManagerEleme
     this.#parts = parts;
 
     const shadow = this.attachShadow({ mode: 'open' });
+
+    this.#shadow = shadow;
+
     const style = document.createElement('style');
 
     style.textContent = STYLES;
     // The dropzone: each file goes to the service at once (no staging), and the table loads again after each one. An
     // uploaded file then leaves the dropzone's list by itself (it is in the table); a failed one stays there.
-    this.#upload = document.createElement(parts.uploadTag) as FileUploadElement;
+    this.#upload = document.createElement(parts.uploadTag) as ManagedUpload;
     this.#upload.multiple = true;
     this.#upload.removeDone = true;
-    this.#upload.density = 'compact';
+    this.#upload.goHome = () => this.#parkUpload();
     this.#table = document.createElement(parts.tableTag) as DataTableElement<Node>;
     // Compact: the pager in the toolbar, on the search's line (its range has the total), 10 rows a page.
     this.#table.searchable = true;
@@ -136,6 +150,20 @@ class UploadManagerElementBase extends HTMLElement implements UploadManagerEleme
   set service(value: UploadService | null) {
     this.#service = value;
     this.#setup();
+  }
+
+  get uploadPosition(): UploadPosition {
+    const value = this.getAttribute('upload-position');
+
+    return isUploadPosition(value) ? value : 'inline';
+  }
+
+  set uploadPosition(value: UploadPosition) {
+    if (!isUploadPosition(value)) {
+      throw new RangeError(`Invalid uploadPosition: ${String(value)}`);
+    }
+
+    this.setAttribute('upload-position', value);
   }
 
   reload(): void {
@@ -174,11 +202,23 @@ class UploadManagerElementBase extends HTMLElement implements UploadManagerEleme
 
     // Without a service the element is empty (no dropzone either).
     this.#controller = service === null ? undefined : this.#createController(service);
-    this.#upload.hidden = service === null;
+    this.#parkUpload();
     this.#upload.upload = service === null
       ? null
       : async (params) => {
-        await service.upload(params);
+        try {
+          await service.upload(params);
+        } catch (error) {
+          // The drawer is closed: the file upload's own message is not on screen.
+          if (this.#upload.parentNode === this.#shadow && this.uploadPosition === 'drawer') {
+            this.#parts.toasts.error({
+              message: this.#texts().text('uploadFailed', { name: params.file.name, error: messageOf(error) }),
+            });
+          }
+
+          throw error;
+        }
+
         this.reload();
       };
     this.#table.controller = this.#controller as TableController<unknown, Node> | undefined;
@@ -246,6 +286,16 @@ class UploadManagerElementBase extends HTMLElement implements UploadManagerEleme
       columns,
       filters,
       actions: [
+        // Only with the upload in a drawer: inline, the dropzone is on screen.
+        ...(this.uploadPosition === 'drawer'
+          ? [
+            generalAction('upload', () => this.#openUploadDrawer(), {
+              label: () => text('upload', null),
+              icon: () => createIcon('upload'),
+              variant: 'primary',
+            }),
+          ]
+          : []),
         // The selected files in the selection bar (one also as it is), all files in the bar (each place shows only
         // its own items), in each format.
         {
@@ -312,6 +362,35 @@ class UploadManagerElementBase extends HTMLElement implements UploadManagerEleme
           show: 'column',
         }),
       ],
+    });
+  }
+
+  // The file upload in the manager's shadow root: below the table (inline, compact), or hidden while the drawer is
+  // closed, so its running uploads go on (they would abort off the page) and the drawer shows them again.
+  #parkUpload(): void {
+    if (this.#upload.parentNode !== this.#shadow) {
+      this.#shadow.append(this.#upload);
+    }
+
+    this.#upload.density = 'compact';
+    // Without a service (no table either), or while it waits for the drawer.
+    this.#upload.hidden = this.#controller === undefined || this.uploadPosition === 'drawer';
+  }
+
+  // The drawer with the file upload (normal density: it has the room). Closing it puts the upload back, after the
+  // drawer's slide-out (`goHome`).
+  async #openUploadDrawer(): Promise<void> {
+    const { text } = this.#texts();
+
+    this.#upload.hidden = false;
+    this.#upload.density = 'normal';
+
+    await this.#parts.dialogs.info({
+      surface: 'drawer',
+      icon: false,
+      title: text('uploadTitle', null),
+      content: this.#upload,
+      buttons: { ok: text('close', null) },
     });
   }
 

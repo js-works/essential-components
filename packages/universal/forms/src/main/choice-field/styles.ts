@@ -1,10 +1,11 @@
+import type { ComboTheme } from '@local/combo-kit';
 import { createComboTheme } from '@local/combo-kit';
 
-import { uiToken, withUiFallbacks } from '../core/ui-tokens.js';
-import { constant } from '../core/utils.js';
+import type { FormsTheme } from '../api/theme.js';
+import { themedStyleSheet } from '../core/stylesheet.js';
 import { FIELD_PARTS_CSS } from '../field/field-parts.js';
 
-export { choiceFieldStyleSheet, POPUP_THEME };
+export { choiceFieldStyleSheet, popupThemeOf };
 
 // The frame of the chips, the input and the buttons: the design language's `.ui-input` (the label, the description and
 // the message: `FIELD_PARTS_CSS`), read from its `--ui-*` tokens, each with its default as the fallback. The frame is
@@ -18,14 +19,14 @@ const CSS = /* css */ `
     box-sizing: border-box;
     min-height: calc(1.125rem + 0.75em + 2px);
     padding: 0.1875em 0.375em 0.1875em 0.625em;
-    border: 1px solid var(--ui-color-border);
-    border-radius: var(--ui-radius-sm);
-    background-color: var(--ui-color-field);
-    color: var(--ui-color-field-text);
+    border: 1px solid var(--param-border-color);
+    border-radius: var(--param-border-radius);
+    background-color: var(--param-field-background-color);
+    color: var(--param-field-text-color);
     line-height: 1.125rem;
 
     &:focus-within {
-      outline: 2px solid var(--ui-color-accent);
+      outline: 2px solid var(--param-accent-color);
       outline-offset: 2px;
     }
 
@@ -34,11 +35,11 @@ const CSS = /* css */ `
     }
 
     &[data-invalid] {
-      border-color: var(--ui-color-danger);
+      border-color: var(--param-danger-color);
     }
 
     &[data-invalid]:focus-within {
-      outline-color: var(--ui-color-danger);
+      outline-color: var(--param-danger-color);
     }
   }
 
@@ -53,7 +54,7 @@ const CSS = /* css */ `
     outline: none;
 
     &::placeholder {
-      color: var(--ui-color-muted);
+      color: var(--param-muted-text-color);
     }
 
     &:read-only:not(:disabled) {
@@ -71,9 +72,9 @@ const CSS = /* css */ `
     gap: 0.125em;
     max-width: 100%;
     padding-inline: 0.5em 0.125em;
-    border-radius: var(--ui-radius-sm);
-    background-color: var(--ui-color-active);
-    font-size: var(--ui-font-size-sm);
+    border-radius: var(--param-border-radius);
+    background-color: var(--param-active-background-color);
+    font-size: var(--param-font-size);
     line-height: 1.6;
   }
 
@@ -91,14 +92,14 @@ const CSS = /* css */ `
     height: 1.25rem;
     padding: 0;
     border: 0;
-    border-radius: var(--ui-radius-sm);
+    border-radius: var(--param-border-radius);
     background: transparent;
-    color: var(--ui-color-muted);
+    color: var(--param-muted-text-color);
     cursor: pointer;
 
     &:hover:not(:disabled) {
-      background-color: var(--ui-color-hover);
-      color: var(--ui-color-field-text);
+      background-color: var(--param-hover-background-color);
+      color: var(--param-field-text-color);
     }
 
     &:disabled {
@@ -128,35 +129,38 @@ const CSS = /* css */ `
 
   .option-description {
     display: block;
-    color: var(--ui-color-muted);
+    color: var(--param-muted-text-color);
     font-size: 0.85em;
   }
 `;
 
-// combo-kit's popup on the design language's tokens: the page's look also in the popup (it is in the field's shadow
-// root, so the tokens inherit into it).
-const POPUP_THEME = constant(createComboTheme({
-  backgroundColor: uiToken('color-field'),
-  borderColor: uiToken('color-border'),
-  borderRadius: uiToken('radius-sm'),
-  boxShadow: uiToken('shadow-md'),
-  fontSize: uiToken('font-size-sm'),
-  groupTextColor: uiToken('color-muted'),
-  optionActiveBackgroundColor: uiToken('color-hover'),
-  optionBorderRadius: uiToken('radius-sm'),
-  selectionMarkColor: uiToken('color-accent'),
-  statusTextColor: uiToken('color-muted'),
-  textColor: uiToken('color-field-text'),
-}));
+// combo-kit's popup in the forms' theme, one per theme.
+const popupThemes = new WeakMap<FormsTheme, ComboTheme>();
 
-let sheet: CSSStyleSheet | undefined;
+function popupThemeOf(theme: FormsTheme): ComboTheme {
+  let popupTheme = popupThemes.get(theme);
 
-// One stylesheet for every choice field, made on first use (not when the module loads: no DOM needed to import it).
-function choiceFieldStyleSheet(): CSSStyleSheet {
-  if (sheet === undefined) {
-    sheet = new CSSStyleSheet();
-    sheet.replaceSync(withUiFallbacks(FIELD_PARTS_CSS + CSS));
+  if (popupTheme === undefined) {
+    popupTheme = createComboTheme({
+      backgroundColor: theme.fieldBackgroundColor,
+      borderColor: theme.borderColor,
+      borderRadius: theme.borderRadius,
+      boxShadow: theme.popupBoxShadow,
+      fontSize: theme.fontSize,
+      groupTextColor: theme.mutedTextColor,
+      optionActiveBackgroundColor: theme.hoverBackgroundColor,
+      optionBorderRadius: theme.borderRadius,
+      selectionMarkColor: theme.accentColor,
+      statusTextColor: theme.mutedTextColor,
+      textColor: theme.fieldTextColor,
+    });
+    popupThemes.set(theme, popupTheme);
   }
 
-  return sheet;
+  return popupTheme;
+}
+
+// One stylesheet per theme, shared by its fields.
+function choiceFieldStyleSheet(theme: FormsTheme): CSSStyleSheet {
+  return themedStyleSheet(FIELD_PARTS_CSS + CSS, theme);
 }

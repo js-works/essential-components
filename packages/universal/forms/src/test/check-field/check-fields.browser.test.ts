@@ -1,16 +1,10 @@
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { AbstractCheckbox, AbstractCheckboxGroup, AbstractRadioGroup } from '../../main/index.js';
+import { CheckboxElement, CheckboxGroupElement, RadioGroupElement } from '../../main/index.js';
 
-class BrowserCheckbox extends AbstractCheckbox {}
-
-class BrowserCheckboxGroup extends AbstractCheckboxGroup {}
-
-class BrowserRadioGroup extends AbstractRadioGroup {}
-
-customElements.define('browser-checkbox', BrowserCheckbox);
-customElements.define('browser-checkbox-group', BrowserCheckboxGroup);
-customElements.define('browser-radio-group', BrowserRadioGroup);
+customElements.define('browser-checkbox', class extends CheckboxElement {});
+customElements.define('browser-checkbox-group', class extends CheckboxGroupElement {});
+customElements.define('browser-radio-group', class extends RadioGroupElement {});
 
 afterEach(() => {
   document.body.replaceChildren();
@@ -27,9 +21,9 @@ describe('the check fields in a form', () => {
     `;
 
     const form = document.querySelector('form')!;
-    const terms = form.querySelector<AbstractCheckbox>('browser-checkbox')!;
-    const fruit = form.querySelector<AbstractCheckboxGroup>('browser-checkbox-group')!;
-    const size = form.querySelector<AbstractRadioGroup>('browser-radio-group')!;
+    const terms = form.querySelector<CheckboxElement>('browser-checkbox')!;
+    const fruit = form.querySelector<CheckboxGroupElement>('browser-checkbox-group')!;
+    const size = form.querySelector<RadioGroupElement>('browser-radio-group')!;
     const options = [{ value: 'a', label: 'A' }, { value: 'b', label: 'B' }];
     let submits = 0;
 

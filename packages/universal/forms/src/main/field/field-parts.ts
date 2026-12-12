@@ -1,4 +1,11 @@
+export type { FieldValidity };
 export { FIELD_PARTS_CSS, FieldParts, setAttribute, takeFocus, UserInvalid };
+
+/**
+ * A field's first error: its flags and message; `shown` for the app's `error`, which shows at once (not after the
+ * user-invalid rule).
+ */
+type FieldValidity = { flags: ValidityStateFlags; message: string; shown?: true };
 
 // What every field has around its control: the label, the description, the message. The control's id is `control`:
 // the label points to it, its `aria-describedby` to the description and the message (`describedBy()`).
@@ -8,7 +15,7 @@ const FIELD_PARTS_CSS = /* css */ `
     flex-direction: column;
     gap: 0.25rem;
     vertical-align: top;
-    color: var(--ui-color-text);
+    color: var(--param-text-color);
   }
 
   :host([hidden]),
@@ -17,23 +24,23 @@ const FIELD_PARTS_CSS = /* css */ `
   }
 
   .label {
-    font-size: var(--ui-font-size-sm);
+    font-size: var(--param-font-size);
     font-weight: 600;
   }
 
   .required-mark {
     margin-inline-start: 0.25em;
-    color: var(--ui-color-danger);
+    color: var(--param-danger-color);
   }
 
   .description {
-    color: var(--ui-color-muted);
-    font-size: var(--ui-font-size-xs);
+    color: var(--param-muted-text-color);
+    font-size: var(--param-small-font-size);
   }
 
   .error {
-    color: var(--ui-color-danger);
-    font-size: var(--ui-font-size-xs);
+    color: var(--param-danger-color);
+    font-size: var(--param-small-font-size);
   }
 `;
 
@@ -80,7 +87,8 @@ class FieldParts {
 
 /**
  * When an invalid field shows as such, like the browser's `:user-invalid`: nothing while untouched; marked invalid
- * as soon as the user changed it; its message after the focus left it changed, or on a submit (`report()`).
+ * as soon as the user changed it; its message after the focus left it changed, or on a submit (`report()`). The app's
+ * `error` (`FieldValidity.shown`) shows at once.
  */
 class UserInvalid {
   #edited = false;
@@ -114,13 +122,13 @@ class UserInvalid {
   }
 
   /** Marked invalid (`aria-invalid`, the danger border). */
-  marked(invalid: boolean): boolean {
-    return invalid && (this.#edited || this.#reported);
+  marked(validity: FieldValidity | undefined): boolean {
+    return validity !== undefined && (validity.shown === true || this.#edited || this.#reported);
   }
 
-  /** The message shows. */
-  shown(invalid: boolean): boolean {
-    return invalid && this.#reported;
+  /** The message shown: `''` while it does not show. */
+  message(validity: FieldValidity | undefined): string {
+    return validity !== undefined && (validity.shown === true || this.#reported) ? validity.message : '';
   }
 }
 

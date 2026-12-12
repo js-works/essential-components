@@ -4,6 +4,27 @@
   "private": true,
   "description": "Form-associated custom elements (a text field, a button, the choices, a date field) in the design language's look, with React wrappers.",
   "license": "MIT",
+  "sideEffects": [
+    "./src/main/ui/*.ts",
+    "./dist/all.js",
+    "./dist/text-field.js",
+    "./dist/textarea-field.js",
+    "./dist/email-field.js",
+    "./dist/password-field.js",
+    "./dist/number-field.js",
+    "./dist/select-field.js",
+    "./dist/combo-field.js",
+    "./dist/autocomplete-field.js",
+    "./dist/date-field.js",
+    "./dist/checkbox.js",
+    "./dist/switch.js",
+    "./dist/checkbox-group.js",
+    "./dist/radio-group.js",
+    "./dist/button.js",
+    "./dist/menu-button.js",
+    "./dist/forms-provider.js",
+    "*.css"
+  ],
   "type": "module",
   "exports": {
     ".": {
@@ -13,6 +34,78 @@
     "./react": {
       "source": "./src/main/react/index.ts",
       "default": "./dist/react.js"
+    },
+    "./themes": {
+      "source": "./src/main/themes/index.ts",
+      "default": "./dist/themes.js"
+    },
+    "./all": {
+      "source": "./src/main/ui/index.ts",
+      "default": "./dist/all.js"
+    },
+    "./text-field": {
+      "source": "./src/main/ui/text-field.ts",
+      "default": "./dist/text-field.js"
+    },
+    "./textarea-field": {
+      "source": "./src/main/ui/textarea-field.ts",
+      "default": "./dist/textarea-field.js"
+    },
+    "./email-field": {
+      "source": "./src/main/ui/email-field.ts",
+      "default": "./dist/email-field.js"
+    },
+    "./password-field": {
+      "source": "./src/main/ui/password-field.ts",
+      "default": "./dist/password-field.js"
+    },
+    "./number-field": {
+      "source": "./src/main/ui/number-field.ts",
+      "default": "./dist/number-field.js"
+    },
+    "./select-field": {
+      "source": "./src/main/ui/select-field.ts",
+      "default": "./dist/select-field.js"
+    },
+    "./combo-field": {
+      "source": "./src/main/ui/combo-field.ts",
+      "default": "./dist/combo-field.js"
+    },
+    "./autocomplete-field": {
+      "source": "./src/main/ui/autocomplete-field.ts",
+      "default": "./dist/autocomplete-field.js"
+    },
+    "./date-field": {
+      "source": "./src/main/ui/date-field.ts",
+      "default": "./dist/date-field.js"
+    },
+    "./checkbox": {
+      "source": "./src/main/ui/checkbox.ts",
+      "default": "./dist/checkbox.js"
+    },
+    "./switch": {
+      "source": "./src/main/ui/switch.ts",
+      "default": "./dist/switch.js"
+    },
+    "./checkbox-group": {
+      "source": "./src/main/ui/checkbox-group.ts",
+      "default": "./dist/checkbox-group.js"
+    },
+    "./radio-group": {
+      "source": "./src/main/ui/radio-group.ts",
+      "default": "./dist/radio-group.js"
+    },
+    "./button": {
+      "source": "./src/main/ui/button.ts",
+      "default": "./dist/button.js"
+    },
+    "./menu-button": {
+      "source": "./src/main/ui/menu-button.ts",
+      "default": "./dist/menu-button.js"
+    },
+    "./forms-provider": {
+      "source": "./src/main/ui/forms-provider.ts",
+      "default": "./dist/forms-provider.js"
     },
     "./locales/*.json": "./locales/*.json"
   },
@@ -29,7 +122,8 @@
   },
   "dependencies": {
     "@local/combo-kit": "*",
-    "@local/date-picker": "*"
+    "@local/date-picker": "*",
+    "@local/menu-kit": "*"
   },
   "devDependencies": {
     "@testing-library/react": "^16.3.3",

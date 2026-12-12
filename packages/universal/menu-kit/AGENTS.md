@@ -166,7 +166,8 @@ This repository's rules for it (see the root's `AGENTS.md`):
     build the children again; `destroy()` destroys them all and removes their popups (the container left empty).
   - The rendering, on every change, anew: an item a grid row of the mark (`menu-popup__mark`, only when an item of
     the popup is a checkbox or radio item: `data-marks`), the icon (`menu-popup__icon`, only when an item has one:
-    `data-icons`; the item's CSS image as an inline `mask-image`, only known at run time), the label (cut with an
+    `data-icons`; the item's CSS image as an inline `mask-image`, only known at run time; an item without one keeps
+    the room empty, `data-empty`, painted nothing), the label (cut with an
     ellipsis) and the end (`menu-popup__end`: the detail, the shortcut as `<kbd>`, or the submenu's arrow). The roles
     `menuitem`, `menuitemcheckbox`, `menuitemradio`; `aria-checked`, `aria-disabled`, `data-danger`, `data-active`;
     a submenu item `aria-haspopup="menu"` and `aria-expanded`. An item with `menu`: a ⋯ at the end

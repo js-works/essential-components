@@ -46,10 +46,17 @@ class UploadManagerDemo extends HTMLElement {
           <option value="fails">fails</option>
         </select>
       </label>
+      <label class="ui-field">Upload
+        <select class="ui-select" name="uploadPosition">
+          <option value="inline">inline</option>
+          <option value="drawer">drawer</option>
+        </select>
+      </label>
     </form>
     <p class="ui-note">
       The attachments of a made-up place (120 files): search, filters, sorting and paging in the table; drop files
-      on the dropzone below it (a file of the same name replaces it); delete asks first.
+      on the dropzone below it, or in the drawer of the "Upload" action (Upload: drawer; a file of the same name
+      replaces it); delete asks first.
     </p>
     <${TAG} class="upload-manager-demo__manager"></${TAG}>
   </div>
@@ -65,9 +72,11 @@ class UploadManagerDemo extends HTMLElement {
     let behavior: ServerBehavior = 'works';
 
     switches.addEventListener('change', () => {
-      const value = String(new FormData(switches).get('server') ?? '');
+      const data = new FormData(switches);
+      const value = String(data.get('server') ?? '');
 
       behavior = isServerBehavior(value) ? value : 'works';
+      manager.uploadPosition = data.get('uploadPosition') === 'drawer' ? 'drawer' : 'inline';
       manager.reload();
     });
     manager.service = createFakeService(() => behavior);

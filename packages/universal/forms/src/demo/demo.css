@@ -19,3 +19,13 @@
 .forms-demo__result:empty {
   display: none;
 }
+
+/* A kind of field inside a tab's form (the choices: Select, Combo, Autocomplete), its note right below. */
+.forms-demo__heading {
+  margin: 0.5rem 0 -0.5rem;
+  font-size: var(--ui-font-size-md, 1rem);
+}
+
+.forms-demo__heading:first-child {
+  margin-top: 0;
+}

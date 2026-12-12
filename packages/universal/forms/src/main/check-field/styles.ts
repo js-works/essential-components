@@ -1,9 +1,10 @@
-import { withUiFallbacks } from '../core/ui-tokens.js';
+import type { FormsTheme } from '../api/theme.js';
+import { themedStyleSheet } from '../core/stylesheet.js';
 import { FIELD_PARTS_CSS } from '../field/field-parts.js';
 
 export { checkFieldStyleSheet };
 
-// The checkbox and the radio drawn by us, the same in every browser (the design language's `.ui-checkbox` and
+// The checkbox, the radio and the switch drawn by us, the same in every browser (the design language's `.ui-checkbox` and
 // `.ui-radio`): a square or a circle with the border of the controls; checked, filled in the accent color with the
 // check mark or the dot in the text on the accent. An option: the box, then its label and description.
 const CSS = /* css */ `
@@ -24,12 +25,12 @@ const CSS = /* css */ `
     grid-template-columns: auto 1fr;
     column-gap: 0.5rem;
     align-items: start;
-    font-size: var(--ui-font-size-sm);
+    font-size: var(--param-font-size);
     line-height: 1.25rem;
     cursor: pointer;
 
     &:has(> :disabled) {
-      color: var(--ui-color-muted);
+      color: var(--param-muted-text-color);
       cursor: default;
     }
   }
@@ -40,8 +41,8 @@ const CSS = /* css */ `
   }
 
   .option-description {
-    color: var(--ui-color-muted);
-    font-size: var(--ui-font-size-xs);
+    color: var(--param-muted-text-color);
+    font-size: var(--param-small-font-size);
     line-height: 1.3;
   }
 
@@ -57,17 +58,17 @@ const CSS = /* css */ `
     width: 1rem;
     height: 1rem;
     margin: 0.125rem 0 0;
-    border: 1px solid var(--ui-color-border);
-    background-color: var(--ui-color-field);
+    border: 1px solid var(--param-border-color);
+    background-color: var(--param-field-background-color);
     appearance: none;
     cursor: pointer;
 
     &:hover {
-      background-color: var(--ui-color-hover);
+      background-color: var(--param-hover-background-color);
     }
 
     &:focus-visible {
-      outline: 2px solid var(--ui-color-accent);
+      outline: 2px solid var(--param-accent-color);
       outline-offset: 2px;
     }
 
@@ -77,7 +78,7 @@ const CSS = /* css */ `
     }
 
     &[aria-invalid='true'] {
-      border-color: var(--ui-color-danger);
+      border-color: var(--param-danger-color);
     }
   }
 
@@ -90,15 +91,15 @@ const CSS = /* css */ `
       content: '';
       width: 0.75rem;
       height: 0.75rem;
-      background-color: var(--ui-color-on-accent);
+      background-color: var(--param-accent-text-color);
       mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5l10 -10'/%3E%3C/svg%3E")
         center / contain no-repeat;
       visibility: hidden;
     }
 
     &:checked {
-      border-color: var(--ui-color-accent);
-      background-color: var(--ui-color-accent);
+      border-color: var(--param-accent-color);
+      background-color: var(--param-accent-color);
 
       &::before {
         visibility: visible;
@@ -110,22 +111,82 @@ const CSS = /* css */ `
     border-radius: 50%;
 
     &:checked {
-      border-color: var(--ui-color-accent);
+      border-color: var(--param-accent-color);
       /* The dot: 0.375rem wide, with a 1px soft edge. */
-      background: radial-gradient(circle, var(--ui-color-on-accent) 0.1875rem, transparent calc(0.1875rem + 1px))
-        var(--ui-color-accent);
+      background: radial-gradient(circle, var(--param-accent-text-color) 0.1875rem, transparent calc(0.1875rem + 1px))
+        var(--param-accent-color);
     }
+  }
+
+  /* The switch: a track with a thumb, the thumb at the end and the track in the accent color when on. */
+  .switch {
+    box-sizing: border-box;
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    width: 1.75rem;
+    height: 1rem;
+    margin: 0.125rem 0 0;
+    padding: 1px;
+    border: 1px solid var(--param-border-color);
+    border-radius: 999px;
+    background-color: var(--param-hover-background-color);
+    appearance: none;
+    cursor: pointer;
+    transition: background-color 0.15s, border-color 0.15s;
+
+    &::before {
+      content: '';
+      width: 0.625rem;
+      height: 0.625rem;
+      border-radius: 50%;
+      background-color: var(--param-muted-text-color);
+      transition: translate 0.15s, background-color 0.15s;
+    }
+
+    &:checked {
+      border-color: var(--param-accent-color);
+      background-color: var(--param-accent-color);
+
+      &::before {
+        background-color: var(--param-accent-text-color);
+        translate: 0.75rem;
+      }
+    }
+
+    &:dir(rtl):checked::before {
+      translate: -0.75rem;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--param-accent-color);
+      outline-offset: 2px;
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+
+    &[aria-invalid='true'] {
+      border-color: var(--param-danger-color);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      &,
+      &::before {
+        transition: none;
+      }
+    }
+  }
+
+  /* The message under the switch's label: the track is wider than a box. */
+  .option:has(.switch) ~ .indented {
+    margin-inline-start: 2.25rem;
   }
 `;
 
-let sheet: CSSStyleSheet | undefined;
-
-// One stylesheet for the checkbox and the groups, made on first use.
-function checkFieldStyleSheet(): CSSStyleSheet {
-  if (sheet === undefined) {
-    sheet = new CSSStyleSheet();
-    sheet.replaceSync(withUiFallbacks(FIELD_PARTS_CSS + CSS));
-  }
-
-  return sheet;
+// One stylesheet per theme, shared by its fields.
+function checkFieldStyleSheet(theme: FormsTheme): CSSStyleSheet {
+  return themedStyleSheet(FIELD_PARTS_CSS + CSS, theme);
 }

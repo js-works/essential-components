@@ -255,7 +255,7 @@ const CSS = /* css */ `
     mask-repeat: no-repeat;
   }
 
-  & .menu-popup__icon {
+  & .menu-popup__icon:not([data-empty]) {
     background-color: var(--param-item-icon-color);
   }
 

@@ -1,0 +1,62 @@
+export type { DemoNote, DemoPage };
+export { DEMO_TABS, noteHtml };
+
+// What both pages show alike: the tabs and the notes. The fields are each page's markup, the same on both: a change
+// of one page's fields is made on the other in the same step.
+
+type DemoPage = 'universal' | 'react';
+
+// The vertical tabs, in their order: the same on both pages.
+const DEMO_TABS = [
+  { id: 'inputs', title: 'Inputs' },
+  { id: 'choices', title: 'Choices' },
+  { id: 'date-field', title: 'Date field' },
+  { id: 'checkbox', title: 'Checkbox' },
+  { id: 'switch', title: 'Switch' },
+  { id: 'checkbox-group', title: 'Checkbox group' },
+  { id: 'radio-group', title: 'Radio group' },
+  { id: 'buttons', title: 'Buttons' },
+] as const;
+
+// The notes as HTML; `%text-field%` is the element on the Universal page (`<ui-text-field>`), the component on the
+// React page (`TextField`).
+const NOTES = {
+  inputs: 'The fields of text and the number field, each kind with its note.',
+  textField:
+    '%text-field%: required with a minimum, a description and a maximum, read-only, in a disabled fieldset. The username has an error of the app\'s form: "admin" is taken, shown once the field is left (React: <code>bind</code> to a made-up form engine\'s field).',
+  textarea:
+    '%textarea-field%: several lines; it grows with its text from <code>rows</code> to <code>maxRows</code>, then scrolls. Enter starts a new line.',
+  email:
+    '%email-field%: an email input with an envelope; an address that is none shows its message, spaces at its ends are dropped.',
+  password:
+    '%password-field%: the eye shows the password. Like every field of text, <code>autocomplete</code> is <code>off</code> unless given: here <code>new-password</code>.',
+  number:
+    '%number-field%: a number in the locale (switch the page to German); only what may become a number can be typed. With a <code>step</code>, − and + at its end (held: repeated); ArrowUp and ArrowDown step it. The form gets a plain number.',
+  choices:
+    'The three choice fields, by where their options come from (<code>options</code>, <code>load</code>: properties, not markup); one value, or several with <code>multiple</code>.',
+  select: '%select-field%: a fixed list; typing jumps to an option.',
+  combo: '%combo-field%: a fixed list, narrowed by typing.',
+  autocomplete:
+    '%autocomplete-field%: options loaded while typing (<code>load</code>), here after 400 ms ("fail" fails); the team starts with a person.',
+  date: '%date-field%: every mode of the date picker (<code>selectionMode</code>); the value is its text.',
+  checkbox:
+    '%checkbox%: like a checkbox input (<code>checked</code>, <code>value</code>); required: it must be checked.',
+  switch: '%switch%: the checkbox as a switch (<code>role="switch"</code>); required: it must be on.',
+  checkboxGroup: '%checkbox-group%: a checkbox per option (<code>options</code>); its <code>values</code>.',
+  radioGroup:
+    '%radio-group%: a radio button per option; its <code>value</code>, the delivery\'s set by the app. One tab stop, the arrow keys choose.',
+  buttons:
+    '%button%: the variants in the three sizes, then disabled. Every form of this page submits and resets with it.',
+  menuButtons:
+    '%menu-button%: its menu\'s <code>items</code>: icons, shortcuts, a disabled and a danger item; checkbox and radio items in sections (the demo keeps their state); a submenu; disabled.',
+};
+
+type DemoNote = keyof typeof NOTES;
+
+// A note for a page: its element or component names put in.
+function noteHtml(note: DemoNote, page: DemoPage): string {
+  return NOTES[note].replace(/%([a-z-]+)%/g, (_match, name: string) =>
+    page === 'universal'
+      ? `<code>&lt;ui-${name}&gt;</code>`
+      : `<code>${name.replace(/(^|-)([a-z])/g, (_part, _dash, letter: string) => letter.toUpperCase())}</code>`);
+}

@@ -75,7 +75,8 @@ The rules of this repository on top of them:
   - Radii: `2px` for controls (inputs, selects, menus), `5px` for buttons, larger surfaces a bit rounder (dialogs
     `6px`).
   - The `--ui-*` tokens are allowed ONLY in demos: never in a package's library code (`src/main/`), not even read with
-    a fallback. The one exception: `forms`, whose look is the design language's tokens (see its `AGENTS.md`).
+    a fallback. The one exception: `forms`, whose default theme's values are the design language's tokens (see its
+    `AGENTS.md`).
 - In the root's apps, a feature's flows and filters are named after its subject (`board-flows.tsx`,
   `board-filters.ts`, not `flows.tsx` in every feature).
 - The import order (`common/typescript.md`): the repository's `npm run format` does it, the packages included (Biome's
@@ -117,12 +118,18 @@ The rules of this repository on top of them:
   - `date-picker` (`@local/date-picker`): a date picker without a custom element, `createDatePicker()` rendering into any container's shadow root and to a string for server-side rendering (dates, weeks, months, quarters, years, times;
     one, several or a range), vanilla, rendered as HTML strings (no virtual DOM). The data table's calendars (its
     date range filter and date editor) are this picker. See its `AGENTS.md`.
-  - `forms` (`@local/forms`, `AbstractTextField`, `AbstractButton`, `AbstractSelectField`, `AbstractComboField`,
-    `AbstractAutocompleteField`, `AbstractDateField`, `AbstractCheckbox`, `AbstractCheckboxGroup`, `AbstractRadioGroup`):
-    form-associated fields (the text field, the button, the choices on `combo-kit`, the date field on `date-picker`, the
-    checkbox and the checkbox and radio groups) in the design language's look (its `--ui-*` tokens), abstract classes the host subclasses with its `I18nAdapter`;
-    React wrappers (`/react`) that register their own subclasses (`internal-text-field-<n>`, one per adapter;
-    `internal-button-<n>`). See its `AGENTS.md`.
+  - `forms` (`@local/forms`, `TextFieldElement`, `TextareaFieldElement`, `EmailFieldElement`, `PasswordFieldElement`,
+    `NumberFieldElement`,
+    `ButtonElement`, `MenuButtonElement`, `SelectFieldElement`, `ComboFieldElement`, `AutocompleteFieldElement`, `DateFieldElement`,
+    `CheckboxElement`, `SwitchElement`, `CheckboxGroupElement`,
+    `RadioGroupElement`, `FormsProviderElement`; `createFormsTheme()` of `/themes`): form-associated fields (the text,
+    textarea, email, password and number fields, the button, the menu button on `menu-kit`, the choices on `combo-kit`, the date field on `date-picker`, the
+    checkbox, the switch and the checkbox and radio groups), plain classes the app registers (or registered as `<ui-…>` by the entries
+    `/all` and `/<element>`, e.g. `/text-field`); their `I18nAdapter` and theme only from the
+    nearest provider element (`<forms-provider>`), changed in place (by default the design language's `--ui-*`
+    tokens, with their values as fallbacks); React components (`/react`: `TextField`, …, `Button`, inside a
+    `FormsProvider`, also across portals) that register their own subclasses (`internal-text-field-<n>`). See its
+    `AGENTS.md`.
   - `dialogs` (`@local/dialogs`) and `toasts` (`@local/toasts`): dialogs and toasts, a package each.
   - `combo-kit` (`@local/combo-kit`, `createCombo()`): the behavior of a select, combobox or autocomplete, without a
     framework: the input's keys and typing, loading, the selection, showing and placing the popup; a ready, themeable

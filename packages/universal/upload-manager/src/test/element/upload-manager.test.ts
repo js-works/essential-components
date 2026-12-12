@@ -256,6 +256,77 @@ describe('the upload manager', () => {
     manager.remove();
   });
 
+  it('has its upload inline by default; an invalid attribute is inline, an invalid property throws', () => {
+    const manager = document.createElement(TAG) as UploadManagerElement;
+
+    expect(manager.uploadPosition).toBe('inline');
+    manager.setAttribute('upload-position', 'aside');
+    expect(manager.uploadPosition).toBe('inline');
+    manager.uploadPosition = 'drawer';
+    expect(manager.getAttribute('upload-position')).toBe('drawer');
+    expect(() => {
+      manager.uploadPosition = 'aside' as 'inline';
+    }).toThrow(RangeError);
+  });
+
+  it('with the upload in a drawer: no dropzone, an Upload action that opens the drawer with it', async () => {
+    const manager = document.createElement(TAG) as UploadManagerElement;
+
+    manager.uploadPosition = 'drawer';
+    manager.service = service(['a.pdf']);
+    document.body.append(manager);
+    await vi.waitFor(() => expect(textOf(manager)).toContain('a.pdf'));
+
+    const upload = uploadOf(manager);
+
+    expect(upload?.hidden).toBe(true);
+
+    const table = manager.shadowRoot?.querySelector<HTMLElement>('[data-data-table-host]');
+
+    await vi.waitFor(() => {
+      const button = [...(table?.querySelectorAll('button') ?? [])].find((each) => each.textContent === 'Upload');
+
+      expect(button).toBeDefined();
+      button?.click();
+    });
+    await vi.waitFor(() => expect(upload?.isConnected && upload.parentNode !== manager.shadowRoot).toBe(true));
+    expect(upload?.hidden).toBe(false);
+    manager.remove();
+  });
+
+  it('takes its upload back when the drawer leaves the page, so the running uploads go on', async () => {
+    const manager = document.createElement(TAG) as UploadManagerElement;
+
+    manager.uploadPosition = 'drawer';
+    manager.service = service([]);
+    document.body.append(manager);
+
+    // As the drawer has it: somewhere else on the page, then taken off with its container.
+    const upload = uploadOf(manager)!;
+    const drawer = document.createElement('div');
+
+    document.body.append(drawer);
+    drawer.append(upload);
+    drawer.remove();
+
+    expect(upload.parentNode).toBe(manager.shadowRoot);
+    expect(upload.isConnected).toBe(true);
+    expect(upload.hidden).toBe(true);
+  });
+
+  it('has no Upload action with its upload inline', async () => {
+    const manager = document.createElement(TAG) as UploadManagerElement;
+
+    manager.service = service(['a.pdf']);
+    document.body.append(manager);
+    await vi.waitFor(() => expect(textOf(manager)).toContain('a.pdf'));
+
+    const table = manager.shadowRoot?.querySelector<HTMLElement>('[data-data-table-host]');
+
+    expect([...(table?.querySelectorAll('button') ?? [])].some((each) => each.textContent === 'Upload')).toBe(false);
+    expect(uploadOf(manager)?.hidden).toBe(false);
+  });
+
   it('a property set before the element is defined is taken over', async () => {
     const manager = document.createElement('test-late-manager') as UploadManagerElement;
     const files = service(['early.pdf']);
@@ -267,6 +338,10 @@ describe('the upload manager', () => {
     await vi.waitFor(() => expect(textOf(manager)).toContain('early.pdf'));
   });
 });
+
+// The file upload: the child with a shadow root of its own (the table is light DOM), wherever it is.
+const uploadOf = (manager: UploadManagerElement): HTMLElement | undefined =>
+  [...(manager.shadowRoot?.children ?? [])].find((child): child is HTMLElement => child.shadowRoot !== null);
 
 // A manager with these files, whose URLs answer with a text (`missing…` with a 404); the saved downloads' names and
 // the ZIPs made.

@@ -3,8 +3,9 @@ import { playwright } from '@vitest/browser-playwright';
 import { defaultClientConditions } from 'vite';
 import { defineConfig } from 'vitest/config';
 
-// `vite` serves the demo (index.html), `vite build` builds the library: the main entry (src/main/index.ts) and the
-// React wrappers (src/main/react/index.ts, the subpath `@local/forms/react`). React stays outside the build.
+// `vite` serves the demo (index.html), `vite build` builds the library: the main entry (src/main/index.ts), the
+// React wrappers (src/main/react/index.ts, the subpath `@local/forms/react`), the themes, and the registering entries
+// (`@local/forms/all`, `@local/forms/<element>`). React stays outside the build.
 const config = defineConfig({
   plugins: [react()],
   // The repository's packages (combo-kit) by their sources: no build of them needed.
@@ -17,6 +18,24 @@ const config = defineConfig({
       entry: {
         index: 'src/main/index.ts',
         react: 'src/main/react/index.ts',
+        themes: 'src/main/themes/index.ts',
+        all: 'src/main/ui/index.ts',
+        'text-field': 'src/main/ui/text-field.ts',
+        'textarea-field': 'src/main/ui/textarea-field.ts',
+        'email-field': 'src/main/ui/email-field.ts',
+        'password-field': 'src/main/ui/password-field.ts',
+        'number-field': 'src/main/ui/number-field.ts',
+        'select-field': 'src/main/ui/select-field.ts',
+        'combo-field': 'src/main/ui/combo-field.ts',
+        'autocomplete-field': 'src/main/ui/autocomplete-field.ts',
+        'date-field': 'src/main/ui/date-field.ts',
+        'checkbox': 'src/main/ui/checkbox.ts',
+        'switch': 'src/main/ui/switch.ts',
+        'checkbox-group': 'src/main/ui/checkbox-group.ts',
+        'radio-group': 'src/main/ui/radio-group.ts',
+        'button': 'src/main/ui/button.ts',
+        'menu-button': 'src/main/ui/menu-button.ts',
+        'forms-provider': 'src/main/ui/forms-provider.ts',
       },
       formats: ['es'],
     },

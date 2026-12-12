@@ -1,31 +1,15 @@
-import type { I18nAdapter } from '../index.js';
-
 export { createRegistry };
 
-// The tag of an element class with an adapter baked in: one subclass per adapter (`classOf`), registered on first use
-// under the first free tag of `internal-<name>-1`, `-2`, … So the wrapper's tags never collide with the host's.
-function createRegistry(
-  name: string,
-  classOf: (adapter: I18nAdapter | undefined) => CustomElementConstructor,
-): (adapter: I18nAdapter | undefined) => string {
-  const tags = new WeakMap<I18nAdapter, string>();
-  let tagWithoutAdapter: string | undefined;
+// The tag of a component's element class (`classOf`, one per component), registered on first use under the first free
+// tag of `internal-<name>-1`, `-2`, … So the wrapper's tags never collide with the host's. The adapter and the theme
+// come from the nearest provider element, not from the class.
+function createRegistry(name: string, classOf: () => CustomElementConstructor): () => string {
+  let tag: string | undefined;
 
-  return (adapter) => {
-    const known = adapter === undefined ? tagWithoutAdapter : tags.get(adapter);
-
-    if (known !== undefined) {
-      return known;
-    }
-
-    const tag = freeTag(`internal-${name}-`);
-
-    customElements.define(tag, classOf(adapter));
-
-    if (adapter === undefined) {
-      tagWithoutAdapter = tag;
-    } else {
-      tags.set(adapter, tag);
+  return () => {
+    if (tag === undefined) {
+      tag = freeTag(`internal-${name}-`);
+      customElements.define(tag, classOf());
     }
 
     return tag;

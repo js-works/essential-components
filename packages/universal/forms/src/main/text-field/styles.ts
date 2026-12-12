@@ -1,28 +1,29 @@
-import { withUiFallbacks } from '../core/ui-tokens.js';
+import type { FormsTheme } from '../api/theme.js';
+import { themedStyleSheet } from '../core/stylesheet.js';
 import { FIELD_PARTS_CSS } from '../field/field-parts.js';
 
-export { textFieldStyleSheet };
+export { TEXT_FIELD_CSS, textFieldStyleSheet };
 
 // The input's look, the design language's `.ui-input` (the label, the description and the message:
 // `FIELD_PARTS_CSS`), read from its `--ui-*` tokens, each with its default as the fallback (`withUiFallbacks`).
-const CSS = /* css */ `
+const TEXT_FIELD_CSS = /* css */ `
   .input {
     box-sizing: border-box;
     width: 100%;
     padding: 0.375em 0.625em;
-    border: 1px solid var(--ui-color-border);
-    border-radius: var(--ui-radius-sm);
-    background-color: var(--ui-color-field);
-    color: var(--ui-color-field-text);
+    border: 1px solid var(--param-border-color);
+    border-radius: var(--param-border-radius);
+    background-color: var(--param-field-background-color);
+    color: var(--param-field-text-color);
     font: inherit;
     line-height: 1.125rem;
 
     &::placeholder {
-      color: var(--ui-color-muted);
+      color: var(--param-muted-text-color);
     }
 
     &:focus-visible {
-      outline: 2px solid var(--ui-color-accent);
+      outline: 2px solid var(--param-accent-color);
       outline-offset: 2px;
     }
 
@@ -32,23 +33,84 @@ const CSS = /* css */ `
     }
 
     &[aria-invalid='true'] {
-      border-color: var(--ui-color-danger);
+      border-color: var(--param-danger-color);
     }
 
     &[aria-invalid='true']:focus-visible {
-      outline-color: var(--ui-color-danger);
+      outline-color: var(--param-danger-color);
+    }
+  }
+
+  /* The textarea: its height set by script (its lines); it scrolls only past its most lines. */
+  textarea.input {
+    display: block;
+    overflow-y: hidden;
+    resize: none;
+
+    &[data-scrolls] {
+      overflow-y: auto;
+      overscroll-behavior: none;
+    }
+  }
+
+  /* The input with something at its end, inside its frame: the password's button, the email's envelope. */
+  .end-control {
+    position: relative;
+
+    & .input {
+      padding-inline-end: calc(1.5rem + 0.625em);
+    }
+  }
+
+  .end-icon {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0.25em;
+    display: grid;
+    place-items: center;
+    width: 1.5rem;
+    color: var(--param-muted-text-color);
+    pointer-events: none;
+
+    & svg {
+      width: 16px;
+      height: 16px;
+    }
+  }
+
+  .reveal-button {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0.25em;
+    display: grid;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    margin-block: auto;
+    padding: 0;
+    border: 0;
+    border-radius: var(--param-border-radius);
+    background: transparent;
+    color: var(--param-muted-text-color);
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+      color: var(--param-field-text-color);
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+
+    & svg {
+      width: 16px;
+      height: 16px;
     }
   }
 `;
 
-let sheet: CSSStyleSheet | undefined;
-
-// One stylesheet for every text field, made on first use (not when the module loads: no DOM needed to import it).
-function textFieldStyleSheet(): CSSStyleSheet {
-  if (sheet === undefined) {
-    sheet = new CSSStyleSheet();
-    sheet.replaceSync(withUiFallbacks(FIELD_PARTS_CSS + CSS));
-  }
-
-  return sheet;
+// One stylesheet per theme, shared by its fields.
+function textFieldStyleSheet(theme: FormsTheme): CSSStyleSheet {
+  return themedStyleSheet(FIELD_PARTS_CSS + TEXT_FIELD_CSS, theme);
 }
