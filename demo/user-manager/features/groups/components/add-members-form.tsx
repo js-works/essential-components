@@ -3,7 +3,8 @@ import { Checkbox, Paper, ScrollArea, Stack, Text, TextInput } from '@mantine/co
 import { useState } from 'react';
 import { z } from 'zod';
 
-import { defineField, mantineInputProps, useFieldValue, useForm } from '@local/mantine-kit/form';
+import type { FieldBinding } from '@local/mantine-kit/form';
+import { mantineInputProps, useForm } from '@local/mantine-kit/form';
 
 import type { User } from '../../../domain/index.js';
 
@@ -16,14 +17,16 @@ const membersSchema = z.object({
   userIds: z.array(z.string()).min(1, 'Please choose at least one user.'),
 });
 
-// Mantine's checkbox group as a field: its value the chosen ids.
-const ChecklistField = defineField<readonly string[], Omit<CheckboxGroupProps, 'value' | 'onChange' | 'error'>>(
-  (f, props) => {
-    const { required: _required, ...input } = mantineInputProps(f);
+type ChecklistFieldProps = Omit<CheckboxGroupProps, 'value' | 'onChange' | 'error'> & {
+  bind: FieldBinding<readonly string[]>;
+};
 
-    return <Checkbox.Group {...props} {...input} value={[...(f.value ?? [])]} onChange={f.onChange} />;
-  },
-);
+// Mantine's checkbox group as a field: its value the chosen ids.
+function ChecklistField({ bind, ...props }: ChecklistFieldProps) {
+  const { required: _required, ...input } = mantineInputProps(bind);
+
+  return <Checkbox.Group {...input} {...props} value={[...bind.value]} onChange={bind.onChange} />;
+}
 
 function AddMembersForm({ candidates, save }: {
   candidates: readonly User[];
@@ -34,7 +37,7 @@ function AddMembersForm({ candidates, save }: {
     initial: { userIds: [] },
     submit: ({ userIds }) => save(userIds),
   });
-  const chosen = useFieldValue(field.userIds)?.length ?? 0;
+  const chosen = field.userIds.value.length;
   const needle = filter.trim().toLowerCase();
   const sorted = [...candidates].sort((a, b) => a.name.localeCompare(b.name));
   const shown = (user: User) => needle === '' || `${user.name} ${user.department}`.toLowerCase().includes(needle);

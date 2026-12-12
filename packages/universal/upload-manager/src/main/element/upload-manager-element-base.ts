@@ -17,13 +17,14 @@ import type { FileUploadElement } from '@local/file-upload';
 import type { ToastsController } from '@local/toasts';
 
 import type { I18nAdapter } from '../api/i18n.js';
-import type { UploadManagerElement, UploadPosition, UploadService } from '../api/upload-manager.js';
+import type { UploadManagerElement, UploadMode, UploadPosition, UploadService } from '../api/upload-manager.js';
 import type { Localizer } from '../core/texts.js';
 import { createLocalizer } from '../core/texts.js';
 import type { UploadedFileRow } from '../core/uploaded-files.js';
-import { pageOfFiles, rowsOf, SIZE_CLASSES } from '../core/uploaded-files.js';
+import { DEFAULT_FILE_TYPES, pageOfFiles, rowsOf, SIZE_CLASSES } from '../core/uploaded-files.js';
 import { constant } from '../core/utils.js';
 import { createIcon } from './icons.js';
+import { createRenameField } from './rename-field.js';
 
 export type { ManagedUpload, UploadManagerParts };
 export { UploadManagerElementBase };
@@ -38,22 +39,34 @@ type UploadManagerParts = {
   readonly toasts: ToastsController<string | Node>;
   // The class config's: the service of an element whose app sets none.
   readonly defaultService: ((element: UploadManagerElement) => UploadService | null) | undefined;
+  // The stylesheet of the staged files' buttons, in the data table's look.
+  readonly buttonStyles: string;
 };
 
 // The manager's file upload (the internal class of `createParts`): `goHome` puts it back into its manager when the
 // drawer it is in leaves the page.
-type ManagedUpload = FileUploadElement & { goHome: (() => void) | null };
+type ManagedUpload = FileUploadElement & { goHome: (() => void) | null; clearFiles: () => void };
 
 const UPLOAD_POSITIONS = constant(['inline', 'drawer'] as const satisfies readonly UploadPosition[]);
 
 const isUploadPosition = (value: unknown): value is UploadPosition =>
   (UPLOAD_POSITIONS as readonly unknown[]).includes(value);
 
+const UPLOAD_MODES = constant(['direct', 'staged'] as const satisfies readonly UploadMode[]);
+
+const isUploadMode = (value: unknown): value is UploadMode => (UPLOAD_MODES as readonly unknown[]).includes(value);
+
 const SIZE_TEXTS = constant({ small: 'sizeSmall', medium: 'sizeMedium', large: 'sizeLarge' } as const);
 
 // The properties that an app may set before the element is upgraded (see `#upgradeProperty`).
 const PROPERTIES = constant(
-  ['heading', 'service', 'uploadPosition'] as const satisfies readonly (keyof UploadManagerElement)[],
+  [
+    'heading',
+    'service',
+    'uploadPosition',
+    'uploadMode',
+    'fileTypes',
+  ] as const satisfies readonly (keyof UploadManagerElement)[],
 );
 
 // The archives the files download as: a ZIP (every system opens it without a tool) and a gzipped TAR.
@@ -76,13 +89,17 @@ const PAGE_SIZE = 25;
 
 const PAGE_SIZE_OPTIONS = constant([10, 25, 50, 100]);
 
-// The table, and the dropzone below it, a little apart (like the file upload's own drop line below its list: the
-// uploaded files, the running uploads, where to drop more); with the upload in a drawer, the table alone (the hidden
-// upload takes no row). The element's height is limited (a rule of the page wins over
-// `:host`): the dropzone keeps its height, the table gets the rest, and its rows scroll.
+// From top to bottom: the table, the upload (its dropzone at its top, its list of running uploads below it), the
+// staged files' buttons, a little apart. The element grows with its uploads: the table keeps its height, the upload
+// grows below it. The height limits: the table's `40rem` (the part `table`; a rule of the page wins, e.g.
+// `upload-manager::part(table) { max-height: 15rem; }`), then its rows scroll; the upload's `15rem`, then its list
+// scrolls (the file upload is never lower than its dropzone). The table's host is a flex column: its root's
+// `max-height: 100%` does not resolve in an element without a definite height.
 const STYLES = `
-  :host { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 0.5rem; max-height: 40rem; }
+  :host { display: flex; flex-direction: column; gap: 0.5rem; }
   :host([hidden]) { display: none; }
+  [data-data-table-host] { display: flex; flex-direction: column; min-height: 0; max-height: 40rem; }
+  .upload-manager__upload { max-height: 15rem; }
 `;
 
 /**
@@ -90,16 +107,25 @@ const STYLES = `
  * a dropzone below it for uploads, download, and delete with a confirmation, with toasts for what happened. The base class of
  * every class that `createUploadManagerClass` creates; the app registers its class under a tag of its choice.
  *
+ * @csspart table - The data table of the files (its height limit: `max-height`, `40rem` by default).
  * @customElement
  */
 class UploadManagerElementBase extends HTMLElement implements UploadManagerElement {
-  static readonly observedAttributes: readonly string[] = ['heading', 'upload-position'];
+  static readonly observedAttributes: readonly string[] = ['heading', 'upload-position', 'upload-mode'];
 
   readonly #parts: UploadManagerParts;
   readonly #shadow: ShadowRoot;
   readonly #upload: ManagedUpload;
   readonly #table: DataTableElement<Node>;
+  // Staged, below the dropzone: "Add files" and "Discard" while files are staged.
+  readonly #staged: HTMLElement;
+  readonly #add: HTMLButtonElement;
+  readonly #discard: HTMLButtonElement;
   #service: UploadService | null = null;
+  #fileTypes: readonly string[] = DEFAULT_FILE_TYPES;
+  // The service the element uses now (its own, or the class config's default).
+  #current: UploadService | null = null;
+  #currentMode: UploadMode = 'direct';
   #controller: TableController<UploadedFileRow, Node> | undefined;
 
   constructor(parts: UploadManagerParts) {
@@ -113,22 +139,31 @@ class UploadManagerElementBase extends HTMLElement implements UploadManagerEleme
 
     const style = document.createElement('style');
 
-    style.textContent = STYLES;
+    style.textContent = STYLES + parts.buttonStyles;
     // The dropzone: each file goes to the service at once (no staging), and the table loads again after each one. An
     // uploaded file then leaves the dropzone's list by itself (it is in the table); a failed one stays there.
     this.#upload = document.createElement(parts.uploadTag) as ManagedUpload;
     this.#upload.multiple = true;
+    this.#upload.classList.add('upload-manager__upload');
+    this.#upload.dropzonePosition = 'top';
     this.#upload.removeDone = true;
     this.#upload.goHome = () => this.#parkUpload();
     this.#table = document.createElement(parts.tableTag) as DataTableElement<Node>;
     // Compact: the pager in the toolbar, on the search's line (its range has the total), 10 rows a page.
+    this.#table.setAttribute('part', 'table');
     this.#table.searchable = true;
     this.#table.reloadable = true;
     this.#table.density = 'compact';
     this.#table.pagerPosition = 'toolbar';
     this.#table.pageSizeOptions = PAGE_SIZE_OPTIONS;
     this.#table.pageSize = PAGE_SIZE;
-    shadow.append(style, this.#table, this.#upload);
+    this.#add = button('primary');
+    this.#discard = button('secondary');
+    this.#add.addEventListener('click', () => void this.#addStaged());
+    this.#discard.addEventListener('click', () => void this.#discardStaged());
+    this.#staged = h('div', { class: 'upload-manager__staged', hidden: true }, this.#discard, this.#add) as HTMLElement;
+    this.#upload.addEventListener('change', () => this.#renderStaged());
+    shadow.append(style, this.#table, this.#upload, this.#staged);
 
     for (const property of PROPERTIES) {
       this.#upgradeProperty(property);
@@ -166,6 +201,30 @@ class UploadManagerElementBase extends HTMLElement implements UploadManagerEleme
     this.setAttribute('upload-position', value);
   }
 
+  get uploadMode(): UploadMode {
+    const value = this.getAttribute('upload-mode');
+
+    return isUploadMode(value) ? value : 'direct';
+  }
+
+  set uploadMode(value: UploadMode) {
+    if (!isUploadMode(value)) {
+      throw new RangeError(`Invalid uploadMode: ${String(value)}`);
+    }
+
+    this.setAttribute('upload-mode', value);
+  }
+
+  get fileTypes(): readonly string[] {
+    return this.#fileTypes;
+  }
+
+  // A copy in capitals (the column's); the table is set up again.
+  set fileTypes(value: readonly string[]) {
+    this.#fileTypes = Object.freeze(value.map((type) => type.toUpperCase()));
+    this.#setup();
+  }
+
   reload(): void {
     this.#controller?.reload();
   }
@@ -180,6 +239,15 @@ class UploadManagerElementBase extends HTMLElement implements UploadManagerEleme
     if (this.#controller === undefined) {
       this.#setup();
     }
+  }
+
+  // Off the page (not only moved): the staged files are discarded.
+  disconnectedCallback(): void {
+    queueMicrotask(() => {
+      if (!this.isConnected) {
+        this.#forgetStaged();
+      }
+    });
   }
 
   // A property set before the element was upgraded is an own property of the instance that hides our accessor.
@@ -199,6 +267,21 @@ class UploadManagerElementBase extends HTMLElement implements UploadManagerEleme
     }
 
     const service = this.#service ?? this.#parts.defaultService?.(this) ?? null;
+    const staged = this.uploadMode === 'staged';
+
+    if (staged && service !== null && service.commit === undefined) {
+      throw new TypeError('uploadMode "staged" needs the service\'s commit');
+    }
+
+    // Another service or mode: what is staged for the old one is discarded.
+    if (service !== this.#current || this.uploadMode !== this.#currentMode) {
+      this.#forgetStaged();
+    }
+
+    this.#current = service;
+    this.#currentMode = this.uploadMode;
+    // Staged, an uploaded file stays in the list until it is added or discarded.
+    this.#upload.removeDone = !staged;
 
     // Without a service the element is empty (no dropzone either).
     this.#controller = service === null ? undefined : this.#createController(service);
@@ -206,8 +289,10 @@ class UploadManagerElementBase extends HTMLElement implements UploadManagerEleme
     this.#upload.upload = service === null
       ? null
       : async (params) => {
+        let id: string | void;
+
         try {
-          await service.upload(params);
+          id = await service.upload(params);
         } catch (error) {
           // The drawer is closed: the file upload's own message is not on screen.
           if (this.#upload.parentNode === this.#shadow && this.uploadPosition === 'drawer') {
@@ -219,9 +304,97 @@ class UploadManagerElementBase extends HTMLElement implements UploadManagerEleme
           throw error;
         }
 
+        if (staged) {
+          return id ?? params.file.name;
+        }
+
         this.reload();
+
+        return undefined;
       };
     this.#table.controller = this.#controller as TableController<unknown, Node> | undefined;
+    this.#renderStaged();
+  }
+
+  // The ids of the staged files (the uploaded ones), and whether one is still on its way or failed.
+  #stagedState(): { ids: string[]; unfinished: boolean } {
+    const items = this.#upload.items;
+
+    return {
+      ids: items.flatMap((item) => (item.status === 'done' && item.result !== undefined ? [item.result] : [])),
+      unfinished: items.some((item) => item.status !== 'done' && item.status !== 'rejected'),
+    };
+  }
+
+  // The buttons below the dropzone: staged and inline, while there are files.
+  #renderStaged(): void {
+    const { text } = this.#texts();
+    const { ids } = this.#stagedState();
+    const shown = this.uploadMode === 'staged' && this.uploadPosition === 'inline' && this.#controller !== undefined
+      && this.#upload.items.length > 0;
+
+    this.#staged.hidden = !shown;
+    this.#add.textContent = text('addFiles', { count: ids.length });
+    this.#discard.textContent = text('discardFiles', null);
+  }
+
+  // Adds the staged files (the service's `commit`): a toast, the list emptied, the table loaded again. Not while one
+  // is unfinished: the message below the dropzone, or the drawer's note (`refuse`). Resolves whether they were added.
+  async #commitStaged(refuse: (message: string) => void): Promise<boolean> {
+    const { text } = this.#texts();
+    const { ids, unfinished } = this.#stagedState();
+    const service = this.#current;
+
+    if (unfinished) {
+      refuse(text('stagedPending', null));
+
+      return false;
+    }
+
+    if (ids.length === 0 || service === null) {
+      return true;
+    }
+
+    try {
+      await service.commit?.(ids);
+    } catch (error) {
+      refuse(text('addFailed', { error: messageOf(error) }));
+
+      return false;
+    }
+
+    this.#upload.clearFiles();
+    this.#parts.toasts.success({ message: text('added', { count: ids.length }) });
+    this.reload();
+
+    return true;
+  }
+
+  async #addStaged(): Promise<void> {
+    this.#upload.error = '';
+    await this.#commitStaged((message) => {
+      this.#upload.error = message;
+    });
+  }
+
+  #discardStaged(): void {
+    this.#upload.error = '';
+    this.#forgetStaged();
+  }
+
+  // The staged files discarded at the service (its failure ignored: they are forgotten anyway), the list emptied.
+  #forgetStaged(): void {
+    const { ids } = this.#stagedState();
+
+    if (this.#upload.items.length === 0) {
+      return;
+    }
+
+    if (ids.length > 0) {
+      void this.#current?.discard?.(ids).catch(() => {});
+    }
+
+    this.#upload.clearFiles();
   }
 
   // New each time: the texts follow the language (the table calls its text functions again when it changes).
@@ -269,6 +442,7 @@ class UploadManagerElementBase extends HTMLElement implements UploadManagerEleme
     // The size classes' labels in the language the table was set up in.
     const filters = defineFilters({
       name: textFilter(),
+      ...(this.#fileTypes.length === 0 ? {} : { type: selectFilter({ options: this.#fileTypes, multiple: true }) }),
       size: selectFilter({
         options: SIZE_CLASSES.map(({ value }) => ({ value, label: text(SIZE_TEXTS[value], null) })),
         multiple: true,
@@ -356,6 +530,17 @@ class UploadManagerElementBase extends HTMLElement implements UploadManagerEleme
           tip: () => text('download', null),
           show: 'column',
         }),
+        // Only where the service can rename.
+        ...(service.rename === undefined
+          ? []
+          : [
+            singleRowAction<UploadedFileRow>('rename', (row) => this.#rename(service, row), {
+              icon: () => createIcon('rename'),
+              label: () => text('rename', null),
+              tip: () => text('renameTitle', null),
+              show: 'column',
+            }),
+          ]),
         singleRowAction<UploadedFileRow>('delete-one', (row) => this.#delete(service, [row]), {
           icon: () => createIcon('delete'),
           tip: () => text('deleteOne', null),
@@ -369,7 +554,7 @@ class UploadManagerElementBase extends HTMLElement implements UploadManagerEleme
   // closed, so its running uploads go on (they would abort off the page) and the drawer shows them again.
   #parkUpload(): void {
     if (this.#upload.parentNode !== this.#shadow) {
-      this.#shadow.append(this.#upload);
+      this.#shadow.insertBefore(this.#upload, this.#staged);
     }
 
     this.#upload.density = 'compact';
@@ -385,13 +570,41 @@ class UploadManagerElementBase extends HTMLElement implements UploadManagerEleme
     this.#upload.hidden = false;
     this.#upload.density = 'normal';
 
-    await this.#parts.dialogs.info({
+    if (this.uploadMode === 'direct') {
+      await this.#parts.dialogs.info({
+        surface: 'drawer',
+        icon: false,
+        title: text('uploadTitle', null),
+        content: this.#upload,
+        buttons: { ok: text('close', null) },
+      });
+
+      return;
+    }
+
+    // Staged: Apply adds the files, Cancel (also Escape, ×) discards them, after a question when there are some.
+    const form = this.#parts.dialogs.form({
       surface: 'drawer',
-      icon: false,
       title: text('uploadTitle', null),
       content: this.#upload,
-      buttons: { ok: text('close', null) },
+      buttons: { confirm: text('apply', null) },
+      guardClose: true,
     });
+
+    for await (const attempt of form) {
+      if (attempt.kind === 'close') {
+        const discard = this.#upload.items.length === 0 || (await attempt.askDiscard());
+
+        if (discard) {
+          this.#forgetStaged();
+          attempt.accept();
+        } else {
+          attempt.reject();
+        }
+      } else if (await this.#commitStaged((message) => attempt.reject(message))) {
+        attempt.accept();
+      }
+    }
   }
 
   // Every file of the service, not only the page.
@@ -443,6 +656,46 @@ class UploadManagerElementBase extends HTMLElement implements UploadManagerEleme
       save(gzipped, `${row.name}.gz`);
     } catch {
       // Told by the toast.
+    }
+  }
+
+  // The name in a form dialog, preselected without its extension; it stays open until the service renamed it, a
+  // refusal its note. An empty name is refused, the same name changes nothing.
+  async #rename(service: UploadService, row: UploadedFileRow): Promise<void> {
+    const { text } = this.#texts();
+    const field = createRenameField(row.name, text('renameName', null));
+    const form = this.#parts.dialogs.form({
+      title: text('renameTitle', null),
+      content: field.host,
+      buttons: { confirm: text('rename', null) },
+    });
+    let renamed: string | undefined;
+
+    requestAnimationFrame(() => field.input.focus());
+
+    for await (const attempt of form) {
+      const name = field.input.value.trim();
+
+      if (name === '') {
+        attempt.reject(text('renameEmpty', null));
+        continue;
+      }
+
+      try {
+        if (name !== row.name) {
+          await service.rename?.(row.name, name);
+          renamed = name;
+        }
+
+        attempt.accept();
+      } catch (error) {
+        attempt.reject(messageOf(error));
+      }
+    }
+
+    if (renamed !== undefined) {
+      this.#parts.toasts.success({ message: text('renamed', { name: renamed }) });
+      this.reload();
     }
   }
 
@@ -522,6 +775,17 @@ function save(blob: Blob, name: string): void {
 
 function messageOf(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
+}
+
+// A button below the dropzone.
+function button(variant: 'primary' | 'secondary'): HTMLButtonElement {
+  const element = document.createElement('button');
+
+  element.type = 'button';
+  element.className = 'upload-manager__button';
+  element.dataset['variant'] = variant;
+
+  return element;
 }
 
 // A link with `download`, clicked by script.

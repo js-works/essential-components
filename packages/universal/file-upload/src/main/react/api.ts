@@ -1,6 +1,12 @@
 import type { AriaAttributes, CSSProperties, ReactNode, Ref } from 'react';
 
-import type { FileItem, FileUploadDensity, FileUploadElement, UploadFunction } from '../api/base.js';
+import type {
+  FileItem,
+  FileUploadDensity,
+  FileUploadDropzonePosition,
+  FileUploadElement,
+  UploadFunction,
+} from '../api/base.js';
 import type { I18nAdapter } from '../api/i18n.js';
 import type { FileUploadTheme } from '../api/theme.js';
 
@@ -57,6 +63,7 @@ type FileUploadProps = AriaAttributes & {
   previews?: boolean;
   removeDone?: boolean;
   density?: FileUploadDensity;
+  dropzonePosition?: FileUploadDropzonePosition;
   disabled?: boolean;
   name?: string;
   required?: boolean;

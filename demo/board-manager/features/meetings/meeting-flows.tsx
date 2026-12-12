@@ -1,7 +1,7 @@
 import { useNavigate } from '@tanstack/react-router';
 
-import { useFormat } from '@local/mantine-kit';
-import { useFlows } from '@local/mantine-kit/dialogs';
+import { useFormat } from '@local/ui';
+import { useFlows } from '@local/ui/dialogs';
 
 import type { Meeting, MeetingSummary } from '../../domain/index.js';
 import type { MeetingFormValues } from '../../shared/forms.js';

@@ -3,7 +3,7 @@ import type { z } from 'zod';
 export type { FieldInfo, FieldKind };
 export { collectFields, getPath, setPath, unwrap };
 
-type FieldKind = 'string' | 'number' | 'boolean' | 'date' | 'enum' | 'other';
+type FieldKind = 'string' | 'number' | 'boolean' | 'date' | 'enum' | 'array' | 'other';
 
 interface FieldInfo {
   path: string;
@@ -75,6 +75,9 @@ function describe(path: string, schema: z.ZodType): FieldInfo {
       break;
     case 'date':
       info.kind = 'date';
+      break;
+    case 'array':
+      info.kind = 'array';
       break;
     case 'enum':
     case 'literal':

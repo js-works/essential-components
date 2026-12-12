@@ -338,6 +338,11 @@ class TextFieldBase extends HTMLElement {
     this.#render();
   }
 
+  /** Selects the text from `start` to `end`, like an `<input>`'s (e.g. a file's name without its extension). */
+  setSelectionRange(start: number, end: number): void {
+    this.#input.setSelectionRange(start, end);
+  }
+
   connectedCallback(): void {
     this.#link.connect(this);
     this.#render();

@@ -45,7 +45,7 @@ function queries(element: FileUploadElement) {
     ui,
     input,
     root: shadow.querySelector<HTMLElement>('[part="root"]')!,
-    dropArea: shadow.querySelector<HTMLElement>('[part="drop-area"]')!,
+    dropzone: shadow.querySelector<HTMLElement>('[part="dropzone"]')!,
     choose: (...files: File[]) => fireEvent.change(input, { target: { files } }),
     rowOf: (name: string) => ui.getByText(name).closest('li')!,
   };
@@ -103,18 +103,18 @@ describe('file upload element', () => {
     });
 
     it('adds dropped files and marks the element while dragging over it', () => {
-      const { ui, upload, root, dropArea } = mount();
+      const { ui, upload, root, dropzone } = mount();
 
-      fireEvent.dragEnter(dropArea);
+      fireEvent.dragEnter(dropzone);
 
       expect(root.hasAttribute('data-dragging')).toBe(true);
 
-      fireEvent.dragLeave(dropArea);
+      fireEvent.dragLeave(dropzone);
 
       expect(root.hasAttribute('data-dragging')).toBe(false);
 
-      fireEvent.dragEnter(dropArea);
-      fireEvent.drop(dropArea, { dataTransfer: { files: [file('dropped.txt')] } });
+      fireEvent.dragEnter(dropzone);
+      fireEvent.drop(dropzone, { dataTransfer: { files: [file('dropped.txt')] } });
 
       expect(root.hasAttribute('data-dragging')).toBe(false);
       expect(ui.getByText('dropped.txt')).toBeTruthy();
@@ -807,6 +807,20 @@ describe('file upload element', () => {
       expect(onChange).not.toHaveBeenCalled();
     });
 
+    it('has its dropzone at the bottom by default, reflects the position and puts it on root', () => {
+      const { element, root } = mount();
+
+      expect(element.dropzonePosition).toBe('bottom');
+      element.dropzonePosition = 'top';
+      expect(element.getAttribute('dropzone-position')).toBe('top');
+      expect(root.dataset['dropzonePosition']).toBe('top');
+      element.setAttribute('dropzone-position', 'left');
+      expect(element.dropzonePosition).toBe('bottom');
+      expect(() => {
+        element.dropzonePosition = 'left' as 'top';
+      }).toThrow(RangeError);
+    });
+
     it('reads the attributes, with the defaults for missing or invalid values', () => {
       const { element } = mount({ upload: null });
 
@@ -1108,9 +1122,9 @@ describe('file upload element', () => {
     });
 
     it('ignores dropped and chosen files when disabled', () => {
-      const { choose, dropArea, shadow, ui, upload } = mount({ disabled: true });
+      const { choose, dropzone, shadow, ui, upload } = mount({ disabled: true });
 
-      fireEvent.drop(dropArea, { dataTransfer: { files: [file('a.txt')] } });
+      fireEvent.drop(dropzone, { dataTransfer: { files: [file('a.txt')] } });
       choose(file('b.txt'));
 
       expect(upload).not.toHaveBeenCalled();

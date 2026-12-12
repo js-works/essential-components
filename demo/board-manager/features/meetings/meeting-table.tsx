@@ -1,7 +1,7 @@
 import { useNavigate } from '@tanstack/react-router';
 
-import { AnchorLink, useFormat } from '@local/mantine-kit';
-import type { TableColumn, TableColumns } from '@local/mantine-kit/table';
+import { AnchorLink, useFormat } from '@local/ui';
+import type { TableColumn, TableColumns } from '@local/ui/table';
 import {
   criteriaOf,
   DataTable,
@@ -11,7 +11,7 @@ import {
   useFindSource,
   useSavedTableFilters,
   useTableActions,
-} from '@local/mantine-kit/table';
+} from '@local/ui/table';
 
 import type { MeetingCriteria, MeetingSummary } from '../../domain/index.js';
 import { MEETING_SORT_KEYS } from '../../domain/index.js';
@@ -49,9 +49,7 @@ function useColumns({ boardId }: MeetingList): TableColumns<MeetingSummary> {
       header: t('meetings.columns.meeting'),
       width: 3,
       sortable: true,
-      render: (row) => (
-        <AnchorLink to="/meetings/$meetingId" params={{ meetingId: row.id }} size="sm">{row.title}</AnchorLink>
-      ),
+      render: (row) => <AnchorLink to="/meetings/$meetingId" params={{ meetingId: row.id }}>{row.title}</AnchorLink>,
     },
     ...(boardId === undefined
       ? [

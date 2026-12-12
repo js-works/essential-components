@@ -7,7 +7,7 @@ import { z } from 'zod';
 
 import { defineUseForm } from '../../main/core/form-engine/define-use-form.js';
 import { DatePickerField, TimeField } from '../../main/form/dates/index.js';
-import { NativeSelectField, TextField, useFieldValue } from '../../main/form/index.js';
+import { NativeSelectField, TextField } from '../../main/form/index.js';
 
 const useForm = defineUseForm();
 
@@ -25,13 +25,6 @@ const SCHEMA = z.object({
   name: z.string().optional(),
 });
 
-let renders = 0;
-
-function Echo({ form }: { form: ReturnType<typeof useForm<typeof SCHEMA>> }) {
-  renders++;
-  return <p data-testid="echo">{useFieldValue(form.field.name) ?? '(empty)'}</p>;
-}
-
 function Booking({ submit = () => {} }: { submit?: (data: z.output<typeof SCHEMA>) => void }) {
   const form = useForm(SCHEMA, { submit, initial: { kind: 'b', day: '2026-01-31', time: '09:30' } });
 
@@ -41,7 +34,7 @@ function Booking({ submit = () => {} }: { submit?: (data: z.output<typeof SCHEMA
       <DatePickerField bind={form.field.day} />
       <TimeField bind={form.field.time} />
       <TextField bind={form.field.name} />
-      <Echo form={form} />
+      <p data-testid="echo">{form.field.name.value || '(empty)'}</p>
       <button type="submit">Save</button>
     </form>
   );
@@ -108,15 +101,10 @@ describe('more fields', () => {
     expect(submit).toHaveBeenCalledWith(expect.objectContaining({ day: '2026-01-15' }), expect.anything());
   });
 
-  it('follow one field with useFieldValue, rendering only on its changes', () => {
+  it('give the current value in the binding, for what depends on it', () => {
     renderBooking();
-    const before = renders;
-
-    fireEvent.change(screen.getByLabelText(/^Time/), { target: { value: '10:00' } });
-    expect(renders).toBe(before);
 
     fireEvent.change(screen.getByLabelText(/^Name/), { target: { value: 'Ann' } });
     expect(screen.getByTestId('echo').textContent).toBe('Ann');
-    expect(renders).toBe(before + 1);
   });
 });

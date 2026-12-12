@@ -2,7 +2,7 @@ import { constant } from '../core/utils.js';
 import type { FileUploadClassConfig, FileUploadDensity, FileUploadTheme } from '../index.js';
 import { DEFAULT_THEME } from '../themes/default.js';
 
-export { createStyleSheet, DENSITY_PADDING };
+export { createStyleSheet, DENSITY_PADDING, emptyHeight };
 
 // The vertical padding (in em) of the rows of the list and of the drop line, per density. Only these change. The rows
 // match the data table's (4px, 8px, 16px at 14px).
@@ -13,6 +13,12 @@ const DENSITY_PADDING = constant(
     comfortable: { row: 1.143, drop: 1.429 },
   } as const satisfies Record<FileUploadDensity, { row: number; drop: number }>,
 );
+
+// The height of the empty element (the dropzone only), relative to the theme's `fontSize`: its content (1.806em, the
+// "Browse" button, measured at 14px; its 2px border does not scale with the text), its padding (per density) and the
+// borders (4px).
+const emptyHeight = (density: FileUploadDensity) =>
+  `calc(${Number((1.806 + 2 * DENSITY_PADDING[density].drop).toFixed(3))}em + 4px)`;
 
 // The stylesheet of one element class: our CSS with the values of the theme put in, followed by the extra `styles`.
 // With `adoptedStyleSheets` it is shared by all elements of the class; where that is missing, each element gets a copy
@@ -64,6 +70,20 @@ function createCss(theme: FileUploadTheme): string {
   display: none;
 }
 
+/* Never lower than the empty element, the dropzone only (with a height limit that leaves it less, e.g. a flex item
+   that shrinks): only the list gives up its room and scrolls, the dropzone stays inside the frame. */
+:host {
+  min-height: ${emptyHeight('normal')};
+}
+
+:host([density='compact']) {
+  min-height: ${emptyHeight('compact')};
+}
+
+:host([density='comfortable']) {
+  min-height: ${emptyHeight('comfortable')};
+}
+
 /* A table with one line per file, and below it one line with the prompt, "Browse", the hints and "Upload all". The
    whole element is the drop target. The columns of all rows line up (subgrid). */
 /* Our own label, above the element (only when it has one). */
@@ -105,9 +125,14 @@ function createCss(theme: FileUploadTheme): string {
     border-color: ${theme.dragOverBorderColor};
     background-color: ${theme.dragOverBackgroundColor};
   }
+  /* The dropzone above the list (\`dropzonePosition\`): the list's line below the dropzone. */
+  &[data-dropzone-position='top'] {
+    grid-template-rows: auto minmax(0, auto);
+    grid-template-areas: 'drop action' 'list list';
+  }
 }
 
-.drop-area {
+.dropzone {
   display: flex;
   flex-wrap: wrap;
   grid-area: drop;
@@ -205,6 +230,10 @@ button {
   padding: 0;
   border-bottom: 1px solid ${divider};
   list-style: none;
+  :where(.root[data-dropzone-position='top']) & {
+    border-top: 1px solid ${divider};
+    border-bottom: 0;
+  }
 }
 
 .row {

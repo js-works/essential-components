@@ -65,8 +65,6 @@ const de: Catalog<typeof en> = {
   },
   errors: {
     organizationNameTaken: 'Es gibt bereits eine Organisation mit diesem Namen',
-    uploadPending: 'Warten Sie, bis alle Uploads beendet sind.',
-    uploadFailed: 'Wiederholen oder entfernen Sie die fehlgeschlagenen Dateien.',
     urlInvalid: 'Keine gültige URL',
     nameRequired: 'Der Name ist erforderlich.',
     organizationExists: 'Es gibt bereits eine Organisation „{$name}“.',

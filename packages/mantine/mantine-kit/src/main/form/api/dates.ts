@@ -1,8 +1,7 @@
 import type { ReactNode } from 'react';
 
 import type { DatePickerProperties } from '@local/date-picker';
-
-import type { FieldComponentProps } from '../../core/form-engine/api/fields.js';
+import type { FieldBinding } from '@local/forms/react';
 
 export type { DatePickerFieldProps };
 
@@ -11,7 +10,11 @@ export type { DatePickerFieldProps };
  * `2026-12-04`, `2026-W49`, `2026-Q4`, a range `2026-12-01,2026-12-14`. Its properties as the picker's
  * (`selectionMode`, `maxSheetCount`, `minDate`, …; `date` by default).
  */
-type DatePickerFieldProps = FieldComponentProps<string> & Partial<DatePickerProperties> & {
+type DatePickerFieldProps = Partial<DatePickerProperties> & {
+  /** The binding to a field of the form (`form.field.date`). */
+  bind: FieldBinding<string>;
+  /** In place of the binding's label. */
+  label?: string;
   /** Shown dimmed while the field is empty. */
   placeholder?: string;
   /** Below the label, like Mantine's inputs'. */

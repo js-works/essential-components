@@ -1,8 +1,8 @@
 import { useNavigate } from '@tanstack/react-router';
 
-import { AnchorLink } from '@local/mantine-kit';
-import type { TableColumns } from '@local/mantine-kit/table';
-import { criteriaOf, DataTable, useFindSource, useSavedTableFilters, useTableActions } from '@local/mantine-kit/table';
+import { AnchorLink } from '@local/ui';
+import type { TableColumns } from '@local/ui/table';
+import { criteriaOf, DataTable, useFindSource, useSavedTableFilters, useTableActions } from '@local/ui/table';
 
 import type { PersonCriteria, PersonSummary } from '../../domain/index.js';
 import { PERSON_SORT_KEYS } from '../../domain/index.js';
@@ -34,7 +34,7 @@ function useColumns(organizationId: string | undefined): TableColumns<PersonSumm
       header: t('members.columns.person'),
       width: 2.5,
       sortable: true,
-      render: (row) => <AnchorLink {...memberLink(row)} size="sm">{row.name}</AnchorLink>,
+      render: (row) => <AnchorLink {...memberLink(row)}>{row.name}</AnchorLink>,
     },
     {
       key: 'organization',

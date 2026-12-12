@@ -8,6 +8,8 @@ import dialogsDe from '@local/dialogs/locales/de.json' with { type: 'json' };
 import dialogsEn from '@local/dialogs/locales/en.json' with { type: 'json' };
 import fileUploadDe from '@local/file-upload/locales/de.json' with { type: 'json' };
 import fileUploadEn from '@local/file-upload/locales/en.json' with { type: 'json' };
+import formsDe from '@local/forms/locales/de.json' with { type: 'json' };
+import formsEn from '@local/forms/locales/en.json' with { type: 'json' };
 import toastsDe from '@local/toasts/locales/de.json' with { type: 'json' };
 import toastsEn from '@local/toasts/locales/en.json' with { type: 'json' };
 
@@ -19,7 +21,8 @@ export { mantineKitResources };
 // The texts of the building blocks, in English and German, as i18next resources (MessageFormat 2 messages: the app's
 // i18next uses `i18next-mf2`), which the app adds to its instance (`resources: { en: { ...mantineKitResources.en, app: … }, … }`):
 // the namespace `mantineKit`, and the translations of the tier-1 packages it uses, as they ship them (`cockpit`, the app
-// header's; `dataTable`; `datePicker`, the data table's calendars; `fileUpload`; `formValidation`; `dialogs`; `toasts`).
+// header's; `dataTable`; `datePicker`, the data table's calendars; `fileUpload`; `forms`, the fields of
+// `@local/forms`; `formValidation`; `dialogs`; `toasts`).
 const mantineKitTexts = {
   en: {
     headerHome: 'Home',
@@ -62,6 +65,7 @@ const mantineKitResources = {
     dataTable: dataTableEn,
     datePicker: datePickerEn,
     fileUpload: fileUploadEn,
+    forms: formsEn,
     formValidation: formValidationEn,
     dialogs: dialogsEn,
     toasts: toastsEn,
@@ -72,6 +76,7 @@ const mantineKitResources = {
     dataTable: dataTableDe,
     datePicker: datePickerDe,
     fileUpload: fileUploadDe,
+    forms: formsDe,
     formValidation: formValidationDe,
     dialogs: dialogsDe,
     toasts: toastsDe,

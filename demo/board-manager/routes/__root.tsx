@@ -1,6 +1,6 @@
 import { createRootRoute, Outlet } from '@tanstack/react-router';
 
-import { MicroAppFrame } from '@local/mantine-kit';
+import { AppFrame } from '@local/ui';
 
 import { useTranslate } from '../shared/lib/i18n/index.js';
 import { appIcons } from '../shared/shared.js';
@@ -23,11 +23,11 @@ function Layout() {
 
   return (
     <div className="board-manager__app">
-      <MicroAppFrame icon={appIcons.app} title={t('shell.appName')} modules={modules}>
+      <AppFrame icon={appIcons.app} title={t('shell.appName')} modules={modules}>
         <main className="board-manager__main">
           <Outlet />
         </main>
-      </MicroAppFrame>
+      </AppFrame>
     </div>
   );
 }

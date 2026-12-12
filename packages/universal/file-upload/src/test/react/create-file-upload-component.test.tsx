@@ -91,6 +91,7 @@ describe('createFileUploadComponent', () => {
         name="files"
         required
         density="compact"
+        dropzonePosition="top"
       />,
     );
     const element = await elementIn(container);
@@ -103,6 +104,7 @@ describe('createFileUploadComponent', () => {
     expect(element.name).toBe('files');
     expect(element.required).toBe(true);
     expect(element.density).toBe('compact');
+    expect(element.dropzonePosition).toBe('top');
 
     rerender(<Upload upload={upload} />);
 
@@ -114,6 +116,7 @@ describe('createFileUploadComponent', () => {
     expect(element.name).toBe('');
     expect(element.required).toBe(false);
     expect(element.density).toBe('normal');
+    expect(element.dropzonePosition).toBe('bottom');
   });
 
   it('calls onChange with the items', async () => {

@@ -74,6 +74,7 @@
     "@local/date-picker": "*",
     "@local/dialogs": "*",
     "@local/file-upload": "*",
+    "@local/forms": "*",
     "@local/toasts": "*"
   },
   "devDependencies": {

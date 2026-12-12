@@ -2,5 +2,6 @@
 // `@mantine/dates` (an optional peer) can use the other fields: `DatePickerField` (the date picker, `@local/date-picker`,
 // every selection mode), `DateField` and `TimeField` (Mantine's `DateInput`, `TimeInput`).
 export type * from '../api/dates.js';
+export type { DateFieldProps, TimeFieldProps } from './date-field.js';
 export { DateField, TimeField } from './date-field.js';
 export { DatePickerField } from './date-picker-field.js';

@@ -232,4 +232,12 @@ describe('TextFieldElement', () => {
     field.removeAttribute('autocomplete');
     expect(input.getAttribute('autocomplete')).toBe('off');
   });
+
+  it('selects a part of its text', () => {
+    const field = mount('<plain-text-field value="report.pdf"></plain-text-field>');
+
+    field.setSelectionRange(0, 6);
+
+    expect([input(field).selectionStart, input(field).selectionEnd]).toEqual([0, 6]);
+  });
 });

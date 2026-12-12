@@ -29,7 +29,7 @@ This repository's rules for it (see the root's `AGENTS.md`):
 - `src/main/api/` holds the API types, types only, with TSDoc comments (`typescript.md`): read by the documentation
   site's API tables (the root's `AGENTS.md`); `i18n.ts` a verbatim copy of the types in `frontend/i18n.md`.
   - Each API decision changes only these files.
-  - `base.ts` (`FileUploadElement`, `FileUploadClass`, `FileUploadClassConfig`, `FileUploadDensity`,
+  - `base.ts` (`FileUploadElement`, `FileUploadClass`, `FileUploadClassConfig`, `FileUploadDensity`, `FileUploadDropzonePosition`,
     `UploadFunction`, `UploadParams`, `FileItem`, `FileStatus`, `FileRejection`), `theme.ts` (`FileUploadTheme`), `texts.ts` (`FileUploadTextKey`, `FileUploadParams`, read from the English texts), `i18n.ts` (`I18nAdapter`, `TextParams`); no barrel: the entries list them.
   - The types of the component have the package's prefix (`FileUploadDensity`, `FileUploadTheme`); `Upload…`
     only for the act of uploading (`UploadFunction`, `UploadParams`).
@@ -130,7 +130,7 @@ This repository's rules for it (see the root's `AGENTS.md`):
   - `file-upload-demo.ts`: the whole demo as a light DOM custom element (see "Demo element" below), with two tabs:
     "Custom element" and "React". The custom element tab, plain HTML and TypeScript: the switches of the component
     (the behavior of the fake server, accept, max. file size, max. files, parallel uploads, multiple, manual upload,
-    previews, remove done, density, required, disabled), below them two elements side by side (default look with a `<label for>` of the
+    previews, remove done, density, dropzone, required, disabled), below them two elements side by side (default look with a `<label for>` of the
     page, and `acme-upload` with its own theme, styles, a `::part()` rule, a `prompt` slot and its own label), each in
     a `<form>` (`name="attachments"`) with a line with the state of its list and a submit that shows what the form
     sends. The fake server (`upload.ts`) answers with an id. `format.ts`: the state line and the sent values.
@@ -243,7 +243,7 @@ This repository's rules for it (see the root's `AGENTS.md`):
           `border-radius`.
         - `dragOverBorderColor` and `dragOverBackgroundColor`: the whole frame (`root`, the drop target) while files
           are dragged over it, a state without an area (the DOM's `dragover`). Not `drop…`: that reads like the part
-          `drop-area`, the line with "Browse".
+          `dropzone`, the line with "Browse".
         - `buttonBorderColor` (the text buttons), `buttonHoverBackgroundColor` (the text and icon buttons), `iconButtonColor`.
         - `thumbnailBackgroundColor`, `thumbnailIconColor` (the status icon when there is no preview),
           `badgeIconColor` (the checkmark or warning mark on a preview's badge).
@@ -263,7 +263,7 @@ This repository's rules for it (see the root's `AGENTS.md`):
       - `fontFamily` (default: inherited from the page) and `fontSize`: the base size (default `0.875rem`). All sizes
         and spacings inside are relative to it (`em`), so it scales the whole element. Names and the prompt use it,
         the small texts 6/7 of it. Names have the normal weight (400), the status text a medium one (500).
-    - Parts: `label`, `error`, `root`, `drop-area`, `browse-button`, `limits`, `upload-all-button`, `clear-button`, `list`, `row` (plus
+    - Parts: `label`, `error`, `root`, `dropzone`, `browse-button`, `limits`, `upload-all-button`, `clear-button`, `list`, `row` (plus
       `row-<status>`, e.g. `row-error`), `thumbnail`, `name`, `size`, `progress`, `status`, `actions`, `action-button`, `tooltip`.
   - Properties set before the element is defined (e.g. by a framework) are taken over when it is upgraded.
   - Tests: Vitest + jsdom with `@testing-library/dom`, queries inside the shadow DOM via `within(el.shadowRoot)`. Small
@@ -348,6 +348,11 @@ This repository's rules for it (see the root's `AGENTS.md`):
     - A missing or unknown value is `normal`. The element puts the value on `root` as `data-density`. A change only
       sets that attribute: the list is not rendered again, and there is no `change` event.
     - The React placeholder takes the height of the empty element in its density (a browser test checks both).
+  - `dropzonePosition` (decided): `'top' | 'bottom'` (type `FileUploadDropzonePosition`), where the dropzone (the line
+    with "Browse", the part `dropzone`) is: below the list (`bottom`, the default) or above it; the attribute
+    `dropzone-position`, reflected, and the React prop. A missing or invalid attribute is `bottom`, an invalid
+    property throws a `RangeError`. On `root` as `data-dropzone-position`; only CSS (the grid's areas, the list's line
+    on the dropzone's side), the DOM order and so the Tab order stay. In the demo: the "Dropzone" switch.
   - A plain `change` event (like `<input>`, bubbling): it only says that the list changed (see `change` below). The app
     reads the list from the read-only property `items` (`readonly FileItem[]`, not `files`, to avoid confusion with
     `input.files`). The `change` event of the inner `<input>` stays inside the shadow DOM.
@@ -379,7 +384,7 @@ These are the first proposals behind `src/main/api/` and the element. Each one c
   - A "Browse" button (which opens the file dialog) and drag and drop. The whole element is the drop target (also the
     list). While files are dragged over it, `data-dragging` is set on `root` and the whole element is highlighted.
   - One layout (`fontSize` scales it): a table with one line per file (thumbnail, name, size, progress bar, status,
-    actions; the columns of all rows line up via subgrid), and below it one line (the drop area) with a small arrow, the
+    actions; the columns of all rows line up via subgrid), and below it (or above it, `dropzonePosition`) one line (the dropzone) with a small arrow, the
     prompt, "Browse", the hints (right) and "Upload all". Empty, only that line is shown, about as high as an input.
     - Narrow (the element itself narrower than 60em, a container query): two lines per file. The first one with the
       thumbnail, the name, the size and the buttons, the second one with the progress bar (filling the line) and the
@@ -387,6 +392,9 @@ These are the first proposals behind `src/main/api/` and the element. Each one c
       container is named `file-upload`), not switch ours off.
     - Because of the container query, the element takes its width from outside (as a block it fills its parent; as a
       flex or grid item it needs a width or has to grow).
+    - Never lower than the empty element (the dropzone only, `emptyHeight` of `styles.ts` per density, the
+      `min-height` of `:host`; the React placeholder's height too): a height limit that leaves less (a flex item
+      that shrinks) only takes the list's room, the dropzone stays inside the frame.
     - Height: as high as its content, unless the element has a height limit (e.g. `max-height`, or a height as a flex
       item). Then the list scrolls (`overflow: auto`; `overscroll-behavior: none`: no bounce at its
       ends, and the page does not scroll on) and the line below it (drop area, "Clear", "Upload all") stays

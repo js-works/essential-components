@@ -1,6 +1,6 @@
 import { useNavigate } from '@tanstack/react-router';
 
-import { useFlows } from '@local/mantine-kit/dialogs';
+import { useFlows } from '@local/ui/dialogs';
 
 import type { Board, BoardMember, BoardSummary, BoardValues } from '../../domain/index.js';
 import { BoardForm, MemberForm } from '../../shared/forms.js';

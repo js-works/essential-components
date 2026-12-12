@@ -5,7 +5,7 @@ import { z } from 'zod';
 import type { AutocompleteOption } from '@local/mantine-kit/form';
 import { AutocompleteField, CheckboxField, SelectField, TextField, useForm } from '@local/mantine-kit/form';
 import { DatePickerField } from '@local/mantine-kit/form/dates';
-import { FileUploadField } from '@local/mantine-kit/upload';
+import { FileUpload } from '@local/mantine-kit/upload';
 
 import { pageExample } from './example-app';
 import { fakeUpload } from './fake-upload';
@@ -18,10 +18,7 @@ const SCHEMA = z.object({
   country: z.enum(['de', 'at', 'ch']),
   mentor: z.string().optional(),
   start: z.string().min(1),
-  documents: z
-    .array(z.object({ status: z.string(), result: z.string().optional() }))
-    .refine((files) => files.every((file) => file.status === 'done'), 'Wait until every file is uploaded.')
-    .optional(),
+  documents: z.array(z.string()).optional(),
   terms: z.literal(true),
 });
 
@@ -70,7 +67,7 @@ function SignUpForm() {
         <SelectField bind={field.country} data={COUNTRIES} />
         <AutocompleteField bind={field.mentor} load={findPeople} minQueryLength={0} clearable />
         <DatePickerField bind={field.start} clearable />
-        <FileUploadField bind={field.documents} multiple upload={fakeUpload} />
+        <FileUpload bind={field.documents} multiple upload={fakeUpload} />
         <CheckboxField bind={field.terms} />
         <Group>
           <Button type="submit" loading={form.submitting}>Sign up</Button>

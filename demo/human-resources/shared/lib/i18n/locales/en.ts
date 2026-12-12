@@ -377,6 +377,4 @@ const en = {
   'errors.checklistExists': 'There is such a checklist already.',
   'errors.noEndDate': 'An offboarding needs the last day: end the employment first.',
   'errors.salaryRequired': 'Please enter the salary.',
-  'errors.uploadFailed': 'An upload failed: remove it, or try again.',
-  'errors.uploadPending': 'Please wait until every file is uploaded.',
 };

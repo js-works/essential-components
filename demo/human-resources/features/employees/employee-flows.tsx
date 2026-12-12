@@ -184,11 +184,7 @@ function useUploadDocumentsFlow() {
         <DocumentsForm
           name={employee.name}
           upload={({ file, ...context }) => service.uploadFile(file, context)}
-          save={async ({ category, files }) => {
-            const ids = files.flatMap((file) => file.result === undefined ? [] : [file.result]);
-
-            await service.attachDocuments(employee.id, ids, category);
-          }}
+          save={({ category, files }) => service.attachDocuments(employee.id, files, category)}
         />
       ),
       buttons: { confirm: t('common.save') },

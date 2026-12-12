@@ -1,6 +1,7 @@
 import type { MultiSelectProps, SelectProps } from '@mantine/core';
 
-import type { FieldComponentProps } from '../../core/form-engine/api/fields.js';
+import type { FieldBinding } from '@local/forms/react';
+
 import type { ControlledProps } from '../mantine/input-props.js';
 
 export type { AutocompleteFieldProps, AutocompleteLoad, AutocompleteOption, ComboFieldProps, SelectFieldProps };
@@ -21,8 +22,14 @@ type AutocompleteLoad = (query: string, signal: AbortSignal) => Promise<readonly
 
 /** One value (Mantine's `Select`), or several with `multiple` (its `MultiSelect`, the values as pills). */
 type SingleOrMultiple<S, M> =
-  | (Omit<S, ControlledProps | keyof FieldComponentProps<string>> & FieldComponentProps<string> & { multiple?: false })
-  | (Omit<M, ControlledProps | keyof FieldComponentProps<string[]>> & FieldComponentProps<string[]> & {
+  | (Omit<S, ControlledProps> & {
+    /** The binding to a field of the form: one value. */
+    bind: FieldBinding<string>;
+    multiple?: false;
+  })
+  | (Omit<M, ControlledProps> & {
+    /** The binding to a field of the form: several values (a `z.array()` field). */
+    bind: FieldBinding<readonly string[]>;
     multiple: true;
   });
 

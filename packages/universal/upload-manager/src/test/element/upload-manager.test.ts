@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
+import { createFileUploadTheme } from '@local/file-upload/themes';
+
 import type { UploadedFile, UploadManagerElement, UploadService } from '../../main/index.js';
 import { createUploadManagerClass } from '../../main/index.js';
 
@@ -243,16 +245,165 @@ describe('the upload manager', () => {
 
     // The file upload: the child with a shadow root of its own (the table is light DOM).
     const upload = [...(manager.shadowRoot?.children ?? [])].find((child) => child.shadowRoot !== null);
-    const dropArea = upload?.shadowRoot?.querySelector<HTMLElement>('[part="drop-area"]');
+    const dropzone = upload?.shadowRoot?.querySelector<HTMLElement>('[part="dropzone"]');
     const drop = new Event('drop', { bubbles: true, cancelable: true });
 
     Object.defineProperty(drop, 'dataTransfer', { value: { files: [new File(['x'], 'new.txt')] } });
-    dropArea?.dispatchEvent(drop);
+    dropzone?.dispatchEvent(drop);
 
     await vi.waitFor(() =>
       expect(files.upload).toHaveBeenCalledWith(expect.objectContaining({ file: expect.any(File) }))
     );
     await vi.waitFor(() => expect(files.list).toHaveBeenCalledTimes(2));
+    manager.remove();
+  });
+
+  it('staged inline: keeps the uploaded files until "Add files" commits them, or "Discard" discards them', async () => {
+    const files = stagedService(['a.pdf']);
+    const manager = document.createElement(TAG) as UploadManagerElement;
+
+    manager.uploadMode = 'staged';
+    manager.service = files;
+    document.body.append(manager);
+    await vi.waitFor(() => expect(textOf(manager)).toContain('a.pdf'));
+
+    const staged = manager.shadowRoot?.querySelector<HTMLElement>('.upload-manager__staged');
+
+    expect(staged?.hidden).toBe(true);
+    dropFile(manager, 'new.txt');
+    await vi.waitFor(() => expect(staged?.textContent).toContain('Add one file'));
+    expect(staged?.hidden).toBe(false);
+    expect(files.list).toHaveBeenCalledTimes(1);
+
+    buttonOf(manager, 'Add one file')?.click();
+    await vi.waitFor(() => expect(files.commit).toHaveBeenCalledWith(['staged-new.txt']));
+    await vi.waitFor(() => expect(files.list).toHaveBeenCalledTimes(2));
+    await vi.waitFor(() => expect(staged?.hidden).toBe(true));
+
+    dropFile(manager, 'other.txt');
+    await vi.waitFor(() => expect(staged?.textContent).toContain('Add one file'));
+    buttonOf(manager, 'Discard')?.click();
+    expect(files.discard).toHaveBeenCalledWith(['staged-other.txt']);
+    await vi.waitFor(() => expect(staged?.hidden).toBe(true));
+    manager.remove();
+  });
+
+  it('staged: discards what is staged when it leaves the page; needs the service\'s commit', async () => {
+    const files = stagedService(['a.pdf']);
+    const manager = document.createElement(TAG) as UploadManagerElement;
+
+    manager.uploadMode = 'staged';
+    manager.service = files;
+    document.body.append(manager);
+    await vi.waitFor(() => expect(textOf(manager)).toContain('a.pdf'));
+    dropFile(manager, 'new.txt');
+    await vi.waitFor(() => expect(buttonOf(manager, 'Add one file')).toBeDefined());
+    manager.remove();
+    await vi.waitFor(() => expect(files.discard).toHaveBeenCalledWith(['staged-new.txt']));
+
+    expect(manager.uploadMode).toBe('staged');
+    expect(() => {
+      manager.uploadMode = 'later' as 'direct';
+    }).toThrow(RangeError);
+    document.body.append(manager);
+    expect(() => {
+      manager.service = service(['b.pdf']);
+    }).toThrow(TypeError);
+    manager.remove();
+  });
+
+  it('staged in the drawer: Apply commits the uploaded files', async () => {
+    const files = stagedService(['a.pdf']);
+    const manager = document.createElement(TAG) as UploadManagerElement;
+
+    manager.uploadPosition = 'drawer';
+    manager.uploadMode = 'staged';
+    manager.service = files;
+    document.body.append(manager);
+    await vi.waitFor(() => expect(textOf(manager)).toContain('a.pdf'));
+
+    const upload = uploadOf(manager) as (HTMLElement & { items: readonly { status: string }[] }) | undefined;
+
+    await vi.waitFor(() => {
+      const open = buttonOf(manager, 'Upload');
+
+      expect(open).toBeDefined();
+      open?.click();
+    });
+    await vi.waitFor(() => expect(upload?.parentNode).not.toBe(manager.shadowRoot));
+    dropOn(upload, 'new.txt');
+    await vi.waitFor(() => expect(upload?.items[0]?.status).toBe('done'));
+    expect(files.list).toHaveBeenCalledTimes(1);
+
+    dialogButton('Apply')?.click();
+    await vi.waitFor(() => expect(files.commit).toHaveBeenCalledWith(['staged-new.txt']));
+    await vi.waitFor(() => expect(files.list).toHaveBeenCalledTimes(2));
+    manager.remove();
+  });
+
+  it('renames a file in a form dialog, the service\'s refusal its note; no Rename without the service\'s rename', async () => {
+    const files = { ...service(['report.pdf']), rename: vi.fn((_name: string, _newName: string) => Promise.resolve()) };
+    const manager = document.createElement(TAG) as UploadManagerElement;
+
+    manager.service = files;
+    document.body.append(manager);
+    await vi.waitFor(() => expect(textOf(manager)).toContain('report.pdf'));
+
+    const table = manager.shadowRoot?.querySelector<HTMLElement>('[data-data-table-host]');
+    const renameButton = () =>
+      [...(table?.querySelectorAll('button') ?? [])].find((each) =>
+        each.getAttribute('aria-label') === 'Rename file' || each.title === 'Rename file'
+      );
+
+    await vi.waitFor(() => expect(renameButton()).toBeDefined());
+    renameButton()?.click();
+
+    const input = await vi.waitFor(() => {
+      const found = renameInput();
+
+      expect(found).toBeDefined();
+
+      return found!;
+    });
+
+    expect(input.value).toBe('report.pdf');
+    input.dispatchEvent(new FocusEvent('focus'));
+    expect([input.selectionStart, input.selectionEnd]).toEqual([0, 6]);
+
+    files.rename.mockRejectedValueOnce(new Error('The name is taken.'));
+    input.value = 'minutes.pdf';
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, composed: true }));
+    await vi.waitFor(() => expect(files.rename).toHaveBeenCalledTimes(1));
+    await vi.waitFor(() => expect(document.body.innerHTML + noteText()).toContain('The name is taken.'));
+    expect(renameInput()).toBe(input);
+
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, composed: true }));
+    await vi.waitFor(() => expect(files.rename).toHaveBeenCalledTimes(2));
+    expect(files.rename).toHaveBeenLastCalledWith('report.pdf', 'minutes.pdf');
+    await vi.waitFor(() => expect(files.list).toHaveBeenCalledTimes(2));
+    manager.remove();
+
+    const plain = document.createElement(TAG) as UploadManagerElement;
+
+    plain.service = service(['a.pdf']);
+    document.body.append(plain);
+    await vi.waitFor(() => expect(textOf(plain)).toContain('a.pdf'));
+    expect(textOf(plain)).not.toContain('Rename');
+    plain.remove();
+  });
+
+  it('has the usual file types as the type filter\'s options by default, the app\'s own in capitals', async () => {
+    const manager = document.createElement(TAG) as UploadManagerElement;
+
+    expect(manager.fileTypes).toContain('PDF');
+    expect(manager.fileTypes).toContain('PNG');
+    manager.fileTypes = ['pdf', 'Docx'];
+    expect(manager.fileTypes).toEqual(['PDF', 'DOCX']);
+    manager.service = service(['a.pdf']);
+    document.body.append(manager);
+    await vi.waitFor(() => expect(textOf(manager)).toContain('a.pdf'));
+    manager.fileTypes = [];
+    await vi.waitFor(() => expect(textOf(manager)).toContain('a.pdf'));
     manager.remove();
   });
 
@@ -381,6 +532,57 @@ async function mountForDownload(names: readonly string[]) {
   return { manager, saved, zips, fetch, restore };
 }
 
+// A service that stages: `upload` resolves `staged-<name>`.
+function stagedService(names: readonly string[]) {
+  return {
+    ...service(names),
+    upload: vi.fn(({ file }: { file: File }) => Promise.resolve(`staged-${file.name}`)),
+    commit: vi.fn((_ids: readonly string[]) => Promise.resolve()),
+    discard: vi.fn((_ids: readonly string[]) => Promise.resolve()),
+  };
+}
+
+// Drops a file on the manager's file upload, wherever it is (below the table, in the drawer).
+function dropFile(manager: UploadManagerElement, name: string): void {
+  dropOn(uploadOf(manager), name);
+}
+
+function dropOn(upload: HTMLElement | undefined, name: string): void {
+  const dropzone = upload?.shadowRoot?.querySelector<HTMLElement>('[part="dropzone"]');
+  const drop = new Event('drop', { bubbles: true, cancelable: true });
+
+  Object.defineProperty(drop, 'dataTransfer', { value: { files: [new File(['x'], name)] } });
+  dropzone?.dispatchEvent(drop);
+}
+
+// A button of the manager (its own, or one of its table's) by its text.
+function buttonOf(manager: UploadManagerElement, label: string): HTMLButtonElement | undefined {
+  const table = manager.shadowRoot?.querySelector<HTMLElement>('[data-data-table-host]');
+
+  return [...(manager.shadowRoot?.querySelectorAll('button') ?? []), ...(table?.querySelectorAll('button') ?? [])]
+    .find((each) => each.textContent === label);
+}
+
+// A button of the open dialog (in its shadow root, or slotted) by its text.
+function dialogButton(label: string): HTMLButtonElement | undefined {
+  return [...document.querySelectorAll('*')]
+    .flatMap((element) => [...(element.shadowRoot?.querySelectorAll('button') ?? [])])
+    .concat([...document.querySelectorAll('button')])
+    .find((each) => each.textContent?.trim() === label);
+}
+
+// The rename dialog's input, in its field's shadow root.
+function renameInput(): HTMLInputElement | undefined {
+  return [...document.querySelectorAll('*')]
+    .map((element) => element.shadowRoot?.querySelector<HTMLInputElement>('label > input:not([type])'))
+    .find((input) => input !== null && input !== undefined);
+}
+
+// Every text of the open dialogs, their shadow roots too.
+function noteText(): string {
+  return [...document.querySelectorAll('*')].map((element) => element.shadowRoot?.textContent ?? '').join(' ');
+}
+
 // Opens the menu "Download" of the table's bar (or its selection bar) and chooses an item.
 async function chooseDownload(manager: UploadManagerElement, label: string): Promise<void> {
   const table = manager.shadowRoot?.querySelector<HTMLElement>('[data-data-table-host]');
@@ -414,3 +616,33 @@ function menuEntries(manager: UploadManagerElement): string[] {
     entry.getAttribute('role') === 'separator' ? '—' : (entry.textContent ?? '')
   );
 }
+
+describe('the themes of the class config', () => {
+  it('reach the components inside', () => {
+    const tag = 'test-upload-manager-themed';
+
+    customElements.define(
+      tag,
+      class extends createUploadManagerClass({
+        themes: { fileUpload: createFileUploadTheme({ textColor: 'rgb(1, 2, 3)' }) },
+      }) {},
+    );
+
+    const manager = document.createElement(tag) as UploadManagerElement;
+
+    manager.service = service(['a.pdf']);
+    document.body.append(manager);
+
+    const css = [...(manager.shadowRoot?.querySelectorAll('*') ?? [])]
+      .flatMap((element) => [
+        ...(element.shadowRoot?.adoptedStyleSheets ?? []).flatMap((sheet) =>
+          [...sheet.cssRules].map((rule) => rule.cssText)
+        ),
+        ...[...(element.shadowRoot?.querySelectorAll('style') ?? [])].map((style) => style.textContent ?? ''),
+      ])
+      .join(' ');
+
+    expect(css).toContain('rgb(1, 2, 3)');
+    manager.remove();
+  });
+});

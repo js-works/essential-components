@@ -16,7 +16,6 @@ Project-independent instructions for AI agents: plain Markdown, for any AI tool.
     `design-language/` (`design-language.css`; each demo's `ui.css` takes only the parts it uses; `demo.html`, every
     class and token on one page).
   - `react.md`: components, props, peer dependencies.
-  - `mantine.md`: apps built on Mantine.
   - `custom-elements.md`: tags, names and property values of custom elements.
 - `instructions/backend/`: for backend code (none yet).
 

@@ -47,8 +47,9 @@ describe('the files as rows', () => {
     expect(names({ search: 'anna' })).toEqual(['b.pdf', 'c.pdf']);
   });
 
-  it('filters by name, author, size class and date', () => {
+  it('filters by name, type, author, size class and date', () => {
     expect(names({ filters: { name: { text: 'c', match: 'startsWith' } } })).toEqual(['c.pdf']);
+    expect(names({ filters: { type: ['PNG'] } })).toEqual(['a.png']);
     expect(names({ filters: { author: { text: 'jon', match: 'contains' } } })).toEqual(['a.png']);
     expect(names({ filters: { size: ['small', 'large'] } })).toEqual(['b.pdf', 'a.png']);
     expect(names({ filters: { date: { from: '2026-01-02', to: '2026-01-03' } } })).toEqual(['b.pdf', 'c.pdf']);

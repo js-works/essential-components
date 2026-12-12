@@ -85,7 +85,7 @@ function useUploadCertificateFlow() {
         <CertificateForm
           upload={({ file, ...context }) => service.uploadFile(file, context)}
           save={async ({ files }) => {
-            const fileId = files[0]?.result;
+            const fileId = files[0];
 
             if (fileId !== undefined) {
               await service.attachCertificate(note.id, fileId);

@@ -1,8 +1,9 @@
 import { Input, Stack } from '@mantine/core';
-import type { FocusEvent, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { z } from 'zod';
 
-import { defineField, mantineInputProps, NativeSelectField, useForm } from '@local/mantine-kit/form';
+import type { FieldBinding } from '@local/mantine-kit/form';
+import { mantineInputProps, NativeSelectField, useForm } from '@local/mantine-kit/form';
 
 import type { AccessData, PrincipalRef, Scope } from '../../../domain/index.js';
 import { scopeLabel } from '../../../domain/index.js';
@@ -74,29 +75,35 @@ function GrantForm({ data, principal, roleId, scopeId, save }: {
 
 // The scope tree as a field of the form: Mantine's wrapper (label, the hint below the tree, the error), so it looks and
 // behaves like the other fields (the message's popover follows the focus in the tree).
-const ScopeField = defineField<string, { scopes: readonly Scope[] }>((f, { scopes }) => {
-  const { name: _name, ...input } = mantineInputProps(f);
+type ScopeFieldProps = {
+  bind: FieldBinding<string>;
+  scopes: readonly Scope[];
+  label?: string;
+};
 
-  return <ScopeInput scopes={scopes} {...input} value={f.value} onChange={f.onChange} />;
-});
+function ScopeField({ bind, scopes, label }: ScopeFieldProps) {
+  const { name: _name, ...input } = mantineInputProps(bind);
 
-function ScopeInput({ scopes, value, onChange, onBlur, label, error, required, id, ref }: {
+  return (
+    <ScopeInput scopes={scopes} {...input} label={label ?? input.label} value={bind.value} onChange={bind.onChange} />
+  );
+}
+
+type ScopeInputProps = {
   scopes: readonly Scope[];
   value?: string;
   onChange: (id: string) => void;
-  onBlur: (event: FocusEvent) => void;
+  onBlur?: () => void;
   label: ReactNode;
   error?: ReactNode;
   required?: boolean;
-  id: string;
-  ref: (element: HTMLDivElement | null) => void;
-}) {
+};
+
+function ScopeInput({ scopes, value, onChange, onBlur, label, error, required }: ScopeInputProps) {
   const chosen = value === '' || value === undefined ? undefined : value;
 
   return (
     <Input.Wrapper
-      ref={ref}
-      id={id}
       label={label}
       error={error}
       required={required}

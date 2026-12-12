@@ -47,7 +47,8 @@
     "@local/file-upload": "*",
     "@local/forms": "*",
     "@local/menu-kit": "*",
-    "@local/toasts": "*"
+    "@local/toasts": "*",
+    "@local/upload-manager": "*"
   },
   "devDependencies": {
     "@tanstack/react-query": "^5.104.1",

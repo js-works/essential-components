@@ -1,7 +1,7 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
 
-import { AnchorLink } from '@local/mantine-kit';
-import type { TableColumns } from '@local/mantine-kit/table';
+import { AnchorLink } from '@local/ui';
+import type { TableColumns } from '@local/ui/table';
 import {
   criteriaOf,
   DataTable,
@@ -9,7 +9,7 @@ import {
   useFindSource,
   useSavedTableFilters,
   useTableActions,
-} from '@local/mantine-kit/table';
+} from '@local/ui/table';
 
 import type { OrganizationCriteria, OrganizationSummary } from '../../domain/index.js';
 import { ORGANIZATION_SORT_KEYS } from '../../domain/index.js';
@@ -33,7 +33,7 @@ function useColumns(): TableColumns<OrganizationSummary> {
       width: 3,
       sortable: true,
       render: (row) => (
-        <AnchorLink to="/organizations/$organizationId" params={{ organizationId: row.id }} size="sm">
+        <AnchorLink to="/organizations/$organizationId" params={{ organizationId: row.id }}>
           {row.name}
         </AnchorLink>
       ),

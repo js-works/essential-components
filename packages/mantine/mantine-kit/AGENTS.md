@@ -16,14 +16,13 @@ here; they apply to this package:
 @../../ai/instructions/frontend/css.md
 @../../ai/instructions/frontend/i18n.md
 @../../ai/instructions/frontend/react.md
-@../../ai/instructions/frontend/mantine.md
 
 This repository's rules for it (see the root's `AGENTS.md`):
 
 - Tier 2 (for apps built on Mantine): Mantine, i18next (with MessageFormat 2, `i18next-mf2`), react-i18next, Zod, TanStack Router and
   TanStack Query as peers; its look from Mantine's theme and variables (it may read `var(--mantine-…)`, never new custom properties of
   its own), its texts from an i18next namespace of its own. It depends on the tier-1 packages (`cockpit`, `data-table`,
-  `date-picker`, `dialogs`, `file-upload`, `toasts`), never the other way round.
+  `date-picker`, `dialogs`, `file-upload`, `forms`, `toasts`), never the other way round.
 - It knows nothing of the root's design language (`ui.css`, its `--ui-*` tokens): its look is Mantine's, with the
   package's theme on top.
 
@@ -32,7 +31,8 @@ This repository's rules for it (see the root's `AGENTS.md`):
 - `src/main/core/`: what does not depend on Mantine or on the router (no import of them, nor of anything outside
   `core/`), so another kit (e.g. one for Ant Design) could share it; if one comes, `core/` moves into a package of its own, and both kits depend
   on it:
-  - `form-engine/`: the forms (the state, the user-invalid rule, `defineField`, Zod, the texts; `api/` its types);
+  - `form-engine/`: the forms (the state, the user-invalid rule, the fields' bindings, Zod, the texts; `api/` its
+    types), the same engine as `@local/ui`'s (a change goes into both);
   - `micro-app/`: the provider, the i18next adapter, the formatting (`useFormat`), the package's texts (`texts.ts`, `use-texts.ts`), the icons
     (inline SVGs, Tabler's paths);
   - `table-actions/`: the standard actions of a table.
@@ -78,14 +78,15 @@ This repository's rules for it (see the root's `AGENTS.md`):
   spreads into its instance's `resources`: the namespace `mantineKit` (the package's own: `headerHome`, `tableOpen`,
   `tableEdit`, `tableDelete`, `recordOverview`, `recordEdit`, `recordDelete`, `selectTypeToSearch`, `selectLoading`, `selectCouldNotLoad`, `selectNoResults`; a key
   starts with the part that uses it), and the tier-1 packages' translations as they
-  ship them (`cockpit`, `dataTable`, `datePicker` (the data table's calendars), `fileUpload`, `dialogs`, `toasts`) and the form engine's (`formValidation`, this package's
+  ship them (`cockpit`, `dataTable`, `datePicker` (the data table's calendars), `fileUpload`, `forms`, `dialogs`,
+  `toasts`) and the form engine's (`formValidation`, this package's
   `locales/*.json`).
 - Read through `useTexts()`: the namespace's fixed `t` of the app's instance, typed by the package's own keys, so an
   app that types its own resources (i18next's `CustomTypeOptions`) need not list the package's. Without an i18next
   instance (no `I18nextProvider`), the English texts.
 - `i18nAdapterOf(i18n)` and `useI18nAdapter()`: the `I18nAdapter` of the tier-1 packages (`frontend/i18n.md`) over an
   i18next instance with MessageFormat 2, one per instance: `exists` then `t`, else `null`; the namespace `null` is the instance's
-  `defaultNS`; its `onChange` on `languageChanged` and `loaded`. The hook reads the instance of the nearest
+  `defaultNS`; its `onChange` on `languageChanged` and `loaded`. Keyed by the instance itself (react-i18next gives each component a wrapper of it, `__original`). The hook reads the instance of the nearest
   `I18nextProvider` (`MicroAppProvider`). Used by the header, `DataTable`, `FileUpload` and `useForm`.
 
 ## Formatting
@@ -131,7 +132,8 @@ This repository's rules for it (see the root's `AGENTS.md`):
 - `MicroApp({ look, i18n, router, savedFilters?, formErrorMessage?, scheme? })` (`app/micro-app.tsx`, its props
   `app/api/micro-app.ts`): a whole micro-app around its router: the `MicroAppProvider`, Mantine in the look on the
   look's scope only (`cssVariablesSelector`, no variables on `:root`, no scheme on `<html>`: the app shares its page),
-  the dialogs and toasts (`DialogsProvider`, `ToastsProvider`) in the look and the app's texts (the adapter of `i18n`, `i18nAdapterOf`), the scope, the
+  `@local/forms`' fields (a `FormsProvider` with `createMantineFormsTheme()`), the dialogs and toasts (`DialogsProvider`,
+  `ToastsProvider`) in the look and the app's texts (the adapter of `i18n`, `i18nAdapterOf`), the scope, the
   router. The color scheme is the page's, or `scheme` (e.g. an element's own in a shadow root), also for the dialogs'
   content (a context the scopes read). What is the app's own goes around it: TanStack Query's `QueryClientProvider`, the
   services, providers that need no Mantine (e.g. `DatesProvider`).
@@ -171,8 +173,14 @@ This repository's rules for it (see the root's `AGENTS.md`):
 - `useForm(schema, options)` (`./form`): a form of a Zod object schema, inside the `MicroAppProvider` (its i18next):
   `{ form, field, submitting, valid, formError, reset, requestSubmit, isDirty, DialogForm }`.
   - `form`: the `<form>`'s props (`<form {...form.form}>`), the same object on every render.
-  - `field`: opaque handles (`FormField<T>`), nested like the schema (`field.customer.address.city`), the same objects on
-    every render; a separate object, so a field may be named `reset` or `valid`.
+  - `field`: the fields' bindings (`FieldBinding` of `@local/forms`: `value`, `onChange`, `onBlur`, `name`, `label`,
+    `error`, `required`, the schema's limits), nested like the schema (`field.customer.address.city`), new on every
+    render (the hook renders again on every change); a separate object, so a field may be named `reset` or `valid`.
+    Any component that takes a binding is a field: the kit's Mantine fields, `@local/forms`' fields, the file upload
+    (`<FileUpload bind={field.files} />`: the ids of the uploaded files). A binding's value is its field's: a string
+    (`''` while empty; an enum's value; a date as `YYYY-MM-DD`), `number | null`, `boolean`, a readonly array.
+  - `DialogForm` finds the dialog's `<form>` (an empty `<span hidden>` in it), so a submit focuses the first invalid
+    field by its name, and a bad input (a failed or unfinished upload) keeps it from submitting.
   - `DialogForm`: the content of a form dialog (`dialogs.form`): the dialogs' `<Form>` bound to `requestSubmit`,
     `isDirty` (closing a changed form asks first) and `valid` (by a ref, so the component stays the same: with the
     dialog's `disableInvalidConfirm` its Confirm looks disabled while invalid), in place of the app's `<form>`.
@@ -194,19 +202,17 @@ This repository's rules for it (see the root's `AGENTS.md`):
     button's label the kit's `datePickerClear`.
   - The picker, not Mantine's `DatePickerInput`: every selection mode (weeks, quarters, ranges with times), and one
     calendar with the data table's filters. The input around it is Mantine's.
-- The fields are field components with `bind`: `<TextField bind={form.field.name} />`. Ready: `TextField`,
+- The fields take a binding: `<TextField bind={form.field.name} />`. Ready: `TextField`,
   `TextareaField`, `PasswordField`, `NumberField`, `NativeSelectField` (the browser's select: no popup
   to place in a dialog), `CheckboxField`, `SwitchField`, the choices `SelectField`, `ComboField`, `AutocompleteField` (`./form`, see below); `DateField` (a `z.date()`, Mantine's `DateInput`),
   `DatePickerField` (see below), `TimeField`
-  (`HH:mm`, its `TimeInput`) (`./form/dates`, `@mantine/dates` and `dayjs` optional peers); `FileUploadField`
-  (`./upload`: the file upload, its value the files not rejected, `{ status, result? }[]`, `undefined` without one; its
-  message shown by the upload; `onItems` every change of the items). Each takes every other prop of its Mantine input
-  (`placeholder`, `description`, `data`, …); the form sets the label, the required mark, the value, change and blur,
-  the error (the message as the `FieldError` popover; `true` while only marked invalid: Mantine's red frame), and the
-  schema's limits (`maxLength`; `min` and `max`, which Mantine's `NumberInput` clamps to on blur).
+  (`HH:mm`, its `TimeInput`) (`./form/dates`, `@mantine/dates` and `dayjs` optional peers). Each takes every other
+  prop of its Mantine input (`placeholder`, `description`, `data`, …; a `label` given wins); the binding gives the
+  label, the required mark, the value, change and blur, the error (the message as the `FieldError` popover), and the
+  schema's limits (`maxLength`; `min` and `max`, which Mantine's `NumberInput` clamps to on blur). Their props
+  `<Field>Props`.
   - `DateField`: `z.date()`; Mantine gives the day as `YYYY-MM-DD`, read as that day in local time.
-  - `SelectField` and `TextField` take an enum's field too (`FormField<T>` is covariant: a field component takes the
-    fields whose values it can show; `tsc` keeps a string field off a `NumberField` or a `DateField`).
+  - `SelectField` and `TextField` take an enum's field too; `tsc` keeps a string field off a `NumberField`.
 - The choices (`select-fields.tsx`, their props `api/select.ts`), three kinds by where the options come from, each of
   one value (Mantine's `Select`, a string field) or, with `multiple`, of several (its `MultiSelect`, the values as
   pills, a `z.array()` field); the props a union on `multiple`, so `tsc` keeps an array's field off a single one:
@@ -224,32 +230,22 @@ This repository's rules for it (see the root's `AGENTS.md`):
     the dialog. A single value cannot be deselected (Mantine's `allowDeselect`) unless the field is `clearable`.
   - Two components behind each, chosen by `multiple`; not a `MultiSelectField` and the like (six names for three
     kinds), and not one field over Mantine's `Combobox` (a look-alike).
-- `defineField<T, P>(render)`: a field component of another input, written once: the render function gets
-  `FieldRenderProps<T>` (`value: T | undefined`, `onChange(valueOrEvent)`, `onBlur`, `ref`, `id`, `name`, `label`,
-  `required`, `error` only while visible, `invalid`, `aria-invalid`, `min`, `max`, `minLength`, `maxLength`) and its own
-  props `P`, and maps them onto its component. The component takes `P` plus `bind`, `label?`, `labelKey?`,
-  `validateOn?`; memoized: it renders again on a change of its own field (its value, its message, the language) or of
-  its props, not with the form. No i18n argument: the handle carries its form.
-- `mantineInputProps(f)`: what the ready fields give their Mantine input (id, name, ref, label, required, blur, the
-  error as the popover), for an app's own field of a Mantine-like input (e.g. a select of its own, a checkbox group).
-- `useFieldValue(field)`: the current value of one field, for what depends on it (a live hint, a count); the component
-  renders again only on that field's changes.
+- `mantineInputProps(bind)`: what the ready fields give their Mantine input from the binding (name, label, required,
+  blur, the error as the popover), spread before the input's own props, for an app's own field of a Mantine-like input
+  (e.g. a checkbox group, a tree); it takes `bind: FieldBinding<V>` like the ready ones.
 - The engine (`core/form-engine/`, internal: `defineUseForm` is under `useForm`): one store per form (`form-core.ts`);
-  after every change the state of each field and of the form is compared with the last one, and only those that
-  changed are told (`useSyncExternalStore`): a keystroke renders its field again, the form only when its validity,
-  its error or `submitting` changes.
+  after every change the state of each field and of the form is compared with the last one, and the hook renders
+  again with new bindings (`bindings.ts`) when one changed.
 - When a field shows as invalid (like the browser's `:user-invalid`), the package's own rule, not Mantine's (no
   `@mantine/form`):
   - untouched: nothing, also when invalid;
-  - turned invalid while typing: marked invalid at once (the red frame), its message on blur (or submit);
-  - `validateOn="change"`: the message while typing;
+  - turned invalid while typing: its message on blur (or submit);
   - once visible, the message follows the value and goes when it is valid;
   - on submit every field shows its message, the focus on the first invalid one;
   - the server's field errors at once, until the field changes.
-  - The validity is mirrored to the native element (`setCustomValidity`), so `:invalid` and `:user-invalid` match.
   - Known edge case: typing into a field, restoring the old value and leaving it: the browser fires no `change`, the
     form counts it as changed and shows the message on blur.
-- Values: an event or a bare value (`readValue`: a checkbox's `checked`); empty (`''`, `null`, `[]`) is `undefined`; a number
+- Values: the field's value as its binding gives it; empty (`''`, `null`, `[]`) is `undefined`; a number
   field's text a number (`,` as the decimal point too; an invalid one stays a string, which Zod reports); a date
   field's `YYYY-MM-DD` (or with a time) a local `Date`. `isDirty()` compares with the initial values: empty values are
   alike, dates by time, a value changed and changed back does not count.
@@ -343,11 +339,11 @@ How an app writes a table with the kit (the shape of `PersonTable` of the root's
   not go with it, a danger color. Not the very light ones (no contrast in a filled button).
 - The universal packages' themes on Mantine's variables (`./themes`; a universal package ships only its default theme,
   the mapping onto a UI library is that library's kit's): `createMantineCockpitTheme`, `createMantineDataTableTheme`,
-  `createMantineDatePickerTheme`, `createMantineFileUploadTheme` (`themes/cockpit.ts`, `data-table.ts`,
-  `date-picker.ts`, `file-upload.ts`; `themes/utils.ts`: `constant`, `withoutUndefined`). Each
+  `createMantineDatePickerTheme`, `createMantineFileUploadTheme`, `createMantineFormsTheme` (`themes/cockpit.ts`,
+  `data-table.ts`, `date-picker.ts`, `file-upload.ts`, `forms.ts`; `themes/utils.ts`: `constant`, `withoutUndefined`). Each
   `(theme?) => <Package>Theme`: Mantine's values with the given keys on top (an `undefined` key hides nothing), a new
   object each call. The kit's own wrappers use them (`MicroAppFrame` and `StatusView`, `DataTable`, `DatePickerField`,
-  `FileUpload`). Only strings (`var(--mantine-…)`, following Mantine's color scheme; they reach a shadow root, as custom
+  `FileUpload`; `MicroApp` gives `createMantineFormsTheme()` to `@local/forms`' fields). Only strings (`var(--mantine-…)`, following Mantine's color scheme; they reach a shadow root, as custom
   properties inherit), so they work only inside a Mantine scope. A new key of a package's theme breaks the kit's type
   check until its Mantine value is added (`src/test/themes/library-themes.test.ts`: every key, colors only from Mantine).
   - The cockpit: the default theme, Mantine's values on top: `accentColor` (the primary color), the font, the `header…`
@@ -391,7 +387,8 @@ How an app writes a table with the kit (the shape of `PersonTable` of the root's
 - Peers: `react`, `react-dom` (`>=19`), `@mantine/core`, `@mantine/hooks` (`^9.5.1`), `@tanstack/react-router`
   (`^1.170.0`), `@tanstack/react-query` (`^5.0.0`, the tables' sources), `i18next` (`>=26`), `i18next-mf2` (`>=2.1`), `react-i18next` (`>=17`), `zod` (`^4`); optional:
   `@mantine/dates` (`^9.5.1`), `dayjs` (`^1.11.0`).
-- Dependencies: `@local/cockpit`, `@local/data-table`, `@local/file-upload`, `@local/dialogs`, `@local/toasts`, `@blocknote/core`,
+- Dependencies: `@local/cockpit`, `@local/data-table`, `@local/file-upload`, `@local/forms`, `@local/dialogs`,
+  `@local/toasts`, `@blocknote/core`,
   `@blocknote/react`, `@blocknote/mantine` (`^0.55.0`), `@fontsource-variable/inter` (`5.3.0`).
 - `tsconfig.json` and the Vite config resolve the repository's packages by their sources (the `source` condition).
 
@@ -416,10 +413,10 @@ How an app writes a table with the kit (the shape of `PersonTable` of the root's
 ## Tests and demo
 
 - Tests (Vitest, jsdom; `src/test/`, `setup.ts` stubs what jsdom lacks: `matchMedia`, `ResizeObserver`, the popover
-  API): `form/` (`define-field`: the engine, per-field renders, the user-invalid rule, submit, server errors, reset,
-  the language, the handles' types; `mantine-fields`: the ready fields; `select-fields`: the choices (`multiple`, the
+  API): `form/` (`bindings`: the engine, the user-invalid rule, submit, server errors, reset, the language, the
+  bindings' types; `mantine-fields`: the ready fields; `select-fields`: the choices (`multiple`, the
   loads while typing, the props' types); `use-form`: the provider's texts and error
-  message, `DialogForm`; `more-fields`: the native select, the day and time fields, `useFieldValue`; `texts`: the locales match the master), `app/` (`MicroApp`, the header, the look, the scope), `page/` (`PageHeader`, `RecordPage`, `StatusView`), `core/` (`useFormat`), `table/`,
+  message, `DialogForm`; `more-fields`: the native select, the day and time fields, a binding's value; `texts`: the locales match the master), `app/` (`MicroApp`, the header, the look, the scope), `page/` (`PageHeader`, `RecordPage`, `StatusView`), `core/` (`useFormat`), `table/`,
   `rich-text/`.
 - `src/demo/`: `mantine-kit-demo.tsx` (the demo as a light DOM custom element, exported, not registered), `demo.tsx`
   (the kit's theme and provider, a tab per area: Micro-app, a small micro-app on a memory router in a `MicroApp` (a `PageHeader` on its start page, a project's page a `RecordPage`, its start and budget by `useFormat()`, an unknown project and the empty People page a `StatusView`); Forms, a sign-up form

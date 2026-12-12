@@ -1,4 +1,6 @@
+import type { ThemeValue } from '@local/data-table';
 import { setupDataTable } from '@local/data-table';
+import { createDataTableTheme } from '@local/data-table/themes';
 import { createDialogsController } from '@local/dialogs';
 import { domDialogAdapter } from '@local/dialogs/dom';
 import type { FileUploadElement } from '@local/file-upload';
@@ -31,23 +33,31 @@ function createUploadManagerClass(config: UploadManagerClassConfig = {}): Upload
 }
 
 // The data table and the file upload as internal elements (`internal-<name>-<n>`), the dialogs and the toasts, all
-// with the same i18n adapter.
-function createParts({ i18n, defaultService }: UploadManagerClassConfig): UploadManagerParts {
-  const [TableBase, createTableController] = setupDataTable({ ...(i18n === undefined ? {} : { i18n }) });
+// with the same i18n adapter, each with its theme of `themes`.
+function createParts({ i18n, themes = {}, defaultService }: UploadManagerClassConfig): UploadManagerParts {
+  const withI18n = i18n === undefined ? {} : { i18n };
+  const themeOf = <T>(theme: T | undefined) => (theme === undefined ? {} : { theme });
+  const [TableBase, createTableController] = setupDataTable({ ...withI18n, ...themeOf(themes.dataTable) });
   // Its lifecycle callbacks, which its public type leaves out (a custom element has them).
-  const UploadBase = createFileUploadClass({ ...(i18n === undefined ? {} : { i18n }) }) as unknown as new() =>
+  const UploadBase = createFileUploadClass({ ...withI18n, ...themeOf(themes.fileUpload) }) as unknown as new() =>
     & FileUploadElement
-    & { disconnectedCallback(): void };
+    & { disconnectedCallback(): void; formResetCallback(): void };
 
   return {
     i18n,
     defaultService,
+    buttonStyles: buttonStylesOf(createDataTableTheme(themes.dataTable)),
     tableTag: defineInternal('upload-manager-table', class extends TableBase {}),
     createTableController,
     uploadTag: defineInternal(
       'upload-manager-upload',
       class extends UploadBase implements ManagedUpload {
         goHome: (() => void) | null = null;
+
+        // Empties the list, aborting what still uploads (like a form's reset).
+        clearFiles(): void {
+          this.formResetCallback();
+        }
 
         // Taken off the page with the drawer it is in (after the drawer's slide-out): it goes back to its manager
         // before its own `disconnectedCallback` sees it gone, which would abort its running uploads.
@@ -63,12 +73,46 @@ function createParts({ i18n, defaultService }: UploadManagerClassConfig): Upload
     dialogs: createDialogsController({
       adapter: domDialogAdapter,
       icons: true,
-      ...(i18n === undefined ? {} : { i18n }),
+      ...withI18n,
+      ...themeOf(themes.dialogs),
     }),
     toasts: createToastsController({
       adapter: domToastAdapter,
       placement: 'bottom-end',
-      ...(i18n === undefined ? {} : { i18n }),
+      ...withI18n,
+      ...themeOf(themes.toasts),
     }),
   };
+}
+
+const cssOf = (value: ThemeValue): string =>
+  typeof value === 'string' ? value : `light-dark(${value.light}, ${value.dark})`;
+
+// The buttons of the staged files below the dropzone ("Add files", "Discard"), in the data table's look (its theme of
+// `themes`, the default without one): they belong to its toolbar's family.
+function buttonStylesOf(theme: ReturnType<typeof createDataTableTheme>): string {
+  return `
+    .upload-manager__staged { display: flex; justify-content: flex-end; gap: 0.5rem; }
+    .upload-manager__staged[hidden] { display: none; }
+    .upload-manager__button {
+      padding: 0.3125rem 0.875rem;
+      border: 1px solid ${cssOf(theme.colorBorder)};
+      border-radius: ${theme.buttonRadius};
+      background: ${cssOf(theme.colorSurface)};
+      color: ${cssOf(theme.colorText)};
+      font: 500 ${theme.fontSize} ${theme.fontFamily};
+      cursor: pointer;
+    }
+    .upload-manager__button:hover { background: ${cssOf(theme.colorHover)}; }
+    .upload-manager__button:focus-visible {
+      outline: ${theme.focusRingWidth} solid ${cssOf(theme.colorFocus)};
+      outline-offset: ${theme.focusRingOffset};
+    }
+    .upload-manager__button[data-variant="primary"] {
+      border-color: ${cssOf(theme.colorPrimary)};
+      background: ${cssOf(theme.colorPrimary)};
+      color: ${cssOf(theme.colorOnPrimary)};
+    }
+    .upload-manager__button[data-variant="primary"]:hover { background: ${cssOf(theme.colorPrimaryHover)}; }
+  `;
 }

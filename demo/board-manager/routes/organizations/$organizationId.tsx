@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
 
-import { RecordPage } from '@local/mantine-kit';
+import { RecordPage } from '@local/ui';
 
 import { PersonTable } from '../../features/members/person-table.js';
 import { WebsiteLink } from '../../features/organizations/organization-components.js';

@@ -295,6 +295,4 @@ const de: Record<keyof typeof en, string> = {
   'errors.alreadyDecided': 'Darüber wurde schon entschieden.',
   'errors.futureDate': 'Nur ein vergangener Tag lässt sich korrigieren.',
   'errors.overlapEntries': 'Das überschneidet sich mit der an dem Tag gestempelten Arbeit.',
-  'errors.uploadFailed': 'Das Hochladen ist fehlgeschlagen. Entferne die Datei und versuch es noch einmal.',
-  'errors.uploadPending': 'Warte, bis das Hochladen fertig ist.',
 };

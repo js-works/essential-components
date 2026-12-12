@@ -381,6 +381,4 @@ const de: Record<keyof typeof en, string> = {
   'errors.checklistExists': 'Eine solche Checkliste gibt es schon.',
   'errors.noEndDate': 'Ein Offboarding braucht den letzten Tag: beende zuerst die Beschäftigung.',
   'errors.salaryRequired': 'Bitte gib das Gehalt ein.',
-  'errors.uploadFailed': 'Ein Upload ist fehlgeschlagen: entferne ihn oder versuche es noch einmal.',
-  'errors.uploadPending': 'Bitte warte, bis alle Dateien hochgeladen sind.',
 };

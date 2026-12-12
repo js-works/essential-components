@@ -16,6 +16,8 @@ import menuKitDe from '@local/menu-kit/locales/de.json' with { type: 'json' };
 import menuKitEn from '@local/menu-kit/locales/en.json' with { type: 'json' };
 import toastsDe from '@local/toasts/locales/de.json' with { type: 'json' };
 import toastsEn from '@local/toasts/locales/en.json' with { type: 'json' };
+import uploadManagerDe from '@local/upload-manager/locales/de.json' with { type: 'json' };
+import uploadManagerEn from '@local/upload-manager/locales/en.json' with { type: 'json' };
 
 import formValidationDe from '../../../../locales/de.json' with { type: 'json' };
 import formValidationEn from '../../../../locales/en.json' with { type: 'json' };
@@ -27,7 +29,7 @@ export { uiResources };
 // (`resources: { en: { ...uiResources.en, app: … }, … }`): the namespace `ui`, and the translations of the tier-1
 // packages it uses, as they ship them (`cockpit`, the app header's; `dataTable`; `datePicker`, the calendars;
 // `fileUpload`; `forms`, with `comboKit` and `menuKit` of its choices and menus; `formValidation`; `dialogs`;
-// `toasts`).
+// `toasts`; `uploadManager`).
 const uiTexts = {
   en: {
     headerHome: 'Home',
@@ -66,6 +68,7 @@ const uiResources = {
     menuKit: menuKitEn,
     dialogs: dialogsEn,
     toasts: toastsEn,
+    uploadManager: uploadManagerEn,
   },
   de: {
     ui: uiTexts.de,
@@ -79,5 +82,6 @@ const uiResources = {
     menuKit: menuKitDe,
     dialogs: dialogsDe,
     toasts: toastsDe,
+    uploadManager: uploadManagerDe,
   },
 } as const;

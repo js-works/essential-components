@@ -4,7 +4,7 @@ import { z } from 'zod';
 import type { UploadFunction } from '@local/file-upload';
 import { TextareaField, useForm } from '@local/mantine-kit/form';
 import { DatePickerField } from '@local/mantine-kit/form/dates';
-import { FileUploadField } from '@local/mantine-kit/upload';
+import { FileUpload } from '@local/mantine-kit/upload';
 
 import { CERTIFICATE_FROM_DAY } from '../../../domain/index.js';
 import { useTranslate } from '../../../shared/lib/i18n/index.js';
@@ -41,18 +41,11 @@ function SickForm({ initial, save }: {
   );
 }
 
-// The doctor's note: one file (a PDF or a photo), uploaded at once. Its value is the state of the file (no file: no
-// value, so "required"); a failed or unfinished upload is an error of the field, shown by the upload. "Save" attaches
-// the uploaded file. Like the Board Manager's upload form.
+// The doctor's note: one file (a PDF or a photo), uploaded at once. Its value is the id of the uploaded file (none:
+// "required"); a failed or unfinished upload keeps the form from saving, shown by the upload. "Save" attaches the
+// uploaded file. Like the Board Manager's upload form.
 const certificateSchema = z.object({
-  files: z
-    .array(z.object({ status: z.string(), result: z.string().optional() }))
-    .min(1)
-    .refine(
-      (files) => !files.some((file) => file.status === 'error' || file.status === 'aborted'),
-      'errors.uploadFailed',
-    )
-    .refine((files) => files.every((file) => file.status === 'done'), 'errors.uploadPending'),
+  files: z.array(z.string()).min(1),
 });
 
 function CertificateForm({ upload, save }: {
@@ -66,7 +59,7 @@ function CertificateForm({ upload, save }: {
     <DialogForm>
       <Stack gap="sm">
         <Text size="sm" c="dimmed">{t('sick.certificateExplain')}</Text>
-        <FileUploadField
+        <FileUpload
           bind={field.files}
           className="time-tracker__upload"
           accept="application/pdf,image/*"

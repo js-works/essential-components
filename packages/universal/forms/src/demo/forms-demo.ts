@@ -24,6 +24,7 @@ import {
 import type { DemoNote } from './content.js';
 import { DEMO_TABS, noteHtml } from './content.js';
 import './demo.css';
+import { selectNameOnFocus } from './file-name.js';
 import { demoI18nAdapter } from './i18n.js';
 import type { DemoView } from './menus.js';
 import { actionItems, exportItems, viewItems } from './menus.js';
@@ -97,6 +98,7 @@ const UNIVERSAL = `
       <ui-text-field name="city" label="City" description="Where the invoices go" value="Berlin" maxlength="30"></ui-text-field>
       <ui-text-field name="customer" label="Customer number" value="C-1042" readonly></ui-text-field>
       <ui-text-field name="username" label="Username" required data-username></ui-text-field>
+      <ui-text-field name="file" label="File name" description="On focus, the name without its extension is selected" value="minutes.pdf" data-file-name></ui-text-field>
       <fieldset class="forms-demo__fieldset" disabled>
         <legend>A disabled fieldset</legend>
         <ui-text-field name="note" label="Note" value="Not submitted"></ui-text-field>
@@ -277,6 +279,8 @@ class FormsDemo extends HTMLElement {
 
     team.load = loadPeople;
     team.selectedOptions = START_TEAM;
+
+    selectNameOnFocus(this.querySelector<TextFieldElement>('[data-file-name]')!);
 
     // An error of the app's form, like a form engine's: "admin" is taken, shown once the field was left.
     const username = this.querySelector<TextFieldElement>('[data-username]')!;

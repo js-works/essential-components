@@ -125,10 +125,8 @@ describe('the Mantine fields', () => {
           <TextField bind={form.field.role} />
           {/* @ts-expect-error: a string field in a number field */}
           <NumberField bind={form.field.name} />
-          {/* @ts-expect-error: a string field in a date field */}
-          <DateField bind={form.field.name} />
-          {/* @ts-expect-error: a date field in a text field */}
-          <TextField bind={form.field.birthday} />
+          {/* A date field's binding is its day's text (`YYYY-MM-DD`). */}
+          <DateField bind={form.field.birthday} />
         </>
       );
     }

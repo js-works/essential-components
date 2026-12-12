@@ -1,5 +1,5 @@
 import type { FileItem } from '@local/file-upload';
-import { useFlows } from '@local/mantine-kit/dialogs';
+import { useFlows } from '@local/ui/dialogs';
 
 import type { Meeting, MeetingDocument } from '../../domain/index.js';
 import { DocumentForm, UploadForm } from '../../shared/forms.js';
@@ -32,9 +32,7 @@ function useUploadDocumentsFlow(meeting: Meeting): () => Promise<void> {
             items = next;
           }}
           save={async ({ files }) => {
-            committed = await service.commitDocuments(
-              files.flatMap((file) => file.result === undefined ? [] : [file.result]),
-            );
+            committed = await service.commitDocuments(files);
           }}
         />
       ),

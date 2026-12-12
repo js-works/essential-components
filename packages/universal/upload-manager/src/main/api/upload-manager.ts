@@ -1,3 +1,8 @@
+import type { DataTableTheme } from '@local/data-table';
+import type { DialogTheme } from '@local/dialogs';
+import type { FileUploadTheme } from '@local/file-upload';
+import type { ToastTheme } from '@local/toasts';
+
 import type { I18nAdapter } from './i18n.js';
 
 export type {
@@ -5,6 +10,8 @@ export type {
   UploadManagerClass,
   UploadManagerClassConfig,
   UploadManagerElement,
+  UploadManagerThemes,
+  UploadMode,
   UploadPosition,
   UploadService,
   UploadServiceParams,
@@ -17,6 +24,8 @@ type UploadManagerClassConfig = {
    * (`'dataTable'`, `'fileUpload'`, `'dialogs'`, `'toasts'`); en-US and English without one.
    */
   i18n?: I18nAdapter;
+  /** The looks of the components in it, each its default without one (the design language's). */
+  themes?: UploadManagerThemes;
   /**
    * The service of an element whose app sets none (`service` null), asked whenever the element sets its table up:
    * when it is connected, on a new `heading` or `service`, and on any attribute a subclass observes. For a subclass
@@ -24,6 +33,14 @@ type UploadManagerClassConfig = {
    * 'upload-position', 'page']`).
    */
   defaultService?: (element: UploadManagerElement) => UploadService | null;
+};
+
+/** The themes of the components in an upload manager (e.g. a kit's, so the manager has its app's look). */
+type UploadManagerThemes = {
+  dataTable?: DataTableTheme;
+  fileUpload?: FileUploadTheme;
+  dialogs?: DialogTheme;
+  toasts?: ToastTheme;
 };
 
 /** An element class made by `createUploadManagerClass()`, to register under a tag of the app's choice. */
@@ -44,9 +61,24 @@ type UploadManagerElement = HTMLElement & {
    * property throws a `RangeError`.
    */
   uploadPosition: UploadPosition;
+  /**
+   * When the uploaded files are added (the attribute `upload-mode`): `direct` (the default) at once, each file when it
+   * is uploaded; `staged` on Apply (in the drawer) or "Add files" (below the dropzone), so they can be discarded first.
+   * Staged needs the service's `commit`. An invalid attribute is `direct`; an invalid property throws a `RangeError`.
+   */
+  uploadMode: UploadMode;
+  /**
+   * The options of the filter "Type" (the extensions in capitals, like the column: `['PDF', 'PNG']`); by default the
+   * usual documents, archives and images (PDF, DOCX, XLSX, PPTX, TXT, CSV, ZIP, PNG, JPG, JPEG, GIF, SVG, WEBP); `[]`:
+   * no type filter. Only a property.
+   */
+  fileTypes: readonly string[];
   /** Loads the files again. */
   reload: () => void;
 };
+
+/** When the upload manager adds the uploaded files: at once, or after a confirmation (see `uploadMode`). */
+type UploadMode = 'direct' | 'staged';
 
 /** Where the upload manager's upload is: below the table, or in a drawer (see `uploadPosition`). */
 type UploadPosition = 'inline' | 'drawer';
@@ -76,8 +108,20 @@ type UploadServiceParams = {
 type UploadService = {
   /** All files. */
   list: (signal: AbortSignal) => Promise<readonly UploadedFile[]>;
-  /** Adds a file (one with the name of a file replaces it, or becomes its next version). */
-  upload: (params: UploadServiceParams) => Promise<void>;
+  /**
+   * Adds a file (one with the name of a file replaces it, or becomes its next version). Staged (`uploadMode`): only
+   * stores it, until `commit`; it resolves the staged file's id (without one, the file's name).
+   */
+  upload: (params: UploadServiceParams) => Promise<string | void>;
+  /** Staged only: adds the staged files (their ids of `upload`). A refusal throws, its message shown. */
+  commit?: (ids: readonly string[]) => Promise<void>;
+  /** Staged only: forgets the staged files that are not added (discarded, or the element left the page). */
+  discard?: (ids: readonly string[]) => Promise<void>;
   /** Deletes a file. */
   delete: (name: string) => Promise<void>;
+  /**
+   * Renames a file; without it, no "Rename". A refusal (e.g. the name is taken) throws, its message shown in the
+   * dialog.
+   */
+  rename?: (name: string, newName: string) => Promise<void>;
 };

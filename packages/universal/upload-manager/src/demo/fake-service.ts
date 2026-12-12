@@ -31,9 +31,11 @@ function isServerBehavior(value: string): value is ServerBehavior {
 
 // A made-up place with 120 files (the same on every load of the page), behind the manager's service: it
 // answers after a delay, stops when the signal is aborted, and keeps uploads (replacing a file with the same
-// name) and deletes until the page is loaded again.
-function createFakeService(behavior: () => ServerBehavior): UploadService {
+// name), renames (a taken name refused) and deletes until the page is loaded again.
+function createFakeService(behavior: () => ServerBehavior, isStaged: () => boolean): UploadService {
   const files = new Map(Array.from({ length: 120 }, (_, index) => fakeAttachment(index)).map((a) => [a.name, a]));
+  const staged = new Map<string, UploadedFile>();
+  let stagedCount = 0;
 
   return {
     list: async (signal) => {
@@ -53,13 +55,67 @@ function createFakeService(behavior: () => ServerBehavior): UploadService {
         onProgress(step / steps);
       }
 
-      files.set(file.name, {
+      const uploaded = {
         name: file.name,
         size: file.size,
         author: 'Admin',
         date: new Date(),
         url: URL.createObjectURL(file),
-      });
+      };
+
+      // Staged: kept apart until it is committed; direct: added at once.
+      if (!isStaged()) {
+        files.set(file.name, uploaded);
+
+        return undefined;
+      }
+
+      const id = `staged-${++stagedCount}`;
+
+      staged.set(id, uploaded);
+
+      return id;
+    },
+    commit: async (ids) => {
+      await sleep(400);
+
+      if (behavior() === 'fails') {
+        throw new Error('The server answered 500 Internal Server Error');
+      }
+
+      for (const id of ids) {
+        const file = staged.get(id);
+
+        if (file !== undefined) {
+          files.set(file.name, file);
+          staged.delete(id);
+        }
+      }
+    },
+    discard: async (ids) => {
+      await sleep(100);
+
+      for (const id of ids) {
+        staged.delete(id);
+      }
+    },
+    rename: async (name, newName) => {
+      await sleep(400);
+
+      const file = files.get(name);
+
+      if (behavior() === 'fails') {
+        throw new Error('The server answered 500 Internal Server Error');
+      }
+
+      if (files.has(newName)) {
+        throw new Error(`A file "${newName}" exists already.`);
+      }
+
+      if (file !== undefined) {
+        files.delete(name);
+        files.set(newName, { ...file, name: newName });
+      }
     },
     delete: async (name) => {
       await sleep(400);

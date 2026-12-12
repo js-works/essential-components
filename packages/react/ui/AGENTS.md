@@ -22,7 +22,7 @@ This repository's rules for it (see the root's `AGENTS.md`):
 
 - Tier 2 (for React apps): i18next (with MessageFormat 2, `i18next-mf2`), react-i18next, Zod, TanStack Router and
   TanStack Query as peers, all required. No UI library. It depends on the tier-1 packages (`cockpit`, `data-table`,
-  `dialogs`, `toasts`, `file-upload`, `forms`, and for their texts `combo-kit`, `menu-kit`, `date-picker`), never the
+  `dialogs`, `toasts`, `file-upload`, `upload-manager`, `forms`, and for their texts `combo-kit`, `menu-kit`, `date-picker`), never the
   other way round.
 - Its default look is the design language's (the values of its tokens in `createTheme()`); it reads no `--ui-*`
   token and defines no custom property.
@@ -87,7 +87,7 @@ This repository's rules for it (see the root's `AGENTS.md`):
 - `uiResources` (`core/micro-app/texts.ts`): the i18next resources in English and German, which the app spreads
   into its instance's `resources`: the namespace `ui` (`headerHome`, `tableOpen`, `tableEdit`, `tableDelete`,
   `recordOverview`, `recordEdit`, `recordDelete`) and the tier-1 packages' translations as they ship them (`cockpit`,
-  `comboKit`, `dataTable`, `datePicker`, `dialogs`, `fileUpload`, `forms`, `menuKit`, `toasts`) and the form engine's
+  `comboKit`, `dataTable`, `datePicker`, `dialogs`, `fileUpload`, `forms`, `menuKit`, `toasts`, `uploadManager`) and the form engine's
   (`formValidation`).
 - `createMicroAppI18n`, `useTexts`, `i18nAdapterOf`, `useI18nAdapter`, `useFormat`: as in mantine-kit (see its
   `AGENTS.md`, "Texts" and "Formatting").
@@ -144,6 +144,12 @@ This repository's rules for it (see the root's `AGENTS.md`):
 - `./dialogs`: the dialogs and toasts as they are (their look and texts are `UiRoot`'s), `useFlows()` as in
   mantine-kit.
 - `FileUpload` (`./upload`): the file upload in the root's look.
+- `UploadManager` (`./upload`, `upload/upload-manager.tsx`): `@local/upload-manager`'s element with the root's look
+  (its components' themes, `themes`) and texts; props `service`, `heading`, `uploadPosition`, `uploadMode`, `fileTypes` (set when its entries change), `className`, `ref` (the
+  element), set as the element's properties. One element class per look and i18next instance
+  (`internal-upload-manager-<n>`; the class config takes both only when made). Its service's types re-exported.
+- `useI18nAdapter()` keys the adapter by the i18next instance itself (react-i18next gives each component a wrapper of
+  it, `__original`): one adapter per app.
 
 ## Tests and demo
 
@@ -151,11 +157,13 @@ This repository's rules for it (see the root's `AGENTS.md`):
   API, the form association of `@local/forms`): `themes/` (`createTheme`, the packages' themes, the stylesheet),
   `app/` (`UiRoot`: the look, one look per theme's values, the theme set once), `form/` (the engine, its bindings with
   plain inputs, forms' fields bound: values, labels, limits, the message on blur and on submit; texts and i18n),
-  `page/` (`PageHeader`, `RecordPage`, `Tabs`, `StatusView`), `core/`, `table/`, `dialogs/`.
+  `page/` (`PageHeader`, `RecordPage`, `Tabs`, `StatusView`), `core/`, `table/`, `dialogs/`, `upload/`
+  (`UploadManager`: its props, one class per look and i18next).
 - `src/demo/`: `ui-demo.tsx` (the demo as a light DOM custom element, exported, not registered), `demo.tsx` (a small app
   on a memory router in a `UiRoot`: the frame; Overview with a live accent (the theme's values are the design language's
   tokens, `var(--ui-…, <default>)`, so the picker and the root page's settings change it by CSS); Projects, a data
-  table; a project's `RecordPage` with a confirm flow; Sign-up, a form of the bound fields; People, a `StatusView`),
+  table; a project's `RecordPage` with a confirm flow and a tab "Files" (an `UploadManager` in a drawer over a made-up
+  service); Sign-up, a form of the bound fields; People, a `StatusView`),
   `i18n.ts`, `demo.css`, `main.ts` + `index.html` (the element fills the window). The element takes the height its
   page gives it; on the root page (Internals › Kits › "UI") the content area's.
 - `npm run dev`, `npm run build` (library mode, one file per entry), `npm run typecheck`, `npm test`,

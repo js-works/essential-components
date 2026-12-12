@@ -1,10 +1,10 @@
 import type { MultiSelectProps, SelectProps } from '@mantine/core';
 import { CheckIcon, Group, Loader, MultiSelect, Select, Text } from '@mantine/core';
-import type { ComponentType, KeyboardEvent, NamedExoticComponent } from 'react';
-import { memo, useEffect, useRef, useState } from 'react';
+import type { ComponentType, KeyboardEvent } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
-import type { FieldRenderProps } from '../../core/form-engine/api/fields.js';
-import { defineField } from '../../core/form-engine/define-field.js';
+import type { FieldBinding } from '@local/forms/react';
+
 import { useTexts } from '../../core/micro-app/use-texts.js';
 import type {
   AutocompleteFieldProps,
@@ -33,15 +33,12 @@ type PopupProps = Pick<SelectProps, 'comboboxProps' | 'onKeyDown' | 'onDropdownO
 // The list of a field in a dialog: inside the app (no portal), fixed (the dialog's scrolling body does not clip it), as
 // wide as its longest option from the field's start but at least as wide as the field (a narrow field in a column of
 // a dialog would wrap its options); Escape with the list open closes only the list, not the dialog.
-function usePopup(field: FieldRenderProps<unknown>, props: PopupProps) {
+function usePopup(props: PopupProps) {
   const input = useRef<HTMLInputElement | null>(null);
   const [minWidth, setMinWidth] = useState<number | undefined>(undefined);
 
   return {
-    ref: (element: HTMLInputElement | null) => {
-      input.current = element;
-      field.ref(element);
-    },
+    ref: input,
     comboboxProps: {
       withinPortal: false,
       floatingStrategy: 'fixed',
@@ -65,40 +62,43 @@ function usePopup(field: FieldRenderProps<unknown>, props: PopupProps) {
   } satisfies PopupProps & { ref: unknown };
 }
 
-type SingleInputProps = SelectProps & { field: FieldRenderProps<string>; kind: Kind };
+type SingleInputProps = Omit<SelectProps, 'value' | 'onChange'> & { bind: FieldBinding<string>; kind: Kind };
 
 // A required value cannot be deselected (Mantine's `allowDeselect`), unless the field is `clearable`.
-function SingleInput({ field: f, kind, ...props }: SingleInputProps) {
+function SingleInput({ bind, kind, ...props }: SingleInputProps) {
   const { text } = useTexts();
-  const popup = usePopup(f as FieldRenderProps<unknown>, props);
+  const popup = usePopup(props);
 
   return (
     <Select
       {...(kind === 'combo' && { searchable: true, nothingFoundMessage: text('selectNoResults') })}
       allowDeselect={props.clearable ?? false}
+      {...mantineInputProps(bind)}
       {...props}
-      {...mantineInputProps(f)}
       {...popup}
-      value={f.value ?? null}
-      onChange={(value) => f.onChange(value)}
+      value={bind.value === '' ? null : bind.value}
+      onChange={(value) => bind.onChange(value ?? '')}
     />
   );
 }
 
-type MultiInputProps = MultiSelectProps & { field: FieldRenderProps<string[]>; kind: Kind };
+type MultiInputProps = Omit<MultiSelectProps, 'value' | 'onChange'> & {
+  bind: FieldBinding<readonly string[]>;
+  kind: Kind;
+};
 
-function MultiInput({ field: f, kind, ...props }: MultiInputProps) {
+function MultiInput({ bind, kind, ...props }: MultiInputProps) {
   const { text } = useTexts();
-  const popup = usePopup(f as FieldRenderProps<unknown>, props);
+  const popup = usePopup(props);
 
   return (
     <MultiSelect
       {...(kind === 'combo' && { searchable: true, nothingFoundMessage: text('selectNoResults') })}
+      {...mantineInputProps(bind)}
       {...props}
-      {...mantineInputProps(f)}
       {...popup}
-      value={f.value ?? []}
-      onChange={(values) => f.onChange(values)}
+      value={[...bind.value]}
+      onChange={(values) => bind.onChange(values)}
     />
   );
 }
@@ -194,8 +194,8 @@ type AutocompleteOwnProps = { load: AutocompleteLoad; minQueryLength?: number };
 
 // While the input shows the chosen option's label (the list opened again), `load('')`: all options.
 function SingleAutocomplete(
-  { field, load, minQueryLength = 1, ...props }: SelectProps & AutocompleteOwnProps & {
-    field: FieldRenderProps<string>;
+  { bind, load, minQueryLength = 1, ...props }: Omit<SelectProps, 'value' | 'onChange'> & AutocompleteOwnProps & {
+    bind: FieldBinding<string>;
   },
 ) {
   const [query, setQuery] = useState('');
@@ -207,7 +207,7 @@ function SingleAutocomplete(
       {...props}
       {...loaded.props}
       kind="select"
-      field={field}
+      bind={bind}
       searchValue={query}
       onSearchChange={setQuery}
       onOptionSubmit={(value) => {
@@ -227,8 +227,8 @@ function SingleAutocomplete(
 }
 
 function MultiAutocomplete(
-  { field, load, minQueryLength = 1, ...props }: MultiSelectProps & AutocompleteOwnProps & {
-    field: FieldRenderProps<string[]>;
+  { bind, load, minQueryLength = 1, ...props }: Omit<MultiSelectProps, 'value' | 'onChange'> & AutocompleteOwnProps & {
+    bind: FieldBinding<readonly string[]>;
   },
 ) {
   const [query, setQuery] = useState('');
@@ -239,7 +239,7 @@ function MultiAutocomplete(
       {...props}
       {...loaded.props}
       kind="select"
-      field={field}
+      bind={bind}
       searchValue={query}
       onSearchChange={setQuery}
       onDropdownOpen={() => {
@@ -258,35 +258,28 @@ function MultiAutocomplete(
 function singleOrMultiple<P extends { multiple?: boolean }>(
   Single: ComponentType<never>,
   Multiple: ComponentType<never>,
-): NamedExoticComponent<P> {
-  function Field({ multiple, ...rest }: P) {
+): ComponentType<P> {
+  return function Field({ multiple, ...rest }: P) {
     const Component = (multiple === true ? Multiple : Single) as ComponentType<typeof rest>;
 
     return <Component {...rest} />;
-  }
-
-  return memo(Field) as unknown as NamedExoticComponent<P>;
+  };
 }
 
 /** A closed list (`data`): Mantine's `Select`, with `multiple` its `MultiSelect` (a `z.array()` field). */
 const SelectField = singleOrMultiple<SelectFieldProps>(
-  defineField<string, SelectProps>((f, props) => <SingleInput {...props} kind="select" field={f} />),
-  defineField<string[], MultiSelectProps>((f, props) => <MultiInput {...props} kind="select" field={f} />),
+  (props: SingleInputProps) => <SingleInput {...props} kind="select" />,
+  (props: MultiInputProps) => <MultiInput {...props} kind="select" />,
 );
 
 /** The list (`data`) narrowed by typing, "No results" when nothing matches; `multiple` for several values. */
 const ComboField = singleOrMultiple<ComboFieldProps>(
-  defineField<string, SelectProps>((f, props) => <SingleInput {...props} kind="combo" field={f} />),
-  defineField<string[], MultiSelectProps>((f, props) => <MultiInput {...props} kind="combo" field={f} />),
+  (props: SingleInputProps) => <SingleInput {...props} kind="combo" />,
+  (props: MultiInputProps) => <MultiInput {...props} kind="combo" />,
 );
 
 /**
  * The options loaded while typing (`load(query, signal)`, 250ms after the last key, a newer text aborts the older
  * load); `multiple` for several values.
  */
-const AutocompleteField = singleOrMultiple<AutocompleteFieldProps>(
-  defineField<string, SelectProps & AutocompleteOwnProps>((f, props) => <SingleAutocomplete {...props} field={f} />),
-  defineField<string[], MultiSelectProps & AutocompleteOwnProps>((f, props) => (
-    <MultiAutocomplete {...props} field={f} />
-  )),
-);
+const AutocompleteField = singleOrMultiple<AutocompleteFieldProps>(SingleAutocomplete, MultiAutocomplete);

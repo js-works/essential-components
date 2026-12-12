@@ -34,6 +34,7 @@ import {
 } from '../choices.js';
 import type { DemoNote } from '../content.js';
 import { DEMO_TABS, noteHtml } from '../content.js';
+import { selectNameOnFocus } from '../file-name.js';
 import { demoI18nAdapter } from '../i18n.js';
 import type { DemoView } from '../menus.js';
 import { actionItems, exportItems, viewItems } from '../menus.js';
@@ -122,6 +123,13 @@ function InputsDemo() {
       <TextField name="city" label="City" description="Where the invoices go" defaultValue="Berlin" maxLength={30} />
       <TextField name="customer" label="Customer number" defaultValue="C-1042" readOnly />
       <TextField label="Username" bind={username} />
+      <TextField
+        name="file"
+        label="File name"
+        description="On focus, the name without its extension is selected"
+        defaultValue="minutes.pdf"
+        ref={(field) => (field === null ? undefined : selectNameOnFocus(field))}
+      />
       <fieldset className="forms-demo__fieldset" disabled>
         <legend>A disabled fieldset</legend>
         <TextField name="note" label="Note" defaultValue="Not submitted" />

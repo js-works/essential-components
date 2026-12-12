@@ -2,8 +2,8 @@ import type { ReactNode, Ref } from 'react';
 import { createElement, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import { constant } from '../core/utils.js';
-import { DENSITY_PADDING } from '../element/styles.js';
-import type { FileItem, FileUploadDensity, FileUploadElement, I18nAdapter } from '../index.js';
+import { emptyHeight } from '../element/styles.js';
+import type { FileItem, FileUploadElement, I18nAdapter } from '../index.js';
 import { DEFAULT_THEME } from '../themes/default.js';
 import type { FileUploadComponentConfig, FileUploadProps } from './index.js';
 
@@ -27,6 +27,7 @@ const PROPERTY_DEFAULTS = constant(
     previews: false,
     removeDone: false,
     density: 'normal',
+    dropzonePosition: 'bottom',
     disabled: false,
     name: '',
     required: false,
@@ -40,11 +41,8 @@ const SLOTS = constant(['label', 'error', 'icon', 'prompt', 'limits']);
 // A generated tag name: the first free one of `internal-file-upload-1`, `-2`, ...
 const TAG_PREFIX = 'internal-file-upload-';
 
-// The height of the empty element (the drop line only), relative to the theme's `fontSize`: its content (1.806em, the
-// "Browse" button, measured at 14px; its 2px border does not scale with the text), its padding (per density) and the
-// borders (4px).
-const placeholderHeight = (density: FileUploadDensity) =>
-  `calc(${Number((1.806 + 2 * DENSITY_PADDING[density].drop).toFixed(3))}em + 4px)`;
+// The placeholder is as high as the empty element (`emptyHeight`, the dropzone only).
+const placeholderHeight = emptyHeight;
 
 const useNoI18nAdapter = (): I18nAdapter | undefined => undefined;
 

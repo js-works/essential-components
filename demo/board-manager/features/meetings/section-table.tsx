@@ -1,16 +1,9 @@
-import { Box, TextInput } from '@mantine/core';
+import { Box } from '@mantine/core';
 import type { Dispatch, SetStateAction } from 'react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
-import type {
-  ColumnEditor,
-  RowMove,
-  RowSource,
-  TableActions,
-  TableColumns,
-  TableController,
-} from '@local/mantine-kit/table';
-import { DataTable, singleRowAction, useDataTableController, useTableActions } from '@local/mantine-kit/table';
+import type { RowMove, RowSource, TableActions, TableColumns, TableController } from '@local/ui/table';
+import { DataTable, singleRowAction, textColumnEditor, useDataTableController, useTableActions } from '@local/ui/table';
 
 import type { AgendaEntry, SectionDraft } from '../../domain/index.js';
 import { agendaNumbers, withSections } from '../../domain/index.js';
@@ -20,21 +13,6 @@ import { appIcons } from '../../shared/shared.js';
 export { SectionTable };
 
 type SectionRow = { id: string; title: string; number: string };
-
-// A text in the edit form of a data table (a section's name): Mantine's input, for the column it is in (the form's
-// label names it).
-function mantineTextEditor<Row>(): ColumnEditor<Row> {
-  return ({ columnKey, value, change, labelledBy }) => (
-    <TextInput
-      size="xs"
-      aria-labelledby={labelledBy}
-      autoComplete="off"
-      value={typeof value === 'string' ? value : ''}
-      // A patch of one column: the editor knows its key, not its type.
-      onChange={(event) => change({ [columnKey]: event.currentTarget.value } as Partial<Row>)}
-    />
-  );
-}
 
 const newSectionId = () => `s-${crypto.randomUUID()}`;
 
@@ -54,7 +32,7 @@ function useColumns(): TableColumns<SectionRow> {
 
   return [
     { key: 'number', header: '#', width: '3rem', align: 'end' },
-    { key: 'title', header: t('meetings.sections.name'), edit: mantineTextEditor() },
+    { key: 'title', header: t('meetings.sections.name'), edit: textColumnEditor() },
   ];
 }
 

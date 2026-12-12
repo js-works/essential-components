@@ -131,6 +131,12 @@ class FileUploadDemo extends HTMLElement {
             <option value="comfortable">comfortable</option>
           </select>
         </label>
+        <label class="ui-field">Dropzone
+          <select class="ui-select" name="dropzonePosition">
+            <option value="bottom" selected>bottom</option>
+            <option value="top">top</option>
+          </select>
+        </label>
         <label class="ui-field">Required
           <select class="ui-select" name="required">
             <option value="off">off</option>
@@ -240,6 +246,7 @@ function apply(switches: HTMLFormElement, elements: readonly (DefaultUpload | Ac
     element.previews = value('previews') === 'on';
     element.removeDone = value('removeDone') === 'on';
     element.density = DENSITIES.find((density) => density === value('density')) ?? 'normal';
+    element.dropzonePosition = value('dropzonePosition') === 'top' ? 'top' : 'bottom';
     element.required = value('required') === 'on';
     element.error = value('error') === 'on' ? 'Please check your attachments.' : '';
     element.disabled = value('disabled') === 'on';

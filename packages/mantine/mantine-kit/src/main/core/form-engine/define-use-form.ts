@@ -1,5 +1,5 @@
 import type * as React from 'react';
-import { useEffect, useId, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { z } from 'zod';
 
 import type {
@@ -11,6 +11,7 @@ import type {
   UseFormOptions,
   UseFormReturn,
 } from './api/index.js';
+import { bindingsOf } from './bindings.js';
 import { createFormCore, type FormCore, isChanged, isValid } from './form-core.js';
 import { createTranslator } from './i18n.js';
 
@@ -37,9 +38,8 @@ const noAdapter = (): I18nAdapter | undefined => undefined;
 const noErrorMessage = (): ErrorMessage | undefined => undefined;
 
 // The form hook over the form's state (internal: `useForm` is the package's), made once: its i18n and its message of
-// a failed submit. The hook renders again only on a
-// change of the form-wide state (valid, the form's error, submitting) and of the language; the fields are field
-// components (`defineField`), each rendering again on a change of its own field.
+// a failed submit. The hook renders again on every change of a field's or the form's state and of the language, with
+// new bindings of the fields (`field`).
 function defineUseForm(config: FormCoreConfig = {}) {
   const t = createTranslator(config);
   // Chosen once, so every render calls the same hooks.
@@ -47,7 +47,6 @@ function defineUseForm(config: FormCoreConfig = {}) {
   const useErrorMessage = config.useErrorMessage ?? noErrorMessage;
 
   return function useForm<S extends z.ZodObject<any>>(schema: S, options: UseFormOptions<S>): FormCoreReturn<S> {
-    const idBase = useId();
     const coreRef = useRef<FormCore | null>(null);
     coreRef.current ??= createFormCore(schema, options.initial, t);
     const core = coreRef.current;
@@ -55,7 +54,6 @@ function defineUseForm(config: FormCoreConfig = {}) {
     const adapter = useI18n();
     core.adapter = adapter;
     core.labels = options.labels;
-    core.idBase = idBase;
     useSyncExternalStore(core.subscribeForm, core.formVersion, core.formVersion);
     // A new adapter or a change of its language: every text again (the fields too).
     const adapterRef = useRef(adapter);
@@ -83,11 +81,12 @@ function defineUseForm(config: FormCoreConfig = {}) {
         });
       }
 
+      // The form's element of the field by its name (a form-associated field is one of the form's `elements`).
       function focusFirstInvalid() {
+        const elements = [...(store.formEl?.elements ?? [])] as (Element & { name?: string })[];
         for (const f of store.fields) {
           if (!store.errors.has(f.path) && !store.serverErrors.has(f.path)) continue;
-          const el = store.elements.get(f.path) ?? document.getElementById(core.idOf(f.path));
-          (el as HTMLElement | null)?.focus?.();
+          (elements.find((element) => element.name === f.path) as HTMLElement | undefined)?.focus();
           return;
         }
       }
@@ -115,6 +114,14 @@ function defineUseForm(config: FormCoreConfig = {}) {
           store.quiet.clear();
           for (const f of store.fields) store.shown.add(f.path);
         });
+        // A bad input (a running or failed upload, a text that is no number) is the field's own: no schema knows of it.
+        const badInput = [...(store.formEl?.elements ?? [])].find(
+          (element) => (element as HTMLInputElement).validity?.badInput === true,
+        ) as HTMLInputElement | undefined;
+        if (badInput !== undefined) {
+          badInput.reportValidity();
+          return { ok: false };
+        }
         if (!isValid(store)) {
           focusFirstInvalid();
           return { ok: false };
@@ -173,7 +180,7 @@ function defineUseForm(config: FormCoreConfig = {}) {
 
     return {
       form: api.form,
-      field: core.field as FormFields<S['shape']>,
+      field: bindingsOf(core) as FormFields<S['shape']>,
       submitting: store.submitting,
       valid: isValid(store),
       formError: formErr ? t.message(formErr, adapter) : undefined,

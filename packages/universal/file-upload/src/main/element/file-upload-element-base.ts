@@ -6,7 +6,14 @@ import { createLocalizer } from '../core/texts.js';
 import { constant } from '../core/utils.js';
 import type { Action, Limits } from '../core/view.js';
 import { actionsOf, hintsOf, invalidityOf, statusIconOf, statusTextOf } from '../core/view.js';
-import type { FileItem, FileUploadDensity, FileUploadElement, I18nAdapter, UploadFunction } from '../index.js';
+import type {
+  FileItem,
+  FileUploadDensity,
+  FileUploadDropzonePosition,
+  FileUploadElement,
+  I18nAdapter,
+  UploadFunction,
+} from '../index.js';
 import { createIcon } from './icons.js';
 
 export { FileUploadElementBase, setElementI18nAdapter };
@@ -48,6 +55,7 @@ const PROPERTIES = constant(
     'previews',
     'removeDone',
     'density',
+    'dropzonePosition',
     'disabled',
     'name',
     'required',
@@ -71,7 +79,7 @@ const PROPERTIES = constant(
  * @csspart label - The element's own label.
  * @csspart error - The error text below the frame.
  * @csspart root - The frame around the drop area and the list.
- * @csspart drop-area - The drop area with its icon, text and "Browse".
+ * @csspart dropzone - The drop area with its icon, text and "Browse".
  * @csspart browse-button - The "Browse" button.
  * @csspart limits - The hints in the drop area.
  * @csspart upload-all-button - "Upload all" (with `manual-upload`).
@@ -102,6 +110,7 @@ class FileUploadElementBase extends HTMLElement implements FileUploadElement {
     'previews',
     'remove-done',
     'density',
+    'dropzone-position',
     'disabled',
     'name',
     'required',
@@ -183,7 +192,7 @@ class FileUploadElementBase extends HTMLElement implements FileUploadElement {
     this.#hints = create('span');
     this.#limitsSlot = create('slot', { name: 'limits' }, [this.#hints]);
     this.#limits = create('div', { class: 'limits', part: 'limits' }, [this.#limitsSlot]);
-    const dropArea = create('div', { class: 'drop-area', part: 'drop-area' }, [
+    const dropzone = create('div', { class: 'dropzone', part: 'dropzone' }, [
       create('slot', { name: 'icon' }, [createIcon('drop', 16, 'drop-icon')]),
       create('div', { class: 'prompt' }, [
         create('slot', { name: 'prompt' }, [this.#prompt]),
@@ -202,7 +211,7 @@ class FileUploadElementBase extends HTMLElement implements FileUploadElement {
     this.#clear = create('button', { type: 'button', class: 'text-button clear', part: 'clear-button' });
     this.#listHeader = create('div', { class: 'list-header', hidden: '' }, [this.#clear, uploadAll]);
     this.#list = create('ul', { class: 'list', part: 'list', hidden: '' });
-    this.#root = create('div', { class: 'root', part: 'root' }, [dropArea, this.#listHeader, this.#list]);
+    this.#root = create('div', { class: 'root', part: 'root' }, [dropzone, this.#listHeader, this.#list]);
     this.#tooltip = create('div', { class: 'tooltip', part: 'tooltip', popover: 'manual', role: 'tooltip' });
     this.#dialogImage = create('img', { alt: '' });
     this.#dialogClose = create('button', { type: 'button', class: 'icon-button dialog-close' }, [
@@ -337,6 +346,19 @@ class FileUploadElementBase extends HTMLElement implements FileUploadElement {
     this.setAttribute('density', value);
   }
 
+  // Missing or unknown: `bottom`; an invalid property throws.
+  get dropzonePosition(): FileUploadDropzonePosition {
+    return this.getAttribute('dropzone-position') === 'top' ? 'top' : 'bottom';
+  }
+
+  set dropzonePosition(value: FileUploadDropzonePosition) {
+    if (value !== 'top' && value !== 'bottom') {
+      throw new RangeError(`Invalid dropzonePosition: ${String(value)}`);
+    }
+
+    this.setAttribute('dropzone-position', value);
+  }
+
   get disabled(): boolean {
     return this.hasAttribute('disabled');
   }
@@ -418,6 +440,8 @@ class FileUploadElementBase extends HTMLElement implements FileUploadElement {
     // Only the look: the list is not rendered again.
     if (name === 'density') {
       this.#root.dataset['density'] = this.density;
+    } else if (name === 'dropzone-position') {
+      this.#root.dataset['dropzonePosition'] = this.dropzonePosition;
     } else if (name === 'remove-done') {
       this.#scheduleRemovals();
     } else {

@@ -149,7 +149,8 @@ This repository's rules for it (see the root's `AGENTS.md`):
   until the user or the property changes it, and after a reset), `name`, `placeholder`, `autocomplete`, `required`,
   `disabled`, `readOnly` (`readonly`), `minLength` (`0`: none), `maxLength` (`Infinity`: none; the user cannot type
   more); a negative limit throws a `RangeError`. `form`, `labels`, `validity`, `validationMessage`, `willValidate`,
-  `checkValidity()`, `reportValidity()`, `setCustomValidity()`.
+  `checkValidity()`, `reportValidity()`, `setCustomValidity()`, `setSelectionRange(start, end)` (e.g. a file's name
+  without its extension; the demo's "File name").
 - `autocomplete`: `off` by default in all four fields of text (also the email and the password field), and for an
   empty attribute: business forms do not want the browser's old entries. Suggestions only with a value the app gives
   (`on`, `name`, `email`, `current-password`, `new-password`, …); a login form gives `current-password`, or a
@@ -419,7 +420,6 @@ This repository's rules for it (see the root's `AGENTS.md`):
 
 ## Later
 
-- mantine-kit's form engine giving a `FieldBinding` (`@local/ui`'s does).
 - The other fields (on `menu-kit`).
 - `<option>` children of the choice fields (for HTML without script).
 - The button's accessible name when it has only an icon (the host's `aria-label` does not reach the inner button).

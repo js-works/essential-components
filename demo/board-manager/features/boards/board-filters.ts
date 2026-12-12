@@ -1,5 +1,5 @@
-import type { TableFilter } from '@local/mantine-kit/table';
-import { selectFilter } from '@local/mantine-kit/table';
+import type { TableFilter } from '@local/ui/table';
+import { selectFilter } from '@local/ui/table';
 
 import type { Board } from '../../domain/index.js';
 

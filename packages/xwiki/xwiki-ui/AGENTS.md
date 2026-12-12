@@ -52,7 +52,7 @@ This repository's rules for it (see the root's `AGENTS.md`):
   the page as `xwiki-ui-demo`; the root page shows it under Internals, "XWiki"), `<xwiki-attachment-manager>` with a
   made-up service set as its `service` (`fake-service.ts` and `utils.ts`, copies of the upload manager's demo), `i18n.ts`
   (i18next with MessageFormat 2 and the translations of all five namespaces; i18next only in the demo, a dev
-  dependency), `ui/` (the design language), `demo.css` (the manager's height limited to `15rem`, about five rows, so its
+  dependency), `ui/` (the design language), `demo.css` (the manager's table limited to `15rem`, about five rows, so its
   rows scroll).
 - Commands: `npm run dev`, `npm run build`, `npm run typecheck`, `npm test`, `npm run format`.
 

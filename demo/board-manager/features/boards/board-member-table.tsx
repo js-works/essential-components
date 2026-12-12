@@ -1,6 +1,6 @@
-import { useFormat } from '@local/mantine-kit';
-import type { TableColumns } from '@local/mantine-kit/table';
-import { criteriaOf, DataTable, dateRangeFilter, useFindSource, useTableActions } from '@local/mantine-kit/table';
+import { useFormat } from '@local/ui';
+import type { TableColumns } from '@local/ui/table';
+import { criteriaOf, DataTable, dateRangeFilter, useFindSource, useTableActions } from '@local/ui/table';
 
 import type { Board, BoardMember, BoardMemberCriteria } from '../../domain/index.js';
 import { BOARD_MEMBER_SORT_KEYS } from '../../domain/index.js';

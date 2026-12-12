@@ -1,7 +1,7 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
 
-import { AnchorLink, useFormat } from '@local/mantine-kit';
-import type { TableColumns } from '@local/mantine-kit/table';
+import { AnchorLink, useFormat } from '@local/ui';
+import type { TableColumns } from '@local/ui/table';
 import {
   criteriaOf,
   DataTable,
@@ -10,7 +10,7 @@ import {
   useFindSource,
   useSavedTableFilters,
   useTableActions,
-} from '@local/mantine-kit/table';
+} from '@local/ui/table';
 
 import type { BoardCriteria, BoardSummary } from '../../domain/index.js';
 import { BOARD_SORT_KEYS } from '../../domain/index.js';
@@ -33,7 +33,7 @@ function useColumns(): TableColumns<BoardSummary> {
       header: t('boards.columns.board'),
       width: 3,
       sortable: true,
-      render: (row) => <AnchorLink to="/boards/$boardId" params={{ boardId: row.id }} size="sm">{row.name}</AnchorLink>,
+      render: (row) => <AnchorLink to="/boards/$boardId" params={{ boardId: row.id }}>{row.name}</AnchorLink>,
     },
     { key: 'description', width: 4, hideable: true, hidden: true, wrap: true },
     { key: 'chair', width: 2, sortable: true, hideable: true },

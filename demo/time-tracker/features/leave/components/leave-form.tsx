@@ -2,7 +2,7 @@ import { Alert, Group, Stack, Text } from '@mantine/core';
 import { z } from 'zod';
 
 import { useFormat } from '@local/mantine-kit';
-import { NativeSelectField, TextareaField, useFieldValue, useForm } from '@local/mantine-kit/form';
+import { NativeSelectField, TextareaField, useForm } from '@local/mantine-kit/form';
 import { DatePickerField } from '@local/mantine-kit/form/dates';
 
 import type { HalfDay, Holiday, VacationBalance } from '../../../domain/index.js';
@@ -43,10 +43,10 @@ function LeaveForm({ balance, holidays, initial, save }: {
     submit: save,
   });
   // What the hint needs: the fields' values of the moment.
-  const type = useFieldValue(field.type);
-  const from = useFieldValue(field.from) ?? '';
-  const to = useFieldValue(field.to) ?? '';
-  const chosenHalfDay = useFieldValue(field.halfDay);
+  const type = field.type.value;
+  const from = field.from.value;
+  const to = field.to.value;
+  const chosenHalfDay = field.halfDay.value;
   const valid = from !== '' && to !== '' && to >= from;
   const halfDay: HalfDay = from === to && (chosenHalfDay === 'am' || chosenHalfDay === 'pm') ? chosenHalfDay : 'none';
   const days = valid ? leaveDays({ from, to, halfDay }, holidays) : 0;

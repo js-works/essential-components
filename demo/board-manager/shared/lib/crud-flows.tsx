@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react';
 
-import { useFlows } from '@local/mantine-kit/dialogs';
+import { useFlows } from '@local/ui/dialogs';
 
 import { translateKey, useTranslate } from './i18n/index.js';
 

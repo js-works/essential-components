@@ -1,22 +1,24 @@
 import { Group, SimpleGrid, Stack } from '@mantine/core';
-import type { ComponentProps, FocusEvent } from 'react';
+import type { ComponentProps } from 'react';
 import { useRef } from 'react';
 import { z } from 'zod';
 
 import type { FileItem, UploadFunction } from '@local/file-upload';
+import type { TextFieldElement } from '@local/forms';
+import { mantineInputProps } from '@local/mantine-kit/form';
+import type { FieldBinding } from '@local/ui/form';
 import {
   AutocompleteField,
   ComboField,
-  defineField,
-  mantineInputProps,
-  NativeSelectField,
+  DateField,
+  EmailField,
   NumberField,
+  SelectField,
   TextareaField,
   TextField,
   useForm,
-} from '@local/mantine-kit/form';
-import { DatePickerField } from '@local/mantine-kit/form/dates';
-import { FileUploadField } from '@local/mantine-kit/upload';
+} from '@local/ui/form';
+import { FileUpload } from '@local/ui/upload';
 
 import type {
   AgendaItem,
@@ -54,45 +56,31 @@ export {
 // `errorMessage`). The schema gives the rules and the required marks; optional strings default to `''`, so the output
 // fits the fake server's values.
 // The labels come from the app's i18next (`labels: '<form>'`, `lib/i18n/`; a hook: in a dialog there is no `<form>` of
-// the form's own for a factory), the messages from form-validation's catalogs. Mantine's `error` gets the message, or
-// `true` (red, without a text) for a field that turned invalid while being edited.
-// Selects are native, except the person of a new member (the kit's `AutocompleteField`: loaded while typing) and the
-// time of a meeting (`ComboField`), their lists in the dialog like the date picker's. The date is Mantine's `DatePickerInput`, no native picker: its popup stays in the dialog (no portal, see the theme), and a
-// fixed position keeps the dialog's scrolling body from clipping it. A field only some dialogs show (the board of a new
-// meeting, the person of a new member) gets a second schema, so it is required only there.
+// the form's own for a factory), the messages from form-validation's catalogs. The fields are `@local/forms`' (in
+// Mantine's look by the kit's `MicroApp`), bound by the form's bindings (`bind={field.name}`); only the minutes are
+// the kit's rich text. A field only some dialogs show (the board of a new meeting, the person of a new member) gets a
+// second schema, so it is required only there.
 
 type Save<S extends z.ZodType> = (values: z.output<S>) => Promise<void>;
 
+type MinutesFieldProps = Pick<ComponentProps<typeof MinutesEditor>, 'description' | 'people'> & {
+  bind: FieldBinding<string>;
+};
+
 // The app's own input as a field: the minutes (a rich text). It takes its start value once (`defaultValue`): the
 // editor keeps its document.
-const MinutesField = defineField<string, Pick<ComponentProps<typeof MinutesEditor>, 'description' | 'people'>>(
-  (f, props) => {
-    const { id: _id, name: _name, required: _required, ...input } = mantineInputProps(f);
+function MinutesField({ bind, ...props }: MinutesFieldProps) {
+  const { name: _name, required: _required, ...input } = mantineInputProps(bind);
+  const start = useRef(bind.value);
 
-    return <MinutesEditor {...props} {...input} defaultValue={f.value ?? ''} onChange={f.onChange} />;
-  },
-);
+  return <MinutesEditor {...props} {...input} defaultValue={start.current} onChange={bind.onChange} />;
+}
 
-// The upload drawer: the file upload is one field, `files`. Its value is the state of every file that was not
-// rejected (the upload reports it with each change; no files is no value, so "required"). A failed or unfinished
-// upload is an error of the field (`errors.uploadFailed`, `errors.uploadPending`), shown by the upload itself (its
-// `error` prop), on "Apply" (not while uploading: a running upload is no error), and then it follows the uploads.
-// "Apply" saves the ids of the done files; `onChange` gives the caller the items, to discard the uploaded files when the drawer is cancelled.
+// The upload drawer: the file upload is one field, `files`, by its binding: its value the ids of the uploaded files
+// (none: "required"). A failed or unfinished upload keeps "Apply" from saving, shown by the upload itself. "Apply"
+// saves the ids; `onChange` gives the caller the items, to discard the uploaded files when the drawer is cancelled.
 const uploadSchema = z.object({
-  files: z
-    .array(z.object({ status: z.string(), result: z.string().optional() }))
-    .min(1)
-    .refine(
-      (files) =>
-        !files.some(
-          (file) => file.status === 'error' || file.status === 'aborted',
-        ),
-      'errors.uploadFailed',
-    )
-    .refine(
-      (files) => files.every((file) => file.status === 'done'),
-      'errors.uploadPending',
-    ),
+  files: z.array(z.string()).min(1),
 });
 
 function UploadForm({
@@ -111,13 +99,13 @@ function UploadForm({
 
   return (
     <DialogForm>
-      <FileUploadField
+      <FileUpload
         bind={field.files}
         className="board-manager__upload"
         multiple
         previews
         upload={upload}
-        onItems={onChange}
+        onChange={onChange}
       />
     </DialogForm>
   );
@@ -144,8 +132,8 @@ function BoardForm({
   return (
     <DialogForm>
       <Stack gap="sm">
-        <TextField autoComplete="off" bind={field.name} />
-        <TextareaField autosize minRows={3} bind={field.description} />
+        <TextField bind={field.name} />
+        <TextareaField rows={3} bind={field.description} />
       </Stack>
     </DialogForm>
   );
@@ -175,8 +163,11 @@ const TIMES = Array.from({ length: 56 }, (_, index) => {
 
   return `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
 });
-const timeOptions = (own: string | undefined): string[] =>
-  own === undefined || TIMES.includes(own) ? TIMES : [...TIMES, own].sort();
+const timeOptions = (own: string | undefined) =>
+  (own === undefined || TIMES.includes(own) ? TIMES : [...TIMES, own].sort()).map((time) => ({
+    value: time,
+    label: time,
+  }));
 
 function MeetingForm({
   meeting,
@@ -203,25 +194,24 @@ function MeetingForm({
     <DialogForm>
       <Stack gap="sm">
         {boards !== undefined && (
-          <NativeSelectField
-            data={boards.map((board) => ({
+          <SelectField
+            options={boards.map((board) => ({
               value: board.id,
               label: board.name,
             }))}
             bind={field.boardId}
           />
         )}
-        <TextField autoComplete="off" bind={field.title} />
+        <TextField bind={field.title} />
         {
-          /* The date and the time side by side: the kit's date picker and a combo of the times (typing "14" leaves the
-        afternoon). Their popups in the dialog (no portal: the dialog is modal), fixed, so its scrolling body does not
-        clip them. */
+          /* The date and the time side by side: the date picker and a combo of the times (typing "14" leaves the
+        afternoon). */
         }
         <SimpleGrid cols={2} spacing="sm">
-          <DatePickerField bind={field.date} />
-          <ComboField data={timeOptions(meeting?.start.slice(11, 16))} bind={field.time} />
+          <DateField bind={field.date} />
+          <ComboField options={timeOptions(meeting?.start.slice(11, 16))} bind={field.time} />
         </SimpleGrid>
-        <TextField autoComplete="off" bind={field.location} />
+        <TextField bind={field.location} />
       </Stack>
     </DialogForm>
   );
@@ -258,28 +248,27 @@ function AgendaItemForm({
   return (
     <DialogForm>
       <Stack gap="sm">
-        <TextField autoComplete="off" bind={field.title} />
+        <TextField bind={field.title} />
         {sections.length > 0 && (
-          <NativeSelectField
-            data={[
-              { value: '', label: t('common.none') },
-              ...sections.map((section) => ({
-                value: section.id,
-                label: section.title,
-              })),
-            ]}
+          <SelectField
+            placeholder={t('common.none')}
+            options={sections.map((section) => ({
+              value: section.id,
+              label: section.title,
+            }))}
             bind={field.sectionId}
           />
         )}
-        <NativeSelectField
-          data={members.map((person) => ({
+        <SelectField
+          placeholder={t('common.none')}
+          options={members.map((person) => ({
             value: person.id,
             label: person.name,
           }))}
           bind={field.presenterId}
         />
         <NumberField bind={field.duration} step={5} />
-        <TextareaField autosize minRows={3} bind={field.description} />
+        <TextareaField rows={3} bind={field.description} />
       </Stack>
     </DialogForm>
   );
@@ -318,8 +307,7 @@ function MinutesForm({
         />
         <TextareaField
           description={t('forms.decisionDescription')}
-          autosize
-          minRows={3}
+          rows={3}
           bind={field.decision}
         />
       </Stack>
@@ -345,19 +333,29 @@ function DocumentForm({
   });
   const focusedRef = useRef(false);
 
+  const selectName = (input: TextFieldElement) => {
+    if (!focusedRef.current) {
+      focusedRef.current = true;
+      const dot = input.value.lastIndexOf('.');
+
+      input.setSelectionRange(0, dot > 0 ? dot : input.value.length);
+    }
+  };
+
   return (
     <DialogForm>
       <TextField
         bind={field.name}
-        autoComplete="off"
-        onFocus={(event: FocusEvent<HTMLInputElement>) => {
-          if (!focusedRef.current) {
-            focusedRef.current = true;
-            const input = event.currentTarget;
-            const dot = input.value.lastIndexOf('.');
-
-            input.setSelectionRange(0, dot > 0 ? dot : input.value.length);
+        ref={(input) => {
+          if (input === null) {
+            return;
           }
+
+          const onFocus = () => selectName(input);
+
+          input.addEventListener('focus', onFocus);
+
+          return () => input.removeEventListener('focus', onFocus);
         }}
       />
     </DialogForm>
@@ -393,16 +391,14 @@ function PersonForm({
   return (
     <DialogForm>
       <Stack gap="sm">
-        <TextField autoComplete="off" bind={field.name} />
-        <TextField type="email" autoComplete="off" bind={field.email} />
-        <NativeSelectField
-          data={[
-            { value: '', label: t('common.none') },
-            ...organizations.map((organization) => ({
-              value: organization.id,
-              label: organization.name,
-            })),
-          ]}
+        <TextField bind={field.name} />
+        <EmailField bind={field.email} />
+        <SelectField
+          placeholder={t('common.none')}
+          options={organizations.map((organization) => ({
+            value: organization.id,
+            label: organization.name,
+          }))}
           bind={field.organizationId}
         />
       </Stack>
@@ -457,22 +453,15 @@ function OrganizationForm({
   return (
     <DialogForm>
       <Stack gap="sm">
-        <TextField autoComplete="off" bind={field.name} />
-        <TextareaField autosize minRows={2} bind={field.description} />
-        <TextField autoComplete="off" bind={field.street} />
+        <TextField bind={field.name} />
+        <TextareaField rows={2} bind={field.description} />
+        <TextField bind={field.street} />
         <Group gap="sm" align="flex-start" wrap="nowrap">
-          <TextField w="8rem" autoComplete="off" bind={field.zipCode} />
-          <TextField flex={1} autoComplete="off" bind={field.city} />
+          <TextField className="board-manager__zip-code" bind={field.zipCode} />
+          <TextField className="board-manager__city" bind={field.city} />
         </Group>
-        <NativeSelectField
-          data={[{ value: '', label: t('common.none') }, ...countryOptions()]}
-          bind={field.country}
-        />
-        <TextField
-          placeholder="https://www.example.com"
-          autoComplete="off"
-          bind={field.website}
-        />
+        <ComboField placeholder={t('common.none')} options={countryOptions()} bind={field.country} />
+        <TextField placeholder="https://www.example.com" bind={field.website} />
       </Stack>
     </DialogForm>
   );
@@ -524,8 +513,8 @@ function MemberForm({
               }))}
           />
         )}
-        <NativeSelectField
-          data={ROLES.map((value) => ({ value, label: t(`roles.${value}`) }))}
+        <SelectField
+          options={ROLES.map((value) => ({ value, label: t(`roles.${value}`) }))}
           bind={field.role}
         />
       </Stack>

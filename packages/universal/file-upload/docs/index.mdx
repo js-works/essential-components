@@ -87,8 +87,8 @@ class AcmeUpload extends createFileUploadClass({ theme: createFileUploadTheme({ 
 
 The package has its default theme; one for a UI library comes with that library's kit (Mantine's:
 `createMantineFileUploadTheme()` of `@local/mantine-kit/themes`), or the app maps the values itself. Extra CSS for the
-shadow root: `styles`. From the page: the CSS parts (`acme-upload::part(drop-area)`) and the slots (`prompt`, `icon`,
-`limits`, `label`, `error`). `density` gives the rows more or less room.
+shadow root: `styles`. From the page: the CSS parts (`acme-upload::part(dropzone)`) and the slots (`prompt`, `icon`,
+`limits`, `label`, `error`). `density` gives the rows more or less room; `dropzone-position` (`dropzonePosition`) puts the dropzone below the list (`bottom`, the default) or above it (`top`).
 
 ## React
 

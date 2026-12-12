@@ -1,22 +1,27 @@
 # Board Manager
 
 The "Board Manager" tab of the root's demo page: a demo of the root (a small app, not a product): boards and
-committees, their meetings, agendas, minutes and documents. Mantine, TanStack Router, Zustand, the building blocks of
-`@local/mantine-kit`, and three packages: a data
+committees, their meetings, agendas, minutes and documents. TanStack Router, Zustand, the building blocks of
+`@local/ui` (Mantine for the rest), and three packages: a data
 table for every list, the dialogs and toasts packages, the file upload for documents. The rules of
 the root's `AGENTS.md` apply.
 
 - File structure (the target, open questions, decisions): `STRUCTURE.md`. Read it before moving or adding files.
-- Built on `@local/mantine-kit` (2026-10-17, like the other four apps; the app's own copies before: the app frame with
-  its history, the look, the hash history, the data table's wrapper, the table actions, the saved filters' hook,
-  `FieldError` and the form hook): `MicroAppFrame` (the cockpit's app frame), `createLook` (`createBoardManagerLook()` in `board-manager-app.tsx`
-  passes the element's colors and the app's custom properties), `MicroApp` (the providers, Mantine on the app's scope,
-  the dialogs, the router; with the element's own color scheme, `scheme`), `mirrorInHash`, `DataTable`, `useTableActions`, `useSavedTableFilters`, `useForm` and its field components,
-  `AnchorLink`, inside a `MicroAppProvider`. Routing with TanStack Router (React Router before), typed:
-  `app/router-types.ts` registers the app's router, only in the app's own check (`demo/board-manager/tsconfig.json`,
-  run by `npm run typecheck`); a member's link (`memberLink`) is link options, not a string. The standard actions look like the package's since then (Delete in the danger color;
-  not red before). Where the sections below describe the header, the history, `FieldError`, `DataTable` or
-  `createBoardManagerLook()` in detail, that was the app's own code; the package's `AGENTS.md` has the current state.
+- Built on `@local/ui`: `UiRoot` (the providers: the forms, the dialogs and toasts, the tables' saved filters and
+  defaults, the texts; `uiResources` in the app's i18next), `AppFrame` (the cockpit's app frame), `mirrorInHash`,
+  `DataTable`, `useTableActions`, `useSavedTableFilters`, `useFlows`, `useForm` with `@local/forms`' fields,
+  `RecordPage`, `StatusView`, `AnchorLink` (a plain link; one in a narrow place `board-manager__truncate`),
+  `useFormat`. `UiRoot`'s theme (`UI_THEME` in `board-manager-app.tsx`) is the design language's tokens on Mantine's
+  variables, so `@local/ui`'s parts follow the Mantine look (its accent, scheme, font, sizes).
+- Mantine for the rest (layout, badges, cards, texts): its `MantineProvider` on the app's scope (`MantineScope` of
+  `@local/mantine-kit`, around `UiRoot`, so the dialogs and toasts, which mount inside `UiRoot`, are in it too), its
+  theme from `createLook` of `@local/mantine-kit` (`createBoardManagerLook()`: the element's colors and the app's
+  custom properties; only `theme` and `cssVariablesResolver` are used). From `@local/mantine-kit` also: the rich text
+  (`/rich-text`, the minutes), `mantineInputProps` (the minutes' field), `colorShades` (the element's colors), its
+  stylesheet, `mantineKitResources` (the rich text's texts).
+- Routing with TanStack Router, typed: `app/router-types.ts` registers the app's router, only in the app's own check
+  (`demo/board-manager/tsconfig.json`, run by `npm run typecheck`); a member's link (`memberLink`) is link options,
+  not a string.
 
 ## App
 
@@ -130,7 +135,7 @@ the root's `AGENTS.md` apply.
     `LOADING_TIME`), by name; the filters are functions of it (`personFilter(members.suggest)`, 2026-10-16).
   - The value is the name, like the column's: the sources compare with `oneOf`. Two people of the same name would
     both match (accepted: the chair column has only the name, not the id).
-- The flows' two shapes are the kit's `useFlows()` (`@local/mantine-kit/dialogs`): `formFlow` (a form dialog, then a
+- The flows' two shapes are `@local/ui`'s `useFlows()` (`@local/ui/dialogs`): `formFlow` (a form dialog, then a
   success toast) and `confirmFlow` (a confirmation, `critical` for a delete, that runs the change in a scope, then a
   success toast); both resolve `true` when done. `success` is a function when the toast needs what was saved.
 - "Delete" in the tables (decided 2026-10-01): a `multiRow` action everywhere (the selection, or a right-click on a
@@ -235,24 +240,26 @@ the root's `AGENTS.md` apply.
   - Success toasts in the accent color, like info and loading (2026-10-01, the user's wish: one accent color in the
     app; Mantine's `green` before): only the icon differs, so a toast from a spinner to success changes only its icon.
     Warnings orange, errors the danger color.
-- Forms (`forms.tsx`) are validated by the kit's forms (`useForm` of `@local/mantine-kit/form`, its field components:
-  `<TextField bind={field.name} />`), not by the browser. Each form is the dialog's form: `<DialogForm>` of `useForm`
+- Forms (`forms.tsx`) are validated by `@local/ui`'s forms (`useForm` of `@local/ui/form`, whose `field` has the
+  fields' bindings), not by the browser. The fields are `@local/forms`' (`TextField`, `TextareaField`, `EmailField`,
+  `NumberField`, `SelectField`, `ComboField`, `AutocompleteField`, `DateField` of `@local/forms/react`:
+  `<TextField bind={field.name} />`), in Mantine's look by `UiRoot`'s theme; the minutes are `@local/mantine-kit`'s
+  rich text, the upload `@local/ui`'s `FileUpload`. An optional select has no "None" option: its
+  clear button (×) empties it, its placeholder says "None". Each form is the dialog's form: `<DialogForm>` of `useForm`
   (the dialogs' React `Form` bound to its `requestSubmit`, a stable component); "OK" runs `requestSubmit`, which validates, shows the errors on the inputs and calls the form's `save` prop
   with the schema's typed output; the dialog closes when it is saved and shows a failed save as its note (the library's
   server's message). A caller opens it with `dialogs.form({ …, content: <PersonForm save={createPerson} /> })`.
   - A Zod schema per form (`boardSchema`, `meetingSchema`, …) gives the rules and the required marks; optional strings
     `.default('')`, the meeting's `start` a `transform` (picker value to the fake server's), the role `z.enum(ROLES)`:
-    the output fits the fake server's values, with no conversion in the pages. `useForm` maps
-    Mantine's `error` as both the message and the invalid mark (`true`: red without a text, for a field that turned
-    invalid while being edited).
+    the output fits the fake server's values, with no conversion in the pages. The fields show the binding's message
+    themselves.
   - A field only some dialogs show (the board of a new meeting on the meetings page, the person of a new member) gets
     a second schema (`meetingWithBoardSchema`, `memberWithPersonSchema`), so it is required only there.
   - `MinutesForm` too (nothing to validate): its editor is a field like the others (`MinutesEditor`, see Meetings).
-    The upload drawer is a form too (2026-10-06, the user's wish; `UploadForm`): the file upload is one field, `files`, the
-    kit's `FileUploadField` (its value: the state of each file that was not rejected, none when there is no file) and the schema's
-    messages `errors.uploadFailed` and `errors.uploadPending`; the upload shows them itself (its `error` prop, display
-    only), on "Apply", not while a file is uploading. "Apply" saves the ids of the done files; cancelling discards the
-    uploaded ones. No native validation, no browser bubble.
+    The upload drawer is a form too (`UploadForm`): the file upload is one field, `files`, `@local/ui`'s `FileUpload` by
+    its binding (its value: the ids of the uploaded files, required). A failed or unfinished upload keeps "Apply" from
+    saving (the upload's own bad input; the upload shows why). "Apply" saves the ids; cancelling discards the uploaded
+    ones (the items by the upload's `onChange`).
   - A failed save shows the fake server's message (`formErrorMessage` of `shared/lib/form-error.ts`, given to the
     `MicroAppProvider`: its errors are meant for the user), else the `Error`'s message.
   - Unsaved changes (2026-10-09, the user's wish; the same in the Time Tracker, the User Manager and Human
@@ -279,18 +286,18 @@ the root's `AGENTS.md` apply.
     look, fading in. The document upload's error (a slot of the upload, rendered in its shadow DOM part) cannot be a
     popover: there the component is plain text, in the badge of `::part(error)` as before.
 - No native date picker. The date and the time of a meeting are two fields side by side (2026-10-10, the user's wish):
-  the date the kit's `DatePickerField` (in the app's locale), the time the kit's `ComboField` of the quarter hours from 7:00 to
-  20:45 (and the meeting's own time if it is another one); both popups in the dialog with a fixed position.
+  the date `@local/forms`' `DateField` (in the app's locale), the time its `ComboField` of the quarter hours from 7:00 to
+  20:45 (and the meeting's own time if it is another one).
   The form joins them into the fake server's `start` (`date` + `T` + `time`) on submit (`useForm` takes a plain Zod
   object, no `transform`). Before, one `DateTimePicker` (`DD.MM.YYYY HH:mm`): its time's list (`timePickerProps`,
   `withDropdown`) lay on its calendar or beside its popup, and the chosen hour and minute were not highlighted until
   BlockNote's copy of Mantine's styles was dropped (see "Mantine").
-- The person of a new member ("Add member" on a board) is the kit's `AutocompleteField`: loaded while typing
+- The person of a new member ("Add member" on a board) is `@local/forms`' `AutocompleteField`: loaded while typing
   (`minQueryLength={0}`: all candidates when the list opens), each option with the organization as its second line.
   `suggest(query, among, signal)` of the people's repository (`MemberForm` gets it as `suggest`, `LOADING_TIME`): of
   the candidates (the people who are not members yet), those whose name or organization contains the query, by name.
   It starts empty: the person is required, so "OK" without one shows the field's error.
-- The time of a meeting is the kit's `ComboField` (typing "14" leaves the afternoon).
+- The time of a meeting is `@local/forms`' `ComboField` (typing "14" leaves the afternoon).
 
 ## The entries
 
@@ -492,14 +499,12 @@ the root's `AGENTS.md` apply.
   no stored minutes had any, the data is seeded anew).
   - The minutes form is a centered dialog (2026-10-01; a drawer before), extra wide (`width: 'extraWide'`, 64em; the
     dialogs' named widths for dialogs and drawers: `default`, `wide` 48em, `extraWide` 64em, `full`), and
-    maximizable (`maximizable: true`, 2026-10-01: Maximize before the close button, then Restore). Maximized, the two
-    fields share the height, two thirds for the minutes editor, one for the "Decision" textarea (`[data-maximized]` of
-    the dialog element, `.board-manager__minutes-form`). The textarea gets `min-height: 100%`: Mantine's
-    `autosize` sets its height inline with `!important`, which no stylesheet beats. (Tried the same day: only the
-    minutes growing.)
-  - The dialog's editor (`MinutesEditor`) is a field of the form (`MinutesField` in `forms.tsx`, `defineField`; 2026-10-02; a hidden input `minutes` for the
-    dialog's form data before): in Mantine's input wrapper (label, description, error), `defaultValue` and `onChange`
-    with the JSON (`toMinutes`); "Decision" stays a `Textarea`. Framed like a Mantine input (`.board-manager__minutes-editor`),
+    maximizable (`maximizable: true`, 2026-10-01: Maximize before the close button, then Restore). Maximized, the
+    minutes editor takes the height that the "Decision" textarea (its own lines: `@local/forms`' textarea has no part
+    to stretch) leaves (`[data-maximized]` of the dialog element, `.board-manager__minutes-form`).
+  - The dialog's editor (`MinutesEditor`) is a field of the form (`MinutesField` in `forms.tsx`, a component over the
+    binding, `mantineInputProps`): in Mantine's input wrapper (label, description, error), `defaultValue` and
+    `onChange` with the JSON (`toMinutes`); "Decision" is `@local/forms`' `TextareaField`. Framed like a Mantine input (`.board-manager__minutes-editor`),
     in the app's size and font (`--mantine-font-size-sm`, `--mantine-font-family`; BlockNote's own are 16px and Inter).
     - The frame is `position: relative` (2026-10-01): BlockNote's menus (slash menu, toolbar, side menu, …) are
       portalled into its container and placed by Floating UI from their `offsetParent`. In the dialog, whose
@@ -522,8 +527,7 @@ the root's `AGENTS.md` apply.
   in the place of the row) with one field, "Name" (`DocumentForm`, required). On its first focus only the name without
   the extension is selected, like in a file manager. "Save" saves it (`rename()` of the documents' repository: trimmed, an empty
   name refused; the type follows the new extension, like for an upload) and shows `"<name>" renamed`.
-- The editor of a text in an edit form (a section's name) is Mantine's `TextInput`
-  (`mantineTextEditor()` in `section-table.tsx`, for the column it is in).
+- The editor of a text in an edit form (a section's name) is the data table's `textColumnEditor()`.
 
 ## Agenda sections
 
@@ -552,8 +556,8 @@ the root's `AGENTS.md` apply.
     agenda as it would be.
   - The names are edited in the data table's edit form (its row editing and new rows, see its `AGENTS.md`): "Edit"
     (a row action, the default one: also a double click) opens the form of a section, "Add section" (the plus and the
-    label, no tooltip) the form of a new one (`addRow`). One field, "Name", with Mantine's `TextInput` as its editor
-    (`mantineTextEditor()`). "OK" (also Enter) only changes the draft: `saveRow` renames, `createRow` adds the section at
+    label, no tooltip) the form of a new one (`addRow`). One field, "Name", with the data table's
+    `textColumnEditor()` as its editor. "OK" (also Enter) only changes the draft: `saveRow` renames, `createRow` adds the section at
     the end; an empty name is refused with a message in the form. Enter and Escape belong to the form (not
     "Apply"/"Cancel" of the drawer). It replaced (2026-09-30) names edited in place (`SectionNameInput`, an input in the
     cell), which had replaced a "Rename" row action with a dialog.
@@ -574,6 +578,21 @@ the root's `AGENTS.md` apply.
   that have a match are shown (`fetchAgenda`).
 
 ## Todo
+
+- A meeting's documents on `@local/ui`'s `UploadManager` (`uploadPosition="drawer"`, `uploadMode="staged"`): the
+  Documents tab renders only it, over a small adapter of `DocumentRepository` (`list` its `all(meetingId)`; `upload`,
+  `commit`, `discard`, `rename`, `delete` one to one). The UX stays (Upload, a drawer that uploads at once, Apply adds,
+  Cancel discards). Goes: `document-table.tsx`, the upload, rename and delete flows of `document-flows.tsx`,
+  `UploadForm` and `DocumentForm` (`shared/forms.tsx`), `documentTypeFilter`, the `meetings.documents.*` texts (about
+  300 lines). Gained: real downloads (the file, several as ZIP or TAR.GZ, one as GZ). First:
+  - A download URL: `MeetingDocument` has none (`UploadedFile.url` is needed); the fake repository keeps the uploaded
+    `File` (a `blob:` URL), the seeded documents get a small generated file.
+  - Names as keys: `UploadService` deletes and renames by name, the repository by id; the adapter maps them, so the
+    names of a meeting are unique (the repository's `rename` refuses a taken one).
+  - Not in step with TanStack Query: the manager loads itself and does not follow the app's invalidation (no other
+    place shows a meeting's documents now).
+  - Lost: the drawer's subtitle (the meeting's title), the default sort (by name, not the oldest upload first), the
+    header "Document" ("Name"), the app's own wording (`upload-manager`'s texts, en and de).
 
 - The minutes editor (BlockNote) still looks like BlockNote, not like Mantine (2026-10-01): `MANTINE_LOOK` (a BlockNote
   theme with Mantine's variables, `minutes.tsx`) showed no visible difference. To check in the browser: which `--bn-*`

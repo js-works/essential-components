@@ -291,6 +291,4 @@ const en = {
   'errors.alreadyDecided': 'This was decided already.',
   'errors.futureDate': 'Only a past day can be corrected.',
   'errors.overlapEntries': 'This overlaps the work stamped that day.',
-  'errors.uploadFailed': 'The upload failed. Remove the file and try again.',
-  'errors.uploadPending': 'Wait until the upload is done.',
 };

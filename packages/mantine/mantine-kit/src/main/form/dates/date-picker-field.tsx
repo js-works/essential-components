@@ -3,9 +3,8 @@ import { useEffect, useRef, useState } from 'react';
 
 import type { DatePickerProperties, DatePickerSelectionMode } from '@local/date-picker';
 import { createDatePicker } from '@local/date-picker';
+import type { FieldBinding } from '@local/forms/react';
 
-import type { FieldRenderProps } from '../../core/form-engine/api/fields.js';
-import { defineField } from '../../core/form-engine/define-field.js';
 import { useI18nAdapter } from '../../core/micro-app/i18n-adapter.js';
 import { useTexts } from '../../core/micro-app/use-texts.js';
 import { createMantineDatePickerTheme } from '../../themes/date-picker.js';
@@ -18,29 +17,23 @@ export { DatePickerField };
 // The modes of several values: the popover stays open for more.
 const MULTI_MODES: readonly DatePickerSelectionMode[] = ['dates', 'weeks', 'months', 'quarters', 'years'];
 
-type OwnProps = Omit<DatePickerFieldProps, 'bind' | 'label' | 'labelKey' | 'validateOn'>;
-
 /**
  * The field: Mantine's `InputBase` as a button with the value formatted in the locale (`formatPickerValue`), which opens
  * a Mantine `Popover` with the date picker. Like the kit's selects, the popover is inside the app (a dialog's focus
  * stays in it) and fixed (a dialog's scrolling body does not clip it), and Escape closes only the popover.
  */
-const DatePickerField = defineField<string, OwnProps>((f, props) => <PickerInput field={f} {...props} />);
-
-type PickerInputProps = OwnProps & {
-  field: FieldRenderProps<string>;
-};
-
-function PickerInput({ field: f, placeholder, description, disabled, clearable, ...properties }: PickerInputProps) {
+function DatePickerField(
+  { bind: f, label, placeholder, description, disabled, clearable, ...properties }: DatePickerFieldProps,
+) {
   const [open, setOpen] = useState(false);
   const i18n = useI18nAdapter();
   const { text } = useTexts();
-  const value = f.value ?? '';
+  const value = f.value;
   const mode = properties.selectionMode ?? 'date';
 
   const close = () => {
     setOpen(false);
-    f.onBlur();
+    f.onBlur?.();
   };
 
   // Done with one pick (a single mode) or with a range's end; the others stay open for more (several, a time).
@@ -65,6 +58,7 @@ function PickerInput({ field: f, placeholder, description, disabled, clearable, 
       <Popover.Target>
         <InputBase
           {...mantineInputProps(f)}
+          {...(label !== undefined && { label })}
           component="button"
           type="button"
           pointer
@@ -141,7 +135,7 @@ function onEscape(
 }
 
 // The clear button sits in the field's button: its click must not open the popover.
-function clear(event: { stopPropagation: () => void }, f: FieldRenderProps<string>): void {
+function clear(event: { stopPropagation: () => void }, f: FieldBinding<string>): void {
   event.stopPropagation();
   f.onChange('');
 }

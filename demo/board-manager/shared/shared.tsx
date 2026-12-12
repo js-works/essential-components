@@ -15,7 +15,7 @@ import {
   TbUsers,
 } from 'react-icons/tb';
 
-import type { LocaleFormatter } from '@local/mantine-kit';
+import type { LocaleFormatter } from '@local/ui';
 
 export { appIcons, formatSize, PAGE_SIZE_OPTIONS, setSchemeHost, useScheme };
 

@@ -1,7 +1,7 @@
 import { Anchor } from '@mantine/core';
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
 
-import { AnchorLink, RecordPage } from '@local/mantine-kit';
+import { AnchorLink, RecordPage } from '@local/ui';
 
 import { MeetingTable } from '../../features/meetings/meeting-table.js';
 import { usePerson } from '../../features/members/member-data.js';
@@ -49,7 +49,6 @@ function MemberPage() {
               <AnchorLink
                 to="/organizations/$organizationId"
                 params={{ organizationId: record.organizationId }}
-                size="sm"
               >
                 {record.organization}
               </AnchorLink>

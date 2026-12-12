@@ -107,7 +107,7 @@ function FormDemo() {
           <TextField bind={field.name} autoComplete="off" />
           <TextField bind={field.email} type="email" autoComplete="off" />
           <NumberField bind={field.age} />
-          <PasswordField bind={field.password} validateOn="change" autoComplete="new-password" />
+          <PasswordField bind={field.password} autoComplete="new-password" />
           <PasswordField bind={field.confirm} autoComplete="new-password" />
           <SelectField bind={field.country} data={COUNTRIES} />
           <SelectField multiple bind={field.languages} data={LANGUAGES} />

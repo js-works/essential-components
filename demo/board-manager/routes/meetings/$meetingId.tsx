@@ -1,8 +1,9 @@
-import { Badge, Button, Group, Paper, Stack, Text, Title } from '@mantine/core';
+import { Badge, Group, Paper, Stack, Text, Title } from '@mantine/core';
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import { Fragment, useMemo } from 'react';
 
-import { AnchorLink, RecordPage, useFormat } from '@local/mantine-kit';
+import { AnchorLink, RecordPage, useFormat } from '@local/ui';
+import { Button } from '@local/ui/form';
 
 import type { MeetingSummary } from '../../domain/index.js';
 import { agendaNumbers } from '../../domain/index.js';
@@ -55,7 +56,7 @@ function MeetingPage() {
       title={(record) => record.title}
       subtitle={(record) => (
         <>
-          <AnchorLink to="/boards/$boardId" params={{ boardId: record.boardId }} size="sm">{record.board}</AnchorLink>
+          <AnchorLink to="/boards/$boardId" params={{ boardId: record.boardId }}>{record.board}</AnchorLink>
           {` · ${format.dateTime(record.start)} · ${record.location} · ${
             t('meetings.durationMin', { count: duration })
           }`}
@@ -70,13 +71,15 @@ function MeetingPage() {
       actions={(record) => (
         <>
           {record.status === 'Planned' && (
-            <Button size="xs" variant="default" onClick={() => void markHeld(record)}>
+            <Button type="button" size="small" onClick={() => void markHeld(record)}>
               {t('meetings.markHeldTitle')}
             </Button>
           )}
           {record.status === 'Held' && !record.minutesApproved && (
             <Button
-              size="xs"
+              type="button"
+              size="small"
+              variant="primary"
               onClick={() => void approveMinutes(record)}
             >
               {t('meetings.approveTitle')}

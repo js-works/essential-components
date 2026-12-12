@@ -66,8 +66,6 @@ const en = {
   // The messages of the schemas and of the fake server (an `AppError` has the key and its values).
   errors: {
     organizationNameTaken: 'There is already an organization with this name',
-    uploadPending: 'Wait until all uploads are finished.',
-    uploadFailed: 'Retry or remove the files that failed.',
     urlInvalid: 'Not a valid URL',
     nameRequired: 'The name is required.',
     organizationExists: 'There is already an organization "{$name}".',

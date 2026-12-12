@@ -4,7 +4,7 @@ import { createFileRoute, Link } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
 import { useMemo, useState } from 'react';
 
-import { AnchorLink, useFormat } from '@local/mantine-kit';
+import { AnchorLink, useFormat } from '@local/ui';
 
 import type { Meeting } from '../domain/index.js';
 import { localDateTime } from '../domain/index.js';
@@ -147,7 +147,11 @@ function MeetingList(
                 <span className="board-manager-home-date__day">{date.getDate()}</span>
               </div>
               <Stack gap={0} style={{ flex: 1, minWidth: 0 }}>
-                <AnchorLink to="/meetings/$meetingId" params={{ meetingId: meeting.id }} size="sm" truncate>
+                <AnchorLink
+                  to="/meetings/$meetingId"
+                  params={{ meetingId: meeting.id }}
+                  className="board-manager__truncate"
+                >
                   {meeting.title}
                 </AnchorLink>
                 <Text size="xs" c="dimmed" truncate>

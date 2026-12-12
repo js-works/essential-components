@@ -1,5 +1,5 @@
-import { useFormat } from '@local/mantine-kit';
-import type { TableColumns } from '@local/mantine-kit/table';
+import { useFormat } from '@local/ui';
+import type { TableColumns } from '@local/ui/table';
 import {
   criteriaOf,
   DataTable,
@@ -9,7 +9,7 @@ import {
   textFilter,
   useFindSource,
   useTableActions,
-} from '@local/mantine-kit/table';
+} from '@local/ui/table';
 
 import type { DocumentCriteria, Meeting, MeetingDocument } from '../../domain/index.js';
 import { DOCUMENT_SORT_KEYS } from '../../domain/index.js';

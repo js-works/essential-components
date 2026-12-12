@@ -1,7 +1,7 @@
 import { Avatar, Badge, Group, Paper, SimpleGrid, Stack, Text, useMantineTheme } from '@mantine/core';
 import { useMemo } from 'react';
 
-import { AnchorLink } from '@local/mantine-kit';
+import { AnchorLink } from '@local/ui';
 
 import { localDateTime } from '../../domain/index.js';
 import { useTranslate } from '../../shared/lib/i18n/index.js';
@@ -92,7 +92,7 @@ function HomeAttention() {
             {entries.slice(0, LIMIT).map((entry) => (
               <Group key={entry.id} gap="xs" wrap="nowrap">
                 {entry.person !== undefined && <Avatar name={entry.person} color={primaryColor} size="sm" />}
-                <AnchorLink {...entry.link} size="sm" truncate>{entry.label}</AnchorLink>
+                <AnchorLink {...entry.link} className="board-manager__truncate">{entry.label}</AnchorLink>
               </Group>
             ))}
             {entries.length > LIMIT && (

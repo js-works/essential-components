@@ -50,5 +50,11 @@ function i18nAdapterOf(i18n: I18nInstance): I18nAdapter {
 function useI18nAdapter(): I18nAdapter {
   const { i18n } = useTranslation();
 
-  return i18nAdapterOf(i18n);
+  return i18nAdapterOf(instanceOf(i18n));
+}
+
+// react-i18next gives each component a wrapper of the instance (`__original` the instance), a new one per language:
+// the adapter is the instance's, one for the app.
+function instanceOf(i18n: I18nInstance): I18nInstance {
+  return (i18n as I18nInstance & { __original?: I18nInstance }).__original ?? i18n;
 }

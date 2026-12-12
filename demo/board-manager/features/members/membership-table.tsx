@@ -1,8 +1,8 @@
 import { useNavigate } from '@tanstack/react-router';
 
-import { AnchorLink, useFormat } from '@local/mantine-kit';
-import type { TableColumns } from '@local/mantine-kit/table';
-import { DataTable, useFindSource, useTableActions } from '@local/mantine-kit/table';
+import { AnchorLink, useFormat } from '@local/ui';
+import type { TableColumns } from '@local/ui/table';
+import { DataTable, useFindSource, useTableActions } from '@local/ui/table';
 
 import type { PersonMembership } from '../../domain/index.js';
 import { PERSON_MEMBERSHIP_SORT_KEYS } from '../../domain/index.js';
@@ -21,9 +21,7 @@ function useColumns(): TableColumns<PersonMembership> {
       key: 'board',
       width: 3,
       sortable: true,
-      render: (row) => (
-        <AnchorLink to="/boards/$boardId" params={{ boardId: row.boardId }} size="sm">{row.board}</AnchorLink>
-      ),
+      render: (row) => <AnchorLink to="/boards/$boardId" params={{ boardId: row.boardId }}>{row.board}</AnchorLink>,
     },
     {
       key: 'role',

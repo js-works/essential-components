@@ -8,6 +8,7 @@ export type {
   FileUploadClass,
   FileUploadClassConfig,
   FileUploadDensity,
+  FileUploadDropzonePosition,
   FileUploadElement,
   UploadFunction,
   UploadParams,
@@ -28,6 +29,9 @@ type FileUploadClass = {
   new(): FileUploadElement;
   readonly prototype: FileUploadElement;
 };
+
+/** Where the dropzone (the line with "Browse") is: below the list (the default) or above it. */
+type FileUploadDropzonePosition = 'top' | 'bottom';
 
 /** The vertical room of the list's rows. */
 type FileUploadDensity = 'compact' | 'normal' | 'comfortable';
@@ -54,6 +58,8 @@ type FileUploadElement = HTMLElement & {
   removeDone: boolean;
   /** The vertical room of the rows; 'normal' by default. */
   density: FileUploadDensity;
+  /** The dropzone below the list ('bottom', the default) or above it ('top'). */
+  dropzonePosition: FileUploadDropzonePosition;
   /** Nothing can be added or changed. */
   disabled: boolean;
   /** The form field's name; '' submits nothing. */

@@ -34,6 +34,8 @@ import {
 } from '../main/index.js';
 import type { TableColumns } from '../main/table/index.js';
 import { DataTable, localSource, useTableActions } from '../main/table/index.js';
+import type { UploadedFile, UploadService } from '../main/upload/index.js';
+import { UploadManager } from '../main/upload/index.js';
 import { i18n } from './i18n.js';
 
 export { Demo };
@@ -193,6 +195,57 @@ function ProjectTable() {
   );
 }
 
+// A made-up server of a project's files, in memory: an upload takes a second, its file a link to nothing.
+function filesService(): UploadService {
+  let files: UploadedFile[] = [
+    { name: 'Kickoff.pdf', size: 184_320, author: 'Ada', date: new Date(2026, 9, 2, 10), url: '#kickoff' },
+    { name: 'Budget.xlsx', size: 42_496, author: 'Grace', date: new Date(2026, 10, 14, 16), url: '#budget' },
+  ];
+
+  return {
+    list: () => Promise.resolve(files),
+    upload: async ({ file, signal, onProgress }) => {
+      for (let step = 1; step <= 10; step++) {
+        await new Promise((resolve) => setTimeout(resolve, 100));
+        signal.throwIfAborted();
+        onProgress(step / 10);
+      }
+
+      files = [
+        ...files.filter((other) => other.name !== file.name),
+        { name: file.name, size: file.size, author: 'You', date: new Date(), url: `#${file.name}` },
+      ];
+    },
+    rename: (name, newName) => {
+      if (files.some((other) => other.name === newName)) {
+        return Promise.reject(new Error(`A file "${newName}" exists already.`));
+      }
+
+      files = files.map((other) => (other.name === name ? { ...other, name: newName } : other));
+
+      return Promise.resolve();
+    },
+    delete: (name) => {
+      files = files.filter((other) => other.name !== name);
+
+      return Promise.resolve();
+    },
+  };
+}
+
+const FILES = new Map<string, UploadService>();
+
+function ProjectFiles({ projectId }: { projectId: string }) {
+  let service = FILES.get(projectId);
+
+  if (service === undefined) {
+    service = filesService();
+    FILES.set(projectId, service);
+  }
+
+  return <UploadManager service={service} uploadPosition="drawer" />;
+}
+
 function ProjectPage({ projectId }: { projectId: string }) {
   const navigate = useNavigate();
   const format = useFormat();
@@ -233,7 +286,10 @@ function ProjectPage({ projectId }: { projectId: string }) {
           run: () => navigate({ to: '/projects' }),
           success: 'Deleted.',
         })}
-      tabs={[{ key: 'team', label: 'Team', render: (project) => <p>{project.team.join(', ') || 'Nobody yet.'}</p> }]}
+      tabs={[
+        { key: 'team', label: 'Team', render: (project) => <p>{project.team.join(', ') || 'Nobody yet.'}</p> },
+        { key: 'files', label: 'Files', render: (project) => <ProjectFiles projectId={project.id} /> },
+      ]}
     />
   );
 }

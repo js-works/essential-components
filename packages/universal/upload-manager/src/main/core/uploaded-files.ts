@@ -5,7 +5,7 @@ import type { UploadedFile } from '../api/upload-manager.js';
 import { constant } from './utils.js';
 
 export type { SizeClass, UploadedFileRow };
-export { pageOfFiles, rowsOf, SIZE_CLASSES, sizeClassOf, typeOf };
+export { DEFAULT_FILE_TYPES, pageOfFiles, rowsOf, SIZE_CLASSES, sizeClassOf, typeOf };
 
 // A file as a row of the table: with its type (the extension in capitals), the author ('' for none) and the
 // day (yyyy-mm-dd, local time) for the date filter.
@@ -27,6 +27,23 @@ const SIZE_CLASSES = constant(
     { value: 'large', from: KB * KB, to: Number.POSITIVE_INFINITY },
   ] as const satisfies readonly { value: SizeClass; from: number; to: number }[],
 );
+
+// The options of the type filter without the app's own (`fileTypes`): the usual documents, archives and images.
+const DEFAULT_FILE_TYPES = constant([
+  'PDF',
+  'DOCX',
+  'XLSX',
+  'PPTX',
+  'TXT',
+  'CSV',
+  'ZIP',
+  'PNG',
+  'JPG',
+  'JPEG',
+  'GIF',
+  'SVG',
+  'WEBP',
+]);
 
 // "report.PDF" → "PDF"; no extension → "".
 function typeOf(name: string): string {
@@ -54,6 +71,7 @@ function pageOfFiles(rows: readonly UploadedFileRow[], query: RowQuery): RowPage
     search: ['name', 'type', 'author'],
     filters: {
       name: (row, value) => matchesText(row.name, value),
+      type: (row, value) => oneOf(row.type, value),
       author: (row, value) => matchesText(row.author, value),
       size: (row, value) => oneOf(sizeClassOf(row.size), value),
       date: (row, value) => inDateRange(row.day, value),

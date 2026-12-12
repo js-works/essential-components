@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import fileUploadDe from '@local/file-upload/locales/de.json' with { type: 'json' };
 import fileUploadEn from '@local/file-upload/locales/en.json' with { type: 'json' };
 import { mantineKitResources } from '@local/mantine-kit';
+import { uiResources } from '@local/ui';
 
 import { de } from './locales/de.js';
 import { en } from './locales/en.js';
@@ -42,10 +43,11 @@ void i18n.use(new MF2({ bidiIsolation: 'none' })).init({
   supportedLngs: ['en', 'de'],
   nonExplicitSupportedLngs: true,
   defaultNS: 'app',
-  // The building blocks' texts (`@local/mantine-kit`: its own and its packages'; the file upload's) beside the app's.
+  // The building blocks' texts (`@local/ui`'s and its packages'; `@local/mantine-kit`'s for the rich text; the file
+  // upload's) beside the app's.
   resources: {
-    en: { ...mantineKitResources.en, fileUpload: fileUploadEn, app: en },
-    de: { ...mantineKitResources.de, fileUpload: fileUploadDe, app: de },
+    en: { ...mantineKitResources.en, ...uiResources.en, fileUpload: fileUploadEn, app: en },
+    de: { ...mantineKitResources.de, ...uiResources.de, fileUpload: fileUploadDe, app: de },
   },
   interpolation: { escapeValue: false }, // React escapes
 });

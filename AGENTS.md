@@ -50,7 +50,6 @@ Read these general rules before changing anything here; they apply to the whole 
 @packages/ai/instructions/frontend/css.md
 @packages/ai/instructions/frontend/i18n.md
 @packages/ai/instructions/frontend/react.md
-@packages/ai/instructions/frontend/mantine.md
 @packages/ai/instructions/frontend/custom-elements.md
 
 The rules of this repository on top of them:
@@ -161,13 +160,14 @@ The rules of this repository on top of them:
     (`createMantineTheme()`) and the universal packages' themes on Mantine's variables, the rich-text editor (BlockNote), and the universal packages in Mantine's look and the
     app's texts (`/table`, `/dialogs`, `/upload`): an app imports from it, not from the universal packages (except
     what it does not wrap: the locales of the file upload, the cockpit).
-    Its UI-free part (`src/main/core/`) could be shared by another kit. All five root apps and the root's login are
-    built on it. A demo (`npm run dev` inside it). See its `AGENTS.md`.
+    Its UI-free part (`src/main/core/`) could be shared by another kit. Four root apps and the root's login are built
+    on it; the Board Manager only for Mantine's theme and scope, the rich text and `mantineInputProps`. The goal: the
+    apps on `@local/ui` wherever it can, `mantine-kit` shrinking. A demo (`npm run dev` inside it). See its `AGENTS.md`.
   - `ui` (`@local/ui`): what mantine-kit is, without Mantine: the root of an app with one theme (`UiRoot`,
     `createTheme()`), the app frame (`AppFrame`), forms (`useForm`, whose `field` has the bindings of `@local/forms`'
     fields: `<TextField bind={field.name} />`), the page parts (`PageHeader`, `RecordPage`, `Tabs`, `StatusView`) and
-    the universal packages in its look and the app's texts (`/table`, `/dialogs`, `/upload`). No app is built on it
-    yet. A demo (`npm run dev` inside it; on the root page under Internals › Kits › "UI"). See its `AGENTS.md`.
+    the universal packages in its look and the app's texts (`/table`, `/dialogs`, `/upload`, with the upload manager). The Board Manager is built on
+    it (`UiRoot` inside its Mantine scope, a theme on Mantine's variables). A demo (`npm run dev` inside it; on the root page under Internals › Kits › "UI"). See its `AGENTS.md`.
   - No package for what is only types or a shared file: their masters are in `packages/ai/instructions/`, copied
     verbatim into each package that needs them (TypeScript compares types by their shape, so the copies fit
     together): the i18n adapter's types (`frontend/i18n.md`), the design language (`frontend/design-language/`).
@@ -453,6 +453,11 @@ The rules of this repository on top of them:
 
 ## TODO
 
+- High priority: providers for the React components of `data-table`, `file-upload` and `upload-manager` (its
+  `/react` entry still to come), like `@local/forms`' `FormsProvider` (`theme`, `i18n`, nested, changed in place), in
+  place of their factories (`createDataTableComponent({ theme, useI18n })`, …). Then `@local/ui` (and `mantine-kit`)
+  only put the providers into their root and re-export the packages' own components: no wrappers of their own
+  (`DataTable`, `FileUpload`, `UploadManager`).
 - The micro-apps (`@local/mantine-kit`'s building blocks): open are the contract with the cockpit (the signed-in user
   and the permissions, deep links between micro-apps), and the ready micro-apps as packages.
 - A demo example of `MicroAppFrame`'s switcher (the title as a switcher; `@local/mantine-kit`'s header is the cockpit's

@@ -2192,6 +2192,13 @@ This repository's rules for it (see the root's `AGENTS.md`):
 
 ## Todo (later)
 
+- A `bottom` slot (not designed yet): content below the rows (e.g. `upload-manager`'s file
+  upload), covered by the filter view and the drawer, which reach the very bottom. A controller option (`bottom?: () =>
+  C`) and a React prop `bottom`; the data table is light DOM, so it would be a container of the view, not a `<slot>`.
+- The height from a grid row: the root's `max-height: 100%` does not resolve when the host (`display: block`) is a
+  grid item of a container without a definite height (a `max-height` only): the table overflows its row instead of
+  scrolling. `upload-manager` makes its table's host a flex column (`display: flex; flex-direction: column;
+  min-height: 0`); maybe the host's own style (`HOST_STYLES`) should be that.
 - Row actions that are not visible for a row (`visible`): keep their place in the action column (an empty slot as
   wide as the button, `visibility: hidden`: not focusable, not announced), so every action has its own column across
   the rows, whatever the order (for now the column is right-aligned instead, which needs the varying actions first).
