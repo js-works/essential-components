@@ -379,6 +379,9 @@ This repository's rules for it (see the root's `AGENTS.md`):
 - TypeScript (strict), Vite (library mode), vanilla DOM, no runtime dependencies; React an optional peer (`/react`).
 - Tests: Vitest; jsdom (`npm test`; `setup.ts` stubs `setFormValue` and `setValidity`: jsdom has no form association)
   and Chromium (`npm run test:browser`, `*.browser.test.ts`: the form's data, submit, reset, a disabled fieldset).
+- `npm run loc`: the lines of code per part (`scripts/loc.ts`, with `sloc`: tests, demo, each field's folder, the
+  provider, the registered entries, React; the library with and without React); `npm run loc:files`: per file. The
+  script is checked by `tsconfig.scripts.json` (`npm run typecheck`).
 - `.npmrc`, `.editorconfig`, dprint (`dprint.json`) as in the other packages. License: MIT.
 
 ## Demo
