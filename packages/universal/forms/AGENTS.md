@@ -132,6 +132,11 @@ This repository's rules for it (see the root's `AGENTS.md`):
   marked invalid too. It is the field's first error, a custom error (an invalid form is not submitted), before the
   one of `setCustomValidity()`, until the app sets `''`. A disabled or read-only field is not validated, so shows it
   not either.
+- In a form with `novalidate` the app validates: a field's own checks (`required`, the limits, the email's format,
+  `setCustomValidity()`) still make it invalid (`:invalid`, `checkValidity()`), but are neither marked nor shown; only
+  `error` is (its `required` keeps the mark `*`). Except a bad input (the number field's text that is no number): no
+  schema knows of it, so it shows as without `novalidate`. Tested in the browser (`field/error.browser.test.ts`: jsdom
+  has no form association).
 - The form engine stays outside the package (no schema library: tier 1). A React field takes a binding to the
   engine's field (see React).
 
@@ -334,11 +339,12 @@ This repository's rules for it (see the root's `AGENTS.md`):
 ## React
 
 - `bind` (`FieldBinding<V>`, every field component; not the button): a plain object of the app's form engine:
-  `value`, `onChange(value)`, `onBlur()`, `name`, `error`, `required`, and the schema's limits (`min`, `max` for the
-  number field, `minLength`, `maxLength` for the text field). Its value is the component's: `string` (text, date,
-  radio group), `number | null` (number), `boolean` (checkbox), `readonly string[]` (checkbox group), a choice field
-  `string` or `readonly string[]` (several, with `multiple`; by the binding's value). A prop given explicitly wins;
-  the binding's `onChange` and `onBlur` are called before the props'. `error` is a prop too (the element's).
+  `value`, `onChange(value)`, `onBlur()`, `name`, `label`, `error`, `required`, and the schema's limits (`min`, `max`
+  for the number field, `minLength`, `maxLength` for the text field). Its value is the component's: `string` (text,
+  date, radio group), `number | null` (number), `boolean` (checkbox), `readonly string[]` (checkbox group), a choice
+  field `string` or `readonly string[]` (several, with `multiple`, which must match: a `tsc` error, else an `Error` on
+  render). A prop given explicitly wins; the binding's `onChange` and `onBlur` are called before the props'. `error` is
+  a prop too (the element's).
 
 - The components are plain exports (`TextField`, `TextareaField`, `EmailField`, `PasswordField`, `NumberField`, `SelectField`, `ComboField`, `AutocompleteField`,
   `DateField`, `Checkbox`, `Switch`, `CheckboxGroup`, `RadioGroup`, `Button`, `MenuButton`), no factories. `<FormsProvider i18n theme>`
@@ -413,7 +419,7 @@ This repository's rules for it (see the root's `AGENTS.md`):
 
 ## Later
 
-- mantine-kit's form engine giving a `FieldBinding` (its field components' render props have every part of it).
+- mantine-kit's form engine giving a `FieldBinding` (`@local/ui`'s does).
 - The other fields (on `menu-kit`).
 - `<option>` children of the choice fields (for HTML without script).
 - The button's accessible name when it has only an icon (the host's `aria-label` does not reach the inner button).

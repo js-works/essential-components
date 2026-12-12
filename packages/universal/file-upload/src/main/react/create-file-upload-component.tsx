@@ -3,7 +3,7 @@ import { createElement, useEffect, useLayoutEffect, useRef, useState } from 'rea
 
 import { constant } from '../core/utils.js';
 import { DENSITY_PADDING } from '../element/styles.js';
-import type { FileUploadDensity, FileUploadElement, I18nAdapter } from '../index.js';
+import type { FileItem, FileUploadDensity, FileUploadElement, I18nAdapter } from '../index.js';
 import { DEFAULT_THEME } from '../themes/default.js';
 import type { FileUploadComponentConfig, FileUploadProps } from './index.js';
 
@@ -71,14 +71,30 @@ function createFileUploadComponent(
       return { tag, setI18nAdapter: setElementI18nAdapter };
     });
 
-  function FileUpload(props: FileUploadProps): ReactNode {
-    const { ref, onChange, lang, id, className, style, maxParallel, label, error, icon, prompt, limits, ...rest } =
-      props;
+  function FileUpload(given: FileUploadProps): ReactNode {
+    const props = withBinding(given);
+    const {
+      ref,
+      onChange,
+      bind,
+      lang,
+      id,
+      className,
+      style,
+      maxParallel,
+      label,
+      error,
+      icon,
+      prompt,
+      limits,
+      ...rest
+    } = props;
     const adapter = useI18n();
     const [registered, setRegistered] = useState<Registration>();
     const [failure, setFailure] = useState<{ error: unknown }>();
     const [element, setElement] = useState<FileUploadElement | null>(null);
     const onChangeRef = useRef(onChange);
+    const bindRef = useRef(bind);
 
     // Client only: effects do not run on the server.
     useEffect(() => {
@@ -96,6 +112,7 @@ function createFileUploadComponent(
 
     useLayoutEffect(() => {
       onChangeRef.current = onChange;
+      bindRef.current = bind;
     });
 
     // Only the properties that changed: every change renders the list of the element again.
@@ -131,11 +148,27 @@ function createFileUploadComponent(
         return;
       }
 
-      const listener = () => onChangeRef.current?.(element.items);
+      const listener = () => {
+        bindRef.current?.onChange(resultsOf(element.items));
+        onChangeRef.current?.(element.items);
+      };
+
+      // The focus left the element (not only moved inside it).
+      const blur = (event: FocusEvent) => {
+        const next = event.relatedTarget;
+
+        if (!(next instanceof Node && (next === element || element.contains(next)))) {
+          bindRef.current?.onBlur?.();
+        }
+      };
 
       element.addEventListener('change', listener);
+      element.addEventListener('focusout', blur);
 
-      return () => element.removeEventListener('change', listener);
+      return () => {
+        element.removeEventListener('change', listener);
+        element.removeEventListener('focusout', blur);
+      };
     }, [element]);
 
     useLayoutEffect(() => (element === null ? undefined : assignRef(ref, element)), [element, ref]);
@@ -169,6 +202,28 @@ function createFileUploadComponent(
   }
 
   return FileUpload;
+}
+
+// The props with the binding's beneath them: its name, `required`, label and error (an empty error is none).
+function withBinding(props: FileUploadProps): FileUploadProps {
+  const { bind } = props;
+
+  if (bind === undefined) {
+    return props;
+  }
+
+  return {
+    ...props,
+    name: props.name ?? bind.name,
+    required: props.required ?? bind.required,
+    label: props.label ?? bind.label,
+    error: props.error ?? (bind.error === '' ? undefined : bind.error),
+  };
+}
+
+// The results of the uploaded files: the value of the form's field.
+function resultsOf(items: readonly FileItem[]): readonly string[] {
+  return items.flatMap((item) => (item.status === 'done' && item.result !== undefined ? [item.result] : []));
 }
 
 function freeTagName(): string {

@@ -77,6 +77,8 @@ type FieldBinding<V> = {
   onBlur?: () => void;
   /** The name in the form's data. */
   name?: string;
+  /** The field's label (e.g. translated by the form engine). */
+  label?: string;
   /** The form's message for the field, shown at once (the element's `error`); `''` or none: no error. */
   error?: string;
   required?: boolean;
@@ -205,8 +207,31 @@ type MenuButtonProps = {
   children?: ReactNode;
 };
 
-/** The props the select, combo and autocomplete fields share; each sets the element's property of the same name. */
-type ChoiceFieldProps<E extends HTMLElement> = {
+/**
+ * The props the select, combo and autocomplete fields share; each sets the element's property of the same name. With
+ * a binding, `multiple` must match its value: set for an array, not for a string.
+ */
+type ChoiceFieldProps<E extends HTMLElement> = ChoiceFieldCommonProps<E> & ChoiceFieldBinding;
+
+/** One value bound, several bound (with `multiple`), or no binding. */
+type ChoiceFieldBinding =
+  | {
+    /** The binding to a field of the app's form: one value. */
+    bind: FieldBinding<string>;
+    multiple?: false;
+  }
+  | {
+    /** The binding to a field of the app's form: several values. */
+    bind: FieldBinding<readonly string[]>;
+    multiple: true;
+  }
+  | {
+    bind?: undefined;
+    multiple?: boolean;
+  };
+
+/** The props of the three fields besides the binding and `multiple`. */
+type ChoiceFieldCommonProps<E extends HTMLElement> = {
   ref?: Ref<E>;
   id?: string;
   className?: string;
@@ -218,7 +243,6 @@ type ChoiceFieldProps<E extends HTMLElement> = {
   placeholder?: string;
   required?: boolean;
   disabled?: boolean;
-  multiple?: boolean;
   /** The values; set whenever they change (not set: the field keeps the user's picks). */
   values?: readonly string[];
   /** The value (one): `values` for one value, `''` for none; ignored when `values` is given. */
@@ -229,8 +253,6 @@ type ChoiceFieldProps<E extends HTMLElement> = {
   onBlur?: () => void;
   /** The form's message, shown at once (the element's `error`); `''` or none: no error. */
   error?: string;
-  /** The binding to a field of the app's form: one value, or several (with `multiple`). */
-  bind?: FieldBinding<string> | FieldBinding<readonly string[]>;
 };
 
 /** The props of the select field. */

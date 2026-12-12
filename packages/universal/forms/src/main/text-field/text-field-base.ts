@@ -69,7 +69,7 @@ class TextFieldBase extends HTMLElement {
 
   #revealed = false;
 
-  readonly #userInvalid = new UserInvalid();
+  readonly #userInvalid = new UserInvalid(() => this.#internals.form?.noValidate === true);
 
   #value = '';
 

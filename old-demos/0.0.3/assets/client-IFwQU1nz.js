@@ -1,0 +1,1 @@
+export{t as createFileUploadClass,n as setElementI18nAdapter}from"./create-file-upload-class-DNzrg2Fv.js";

@@ -65,6 +65,12 @@ user-manager-demo {
   height: 100%;
 }
 
+/* The UI demo too: its app frame stays, its page scrolls below it. */
+ui-demo {
+  display: block;
+  height: 100%;
+}
+
 /* The apps' own text size (their `--…-font-size` is Mantine's normal text, `sm`, and every other Mantine size follows
    it), the same as the cockpit's (its theme's `fontSize` in `main.ts`): the shell and the apps have one text size
    (2026-10-04). Change both together (2026-10-10: the cockpit has no custom property to read any more). */

@@ -35,7 +35,7 @@ class CheckboxBase extends HTMLElement {
 
   readonly #link: FormsConfigLink;
 
-  readonly #userInvalid = new UserInvalid();
+  readonly #userInvalid = new UserInvalid(() => this.#internals.form?.noValidate === true);
 
   readonly #kind: CheckboxKind;
 

@@ -16,4 +16,7 @@ pages of components (the page around the component under test, never the compone
   changing anything.
 - Its `--ui-*` tokens are the default look of the components: a component's default theme follows them, and a change
   of a token is made in those defaults too.
+- Where it is reasonable, the themes of the universal packages take their look (colors, fonts and text sizes, radii,
+  shadows) from the tokens: a default is a token's value or derived from tokens (e.g. a `color-mix()` of the
+  accent). A value that several packages need is a candidate for a new token; the tokens stay few.
 - The `--ui-*` tokens are allowed only in demos, never in a package's library code (not even read with a fallback).

@@ -17,30 +17,33 @@ export { createToastTheme, DEFAULT_TOAST_THEME, resolveToastTheme };
 type ResolvedToastTheme = Required<Omit<ToastTheme, "progressColor" | "iconColor" | "actionColor">> &
   Pick<ToastTheme, "progressColor" | "iconColor" | "actionColor">;
 
-/** Built-in toast defaults (light card; dark mode is opt-in via `appearance: "dark"`). */
+/**
+ * Built-in toast defaults: the design language's values (a card in the field's colors, following the color scheme by
+ * `light-dark()`; the dark card is opt-in via `appearance: "dark"`).
+ */
 const DEFAULT_TOAST_THEME: ResolvedToastTheme = constant({
-  backgroundColor: "#ffffff",
-  textColor: "#111827",
+  backgroundColor: "light-dark(#fff, #111)",
+  textColor: "light-dark(#111, #f5f5f5)",
   borderRadius: "5px",
   // Kept tighter than the card gap on purpose. Toasts in a flat list sit TOAST_GAP_PX
   // apart, so a shadow reaching further than that lands on the neighbour below and the
   // stack reads as one shaded column instead of separate cards. Offset plus blur here
   // stay inside that gap; the slightly higher alpha keeps it from looking washed out.
   boxShadow: "0 4px 10px rgba(0, 0, 0, 0.10), 0 1px 2px rgba(0, 0, 0, 0.06)",
-  infoAccentColor: "#2563eb",
-  successAccentColor: "#16a34a",
-  warnAccentColor: "#d97706",
-  errorAccentColor: "#dc2626",
+  infoAccentColor: "light-dark(#1971c2, #4dabf7)",
+  successAccentColor: "light-dark(#2f9e44, #51cf66)",
+  warnAccentColor: "light-dark(#e8590c, #ffa94d)",
+  errorAccentColor: "light-dark(#b3141f, #ff6b63)",
   // Deliberately the same blue as infoAccentColor: a gray spinner/stripe reads as disabled
   // rather than busy, and it also makes the promise() transition visible as a color
   // change (blue -> green on success, blue -> red on error). Still its own token, so a
   // theme can decouple the two.
-  loadingAccentColor: "#2563eb",
-  titleColor: "#111827",
-  messageColor: "#374151",
-  closeButtonColor: "#9ca3af",
-  closeButtonHoverColor: "#374151",
-  closeButtonHoverBackgroundColor: "rgba(0, 0, 0, 0.06)",
+  loadingAccentColor: "light-dark(#1971c2, #4dabf7)",
+  titleColor: "light-dark(#111, #f5f5f5)",
+  messageColor: "light-dark(#666, #bbb)",
+  closeButtonColor: "light-dark(#666, #bbb)",
+  closeButtonHoverColor: "light-dark(#111, #f5f5f5)",
+  closeButtonHoverBackgroundColor: "light-dark(#f5f5f5, #1d1d1d)",
   solidTextColor: "#ffffff",
   darkBackgroundColor: "#1f2937",
   darkTextColor: "#f9fafb",

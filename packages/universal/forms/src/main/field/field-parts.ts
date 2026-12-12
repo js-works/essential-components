@@ -88,12 +88,21 @@ class FieldParts {
 /**
  * When an invalid field shows as such, like the browser's `:user-invalid`: nothing while untouched; marked invalid
  * as soon as the user changed it; its message after the focus left it changed, or on a submit (`report()`). The app's
- * `error` (`FieldValidity.shown`) shows at once.
+ * `error` (`FieldValidity.shown`) shows at once. In a form with `novalidate` (`appValidates`) the app validates: the
+ * field's own checks are neither marked nor shown, only the app's `error`; except a bad input (a text that is no
+ * number), which no schema knows of: it shows as without `novalidate`.
  */
 class UserInvalid {
+  readonly #appValidates: () => boolean;
+
   #edited = false;
 
   #reported = false;
+
+  /** `appValidates`: whether the field's form has `novalidate` (asked each time, the form may change). */
+  constructor(appValidates: () => boolean) {
+    this.#appValidates = appValidates;
+  }
 
   /** The user changed the value. */
   edit(): void {
@@ -123,12 +132,25 @@ class UserInvalid {
 
   /** Marked invalid (`aria-invalid`, the danger border). */
   marked(validity: FieldValidity | undefined): boolean {
-    return validity !== undefined && (validity.shown === true || this.#edited || this.#reported);
+    if (validity === undefined) {
+      return false;
+    }
+
+    return validity.shown === true || (this.#ownShows(validity) && (this.#edited || this.#reported));
   }
 
   /** The message shown: `''` while it does not show. */
   message(validity: FieldValidity | undefined): string {
-    return validity !== undefined && (validity.shown === true || this.#reported) ? validity.message : '';
+    if (validity === undefined) {
+      return '';
+    }
+
+    return validity.shown === true || (this.#ownShows(validity) && this.#reported) ? validity.message : '';
+  }
+
+  // Whether the field's own check shows: always without `novalidate`, with it only a bad input.
+  #ownShows(validity: FieldValidity): boolean {
+    return !this.#appValidates() || validity.flags.badInput === true;
   }
 }
 

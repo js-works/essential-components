@@ -48,6 +48,7 @@ jobs:
         working-directory: packages/universal/dialogs
       - run: npx vitest run --project node
         working-directory: packages/universal/toasts
+      - run: npm test -w @local/ui
       - run: npm run build:pages
       # The frozen demos of older versions (`npm run freeze-demo`), served at …/old-demos/<version>/.
       - run: cp -r old-demos dist/

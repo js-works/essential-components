@@ -80,6 +80,12 @@ function createChoiceFieldComponent<E extends ChoiceFieldBase, P extends ChoiceF
   const tagOf = createRegistry(name, classOf);
 
   function ChoiceField(given: P): ReactNode {
+    if (given.bind !== undefined && isStrings(given.bind.value) !== (given.multiple === true)) {
+      throw new Error(
+        `${name}: \`multiple\` must match the binding's value: set for an array of values, not for one value.`,
+      );
+    }
+
     const props = withBinding(given, given.bind && choiceBindingProps<P>(given.bind));
 
     const { ref, id, className, style, lang, onChange, onBlur } = props;

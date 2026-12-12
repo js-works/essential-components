@@ -98,7 +98,7 @@ class DateFieldElement extends HTMLElement {
 
   readonly #parts = new FieldParts();
 
-  readonly #userInvalid = new UserInvalid();
+  readonly #userInvalid = new UserInvalid(() => this.#internals.form?.noValidate === true);
 
   readonly #frame: HTMLDivElement;
 

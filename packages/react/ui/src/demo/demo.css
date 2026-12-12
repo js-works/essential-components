@@ -1,0 +1,53 @@
+/* The demo's own layout: the frame fills the element's height (the page gives the element one), the page below it
+   scrolls. */
+.ui-demo {
+  display: block;
+  block-size: 100%;
+  margin: 0;
+  color-scheme: light dark;
+}
+
+.ui-demo__page {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.25rem 1.5rem;
+  overflow: auto;
+  overscroll-behavior: none;
+}
+
+.ui-demo__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem;
+}
+
+.ui-demo__form {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  gap: 1rem;
+  max-inline-size: 60rem;
+}
+
+.ui-demo__swatch {
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.ui-demo__badge {
+  padding: 0.1em 0.6em;
+  border-radius: 1em;
+  background: color-mix(in srgb, currentColor 12%, transparent);
+  font-size: 0.75rem;
+}
+
+.ui-demo__result {
+  margin: 0;
+  white-space: pre-wrap;
+  font-family: var(--ui-font-mono, ui-monospace, monospace);
+  font-size: 0.75rem;
+}

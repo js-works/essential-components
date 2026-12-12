@@ -1,0 +1,1 @@
+import{i as e,s as t}from"./client-Ba5nQOjt.js";import{d as n}from"./index-CJrdaQrm.js";var r=t(e(),1);function i(e){let{core:t,path:i}=n(e),a=(0,r.useCallback)(e=>t.subscribe(i,e),[t,i]),o=()=>t.version(i);return(0,r.useSyncExternalStore)(a,o,o),t.store.values[i]}export{i as t};

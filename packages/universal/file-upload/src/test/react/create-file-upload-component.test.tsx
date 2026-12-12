@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import type { FileItem, FileUploadElement, I18nAdapter } from '../../main/index.js';
 import { createFileUploadComponent } from '../../main/react/create-file-upload-component.js';
-import type { FileUploadProps } from '../../main/react/index.js';
+import type { FieldBinding, FileUploadProps } from '../../main/react/index.js';
 
 afterEach(cleanup);
 
@@ -126,6 +126,48 @@ describe('createFileUploadComponent', () => {
 
     expect(onChange).toHaveBeenLastCalledWith(element.items);
     expect(onChange.mock.lastCall?.[0].map((item) => item.file.name)).toEqual(['a.txt']);
+  });
+
+  it('takes a binding: name, label, required and error beneath the props; the results by its onChange', async () => {
+    const Upload = createFileUploadComponent();
+    const calls: string[] = [];
+
+    const bind: FieldBinding<readonly string[]> = {
+      value: [],
+      onChange: vi.fn(() => calls.push('binding')),
+      onBlur: vi.fn(),
+      name: 'files',
+      label: 'Attachments',
+      required: true,
+      error: 'Too many.',
+    };
+
+    const { container } = render(
+      <Upload
+        upload={async ({ file }) => `id-${file.name}`}
+        bind={bind}
+        required={false}
+        onChange={() => calls.push('prop')}
+      />,
+    );
+
+    const element = await elementIn(container);
+
+    expect(element.name).toBe('files');
+    expect(element.required).toBe(false);
+    expect(element.textContent).toContain('Attachments');
+    expect(element.textContent).toContain('Too many.');
+
+    choose(element, file('a.txt'));
+    await waitFor(() => expect(bind.onChange).toHaveBeenLastCalledWith(['id-a.txt']));
+
+    expect(calls.slice(0, 2)).toEqual(['binding', 'prop']);
+
+    act(() => {
+      element.dispatchEvent(new FocusEvent('focusout', { relatedTarget: document.body }));
+    });
+
+    expect(bind.onBlur).toHaveBeenCalledOnce();
   });
 
   it('points the ref to the element', async () => {

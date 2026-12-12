@@ -1,0 +1,1 @@
+import{i as e,r as t}from"./I18nextProvider-D4yOi3Q4.js";var n={type:`3rdParty`,init(n){e(n.options.react),t(n)}};export{n as t};

@@ -1,0 +1,1 @@
+import{t as e}from"./use-query-source-Bkspv942.js";import"./react-CxPYIG10.js";import{n as t,r as n}from"./query-helpers-DXFwZJLO.js";function r(r,i,a,o){return e(e=>[...r,`page`,e],async(e,r)=>{let s=await o(a(e),n(e,i),t(e),r);return{rows:s.items,total:s.total}},r)}export{r as t};

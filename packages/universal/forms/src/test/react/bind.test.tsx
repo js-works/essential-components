@@ -21,14 +21,21 @@ const binding = <V,>(value: V, more: Partial<FieldBinding<V>> = {}): FieldBindin
 });
 
 describe('bind', () => {
-  it('gives a text field its value, name, required, limits and error; reports changes and the blur to it', () => {
-    const bind = binding('Jane', { name: 'name', required: true, maxLength: 20, error: 'Taken already.' });
+  it('gives a text field its value, name, label, required, limits, error; reports changes and the blur to it', () => {
+    const bind = binding('Jane', {
+      name: 'name',
+      label: 'Name',
+      required: true,
+      maxLength: 20,
+      error: 'Taken already.',
+    });
     const { container } = render(<TextField bind={bind} />);
     const field = container.firstElementChild as TextFieldElement;
     const input = field.shadowRoot!.querySelector('input')!;
 
     expect(field.value).toBe('Jane');
     expect(field.name).toBe('name');
+    expect(field.label).toBe('Name');
     expect(field.required).toBe(true);
     expect(field.maxLength).toBe(20);
     expect(field.error).toBe('Taken already.');
@@ -97,6 +104,20 @@ describe('bind', () => {
     });
 
     expect(several.onChange).toHaveBeenCalledWith(['b']);
+  });
+
+  it('refuses a multiple that does not match the binding\'s value', () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+
+    const one = binding('b');
+    const several = binding<readonly string[]>(['a']);
+
+    // @ts-expect-error: `multiple` with a binding of one value
+    expect(() => render(<SelectField options={OPTIONS} bind={one} multiple />)).toThrow(/must match the binding/);
+    // @ts-expect-error: no `multiple` with a binding of several values
+    expect(() => render(<SelectField options={OPTIONS} bind={several} />)).toThrow(/must match the binding/);
+
+    vi.restoreAllMocks();
   });
 
   it('binds a checkbox to checked and a checkbox group to its values', () => {

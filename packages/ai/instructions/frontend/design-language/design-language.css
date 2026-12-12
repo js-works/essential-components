@@ -110,6 +110,12 @@
   --ui-color-on-accent: light-dark(#fff, #111);
   /* Destructive actions and errors. */
   --ui-color-danger: light-dark(#b3141f, #ff6b63);
+  /* Information and work in progress: an info message, a running task. */
+  --ui-color-info: light-dark(#1971c2, #4dabf7);
+  /* Done and saved: a finished upload, a success message. */
+  --ui-color-success: light-dark(#2f9e44, #51cf66);
+  /* Needs attention, but nothing is lost. */
+  --ui-color-warning: light-dark(#e8590c, #ffa94d);
   /* The thin focus ring inside popups (options). */
   --ui-color-focus-subtle: light-dark(#555, #bbb);
   /* Small: a panel that sits in the page. Medium: what floats above it (menus, popups). */
@@ -121,9 +127,12 @@
   --ui-font-size-xs: 0.75rem;
   --ui-font-size-sm: 0.875rem;
   --ui-font-size-md: 1rem;
+  /* The text, and code or results. */
+  --ui-font-sans: system-ui, sans-serif;
+  --ui-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   color-scheme: light dark;
-  font-family: system-ui, sans-serif;
+  font-family: var(--ui-font-sans);
 
   &[data-scheme='light'] {
     color-scheme: light;
@@ -246,7 +255,7 @@ body {
 
 .ui-result {
   color: var(--ui-color-muted);
-  font-family: ui-monospace, monospace;
+  font-family: var(--ui-font-mono);
   font-size: var(--ui-font-size-sm);
 }
 

@@ -5,6 +5,7 @@ export { bindingCommonProps, withBinding };
 // The props a binding can give every field.
 type BindableProps = {
   name?: string;
+  label?: string;
   required?: boolean;
   error?: string;
   onBlur?: () => void;
@@ -36,9 +37,9 @@ function withBinding<P extends BindableProps & { onChange?: (value: never) => vo
   return result as P;
 }
 
-/** What every binding gives its field: the name, `required`, the error, the blur. */
+/** What every binding gives its field: the name, the label, `required`, the error, the blur. */
 function bindingCommonProps(bind: Omit<FieldBinding<never>, 'value' | 'onChange'>): BindableProps {
-  return { name: bind.name, required: bind.required, error: bind.error, onBlur: bind.onBlur };
+  return { name: bind.name, label: bind.label, required: bind.required, error: bind.error, onBlur: bind.onBlur };
 }
 
 function both<A extends unknown[]>(

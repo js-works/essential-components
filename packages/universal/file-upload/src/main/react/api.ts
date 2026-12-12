@@ -4,7 +4,7 @@ import type { FileItem, FileUploadDensity, FileUploadElement, UploadFunction } f
 import type { I18nAdapter } from '../api/i18n.js';
 import type { FileUploadTheme } from '../api/theme.js';
 
-export type { FileUploadComponentConfig, FileUploadProps };
+export type { FieldBinding, FileUploadComponentConfig, FileUploadProps };
 
 /** The config of `createFileUploadComponent()`: the same for every element of the component. */
 type FileUploadComponentConfig = {
@@ -14,6 +14,31 @@ type FileUploadComponentConfig = {
   styles?: string;
   /** The locale and the texts, called on every render (e.g. from a React context); English without it. */
   useI18n?: () => I18nAdapter;
+};
+
+/**
+ * A field's binding to a field of the app's form (its form engine's): `<FileUpload bind={…} />`. The same type as
+ * `FieldBinding` of `@local/forms` (a copy: TypeScript compares it by its shape, so one engine's bindings fit both).
+ * The upload uses its name, label, `required`, error, the blur, and reports the results of the uploaded files by
+ * `onChange`; its `value` is not read (the files cannot be made from it), and the limits do not apply.
+ */
+type FieldBinding<V> = {
+  value: V;
+  onChange: (value: V) => void;
+  onBlur?: () => void;
+  /** The name in the form's data. */
+  name?: string;
+  /** The field's label (e.g. translated by the form engine). */
+  label?: string;
+  /** The form's message for the field, shown at once (the element's `error`); `''` or none: no error. */
+  error?: string;
+  required?: boolean;
+  /** A number field's limits. */
+  min?: number;
+  max?: number;
+  /** A text field's limits. */
+  minLength?: number;
+  maxLength?: number;
 };
 
 /**
@@ -53,4 +78,10 @@ type FileUploadProps = AriaAttributes & {
   onChange?: (items: readonly FileItem[]) => void;
   /** The element. */
   ref?: Ref<FileUploadElement>;
+  /**
+   * A field of the app's form: its name, label, `required` and error beneath the props given (a prop wins), its
+   * `onChange` with the results of the uploaded files (before the prop's `onChange`), its `onBlur` when the focus
+   * leaves the element.
+   */
+  bind?: FieldBinding<readonly string[]>;
 };

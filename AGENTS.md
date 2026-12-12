@@ -45,6 +45,7 @@ Read these general rules before changing anything here; they apply to the whole 
 
 @packages/ai/instructions/common/general.md
 @packages/ai/instructions/common/typescript.md
+@packages/ai/instructions/common/versioning.md
 @packages/ai/instructions/frontend/general.md
 @packages/ai/instructions/frontend/css.md
 @packages/ai/instructions/frontend/i18n.md
@@ -68,6 +69,10 @@ The rules of this repository on top of them:
     react-i18next (with i18next and `i18next-mf2`: MessageFormat 2 messages everywhere) and Zod as peers, TanStack Router where routing is involved, and TanStack Query where data is loaded (the tables' sources); their look from Mantine's
     theme and variables (`var(--mantine-…)`, never new custom properties of their own), their texts from an i18next
     namespace of their own.
+  - Tier 2 for React apps without a UI library: `ui`. React, react-i18next (with i18next and `i18next-mf2`), Zod,
+    TanStack Router and TanStack Query as peers; its look from one theme on the design language's tokens
+    (`createTheme()`, set once), its texts from an i18next namespace of its own (`ui`). It can be combined with any UI
+    library (Mantine, Ant Design, Fluent UI, none).
   - A tier-2 package may depend on a tier-1 one, never the other way round.
 - The default look follows the design language (`ui.css`, its `ui-*` values; see `demo/ui/` below); each package with
   a theme says so in one line of its `AGENTS.md`:
@@ -94,6 +99,7 @@ The rules of this repository on top of them:
   - `universal/`: for any stack (tier 1): `cockpit`, `combo-kit`, `data-table`, `date-picker`, `dialogs`, `file-upload`, `forms`, `menu-kit`, `toasts`, `upload-manager`, `vdom`, `archive`, `i18n`. Inside they
     may use Lit or React; a `/react` entry is an add-on.
   - `mantine/`: for Mantine apps with i18next and Zod (tier 2): `mantine-kit`.
+  - `react/`: for React apps with i18next, Zod and TanStack, without a UI library (tier 2): `ui`.
   - `xwiki/`: for XWiki pages (tier 2, without a framework: custom elements built from the tier-1 packages):
     `xwiki-ui` (`@local/xwiki-ui`): XWiki's attachment manager (`<xwiki-attachment-manager>`,
     `createXWikiAttachmentManagerClass()`), the upload manager bound to XWiki's REST API. See its `AGENTS.md`.
@@ -157,6 +163,11 @@ The rules of this repository on top of them:
     what it does not wrap: the locales of the file upload, the cockpit).
     Its UI-free part (`src/main/core/`) could be shared by another kit. All five root apps and the root's login are
     built on it. A demo (`npm run dev` inside it). See its `AGENTS.md`.
+  - `ui` (`@local/ui`): what mantine-kit is, without Mantine: the root of an app with one theme (`UiRoot`,
+    `createTheme()`), the app frame (`AppFrame`), forms (`useForm`, whose `field` has the bindings of `@local/forms`'
+    fields: `<TextField bind={field.name} />`), the page parts (`PageHeader`, `RecordPage`, `Tabs`, `StatusView`) and
+    the universal packages in its look and the app's texts (`/table`, `/dialogs`, `/upload`). No app is built on it
+    yet. A demo (`npm run dev` inside it; on the root page under Internals › Kits › "UI"). See its `AGENTS.md`.
   - No package for what is only types or a shared file: their masters are in `packages/ai/instructions/`, copied
     verbatim into each package that needs them (TypeScript compares types by their shape, so the copies fit
     together): the i18n adapter's types (`frontend/i18n.md`), the design language (`frontend/design-language/`).
@@ -174,7 +185,7 @@ The rules of this repository on top of them:
       decided 2026-10-03.
     - "Internals": the folders by kind (so the topbar's two-pane menu shows them beside their demos): "Data"
       ("Data table", "File upload", "Upload manager" (`packages/universal/upload-manager/src/demo/upload-manager-demo.ts`), "Archive" (`packages/universal/archive/src/demo/archive-demo.ts`), "Date picker", "Forms" (`packages/universal/forms/src/demo/forms-demo.ts`)), "Overlays" ("Dialogs", "Toasts"), "Kits" ("Mantine kit"
-      (`packages/mantine/mantine-kit/src/demo/mantine-kit-demo.tsx`: the micro-app's header, forms, rich text, the theme), "Combo kit" (`packages/universal/combo-kit/src/demo/combo-kit-demo.ts`), "Menu kit" (`packages/universal/menu-kit/src/demo/menu-kit-demo.ts`)), "Shell" ("Cockpit" (`packages/universal/cockpit/src/demo/cockpit-demo.ts`: the app frame with a made-up router, its switcher, an own theme and an events log; the nav tree on its own; the status view; the system banner; the React components; the cockpit itself is this page)), "XWiki" ("XWiki UI", `packages/xwiki/xwiki-ui/src/demo/xwiki-ui-demo.ts`: XWiki's attachment manager with a made-up service). A folder
+      (`packages/mantine/mantine-kit/src/demo/mantine-kit-demo.tsx`: the micro-app's header, forms, rich text, the theme), "UI" (`packages/react/ui/src/demo/ui-demo.tsx`: a small app on `@local/ui`), "Combo kit" (`packages/universal/combo-kit/src/demo/combo-kit-demo.ts`), "Menu kit" (`packages/universal/menu-kit/src/demo/menu-kit-demo.ts`)), "Shell" ("Cockpit" (`packages/universal/cockpit/src/demo/cockpit-demo.ts`: the app frame with a made-up router, its switcher, an own theme and an events log; the nav tree on its own; the status view; the system banner; the React components; the cockpit itself is this page)), "XWiki" ("XWiki UI", `packages/xwiki/xwiki-ui/src/demo/xwiki-ui-demo.ts`: XWiki's attachment manager with a made-up service). A folder
       "Planned" (placeholders of `demo/planned/planned-demo.ts`, `planned-demo`: what it will be, and that there is no
       demo yet, in a light gray box with rounded corners, `demo.css`) comes back when a component is planned; none now.
     - The apps of "Apps" are pinned (`placement: 'pinned'`, 2026-10-08, the user's wish; File Center and User Manager
@@ -217,7 +228,7 @@ The rules of this repository on top of them:
     signed-in user) with
     the demos. Each is loaded when it is opened
     the first time (`load`: a dynamic `import()` by a relative path, e.g. `../packages/universal/file-upload/src/demo/file-upload-demo.js`)
-    and registered then (`data-table-demo`, `file-upload-demo`, `upload-manager-demo`, `archive-demo`, `date-picker-demo`, `forms-demo`, `dialogs-demo`, `toasts-demo`; the root's own `file-center-demo`,
+    and registered then (`data-table-demo`, `file-upload-demo`, `upload-manager-demo`, `archive-demo`, `date-picker-demo`, `forms-demo`, `dialogs-demo`, `toasts-demo`, `ui-demo`; the root's own `file-center-demo`,
     `board-manager-demo`, `user-manager-demo`, `time-tracker-demo` and `human-resources-demo`). Each demo element is a light DOM custom element of its package (see "Demo element" in
     the package's `AGENTS.md`), exported and not registered.
   - `demo/file-center/`: the "File Center" app (2026-10-08; the "Media Manager", `demo/media-manager/`, before), a demo of the
@@ -267,7 +278,9 @@ The rules of this repository on top of them:
 - `old-demos/<version>/`: frozen, compiled demo pages of older versions (relative base `./`, so they work under any
   path). Never edit them.
   - `npm run freeze-demo` builds the current demo into `old-demos/<version of the root package.json>/` (it refuses an
-    existing folder). So: freeze first, then raise the version in the root `package.json`.
+    existing folder and a `-SNAPSHOT` version). It is step 1 of a release (`common/versioning.md`): the version
+    without `-SNAPSHOT`, freeze, the commit `Release v<version>` with its tag, then the next version with
+    `-SNAPSHOT`.
   - The deploy workflow copies `old-demos/` into `dist/`: https://js-works.github.io/essential-components/old-demos/0.0.0/
 - `vite.routes.ts` (2026-10-18): TanStack Router's plugin for the apps with file-based routes (each app's `routes/`,
   its tree generated into `.generated/route-tree.ts` of the app, not checked in, both set in the app's `tsr.config.json`, which `npm run routes`
@@ -293,7 +306,7 @@ The rules of this repository on top of them:
   registration is global, one per TypeScript program).
 
 - `.github/workflows/deploy-demo.yml`: on every push to `main` (and by hand), on Node 26 (the date picker needs Temporal), runs `npm ci`, the tests of
-  `data-table`, `date-picker`, `vdom`, `combo-kit`, `menu-kit`, `upload-manager`, `archive`, `xwiki-ui`, `forms`, `file-upload`, `dialogs` and `toasts` (the last four without their browser-mode projects, which need Chromium), builds the page
+  `data-table`, `date-picker`, `vdom`, `combo-kit`, `menu-kit`, `upload-manager`, `archive`, `xwiki-ui`, `forms`, `file-upload`, `dialogs`, `toasts` (these four without their browser-mode projects, which need Chromium) and `ui`, builds the page
   (`build:pages`) and publishes it on GitHub Pages: https://js-works.github.io/essential-components/
   - The repository needs "Settings → Pages → Build and deployment → Source: GitHub Actions".
   - Workflows only run from the root: the one inside `packages/universal/data-table/.github/` does nothing here (it is kept for

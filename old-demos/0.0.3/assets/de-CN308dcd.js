@@ -1,0 +1,1 @@
+var e={loading:`Wird geladen…`,noMatches:`Keine Treffer`,loadError:`Die Optionen konnten nicht geladen werden.`};export{e as t};

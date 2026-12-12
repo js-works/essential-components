@@ -83,7 +83,7 @@ class NumberFieldElement extends HTMLElement {
 
   #repeat: ReturnType<typeof setTimeout> | undefined;
 
-  readonly #userInvalid = new UserInvalid();
+  readonly #userInvalid = new UserInvalid(() => this.#internals.form?.noValidate === true);
 
   #value: number | null = null;
 

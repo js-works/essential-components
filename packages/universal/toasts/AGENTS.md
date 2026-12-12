@@ -21,7 +21,9 @@ This repository's rules for it (see the root's `AGENTS.md`):
   depend on it, never the other way round.
 - Its default theme follows the design language (`ui.css`, its `ui-*` values; radii: `2px` for controls, `5px` for
   buttons, larger surfaces a bit rounder, toasts `5px`): the same in every package that has one, never changed in just
-  one of them. The `--ui-*` tokens only in its demo, never in `src/main/`.
+  one of them. The card in the field's colors, the accents the status colors (info, also for loading; success,
+  warning, danger), all written out with `light-dark()`; the shadow and the opt-in dark card are the toasts' own. The
+  `--ui-*` tokens only in its demo, never in `src/main/`.
 
 ## Working rules
 

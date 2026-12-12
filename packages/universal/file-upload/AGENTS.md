@@ -317,6 +317,14 @@ This repository's rules for it (see the root's `AGENTS.md`):
       - The wrapper sets the properties itself (not through React's handling of custom elements), and only those that
         changed, because every change renders the list of the element again. A prop that goes away sets the property
         back to its default (`maxParallel`: the attribute is removed).
+    - `bind` (decided): a field of the app's form engine, `FieldBinding<readonly string[]>` (a copy of
+      `@local/forms`' type in `react/api.ts`, the same shape, so one engine's bindings fit both). Its `name`,
+      `required`, `label` and `error` (an empty one is none) go beneath the props (a prop given wins); on every
+      `change` its `onChange` gets the results of the `done` files (before the prop's `onChange`), its `onBlur` is
+      called when the focus leaves the element. Its `value` is not read (files cannot be made from results); a form's
+      reset empties the element itself. The element's own messages show only after an `invalid` event, so in a form
+      with `novalidate` only the app's `error` shows, until the app calls `reportValidity()` (e.g. for a bad input:
+      failed or unfinished files).
     - The slots are `ReactNode` props (`label`, `prompt`, `icon`, `limits`), rendered into the element with `slot="…"`. Not set:
       the default content.
     - Other attributes that pass through to the element (typed explicitly): `className`, `style`, `id`, `aria-*`,

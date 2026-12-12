@@ -402,6 +402,17 @@ Object.assign(
         },
       },
       {
+        id: 'ui',
+        title: 'UI',
+        description: 'The building blocks of React apps without a UI library: the root, the frame, forms, tables',
+        group: 'Internals',
+        subgroup: 'Kits',
+        element: 'ui-demo',
+        load: async () => {
+          define('ui-demo', (await import('../packages/react/ui/src/demo/ui-demo.js')).UiDemo);
+        },
+      },
+      {
         id: 'cockpit',
         title: 'Cockpit',
         description: 'The shell of this page, and the header of an app',

@@ -7,6 +7,7 @@ Project-independent instructions for AI agents: plain Markdown, for any AI tool.
 - `instructions/common/`: for every project.
   - `general.md`: language, the `src/` trees, file names, docs, dependencies, generated files.
   - `typescript.md`: types, exports, imports, constants, "not set" values.
+  - `versioning.md`: version numbers, pre-releases, git tags and the release message.
 - `instructions/frontend/`: for frontend code.
   - `general.md`: browsers and builds, one name per component.
   - `css.md`: custom properties, themes, BEM, CSS rules.
