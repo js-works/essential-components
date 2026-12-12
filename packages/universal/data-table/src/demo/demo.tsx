@@ -27,7 +27,7 @@ import { createDataTableTheme, createSoftDataTableTheme } from '../main/themes/i
 import type { Controls, DemoTheme } from './controls.js';
 import type { User } from './data.js';
 import { countries, createUser, fetchNothing, fetchUsers, newUser, roles, saveUser, suggestEmails } from './data.js';
-import { badge, fixedHeight, note, selectedLine, suggestion } from './demo.module.css';
+import { badge, fixedHeight, note, selectedLine } from './demo.module.css';
 import { DemoControls } from './demo-controls.js';
 import { useI18n } from './i18n.js';
 import { icons } from './icons.js';
@@ -163,15 +163,7 @@ const filters = defineFilters({
   email: autocompleteFilter({
     multiple: true,
     load: async (query, signal) =>
-      (await suggestEmails(query, signal)).map(({ name, ...option }) => ({
-        ...option,
-        content: () => (
-          <span className={suggestion}>
-            {option.label}
-            <small>{name}</small>
-          </span>
-        ),
-      })),
+      (await suggestEmails(query, signal)).map(({ name, ...option }) => ({ ...option, description: name })),
   }),
   country: selectFilter({ options: countries, multiple: true }),
   // A filter without a column (the users have a city, the table shows none): its label is its own.

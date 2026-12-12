@@ -11,6 +11,7 @@ import {
   click,
   columns,
   createSource,
+  filterControl,
   filterField,
   loaded,
   Nav,
@@ -246,7 +247,7 @@ describe('native widgets', () => {
     expect(screen.getAllByRole('menuitemradio').map((option) => option.textContent)).toEqual(['10', '25']);
   });
 
-  it('gives a single select filter "All" as its first option, which removes the filter', async () => {
+  it('shows "All" in a single select filter while nothing is chosen; its clear button removes the filter', async () => {
     const source = createSource();
     const filtered = () => source.mock.lastCall?.[0].filters;
 
@@ -264,31 +265,19 @@ describe('native widgets', () => {
     expect(shownIn('City')).toBe('All');
 
     await chooseFilterOption('City', 'Berlin');
-    expect(screen.queryAllByRole('option').map((option) => option.textContent)).toEqual([]);
     click('Apply');
     await waitFor(() => expect(filtered()).toEqual({ city: 'Berlin' }));
     await loaded();
 
     await openFilters();
-    fireEvent.click(filterField('City'));
-    expect((await screen.findAllByRole('option')).map((option) => option.textContent)).toEqual([
-      'All',
-      'Vienna',
-      'Berlin',
-    ]);
-    // the checkmark sits in front of the chosen option, and its room is kept on every option
-    const marks = screen.getAllByRole('option').map((option) => option.firstElementChild);
-
-    expect(marks.every((mark) => mark?.classList.contains('data-table__select-check'))).toBe(true);
-    expect(marks.map((mark) => mark?.querySelector('svg') !== null)).toEqual([false, false, true]);
-
-    await chooseFilterOption('City', 'All');
+    expect(shownIn('City')).toBe('Berlin');
+    act(() => filterField('City').shadowRoot!.querySelector<HTMLButtonElement>('.frame > .icon-button')!.click());
     expect(shownIn('City')).toBe('All');
     click('Apply');
     await waitFor(() => expect(filtered()).toEqual({}));
   });
 
-  it('keeps a multiple select filter open while options are chosen, and shows the chosen ones', async () => {
+  it('keeps a multiple select filter open while options are chosen, and shows the chosen ones as text', async () => {
     const source = createSource();
     const filtered = () => source.mock.lastCall?.[0].filters;
 
@@ -296,12 +285,7 @@ describe('native widgets', () => {
       <Nav
         source={source}
         rowKey="id"
-        columns={[
-          {
-            key: 'city',
-            header: 'City',
-          },
-        ]}
+        columns={[{ key: 'city', header: 'City' }]}
         filters={{ city: selectFilter({ options: ['Vienna', 'Berlin'], multiple: true }) }}
       />,
     );
@@ -311,15 +295,8 @@ describe('native widgets', () => {
     await chooseFilterOption('City', 'Vienna');
     await chooseFilterOption('City', 'Berlin');
 
-    // no "All" option in a multiple select, and the list is still open
-    expect(screen.getAllByRole('option').map((option) => option.textContent)).toEqual(['Vienna', 'Berlin']);
-    // every option shows a checkbox in front, only as a picture of its state
-    const boxes = screen.getAllByRole('option').map((option) => option.firstElementChild);
-
-    expect(boxes.every((box) => box instanceof HTMLInputElement && box.type === 'checkbox')).toBe(true);
-    expect(boxes.map((box) => (box as HTMLInputElement).checked)).toEqual([true, true]);
-    expect(boxes.every((box) => box?.getAttribute('aria-hidden') === 'true' && box.getAttribute('tabindex') === '-1'))
-      .toBe(true);
+    expect(filterControl('City').getAttribute('aria-expanded')).toBe('true');
+    expect((filterField('City') as HTMLElement & { maxChips: number }).maxChips).toBe(0);
     expect(shownIn('City')).toBe('Vienna, Berlin');
 
     click('Apply');

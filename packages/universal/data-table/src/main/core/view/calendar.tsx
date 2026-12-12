@@ -9,18 +9,16 @@ import * as styles from './classes.js';
 export { Calendar };
 
 type CalendarProps = {
-  // 'date': one day; 'dateRange': a range over two months side by side (one where they do not fit).
-  mode: 'date' | 'dateRange';
-  // The value at the start, as the date picker writes it: `2026-09-14`, a range `2026-09-14,2026-09-20`.
+  // The day at the start, as the date picker writes it: `2026-09-14`, or '' for none.
   value: string;
-  // After every click on a day (a range: after its start, then with both ends).
+  // After every click on a day.
   onChange: (value: string) => void;
 };
 
-// The date picker (`@local/date-picker`) in a container of its own, in the table's look and language: the theme is
+// The date picker (`@local/date-picker`) for one day (the date editor) in a container of its own, in the table's look and language: the theme is
 // mapped from the table's (its values, resolved), the i18n adapter is the table's (the picker's texts in its own
 // namespace, `datePicker`). It starts with `value` and keeps its own state; a new theme or adapter creates it anew.
-function Calendar({ mode, value, onChange }: CalendarProps) {
+function Calendar({ value, onChange }: CalendarProps) {
   const { i18n, stylesheet } = useContext(ConfigContext);
   const ref = useRef<HTMLDivElement>(null);
   const onChangeRef = useRef(onChange);
@@ -34,8 +32,7 @@ function Calendar({ mode, value, onChange }: CalendarProps) {
     }
 
     const picker = createDatePicker({
-      selectionMode: mode,
-      maxSheetCount: mode === 'dateRange' ? 2 : 1,
+      selectionMode: 'date',
       highlightCurrent: true,
       value: initialRef.current,
       theme: datePickerTheme(stylesheet.values),
@@ -46,7 +43,7 @@ function Calendar({ mode, value, onChange }: CalendarProps) {
     picker.render(ref.current);
 
     return () => picker.destroy();
-  }, [mode, i18n, stylesheet]);
+  }, [i18n, stylesheet]);
 
   return <div ref={ref} className={styles.dateRange} />;
 }

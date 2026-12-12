@@ -112,6 +112,13 @@ class DateFieldElement extends HTMLElement {
 
   readonly #calendar: HTMLDivElement;
 
+  // A range's footer: what is picked so far, and a Clear button.
+  readonly #footer: HTMLDivElement;
+
+  readonly #picked: HTMLSpanElement;
+
+  readonly #clearRange: HTMLButtonElement;
+
   #picker: DatePicker;
 
   // The value the app set last: a form's reset goes back to it.
@@ -171,7 +178,14 @@ class DateFieldElement extends HTMLElement {
     this.#popup.style.setProperty('position-anchor', anchor);
 
     this.#calendar = element('div', 'calendar');
-    this.#popup.append(this.#calendar);
+    this.#footer = element('div', 'footer');
+    this.#footer.setAttribute('part', 'footer');
+    this.#picked = element('span', 'picked');
+    this.#picked.setAttribute('aria-live', 'polite');
+    this.#clearRange = element('button', 'footer-button');
+    this.#clearRange.type = 'button';
+    this.#footer.append(this.#picked, this.#clearRange);
+    this.#popup.append(this.#calendar, this.#footer);
     this.#parts.label.querySelector('span')!.id = 'label-text';
     root.append(this.#parts.label, this.#parts.description, this.#frame, this.#parts.error, this.#popup);
 
@@ -198,6 +212,12 @@ class DateFieldElement extends HTMLElement {
     this.#clear.addEventListener('click', () => {
       this.#picker.value = '';
       this.#userChange('');
+    });
+
+    this.#clearRange.addEventListener('click', () => {
+      this.#picker.value = '';
+      this.#userChange('');
+      this.#close();
     });
 
     // Closed (a pick, Escape, a click outside): the focus back on the button, and the message may show.
@@ -512,6 +532,12 @@ class DateFieldElement extends HTMLElement {
     }
   }
 
+  #close(): void {
+    if (this.#isOpen()) {
+      this.#popup.hidePopover();
+    }
+  }
+
   #toggle(): void {
     if (this.#isOpen()) {
       this.#popup.hidePopover();
@@ -530,6 +556,16 @@ class DateFieldElement extends HTMLElement {
     if (this.#isOpen() && isComplete(this.selectionMode, value)) {
       this.#popup.hidePopover();
     }
+  }
+
+  // Only in a range mode; the Clear button only while something is picked.
+  #renderFooter(value: string, locale: string): void {
+    const mode = this.selectionMode;
+
+    this.#footer.hidden = !mode.endsWith('Range');
+    this.#picked.textContent = pickedText(value, mode, locale);
+    this.#clearRange.textContent = createLocalizer(this.#i18n)('clearValue', null);
+    this.#clearRange.hidden = value === '';
   }
 
   #validity(): FieldValidity | undefined {
@@ -570,6 +606,7 @@ class DateFieldElement extends HTMLElement {
     this.#button.disabled = disabled;
     this.#clear.hidden = this.required || disabled || value === '';
     this.#clear.setAttribute('aria-label', createLocalizer(this.#i18n)('clearValue', null));
+    this.#renderFooter(value, locale);
     this.#frame.toggleAttribute('data-disabled', disabled);
     this.#frame.toggleAttribute('data-invalid', this.#userInvalid.marked(validity));
     setAttribute(this.#button, 'aria-required', this.required ? 'true' : null);
@@ -583,6 +620,17 @@ class DateFieldElement extends HTMLElement {
     this.#internals.setFormValue(value);
     this.#internals.setValidity(validity?.flags ?? {}, validity?.message, this.#button);
   }
+}
+
+// What a range's footer shows: the range, or its start alone while the end is still to come ("Dec 4, 2026 – …").
+function pickedText(value: string, mode: DatePickerSelectionMode, locale: string): string {
+  if (value === '') {
+    return '';
+  }
+
+  const text = formatDateValue(value, mode, locale);
+
+  return value.includes(',') ? text : `${text} – …`;
 }
 
 // Done: a single mode with its value, a range with both ends; several values and times stay open for more.

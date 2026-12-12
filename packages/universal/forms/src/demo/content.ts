@@ -23,7 +23,7 @@ const DEMO_TABS = [
 const NOTES = {
   inputs: 'The fields of text and the number field, each kind with its note.',
   textField:
-    '%text-field%: required with a minimum, a description and a maximum, read-only, in a disabled fieldset. The username has an error of the app\'s form: "admin" is taken, shown once the field is left (React: <code>bind</code> to a made-up form engine\'s field).',
+    '%text-field%: required with a minimum, a description and a maximum, read-only, in a disabled fieldset. The username has an error of the app\'s form: "admin" is taken, shown once the field is left (React: <code>bind</code> to a made-up form engine\'s field). The search is <code>clearable</code>, with a select in its slot <code>start</code>.',
   textarea:
     '%textarea-field%: several lines; it grows with its text from <code>rows</code> to <code>maxRows</code>, then scrolls. Enter starts a new line.',
   email:
@@ -34,8 +34,10 @@ const NOTES = {
     '%number-field%: a number in the locale (switch the page to German); only what may become a number can be typed. With a <code>step</code>, − and + at its end (held: repeated); ArrowUp and ArrowDown step it. The form gets a plain number.',
   choices:
     'The three choice fields, by where their options come from (<code>options</code>, <code>load</code>: properties, not markup); one value, or several with <code>multiple</code>.',
-  select: '%select-field%: a fixed list; typing jumps to an option.',
-  combo: '%combo-field%: a fixed list, narrowed by typing.',
+  select:
+    '%select-field%: a fixed list; typing jumps to an option. "Spoken" shows its values as text (<code>maxChips</code> 0).',
+  combo:
+    '%combo-field%: a fixed list, narrowed by typing. "Strengths": at most two chips, then +N (<code>maxChips</code>).',
   autocomplete:
     '%autocomplete-field%: options loaded while typing (<code>load</code>), here after 400 ms ("fail" fails); the team starts with a person.',
   date: '%date-field%: every mode of the date picker (<code>selectionMode</code>); the value is its text.',
@@ -44,7 +46,7 @@ const NOTES = {
   switch: '%switch%: the checkbox as a switch (<code>role="switch"</code>); required: it must be on.',
   checkboxGroup: '%checkbox-group%: a checkbox per option (<code>options</code>); its <code>values</code>.',
   radioGroup:
-    '%radio-group%: a radio button per option; its <code>value</code>, the delivery\'s set by the app. One tab stop, the arrow keys choose.',
+    '%radio-group%: a radio button per option; its <code>value</code>, the delivery\'s set by the app. One tab stop, the arrow keys choose. "Paid" is <code>segmented</code> (<code>appearance</code>).',
   buttons:
     '%button%: the variants in the three sizes, then disabled. Every form of this page submits and resets with it.',
   menuButtons:

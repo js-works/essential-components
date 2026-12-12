@@ -53,6 +53,86 @@ const TEXT_FIELD_CSS = /* css */ `
     }
   }
 
+  /* The text field: the frame is the input's look (the input inside it without one), with the slot \`start\` before the
+     input and the clear button after it. */
+  .frame {
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    border: 1px solid var(--param-border-color);
+    border-radius: var(--param-border-radius);
+    background-color: var(--param-field-background-color);
+    color: var(--param-field-text-color);
+
+    &:focus-within {
+      outline: 2px solid var(--param-accent-color);
+      outline-offset: 2px;
+    }
+
+    &:has(.input:disabled) {
+      opacity: 0.5;
+    }
+
+    &:has(.input[aria-invalid='true']) {
+      border-color: var(--param-danger-color);
+    }
+
+    &:has(.input[aria-invalid='true']):focus-within {
+      outline-color: var(--param-danger-color);
+    }
+
+    & .input {
+      flex: 1;
+      min-width: 0;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      outline: none;
+
+      &:disabled {
+        opacity: 1;
+      }
+    }
+
+    /* What the app puts before the text: as high as the frame, its content centered. */
+    & ::slotted(*) {
+      flex: none;
+      display: flex;
+      align-items: center;
+      align-self: stretch;
+    }
+  }
+
+  .clear-button {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin-inline-end: 0.375em;
+    padding: 0;
+    border: 0;
+    border-radius: var(--param-border-radius);
+    background: transparent;
+    color: var(--param-muted-text-color);
+    cursor: pointer;
+
+    &:hover {
+      background-color: var(--param-hover-background-color);
+      color: var(--param-field-text-color);
+    }
+
+    /* As specific as \`display: grid\` above, so it comes after it. */
+    &[hidden] {
+      display: none;
+    }
+
+    & svg {
+      width: 14px;
+      height: 14px;
+    }
+  }
+
   /* The input with something at its end, inside its frame: the password's button, the email's envelope. */
   .end-control {
     position: relative;

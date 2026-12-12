@@ -27,6 +27,7 @@ const OBSERVED_ATTRIBUTES = [
   'disabled',
   'multiple',
   'name',
+  'max-chips',
 ];
 
 const CHEVRON_ICON =
@@ -130,7 +131,11 @@ abstract class ChoiceFieldBase extends HTMLElement {
     this.#popup = element('div', 'popup');
     this.#frame.setAttribute('part', 'frame');
     this.#input.setAttribute('part', 'input');
-    this.#frame.append(this.#chips, this.#input, this.#clear);
+    // The values and the input wrap onto more lines; the buttons stay at the end of the first one.
+    const values = element('div', 'values');
+
+    values.append(this.#chips, this.#input);
+    this.#frame.append(values, this.#clear);
 
     if (kind !== 'autocomplete') {
       const chevron = iconButton(CHEVRON_ICON);
@@ -272,6 +277,31 @@ abstract class ChoiceFieldBase extends HTMLElement {
     this.toggleAttribute('multiple', Boolean(value));
   }
 
+  /**
+   * With `multiple`: how many values show as chips; the rest as one `+N` chip. `0`: the values as text, separated by
+   * commas, on one line (cut off with an ellipsis). `Infinity` (the default, no attribute): every value a chip. A
+   * negative number throws a `RangeError`; a missing or invalid attribute is the default.
+   */
+  get maxChips(): number {
+    const count = Number.parseInt(this.getAttribute('max-chips') ?? '', 10);
+
+    return count >= 0 ? count : Infinity;
+  }
+
+  set maxChips(value: number) {
+    const count = Number(value);
+
+    if (!(count >= 0)) {
+      throw new RangeError(`The maxChips must not be negative: ${value}`);
+    }
+
+    if (count === Infinity) {
+      this.removeAttribute('max-chips');
+    } else {
+      this.setAttribute('max-chips', String(Math.floor(count)));
+    }
+  }
+
   get form(): HTMLFormElement | null {
     return this.#internals.form;
   }
@@ -378,6 +408,11 @@ abstract class ChoiceFieldBase extends HTMLElement {
       this.#combo?.update({ multiple: this.multiple });
     }
 
+    // The chips are rendered with the combo's state.
+    if (name === 'max-chips') {
+      this.#combo?.update({});
+    }
+
     this.#render();
   }
 
@@ -444,25 +479,53 @@ abstract class ChoiceFieldBase extends HTMLElement {
     return undefined;
   }
 
+  // The chips of the values (multiple only), at most `maxChips`, then `+N`; with `0` the values as text.
   #renderChips(state: ComboState<FieldOption>, combo: Combo<FieldOption>): void {
     const text = createLocalizer(this.#i18n);
+    const selected = state.multiple ? state.selected : [];
+    const { maxChips } = this;
 
-    this.#chips.replaceChildren(
-      ...(state.multiple ? state.selected : []).map((option) => {
-        const chip = element('span', 'chip');
-        const label = element('span', 'chip-label');
-        const remove = iconButton(CLEAR_ICON);
+    if (maxChips === 0 && selected.length > 0) {
+      const values = element('span', 'values-text');
 
-        chip.setAttribute('part', 'chip');
-        label.textContent = option.label;
-        remove.setAttribute('aria-label', text('chipRemove', { label: option.label }));
-        remove.disabled = state.disabled;
-        remove.addEventListener('click', () => combo.remove(option));
-        chip.append(label, remove);
+      values.setAttribute('part', 'values');
+      values.textContent = selected.map((option) => option.label).join(', ');
+      this.#chips.replaceChildren(values);
+      return;
+    }
 
-        return chip;
-      }),
-    );
+    const chips = selected.slice(0, maxChips).map((option) => {
+      const chip = element('span', 'chip');
+      const label = element('span', 'chip-label');
+      const remove = iconButton(CLEAR_ICON);
+
+      chip.setAttribute('part', 'chip');
+      label.textContent = option.label;
+      remove.setAttribute('aria-label', text('chipRemove', { label: option.label }));
+      remove.disabled = state.disabled;
+      remove.addEventListener('click', () => combo.remove(option));
+      chip.append(label, remove);
+
+      return chip;
+    });
+
+    const rest = selected.length - chips.length;
+
+    if (rest > 0) {
+      const more = element('span', 'chip chip-more');
+
+      more.setAttribute('part', 'chip chip-more');
+      const shown = element('span', '');
+      const spoken = element('span', 'visually-hidden');
+
+      shown.textContent = `+${rest}`;
+      shown.setAttribute('aria-hidden', 'true');
+      spoken.textContent = text('chipsMore', { count: rest });
+      more.append(shown, spoken);
+      chips.push(more);
+    }
+
+    this.#chips.replaceChildren(...chips);
   }
 
   #render(): void {

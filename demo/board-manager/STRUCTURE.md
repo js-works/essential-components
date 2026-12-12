@@ -177,8 +177,8 @@ interface ProductRepository {
 
 - `shared/forms.tsx`: the forms of every feature (each belongs to its feature).
 - `shared/shared.tsx`: a catch-all. The person and organization filters moved out (2026-10-15, the user's choice,
-  proposed at about 65%; weighed: one `shared/ui/tableFilters.tsx`, still domain in `shared/`), their two-line option
-  to `shared/ui/suggestion.tsx` (no domain knowledge).
+  proposed at about 65%; weighed: one `shared/ui/tableFilters.tsx`, still domain in `shared/`) (an option's second line is its
+  `description`).
 - `features/home/`: the home page, a feature without its own data (it reads the other features' lists).
 - Checked with a script against the seed (the services' reads and changes), not yet in a browser.
 

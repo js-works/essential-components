@@ -22,6 +22,7 @@ import type {
   NumberFieldElement,
   OptionsOrientation,
   PasswordFieldElement,
+  RadioGroupAppearance,
   RadioGroupElement,
   SelectFieldElement,
   SwitchElement,
@@ -120,16 +121,20 @@ type TextFieldProps<E extends HTMLElement = TextFieldElement> = {
   error?: string;
   /** The binding to a field of the app's form. */
   bind?: FieldBinding<string>;
+  /** A clear button while it has a value (the text field only). */
+  clearable?: boolean;
+  /** Before the text, inside the input's frame (the slot `start`; the text field only). */
+  start?: ReactNode;
 };
 
-/** The props of the email field: the text field's. */
-type EmailFieldProps = TextFieldProps<EmailFieldElement>;
+/** The props of the email field: the text field's, without its own. */
+type EmailFieldProps = Omit<TextFieldProps<EmailFieldElement>, 'clearable' | 'start'>;
 
-/** The props of the password field: the text field's. */
-type PasswordFieldProps = TextFieldProps<PasswordFieldElement>;
+/** The props of the password field: the text field's, without its own. */
+type PasswordFieldProps = Omit<TextFieldProps<PasswordFieldElement>, 'clearable' | 'start'>;
 
-/** The props of the textarea field: the text field's, and its lines. */
-type TextareaFieldProps = TextFieldProps<TextareaFieldElement> & {
+/** The props of the textarea field: the text field's (without its own), and its lines. */
+type TextareaFieldProps = Omit<TextFieldProps<TextareaFieldElement>, 'clearable' | 'start'> & {
   /** The least number of lines: `2` by default. */
   rows?: number;
   /** The most lines before it scrolls: none by default. */
@@ -243,6 +248,8 @@ type ChoiceFieldCommonProps<E extends HTMLElement> = {
   placeholder?: string;
   required?: boolean;
   disabled?: boolean;
+  /** With `multiple`: how many values show as chips, the rest as `+N`; `0` the values as text. All by default. */
+  maxChips?: number;
   /** The values; set whenever they change (not set: the field keeps the user's picks). */
   values?: readonly string[];
   /** The value (one): `values` for one value, `''` for none; ignored when `values` is given. */
@@ -370,6 +377,8 @@ type CheckboxGroupProps = OptionGroupProps<CheckboxGroupElement> & {
 
 /** The props of the radio group. */
 type RadioGroupProps = OptionGroupProps<RadioGroupElement> & {
+  /** `radios` (the default) or `segmented`. */
+  appearance?: RadioGroupAppearance;
   /** The chosen option's value (`''` for none); set whenever it changes (not set: the group keeps the user's choice). */
   value?: string;
   /** The user chose an option. */

@@ -18,7 +18,9 @@ export {
   createSource,
   declarationsOf,
   doubleClickCell,
+  filterControl,
   filterField,
+  filterOptions,
   hover,
   isSelected,
   loaded,
@@ -27,6 +29,7 @@ export {
   openFilters,
   pageSizeButton,
   people,
+  pressInFilter,
   renderNav,
   selectionActions,
   selectorsInMedia,
@@ -34,6 +37,7 @@ export {
   slowSource,
   sourceRules,
   sourceSheet,
+  typeInFilter,
 };
 
 // The component under test: created without a configuration (English texts, the default theme).
@@ -199,20 +203,89 @@ async function openFilters(): Promise<HTMLElement> {
   return screen.findByRole('region', { name: 'Filters' });
 }
 
-// The field of the filter of the column with this header, in the filter view (an open list is labelled by the
-// header too).
-function filterField(header: string): HTMLElement {
-  return screen.getAllByRole('combobox', { name: header })[0]!;
+// The field of the filter with this label, in the filter view or the drawer: a field of `@local/forms` (its control
+// is in its shadow root).
+function filterField(label: string): HTMLElement {
+  const row = [...document.querySelectorAll('[data-filter-key]')].find((candidate) =>
+    candidate.querySelector('.data-table__filter-panel-label')?.textContent === label
+  );
+  const field = row?.querySelector<HTMLElement>('.data-table__filter-field');
+
+  if (field == null) {
+    throw new Error(`No filter field "${label}"`);
+  }
+
+  return field;
 }
 
-// Chooses an option in the select filter of the column with this header. A multiple select adds it to the chosen ones.
-async function chooseFilterOption(header: string, option: string): Promise<void> {
-  await chooseIn(filterField(header), option);
+// The control of a filter's field (its input, the date field's button), the `index`th field of the filter.
+function filterControl(label: string, index = 0): HTMLInputElement {
+  const row = filterField(label).closest('[data-filter-key]')!;
+  const field = row.querySelectorAll<HTMLElement>('.data-table__filter-field')[index]!;
+
+  return field.shadowRoot!.querySelector<HTMLInputElement>('[part="input"]')!;
 }
 
-// What a select filter shows: the chosen options, or its placeholder.
-function shownIn(header: string): string {
-  return (filterField(header) as HTMLInputElement).value;
+// Types into a filter's text or number field (as the browser does: the value, then `input`).
+function typeInFilter(label: string, text: string, index = 0): void {
+  const input = filterControl(label, index);
+
+  act(() => {
+    input.value = text;
+    input.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+  });
+}
+
+// Presses a key in a filter's control; the event leaves its shadow root, as in the browser.
+function pressInFilter(label: string, key: string): void {
+  act(() => {
+    filterControl(label).dispatchEvent(
+      new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, composed: true }),
+    );
+  });
+}
+
+// The options of the open list of a filter's field.
+function filterOptions(label: string): HTMLElement[] {
+  return [...filterField(label).shadowRoot!.querySelectorAll<HTMLElement>('[role="option"]')];
+}
+
+// Chooses an option in the select (or the autocomplete) filter with this label: opens its list when it is not open
+// yet, and clicks the option. A multiple select adds it to the chosen ones.
+async function chooseFilterOption(label: string, option: string): Promise<void> {
+  const input = filterControl(label);
+
+  if (input.getAttribute('aria-expanded') !== 'true') {
+    act(() => {
+      input.focus();
+      input.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }));
+    });
+  }
+
+  const item = await waitFor(() => {
+    const found = filterOptions(label).find((candidate) => candidate.textContent?.startsWith(option));
+
+    expect(found).toBeTruthy();
+
+    return found!;
+  });
+
+  act(() => {
+    item.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true, cancelable: true }));
+    item.click();
+  });
+}
+
+// What a select filter shows: the chosen options (the input, or the values as text), else its placeholder.
+function shownIn(label: string): string {
+  const input = filterControl(label);
+  const text = filterField(label).shadowRoot!.querySelector('[part="values"]')?.textContent ?? '';
+
+  return text !== ''
+    ? text
+    : input.value !== ''
+    ? input.value
+    : input.placeholder;
 }
 
 // jsdom has no layout: the widths of the column headers by their text (0 for anything else), for what measures them.

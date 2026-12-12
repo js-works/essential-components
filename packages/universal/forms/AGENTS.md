@@ -66,7 +66,7 @@ This repository's rules for it (see the root's `AGENTS.md`):
   it under a tag of its choice: `customElements.define('app-text-field', TextFieldElement)`; a second tag needs a
   subclass (`class extends TextFieldElement {}`: the browser registers a class once), as the React wrappers do.
 - The i18n namespace `'forms'`; the validity's keys after the `ValidityState` flag they explain (`valueMissing`,
-  `tooShort`, `tooLong`, `badInput`, `rangeUnderflow`, `rangeOverflow`, `typeMismatchEmail`; `valueMissingCheckbox`, `valueMissingSwitch` and `valueMissingOption` for the checkbox, the switch and the groups), the buttons' labels by their part (`clearValue`, `chipRemove`, `stepDown`, `stepUp`, `showPassword`).
+  `tooShort`, `tooLong`, `badInput`, `rangeUnderflow`, `rangeOverflow`, `typeMismatchEmail`; `valueMissingCheckbox`, `valueMissingSwitch` and `valueMissingOption` for the checkbox, the switch and the groups), the buttons' labels by their part (`clearValue`, `chipRemove`, `chipsMore`, `stepDown`, `stepUp`, `showPassword`).
 - `FormsProviderElement`: the provider element (its suggested tag `<forms-provider>`).
 - The React components `<Field>` (`TextField`, `Button`, …), their props `<Field>Props`; `FormsProvider`, its props
   `FormsProviderProps`.
@@ -104,7 +104,7 @@ This repository's rules for it (see the root's `AGENTS.md`):
 - `src/main/themes/`: `index.ts` (the entry `@local/forms/themes`), `default.ts` (`createFormsTheme`, the internal
   `DEFAULT_THEME`).
 - `src/main/texts/en.ts`: the English texts (the master); the MF2 messages in `locales/en.json` and `de.json`.
-- `src/main/api/`: `base.ts` (`ButtonType`, `ButtonVariant`, `ButtonSize`, `FieldOption`, `FieldOptionLoader`, `OptionsOrientation`), `i18n.ts` (a verbatim copy of
+- `src/main/api/`: `base.ts` (`ButtonType`, `ButtonVariant`, `ButtonSize`, `FieldOption`, `FieldOptionLoader`, `OptionsOrientation`, `RadioGroupAppearance`), `i18n.ts` (a verbatim copy of
   `frontend/i18n.md`'s types), `texts.ts`, `theme.ts` (`FormsTheme`).
 - `src/main/react/`: `forms-provider.tsx` (`FormsProvider`), `text-field.tsx` (the four fields of text), `number-field.tsx`, `button.tsx`,
   `choice-fields.tsx`, `date-field.tsx`, `check-fields.tsx`, `menu-button.tsx`, `registry.ts` (a component's tag), `bind.ts` (`withBinding`: a binding's props beneath the given ones), `assign-ref.ts`, `api.ts`.
@@ -165,6 +165,12 @@ This repository's rules for it (see the root's `AGENTS.md`):
   (the `invalid` event), then follows the value. `checkValidity()` shows nothing.
 - The browser's bubble is suppressed (`invalid` canceled): the field shows its message itself; the first invalid field
   of a submit takes the focus.
+- The text field (not the email, password or textarea field): the input in a frame (the part `frame`, with the
+  border, the focus ring and the invalid border; the input inside it without its own), the slot `start` before the
+  input (e.g. a select of how a search matches, a currency; as high as the frame, its content centered) and, with
+  `clearable` (a boolean attribute), a clear button (×, `clearValue`) at its end while it has a value, not while it is
+  required, disabled or read-only. The button empties it like the user (`input` and `change`, the user-invalid rule),
+  out of the Tab order, a press keeps the focus in the input.
 - Events: `input` (the input's, composed), `change` (fired by the field: the input's does not leave the shadow root).
 - Its texts follow the adapter's `onChange` while connected.
 
@@ -274,10 +280,16 @@ This repository's rules for it (see the root's `AGENTS.md`):
 - An option: `FieldOption` (`value`, `label`, `description` as a second line, `disabled`). The options only as the
   property (no `<option>` children).
 - One value, or several with `multiple` (chips, each with a remove button; Backspace removes the last).
-  `value: string` (the first, `''` for none; setting it sets `values`) and `values: readonly string[]`.
-  `selectedOptions`: the options of the values (a value without a known option has itself as its label); settable in
-  the autocomplete only, where options come and go (a value set by the app needs its label). The labels of picks are
-  remembered.
+  - `maxChips` (`max-chips`): how many values show as chips, the rest as one chip `+N` (no remove button; read as
+    "N more", `chipsMore`, the part `chip chip-more`); `0`: the values as text, separated by commas, on one line, cut
+    off with an ellipsis (the part `values`). `Infinity` (the default, no attribute): every value a chip.
+  - The chips and the input are in a box of their own (`.values`) that wraps onto more lines; the clear button and the
+    chevron stay at the end of the frame, beside it. As text (`maxChips` 0) the box does not wrap: the text gives way. A negative
+    number throws a `RangeError`, a missing or invalid attribute is the default.
+    `value: string` (the first, `''` for none; setting it sets `values`) and `values: readonly string[]`.
+    `selectedOptions`: the options of the values (a value without a known option has itself as its label); settable in
+    the autocomplete only, where options come and go (a value set by the app needs its label). The labels of picks are
+    remembered.
 - Setting `value`, `values` or `selectedOptions` is no change by the user; a form's reset goes back to the values the
   app set last.
 - A field that is not `required` has a clear button (×) once it has a value; a required one cannot be emptied. The
@@ -304,6 +316,10 @@ This repository's rules for it (see the root's `AGENTS.md`):
   click outside closes it (the browser's light dismiss), the focus back on the button. Placed below the button by
   anchor positioning (an anchor name per field, inline), above it when there is no room.
 - A single mode closes it on the pick, a range with its end; several values and times keep it open.
+- A range mode (`…Range`) has a footer below the picker (the part `footer`, as high as its button, the small text
+  size): what is picked so far on the left (the range as on the button, or its start alone while the end is still to
+  come, "Dec 4, 2026 – …"; announced politely), and while something is picked a Clear button on the right
+  (`clearValue`): it empties the field like the user and closes the popover.
 - A field that is not `required` has a clear button once it has a value. Otherwise like the choice fields: the
   user-invalid rule (the message once the popover closes after a change, or on a submit), `valueMissing`, the custom
   validity, a form's reset back to the value the app set last, a disabled fieldset, `input` and `change` on the user's
@@ -329,6 +345,11 @@ This repository's rules for it (see the root's `AGENTS.md`):
   (each the part `option`), the message (`valueMissingOption`). `selectedOptions`: the options of the values.
 - `orientation` (`OptionsOrientation`): `vertical` (the default) a column, `horizontal` a row that wraps (the labels'
   own widths, no grid); an invalid attribute is `vertical`, an invalid property throws. No columns.
+- `appearance` of the radio group (`RadioGroupAppearance`, the attribute reflected): `radios` (the default) or
+  `segmented`: the options as the segments of one control in the controls' frame, side by side (whatever the
+  `orientation`), the chosen one in the accent, the options' descriptions not shown. The radios stay, out of sight
+  (the browser's group and keys; the focus ring on the segment). An invalid attribute is `radios`, an invalid
+  property throws. On the part `options` as `data-appearance` (`default` in the checkbox group, which has none).
 - The radios are native inputs with one name in the group's shadow root: the browser's radio group (one tab stop, the
   arrow keys choose).
 - The boxes are the design language's `.ui-checkbox` and `.ui-radio` (drawn by us); an invalid one has the danger
@@ -362,7 +383,7 @@ This repository's rules for it (see the root's `AGENTS.md`):
 - Each component registers one subclass of its element on its first render on the client, under the first free tag
   of `internal-text-field-<n>`. On the server it renders nothing.
 - `SelectField`, `ComboField`, `AutocompleteField`: the common props (`name`, `label`, `description`, `placeholder`,
-  `required`, `disabled`, `multiple`), `values` (or `value`) set when given and different, the kind's own first
+  `required`, `disabled`, `multiple`, `maxChips`), `values` (or `value`) set when given and different, the kind's own first
   (`options`; `load`, `minQueryLength`, `selectedOptions`), so the values find their labels; `onChange(values)` on
   `change`, `onBlur()`; `ref`.
 - `NumberField`: like the text field's (`defaultValue` before `value`; `value` when given, `number | null`), with
@@ -371,15 +392,16 @@ This repository's rules for it (see the root's `AGENTS.md`):
   given and different: read in the mode); `onChange(value)` on `change`, `onBlur()`; `ref`.
 - `Checkbox` and `Switch`: `value`, `defaultChecked`, `checked` (when given) and the common props; `onChange(checked)`.
   `CheckboxGroup`: `options`, `orientation`, `values` (when given); `onChange(values)`. `RadioGroup`: `options`,
-  `orientation`, `value` (when given); `onChange(value)`. `onBlur()`, `ref`.
+  `orientation`, `appearance`, `value` (when given); `onChange(value)`. `onBlur()`, `ref`.
 - `MenuButton`: `variant`, `size`, `placement`, `disabled`, `items` (a new array is a change; none: no items),
   `children` its content; `ref` the element. The React entry re-exports menu-kit's types too.
 - `Button`: `type`, `variant`, `size`, `disabled` as properties, `children` its content, `onClick` React's own (the
   click is composed); `ref` the element.
 - The text field's props set the element's properties (in a layout effect, only those that changed; a prop that goes gets its
   default); `value` only when given (controlled), `defaultValue` for the start; `autoComplete` sets `autocomplete` (`'off'` when left out).
-  `onChange(value)` on every `input`, `onBlur()` on `focusout`; `ref` the element. `EmailField` and `PasswordField` have the same props,
-  `TextareaField` also `rows` and `maxRows`.
+  `onChange(value)` on every `input`, `onBlur()` on `focusout`; `ref` the element. `TextField` also `clearable` and `start` (a
+  `ReactNode`, rendered into the slot `start` in a `<span slot="start">`). `EmailField` and `PasswordField` have the
+  same props without these two, `TextareaField` also `rows` and `maxRows`.
 
 ## Stack
 

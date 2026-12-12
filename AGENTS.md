@@ -121,8 +121,8 @@ The rules of this repository on top of them:
     gzipped file, made in the browser without dependencies (the browser's `CompressionStream` compresses, the formats
     are ours). See its `AGENTS.md`.
   - `date-picker` (`@local/date-picker`): a date picker without a custom element, `createDatePicker()` rendering into any container's shadow root and to a string for server-side rendering (dates, weeks, months, quarters, years, times;
-    one, several or a range), vanilla, rendered as HTML strings (no virtual DOM). The data table's calendars (its
-    date range filter and date editor) are this picker. See its `AGENTS.md`.
+    one, several or a range), vanilla, rendered as HTML strings (no virtual DOM). The data table's date editor is
+    this picker (its date range filter is the date field of `@local/forms`). See its `AGENTS.md`.
   - `forms` (`@local/forms`, `TextFieldElement`, `TextareaFieldElement`, `EmailFieldElement`, `PasswordFieldElement`,
     `NumberFieldElement`,
     `ButtonElement`, `MenuButtonElement`, `SelectFieldElement`, `ComboFieldElement`, `AutocompleteFieldElement`, `DateFieldElement`,
@@ -143,7 +143,7 @@ The rules of this repository on top of them:
   - `menu-kit` (`@local/menu-kit`, `createMenu()`): the behavior of a menu, without a framework: the trigger, the
     keys, the focus, submenus, a context menu, showing and placing the popup; a ready, themeable popup menu
     (`createPopupMenu()`, items of a fixed type, its submenus built by it), or headless (the client renders the items
-    from its state). Taken from the cockpit's own menus; the data table uses it (and combo-kit for its selects); the
+    from its state). Taken from the cockpit's own menus; the data table uses it (and combo-kit for its own selects, `@local/forms` for its filters); the
     cockpit keeps its own `Menu` (Lit: an adapter to the kit would cost as much code as it saves). See its `AGENTS.md`.
   - `vdom` (`@local/vdom`): a small virtual DOM (`h`, `render` with keyed children, `renderToString` for server-side
     rendering), no dependencies; no demo, its tests document it. See its `AGENTS.md`.

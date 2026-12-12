@@ -29,6 +29,7 @@ const PROPERTY_DEFAULTS = constant({
   required: false,
   disabled: false,
   multiple: false,
+  maxChips: Infinity,
 });
 
 const PROPERTIES = constant(Object.keys(PROPERTY_DEFAULTS) as readonly (keyof typeof PROPERTY_DEFAULTS)[]);

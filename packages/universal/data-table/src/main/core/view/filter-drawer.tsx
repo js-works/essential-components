@@ -7,9 +7,10 @@ import { sameValue, withoutKey } from '../filters.js';
 import type { Texts } from '../texts.js';
 import { flag } from '../utils.js';
 import * as styles from './classes.js';
+import { FilterForms } from './filter-forms.js';
 import { ColumnLabelsContext, useLabelsOfColumn } from './filter-labels.js';
 import type { FilterColumn, Filters } from './filter-shared.js';
-import { FOCUSABLE, TEXT_INPUT } from './filter-shared.js';
+import { filterKeyOf, focusFilter } from './filter-shared.js';
 import { icons } from './icons.js';
 import { LayerContext } from './layer.js';
 import { SaveFilterFooter } from './saved-filters.js';
@@ -95,10 +96,7 @@ function FilterSidebar(props: FilterDrawerProps) {
   }, []);
 
   useEffect(() => {
-    const rows = [...(ref.current?.querySelectorAll('[data-filter-key]') ?? [])];
-    const row = rows.find((candidate) => candidate.getAttribute('data-filter-key') === focusKey) ?? rows[0];
-
-    (row?.querySelector<HTMLElement>(TEXT_INPUT) ?? row?.querySelector<HTMLElement>(FOCUSABLE))?.focus();
+    focusFilter(ref.current, focusKey);
   }, []);
 
   // Escape closes it also while the focus is elsewhere (e.g. on the page after a click on a disabled part): on the
@@ -110,11 +108,9 @@ function FilterSidebar(props: FilterDrawerProps) {
     }
 
     const keyDown = (event: globalThis.KeyboardEvent) => {
-      const inLayer = event.target instanceof Node && layer?.contains(event.target) === true;
-      // An input with its list open (an autocomplete): its Escape closes the list.
-      const expanded = event.target instanceof HTMLElement && event.target.getAttribute('aria-expanded') === 'true';
-
-      if (event.key === 'Escape' && !event.defaultPrevented && !event.isComposing && !inLayer && !expanded) {
+      if (
+        event.key === 'Escape' && !event.defaultPrevented && !event.isComposing && filterKeyOf(event, layer) !== 'popup'
+      ) {
         onCancel();
       }
     };
@@ -160,26 +156,19 @@ function FilterSidebar(props: FilterDrawerProps) {
     return () => document.removeEventListener('pointerdown', pointerDown, { capture: true });
   }, [closing, changed, layer, anchorRef, onCancel]);
 
-  // The keys of the filter view: Enter in a text input applies, Escape cancels (not in the popups of the layer, nor in
-  // an autocomplete with its list open).
+  // The keys of the drawer: Enter in a text input applies, Escape cancels; not the keys of a popup (see
+  // `filterKeyOf`).
   const keyDown = (event: KeyboardEvent<HTMLElement>) => {
-    const target = event.target;
-
-    if (
-      event.nativeEvent.isComposing || event.defaultPrevented
-      || (target instanceof Node && layer?.contains(target) === true)
-    ) {
+    if (event.nativeEvent.isComposing || event.defaultPrevented) {
       return;
     }
 
-    if (target instanceof HTMLElement && target.getAttribute('aria-expanded') === 'true') {
-      return;
-    }
+    const owner = filterKeyOf(event.nativeEvent, layer);
 
-    if (event.key === 'Enter' && target instanceof HTMLInputElement) {
+    if (event.key === 'Enter' && owner === 'input') {
       event.preventDefault();
       apply();
-    } else if (event.key === 'Escape') {
+    } else if (event.key === 'Escape' && owner !== 'popup') {
       event.preventDefault();
       event.stopPropagation();
       onCancel();
@@ -283,14 +272,16 @@ function FilterSidebar(props: FilterDrawerProps) {
               </span>
               <div className={styles.filterPanelControl}>
                 <ColumnLabelsContext value={labelsOf(column.key)}>
-                  {column.filter({
-                    value: draft[column.key],
-                    onChange: (value) =>
-                      setDraft((current) =>
-                        value === undefined ? withoutKey(current, column.key) : { ...current, [column.key]: value }
-                      ),
-                    labelledBy: labelId,
-                  })}
+                  <FilterForms>
+                    {column.filter({
+                      value: draft[column.key],
+                      onChange: (value) =>
+                        setDraft((current) =>
+                          value === undefined ? withoutKey(current, column.key) : { ...current, [column.key]: value }
+                        ),
+                      labelledBy: labelId,
+                    })}
+                  </FilterForms>
                 </ColumnLabelsContext>
               </div>
             </div>

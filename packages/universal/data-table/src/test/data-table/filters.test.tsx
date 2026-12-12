@@ -1,5 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import type {
@@ -26,13 +25,17 @@ import {
   clearSelectionWith,
   click,
   createSource,
+  filterControl,
   filterField,
+  filterOptions,
   loaded,
   Nav,
   openFilters,
   pageSizeButton,
+  pressInFilter,
   renderNav,
   shownIn,
+  typeInFilter,
 } from './fixture.js';
 
 describe('filters', () => {
@@ -43,9 +46,9 @@ describe('filters', () => {
     ];
     const filteredFilters = { name: textFilter(), city: selectFilter({ options: ['Vienna', 'Berlin'] }) };
 
-    const nameBox = () => screen.getByRole('textbox', { name: 'Name' });
+    const nameBox = () => filterControl('Name');
 
-    const typeName = (text: string) => fireEvent.change(nameBox(), { target: { value: text } });
+    const typeName = (text: string) => typeInFilter('Name', text);
 
     // Skipped while the filter drawer prototype replaces the filter view (2026-10-09, `FILTER_SIDEBAR` in
     // data-table-view.tsx): it tests the filter view.
@@ -142,9 +145,9 @@ describe('filters', () => {
 
       expect([...document.querySelectorAll('.data-table__filter-panel-label')].map((label) => label.textContent))
         .toEqual(['City', 'nickname']);
-      expect(screen.getByRole('textbox', { name: 'nickname' })).toBeTruthy();
-      // no filter for the name: its column has none
-      expect(screen.queryByRole('textbox', { name: 'Name' })).toBeNull();
+      expect(filterControl('nickname')).toBeTruthy();
+      // the field's own label names its control (only for assistive technology: the view shows its own)
+      await waitFor(() => expect((filterField('nickname') as HTMLElement & { label: string }).label).toBe('nickname'));
     });
 
     it('labels a filter by its own label, over the header of its column', async () => {
@@ -165,7 +168,7 @@ describe('filters', () => {
 
       expect([...document.querySelectorAll('.data-table__filter-panel-label')].map((label) => label.textContent))
         .toEqual(['Town', 'Nickname', 'Name']);
-      expect(screen.getByRole('textbox', { name: 'Nickname' })).toBeTruthy();
+      await waitFor(() => expect((filterField('Nickname') as HTMLElement & { label: string }).label).toBe('Nickname'));
     });
 
     it('shows the localized default placeholder in a text filter, or the one of the app', async () => {
@@ -180,8 +183,8 @@ describe('filters', () => {
       await loaded();
       await openFilters();
 
-      expect(screen.getByRole('textbox', { name: 'Name' }).getAttribute('placeholder')).toBe('Filter');
-      expect(screen.getByRole('textbox', { name: 'City' }).getAttribute('placeholder')).toBe('e.g. Vienna');
+      expect(filterControl('Name').placeholder).toBe('Filter');
+      expect(filterControl('City').placeholder).toBe('e.g. Vienna');
     });
 
     // Skipped while the filter drawer prototype replaces the filter view (2026-10-09, `FILTER_SIDEBAR` in
@@ -224,7 +227,7 @@ describe('filters', () => {
       await loaded();
       await openFilters();
       typeName('person 07');
-      fireEvent.keyDown(nameBox(), { key: 'Enter' });
+      pressInFilter('Name', 'Enter');
 
       await filteredWith(source, { name: { text: 'person 07', match: 'contains' } }, 300);
     });
@@ -238,7 +241,7 @@ describe('filters', () => {
 
       await openFilters();
       typeName('person 07');
-      fireEvent.keyDown(nameBox(), { key: 'Escape' });
+      pressInFilter('Name', 'Escape');
       await waitFor(() => expect(screen.queryByRole('region', { name: 'Filters' })).toBeNull());
       expect(source.mock.calls.length).toBe(calls);
 
@@ -302,11 +305,9 @@ describe('filters', () => {
       expect(dotOf('Name').hasAttribute('data-set')).toBe(false);
       typeName('ber');
       expect(dotOf('Name').hasAttribute('data-set')).toBe(true);
-      // the select inside the text field, at its start, "contains" by default
+      // the select in the text field's slot `start`, "contains" by default
       expect(
-        document.querySelector('.data-table__prefixed-field')?.firstElementChild?.contains(
-          screen.getByRole('combobox', { name: 'Match' }),
-        ),
+        filterField('Name').querySelector('[slot="start"]')?.contains(screen.getByRole('combobox', { name: 'Match' })),
       )
         .toBe(true);
       const match = screen.getByRole<HTMLInputElement>('combobox', { name: 'Match' });
@@ -456,10 +457,14 @@ describe('filters', () => {
       await filteredWith(source, { city: 'Berlin' }, 300);
       await loaded();
 
+      // jsdom does not pass the focus on into a field's shadow root (`delegatesFocus`): the field is what is focused
+      const focus = vi.spyOn(HTMLElement.prototype, 'focus');
+
       fireEvent.click(document.querySelector('.data-table__filter-pill-main')!);
 
       await screen.findByRole('region', { name: 'Filters' });
-      await waitFor(() => expect(document.activeElement).toBe(filterField('City')));
+      await waitFor(() => expect(focus.mock.contexts).toContain(filterField('City')));
+      focus.mockRestore();
     });
 
     it('gives a multiple select filter an array of strings, and summarizes a long list in its pill', async () => {
@@ -498,35 +503,35 @@ describe('filters', () => {
             .filter((city) => city.toLowerCase().includes(query.toLowerCase()))
             .map((city) => ({ value: city.toLowerCase(), label: city }))
         );
-      // Typed key by key: Base UI opens the list only for real input (a change without an input type is autofill).
-      const typeInto = async (header: string, text: string) => {
-        const input = filterField(header);
-
-        await userEvent.clear(input);
-        await userEvent.type(input, text);
+      // Its list, the chips, the statuses and the aborts are the field's (`@local/forms`, tested there).
+      const choose = async (header: string, query: string, option: string) => {
+        typeInFilter(header, query);
+        await chooseFilterOption(header, option);
       };
 
-      it('loads its options while typing, from the minimum length on, and gives the chosen values', async () => {
+      it('loads its options while typing (the query trimmed), and gives the chosen values', async () => {
         const load = createLoad();
         const columns: readonly TableColumn<Person>[] = [
           { key: 'city', header: 'City' },
         ];
-        const filters = { city: autocompleteFilter({ load, multiple: true }) };
+        const filters = { city: autocompleteFilter({ load, multiple: true, minQueryLength: 2, maxChips: 1 }) };
         const { source } = renderNav({ columns, filters });
 
         await loaded();
         await openFilters();
-        await typeInto('City', 'Ber');
-        fireEvent.click(await screen.findByRole('option', { name: 'Berlin' }, { timeout: 1000 }));
+
+        const field = filterField('City') as HTMLElement & { minQueryLength: number; maxChips: number };
+
+        expect([field.minQueryLength, field.maxChips]).toEqual([2, 1]);
+        await choose('City', 'Ber ', 'Berlin');
         expect(load).toHaveBeenLastCalledWith('Ber', expect.any(AbortSignal));
-        await typeInto('City', 'Vi');
-        fireEvent.click(await screen.findByRole('option', { name: 'Vienna' }, { timeout: 1000 }));
+        await choose('City', 'Vi', 'Vienna');
         click('Apply');
         await filteredWith(source, { city: ['berlin', 'vienna'] }, 300);
         expect(pillTexts()).toEqual(['City:Berlin, Vienna']);
       });
 
-      it('keeps the labels of its pill when it is made anew on every render', async () => {
+      it('keeps the labels of its pill when it is made anew on every render, and gives them back to the field', async () => {
         const load = createLoad();
         const source = createSource();
         // A new filter on every render (no `useMemo`): the table keeps the labels, not the filter.
@@ -543,101 +548,18 @@ describe('filters', () => {
 
         await loaded();
         await openFilters();
-        await typeInto('City', 'Ber');
-        fireEvent.click(await screen.findByRole('option', { name: 'Berlin' }, { timeout: 1000 }));
+        await choose('City', 'Ber', 'Berlin');
         click('Apply');
         await filteredWith(source, { city: 'berlin' }, 300);
         rerender(<App renders={1} />);
 
         expect(pillTexts()).toEqual(['City:Berlin']);
-      });
-
-      it('shows the values as text by default, or up to `maxChips` chips and `+N`; Backspace removes the last one', async () => {
-        const choose = async (header: string, query: string, option: string) => {
-          await typeInto(header, query);
-          fireEvent.click(await screen.findByRole('option', { name: option }, { timeout: 1000 }));
-        };
-        const columns: readonly TableColumn<Person>[] = [
-          { key: 'city', header: 'City' },
-          {
-            key: 'name',
-            header: 'Name',
-          },
-        ];
-        const filters = {
-          city: autocompleteFilter({ load: createLoad(), multiple: true }),
-          name: autocompleteFilter({ load: createLoad(), multiple: true, maxChips: 1 }),
-        };
-        const fieldOf = (header: string) => filterField(header).parentElement!;
-
-        renderNav({ columns, filters });
-
         await loaded();
         await openFilters();
-        await choose('City', 'Ber', 'Berlin');
-        await choose('City', 'Vi', 'Vienna');
-        expect(fieldOf('City').textContent).toBe('Berlin, Vienna');
-        expect(within(fieldOf('City')).queryAllByRole('button')).toEqual([]);
-        // Without the click of `type`, which would open the list.
-        await userEvent.type(filterField('City'), '{Backspace}', { skipClick: true });
-        expect(fieldOf('City').textContent).toBe('Berlin');
-
-        await choose('Name', 'Ber', 'Berlin');
-        await choose('Name', 'Vi', 'Vienna');
-        await choose('Name', 'Lis', 'Lisbon');
-        expect(fieldOf('Name').textContent).toBe('Berlin+2');
-        expect(within(fieldOf('Name')).getAllByRole('button', { name: /^Remove / }).length).toBe(1);
-
-        await userEvent.clear(filterField('Name'));
-        await userEvent.type(filterField('Name'), '{Backspace}', { skipClick: true });
-        expect(fieldOf('Name').textContent).toBe('Berlin+1');
+        expect(filterControl('City').value).toBe('Berlin');
       });
 
-      it('does not load below the minimum length, and says why', async () => {
-        const load = createLoad();
-        const columns: readonly TableColumn<Person>[] = [
-          { key: 'city', header: 'City' },
-        ];
-        const filters = { city: autocompleteFilter({ load, minQueryLength: 2 }) };
-
-        renderNav({ columns, filters });
-
-        await loaded();
-        await openFilters();
-        await typeInto('City', 'B');
-        expect(await screen.findByText('Type to search')).toBeTruthy();
-        await new Promise((resolve) => setTimeout(resolve, 400));
-        expect(load).not.toHaveBeenCalled();
-      });
-
-      it('aborts an older query, and shows a failed or empty load', async () => {
-        const signals: AbortSignal[] = [];
-        const load = vi.fn(async (query: string, signal: AbortSignal) => {
-          signals.push(signal);
-
-          if (query === 'x') {
-            throw new Error('down');
-          }
-
-          return [];
-        });
-        const columns: readonly TableColumn<Person>[] = [
-          { key: 'city', header: 'City' },
-        ];
-        const filters = { city: autocompleteFilter({ load }) };
-
-        renderNav({ columns, filters });
-
-        await loaded();
-        await openFilters();
-        await typeInto('City', 'x');
-        expect(await screen.findByText('Could not load', {}, { timeout: 1000 })).toBeTruthy();
-        await typeInto('City', 'xy');
-        expect(await screen.findByText('No results found', {}, { timeout: 1000 })).toBeTruthy();
-        expect(signals[0]?.aborted).toBe(true);
-      });
-
-      it('shows the label of a single value in its input, and Enter there chooses instead of applying', async () => {
+      it('chooses with Enter in its open list instead of applying', async () => {
         const load = createLoad();
         const columns: readonly TableColumn<Person>[] = [
           { key: 'city', header: 'City' },
@@ -647,11 +569,11 @@ describe('filters', () => {
 
         await loaded();
         await openFilters();
-        await typeInto('City', 'Lis');
-        await screen.findByRole('option', { name: 'Lisbon' }, { timeout: 1000 });
-        fireEvent.keyDown(filterField('City'), { key: 'ArrowDown' });
-        fireEvent.keyDown(filterField('City'), { key: 'Enter' });
-        await waitFor(() => expect((filterField('City') as HTMLInputElement).value).toBe('Lisbon'));
+        typeInFilter('City', 'Lis');
+        await waitFor(() => expect(filterOptions('City').length).toBe(1));
+        pressInFilter('City', 'ArrowDown');
+        pressInFilter('City', 'Enter');
+        await waitFor(() => expect(filterControl('City').value).toBe('Lisbon'));
         expect(screen.getByRole('region', { name: 'Filters' })).toBeTruthy();
         click('Apply');
         await filteredWith(source, { city: 'lisbon' }, 300);
@@ -687,11 +609,10 @@ describe('filters', () => {
       ];
       const filters = { id: numberRangeFilter() };
       const { source } = renderNav({ columns, filters });
-      const side = (name: 'From' | 'To') => screen.getByRole('spinbutton', { name: `Id ${name}` });
       const apply = async (from: string, to: string, filters: RowQuery['filters'], pill: string) => {
         await openFilters();
-        fireEvent.change(side('From'), { target: { value: from } });
-        fireEvent.change(side('To'), { target: { value: to } });
+        typeInFilter('Id', from, 0);
+        typeInFilter('Id', to, 1);
         click('Apply');
         await filteredWith(source, filters, 300);
         await loaded();
@@ -699,6 +620,15 @@ describe('filters', () => {
       };
 
       await loaded();
+      await openFilters();
+
+      // each side named by the filter's label too
+      const sides = [...filterField('Id').closest('[data-filter-key]')!.querySelectorAll('.data-table__filter-field')];
+
+      await waitFor(() =>
+        expect(sides.map((side) => (side as HTMLElement & { label: string }).label)).toEqual(['Id From', 'Id To'])
+      );
+      click('Cancel');
       await apply('1000', '5000', { id: { from: 1000, to: 5000 } }, 'Id1,000–5,000');
       await apply('1000', '', { id: { from: 1000 } }, 'Id ≥1,000');
       await apply('', '5000', { id: { to: 5000 } }, 'Id ≤5,000');
@@ -711,156 +641,65 @@ describe('filters', () => {
       ];
       const filters = { id: booleanFilter() };
       const { source } = renderNav({ columns, filters });
+      // the segmented radio group of `@local/forms`: its radios are in its shadow root
+      const radio = (value: string) =>
+        filterField('Paid').shadowRoot!.querySelector<HTMLInputElement>(`input[type="radio"][value="${value}"]`)!;
 
       await loaded();
       await openFilters();
-      expect(screen.getByRole('radio', { name: 'All' }).getAttribute('aria-checked')).toBe('true');
-      fireEvent.click(screen.getByRole('radio', { name: 'No' }));
+      expect((filterField('Paid') as HTMLElement & { appearance: string }).appearance).toBe('segmented');
+      expect(radio('all').checked).toBe(true);
+      act(() => radio('no').click());
       click('Apply');
       await filteredWith(source, { id: false }, 300);
       await loaded();
       expect(pillTexts()).toEqual(['Paid:No']);
 
       await openFilters();
-      fireEvent.click(screen.getByRole('radio', { name: 'All' }));
+      expect(radio('no').checked).toBe(true);
+      act(() => radio('all').click());
       click('Apply');
       await filteredWith(source, {}, 300);
     });
 
-    it('a boolean filter is one tab stop, the arrow keys move its choice', async () => {
-      const columns: readonly TableColumn<Person>[] = [
-        { key: 'id', header: 'Paid' },
-      ];
-      const filters = { id: booleanFilter() };
-      const { source } = renderNav({ columns, filters });
-      const radio = (name: string) => screen.getByRole('radio', { name });
-
-      await loaded();
-      await openFilters();
-      expect(['All', 'Yes', 'No'].map((name) => radio(name).tabIndex)).toEqual([0, -1, -1]);
-
-      radio('All').focus();
-      fireEvent.keyDown(radio('All'), { key: 'ArrowRight' });
-      await waitFor(() => expect(radio('Yes').getAttribute('aria-checked')).toBe('true'));
-      expect(document.activeElement).toBe(radio('Yes'));
-
-      click('Apply');
-      await filteredWith(source, { id: true }, 300);
-    });
-
-    it('gives a date range filter the range picked in its two calendars, shows it formatted, and clears it', async () => {
+    it('gives a date range filter the range picked in the date field, and clears it', async () => {
       const columns: readonly TableColumn<Person>[] = [
         { key: 'city', header: 'Moved in' },
       ];
       const filters = { city: dateRangeFilter() };
-
       const { source } = renderNav({ columns, filters });
+      // The date field of `@local/forms` in its range mode (its calendars are tested there): what it gives on a pick.
+      type RangeField = HTMLElement & { value: string; selectionMode: string; maxSheetCount: number };
+      const field = () => filterField('Moved in') as RangeField;
+      const pick = (value: string) =>
+        act(() => {
+          field().value = value;
+          field().dispatchEvent(new Event('change'));
+        });
 
       await loaded();
+      await openFilters();
+      expect([field().selectionMode, field().maxSheetCount, filterControl('Moved in').textContent]).toEqual([
+        'dateRange',
+        2,
+        'All',
+      ]);
 
-      const trigger = () => screen.getByRole('button', { name: 'Moved in' });
-
-      // The date picker, two months side by side, in its own shadow root. It is in a popover of the filter's own, inside
-      // the filter view.
-      const picker = () => document.querySelector<HTMLElement>('.data-table__date-range')?.shadowRoot ?? null;
-      const open = async () => {
-        if (screen.queryByRole('region', { name: 'Filters' }) === null) {
-          await openFilters();
-        }
-
-        fireEvent.click(trigger());
-
-        return waitFor(() => {
-          const panes = [...(picker()?.querySelectorAll<HTMLElement>('.cal-pane') ?? [])];
-
-          expect(panes).toHaveLength(2);
-
-          return panes as [HTMLElement, HTMLElement];
-        });
-      };
-      const panes = () => [...picker()!.querySelectorAll<HTMLElement>('.cal-pane')] as [HTMLElement, HTMLElement];
-      const titles = () => panes().map((pane) => pane.querySelector('.cal-title')?.textContent);
-      // A day of a sheet's own month (the days of the neighbouring months are empty cells); the picker renders anew
-      // after every change, so a cell is found again each time.
-      const day = (sheet: 0 | 1, date: number) =>
-        panes()[sheet].querySelectorAll<HTMLElement>('.cal-cell:not(.cal-cell--adjacent)')[date - 1]!;
-      // The ISO date of a day of a sheet: the left one shows the month of today (without a range) or of the range's
-      // start, the right one the month after it.
-      const isoOf = (month: Temporal.PlainYearMonth, sheet: 0 | 1, date: number) =>
-        month.add({ months: sheet }).toPlainDate({ day: date }).toString();
-      const thisMonth = Temporal.Now.plainDateISO().toPlainYearMonth();
-      const closed = () => waitFor(() => expect(document.querySelector('.data-table__date-range')).toBeNull());
+      // the start alone (the field reports it too) stays in the field, and is no filter yet
+      pick('2026-09-14');
+      expect(field().value).toBe('2026-09-14');
+      expect(document.querySelector('.data-table__filter-panel-dot')?.hasAttribute('data-set')).toBe(false);
+      pick('2026-09-14,2026-09-17');
+      click('Apply');
+      await filteredWith(source, { city: { from: '2026-09-14', to: '2026-09-17' } }, 300);
+      await loaded();
+      // `formatRange` puts thin spaces around the dash
+      expect(pillTexts()[0]).toMatch(/^Moved in:Sep 14\s–\s17, 2026$/);
 
       await openFilters();
-      expect(trigger().textContent).toBe('All');
-
-      await open();
-
-      // The arrows move both months by one: the right one shows what the left one showed.
-      const [leftTitle, rightTitle] = titles();
-
-      fireEvent.click(within(panes()[1]).getByRole('button', { name: 'Next month' }));
-      await waitFor(() => expect(titles()[0]).toBe(rightTitle));
-      fireEvent.click(within(panes()[0]).getByRole('button', { name: 'Previous month' }));
-      await waitFor(() => expect(titles()).toEqual([leftTitle, rightTitle]));
-
-      // A range within one month: two clicks in the same sheet. The first one picks nothing yet.
-      fireEvent.click(day(0, 14));
-      // Below the calendars: what is picked so far, while the end is still to come.
-      await waitFor(() => expect(screen.getByText(/ – …$/)).toBeTruthy());
-
-      // Until the second click, the range follows the mouse (the days from the start to the pointer), and goes when it
-      // leaves.
-      fireEvent.mouseOver(day(0, 17));
-      await waitFor(() => expect(panes()[0].querySelectorAll('.cal-cell--in-pending-range')).toHaveLength(4));
-      // `mouseleave` does not bubble: on the picker's own element, the one child of its shadow root.
-      fireEvent.mouseLeave(picker()!.firstElementChild!);
-      await waitFor(() => expect(panes()[0].querySelectorAll('.cal-cell--in-pending-range')).toHaveLength(0));
-
-      // The second click closes the calendars; the filter view stays, and Apply applies the range.
-      fireEvent.click(day(0, 17));
-      await closed();
-      expect(screen.getByRole('region', { name: 'Filters' })).toBeTruthy();
-      expect(trigger().textContent).not.toBe('All');
+      expect(field().value).toBe('2026-09-14,2026-09-17');
+      pick('');
       click('Apply');
-
-      await filteredWith(source, { city: { from: isoOf(thisMonth, 0, 14), to: isoOf(thisMonth, 0, 17) } }, 300);
-      await loaded();
-
-      // An end before the start is swapped, across the two sheets (they open at the month of the range's start).
-      await open();
-      fireEvent.click(day(1, 3));
-      await waitFor(() => expect(screen.getByText(/ – …$/)).toBeTruthy());
-      fireEvent.click(day(0, 28));
-      await closed();
-      click('Apply');
-
-      await filteredWith(source, { city: { from: isoOf(thisMonth, 0, 28), to: isoOf(thisMonth, 1, 3) } }, 300);
-      await loaded();
-
-      // The same day twice: a range of one day.
-      await open();
-      fireEvent.click(day(0, 5));
-      await waitFor(() => expect(screen.getByText(/ – …$/)).toBeTruthy());
-      fireEvent.click(day(0, 5));
-      await closed();
-      click('Apply');
-
-      await filteredWith(source, { city: { from: isoOf(thisMonth, 0, 5), to: isoOf(thisMonth, 0, 5) } }, 300);
-      await loaded();
-
-      // The clear button below the calendars removes the range and closes the calendars.
-      // (the filter view has a Clear button of its own)
-      await open();
-      fireEvent.click(
-        within(document.querySelector<HTMLElement>('.data-table__date-range-footer')!).getByRole('button', {
-          name: 'Clear',
-        }),
-      );
-      await closed();
-      expect(trigger().textContent).toBe('All');
-      click('Apply');
-
       await filteredWith(source, {}, 300);
     });
 

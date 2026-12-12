@@ -1,6 +1,7 @@
 import type { KeyboardEventHandler } from 'react';
 import { useId, useLayoutEffect } from 'react';
 
+import { useThemed } from '../../config.js';
 import { flag } from '../../utils.js';
 import * as styles from '../classes.js';
 import { icons } from '../icons.js';
@@ -9,7 +10,7 @@ import { ClearButton } from './basics.js';
 import { ComboPopup, useKitCombo } from './kit-combo.js';
 import { MenuPopup, useKitMenu } from './kit-menu.js';
 
-export { FilterSelectField, FilterTextField, PageSizeField, PrefixedTextField, SearchField, SelectInput };
+export { MatchSelect, PageSizeField, SearchField, SelectInput };
 
 type SearchFieldProps = {
   value: string;
@@ -124,94 +125,37 @@ function PageSizeField(
   );
 }
 
-type PrefixedTextFieldProps = FilterTextFieldProps & {
-  prefix: { value: string; label: string; options: readonly Option[]; onChange: (value: string) => void };
-};
-
-// A text field with a small select inside it, at its start, as a chip (e.g. how a text filter matches: contains,
-// starts with, ends with). The select is one of ours (`SelectField`), with its chevron.
-function PrefixedTextField({ prefix, ...field }: PrefixedTextFieldProps) {
-  return (
-    <div className={styles.prefixedField}>
-      <div className={styles.prefixSelect}>
-        <SelectField
-          value={[prefix.value]}
-          multiple={false}
-          options={prefix.options}
-          naming={{ 'aria-label': prefix.label }}
-          onChange={(next) => next[0] !== undefined && prefix.onChange(next[0])}
-        />
-        <span className={styles.fieldEnd}>
-          <icons.ChevronDown size={14} />
-        </span>
-      </div>
-      <FilterTextField {...field} />
-    </div>
-  );
-}
-
-type FilterTextFieldProps = {
+type MatchSelectProps = {
   value: string;
-  placeholder: string;
-  labelledBy: string;
-  clearLabel: string;
-  onChange: (text: string) => void;
-  onClear: () => void;
-  onKeyDown?: KeyboardEventHandler;
-};
-
-function FilterTextField(props: FilterTextFieldProps) {
-  const { value, placeholder, labelledBy, clearLabel, onChange, onClear, onKeyDown } = props;
-
-  return (
-    <div className={styles.field}>
-      <input
-        type="text"
-        className={styles.input}
-        aria-labelledby={labelledBy}
-        placeholder={placeholder}
-        value={value}
-        onChange={(event) => onChange(event.currentTarget.value)}
-        onKeyDown={onKeyDown}
-      />
-      {value !== '' && <ClearButton label={clearLabel} onClick={onClear} />}
-    </div>
-  );
-}
-
-type FilterSelectFieldProps = {
-  value: readonly string[];
-  // Shown while nothing is selected. In a single select it is also the option that selects nothing.
-  placeholder: string;
-  labelledBy: string;
-  clearLabel: string;
-  multiple: boolean;
+  // Its accessible name.
+  label: string;
   options: readonly Option[];
-  onChange: (value: readonly string[]) => void;
+  onChange: (value: string) => void;
 };
 
-// A select (`SelectField`), for a single and for a multiple select. The value is a list of none, one or several option
-// values, whatever the mode. Both show a clear button while something is selected, before their arrow (which is always
-// there, and turns while the list is open). A single select also has an option for "nothing" (the placeholder, value
-// ''), so it can be cleared from its list as well.
-function FilterSelectField(props: FilterSelectFieldProps) {
-  const { value, placeholder, labelledBy, clearLabel, multiple, options, onChange } = props;
+// A small select with its chevron, as a chip inside a text field, at its start (how a text filter matches: contains,
+// starts with, ends with): one of ours (`SelectField`), in the slot `start` of the field of `@local/forms`.
+function MatchSelect({ value, label, options, onChange }: MatchSelectProps) {
+  // As wide as its longest option (an input is not as wide as its text by itself).
+  const themed = useThemed();
+  const width = Math.max(...options.map((option) => option.label.length));
 
   return (
-    <div className={`${styles.field} ${styles.listField}`}>
+    <span
+      className={styles.prefixSelect}
+      style={{ width: themed(`calc(${width}ch + var(--param-spacing-xs) + 1.5rem)`) }}
+    >
       <SelectField
-        value={value}
-        multiple={multiple}
-        options={multiple ? options : [{ value: '', label: placeholder }, ...options]}
-        placeholder={placeholder}
-        naming={{ 'aria-labelledby': labelledBy }}
-        onChange={(next) => onChange(next.filter((item) => item !== ''))}
+        value={[value]}
+        multiple={false}
+        options={options}
+        naming={{ 'aria-label': label }}
+        onChange={(next) => next[0] !== undefined && onChange(next[0])}
       />
-      {value.length > 0 && <ClearButton label={clearLabel} onClick={() => onChange([])} />}
       <span className={styles.fieldEnd}>
         <icons.ChevronDown size={14} />
       </span>
-    </div>
+    </span>
   );
 }
 

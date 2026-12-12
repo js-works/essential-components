@@ -664,7 +664,13 @@ describe('filters', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Filters' }));
     });
 
-    expect(await screen.findByRole('textbox', { name: 'Town' })).toBeTruthy();
+    // the label beside the filter, and the field's own (for assistive technology)
+    await waitFor(() => expect(document.querySelector('.data-table__filter-panel-label')?.textContent).toBe('Town'));
+    await waitFor(() =>
+      expect((document.querySelector('.data-table__filter-field') as HTMLElement & { label: string }).label).toBe(
+        'Town',
+      )
+    );
   });
 });
 

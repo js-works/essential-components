@@ -129,6 +129,7 @@ const RadioGroup: (props: RadioGroupProps) => ReactNode = createCheckFieldCompon
   setOwn: (element, props) => {
     setChanged(element, 'options', props.options ?? NO_OPTIONS);
     setChanged(element, 'orientation', props.orientation ?? 'vertical');
+    setChanged(element, 'appearance', props.appearance ?? 'radios');
 
     if (props.value !== undefined) {
       setChanged(element, 'value', props.value);

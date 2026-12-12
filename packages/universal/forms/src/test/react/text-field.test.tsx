@@ -125,3 +125,18 @@ describe('TextField', () => {
     expect(ref.current).toBeNull();
   });
 });
+
+describe('clearable and start', () => {
+  it('sets clearable, and renders start into the slot start', () => {
+    const { container, rerender } = render(<TextField clearable start={<button type="button">Contains</button>} />);
+    const field = fieldIn(container);
+    const slotted = field.querySelector('[slot="start"]')!;
+
+    expect(field.clearable).toBe(true);
+    expect(slotted.textContent).toBe('Contains');
+
+    rerender(<TextField />);
+    expect(field.clearable).toBe(false);
+    expect(field.querySelector('[slot="start"]')).toBeNull();
+  });
+});

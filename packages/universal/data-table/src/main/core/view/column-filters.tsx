@@ -1,4 +1,6 @@
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useState } from 'react';
+
+import { NumberField, RadioGroup, SelectField, TextField } from '@local/forms/react';
 
 import type {
   AutocompleteFilterSettings,
@@ -17,7 +19,8 @@ import { useTexts } from '../texts.js';
 import { AutocompleteFilterInput, autocompleteIdsOf } from './autocomplete-filter.js';
 import * as styles from './classes.js';
 import { DateRangeFilterInput, formatRange, rangeOf } from './date-range-filter.js';
-import { FilterSelectField, FilterTextField, PrefixedTextField, Segmented } from './widgets/index.js';
+import { useLabelText } from './filter-forms.js';
+import { MatchSelect } from './widgets/index.js';
 
 export { autocompleteFilter, booleanFilter, dateRangeFilter, numberRangeFilter, selectFilter, summaryOf, textFilter };
 
@@ -79,12 +82,14 @@ function numberFormatOf(locale: string): Intl.NumberFormat {
   }
 }
 
-// A text input, with `matchModes` a select in front of it, how the text must match: contains (the default), starts
-// with, ends with. Without `matchModes` it always contains. The value is `{ text, match }` with the trimmed text; an empty text removes the filter. The text being typed is kept here, so a
-// space at its end is not thrown away while typing (the value is trimmed).
+// A text field (`@local/forms`), with `matchModes` a select in its slot `start`, how the text must match: contains
+// (the default), starts with, ends with. Without `matchModes` it always contains. The value is `{ text, match }` with
+// the trimmed text; an empty text removes the filter. The text being typed is kept here, so a space at its end is not
+// thrown away while typing (the value is trimmed).
 function TextFilterInput(props: TextFilterProps) {
   const { value, onChange, labelledBy, placeholder, matchModes = false } = props;
   const texts = useTexts();
+  const label = useLabelText(labelledBy);
   const current = textValueOf(value);
   const appliedText = current?.text ?? '';
   const [text, setText] = useState(appliedText);
@@ -104,51 +109,48 @@ function TextFilterInput(props: TextFilterProps) {
   const emit = (nextText: string, nextMatch: TextFilterMatch) =>
     onChange(nextText.trim() === '' ? undefined : { text: nextText.trim(), match: nextMatch });
 
-  const field = {
-    value: text,
-    placeholder: placeholder ?? texts.filterPlaceholder,
-    labelledBy,
-    clearLabel: texts.clearFilter,
-    onChange: (next: string) => {
-      setText(next);
-      emit(next, match);
-    },
-    onClear: () => {
-      setText('');
-      emit('', match);
-    },
-  };
-
-  if (!matchModes) {
-    return <FilterTextField {...field} />;
-  }
-
-  return (
-    <PrefixedTextField
-      {...field}
-      prefix={{
-        value: match,
-        label: texts.textMatch,
-        options: [
+  const start = matchModes
+    ? (
+      <MatchSelect
+        value={match}
+        label={texts.textMatch}
+        options={[
           { value: 'contains', label: texts.textContains },
           { value: 'startsWith', label: texts.textStartsWith },
           { value: 'endsWith', label: texts.textEndsWith },
-        ],
-        onChange: (next) => {
+        ]}
+        onChange={(next) => {
           const nextMatch = MATCHES.find((candidate) => candidate === next) ?? 'contains';
 
           setMatch(nextMatch);
           emit(text, nextMatch);
-        },
+        }}
+      />
+    )
+    : undefined;
+
+  return (
+    <TextField
+      className={styles.filterField}
+      label={label}
+      placeholder={placeholder ?? texts.filterPlaceholder}
+      clearable
+      value={text}
+      start={start}
+      onChange={(next) => {
+        setText(next);
+        emit(next, match);
       }}
     />
   );
 }
 
-// A select changes the draft at once. The placeholder "All" is only shown while nothing is selected.
+// A select (`@local/forms`), single or multiple: it changes the draft at once. It shows the chosen labels comma
+// separated, the placeholder "All" while nothing is selected; the field's clear button removes the filter.
 function SelectFilterInput(props: SelectFilterProps) {
   const { value, onChange, labelledBy, options, multiple = false } = props;
   const texts = useTexts();
+  const label = useLabelText(labelledBy);
   const selected = Array.isArray(value)
     ? value.filter((item): item is string => typeof item === 'string')
     : typeof value === 'string'
@@ -156,94 +158,64 @@ function SelectFilterInput(props: SelectFilterProps) {
     : [];
 
   return (
-    <FilterSelectField
-      value={selected}
+    <SelectField
+      className={styles.filterField}
+      label={label}
       placeholder={texts.filterAll}
-      labelledBy={labelledBy}
-      clearLabel={texts.clearFilter}
       multiple={multiple}
+      maxChips={0}
       options={optionsOf(options)}
+      values={selected}
       onChange={(next) => onChange(next.length === 0 ? undefined : multiple ? [...next] : next[0])}
     />
   );
 }
 
-// Two number inputs, `from – to`, both inclusive. An empty side is open; both empty remove the filter.
+// Two number fields (`@local/forms`), `from – to`, both inclusive. An empty side is open; both empty remove the filter.
 function NumberRangeFilterInput({ value, onChange, labelledBy }: FilterProps) {
   const texts = useTexts();
-  const id = useId();
+  const label = useLabelText(labelledBy);
   const range = numberRangeOf(value);
-  const [from, setFrom] = useState(range?.from === undefined ? '' : String(range.from));
-  const [to, setTo] = useState(range?.to === undefined ? '' : String(range.to));
-  const empty = range === undefined;
 
-  // Reset from outside: the inputs follow.
-  useEffect(() => {
-    if (empty) {
-      setFrom('');
-      setTo('');
-    }
-  }, [empty]);
-
-  const parse = (text: string): number | undefined => {
-    const number = Number(text);
-
-    return text.trim() === '' || !Number.isFinite(number) ? undefined : number;
-  };
-
-  const emit = (nextFrom: string, nextTo: string) => {
-    const [low, high] = [parse(nextFrom), parse(nextTo)];
-
+  const emit = (from: number | undefined, to: number | undefined) =>
     onChange(
-      low === undefined && high === undefined
+      from === undefined && to === undefined
         ? undefined
-        : { ...(low === undefined ? {} : { from: low }), ...(high === undefined ? {} : { to: high }) },
+        : { ...(from === undefined ? {} : { from }), ...(to === undefined ? {} : { to }) },
     );
-  };
-
-  const input = (side: 'from' | 'to') => {
-    const text = side === 'from' ? from : to;
-
-    return (
-      <input
-        id={`${id}-${side}`}
-        type="number"
-        className={styles.input}
-        aria-label={side === 'from' ? texts.rangeFrom : texts.rangeTo}
-        aria-labelledby={`${labelledBy} ${id}-${side}`}
-        placeholder={side === 'from' ? texts.rangeFrom : texts.rangeTo}
-        value={text}
-        onChange={(event) => {
-          const next = event.currentTarget.value;
-
-          if (side === 'from') {
-            setFrom(next);
-            emit(next, to);
-          } else {
-            setTo(next);
-            emit(from, next);
-          }
-        }}
-      />
-    );
-  };
 
   return (
     <div className={styles.filterRange}>
-      {input('from')}
+      <NumberField
+        className={styles.filterField}
+        label={`${label} ${texts.rangeFrom}`}
+        placeholder={texts.rangeFrom}
+        value={range?.from ?? null}
+        onChange={(from) => emit(from ?? undefined, range?.to)}
+      />
       <span aria-hidden>–</span>
-      {input('to')}
+      <NumberField
+        className={styles.filterField}
+        label={`${label} ${texts.rangeTo}`}
+        placeholder={texts.rangeTo}
+        value={range?.to ?? null}
+        onChange={(to) => emit(range?.from, to ?? undefined)}
+      />
     </div>
   );
 }
 
-// All, Yes or No. All removes the filter; Yes and No are `true` and `false`.
+// All, Yes or No: a segmented radio group (`@local/forms`). All removes the filter; Yes and No are `true` and `false`.
 function BooleanFilterInput({ value, onChange, labelledBy }: FilterProps) {
   const texts = useTexts();
+  const label = useLabelText(labelledBy);
 
   return (
-    <Segmented
-      labelledBy={labelledBy}
+    <RadioGroup
+      className={styles.filterField}
+      label={label}
+      appearance="segmented"
+      orientation="horizontal"
       value={value === true ? 'yes' : value === false ? 'no' : 'all'}
       options={[
         { value: 'all', label: texts.filterAll },

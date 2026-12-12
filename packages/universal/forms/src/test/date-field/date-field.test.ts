@@ -78,6 +78,34 @@ describe('DateFieldElement', () => {
     expect(clearOf(field).hidden).toBe(true);
   });
 
+  it('shows a range\'s footer: what is picked so far, and Clear', () => {
+    const field = mount('<plain-date-field></plain-date-field>');
+    const footer = shadow(field).querySelector<HTMLElement>('[part="footer"]')!;
+    const picked = shadow(field).querySelector<HTMLElement>('.picked')!;
+    const clear = shadow(field).querySelector<HTMLButtonElement>('.footer-button')!;
+    const changes = vi.fn();
+
+    expect(footer.hidden).toBe(true);
+
+    field.selectionMode = 'dateRange';
+    expect(footer.hidden).toBe(false);
+    expect(picked.textContent).toBe('');
+    expect(clear.hidden).toBe(true);
+
+    field.value = '2026-12-04';
+    expect(picked.textContent).toBe('Dec 4, 2026 – …');
+    expect(clear.hidden).toBe(false);
+    expect(clear.textContent).toBe('Clear');
+
+    field.value = '2026-12-01,2026-12-14';
+    expect(picked.textContent!.replaceAll(/\s/g, ' ')).toBe('Dec 1 – 14, 2026');
+
+    field.addEventListener('change', changes);
+    clear.click();
+    expect(field.value).toBe('');
+    expect(changes).toHaveBeenCalledOnce();
+  });
+
   it('is invalid while required and empty, and shows its message on a submit', () => {
     const field = mount('<plain-date-field required></plain-date-field>');
 

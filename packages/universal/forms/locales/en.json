@@ -13,5 +13,6 @@
   "stepDown": "Decrease",
   "stepUp": "Increase",
   "showPassword": "Show password",
-  "chipRemove": "Remove {$label}"
+  "chipRemove": "Remove {$label}",
+  "chipsMore": "{$count} more"
 }

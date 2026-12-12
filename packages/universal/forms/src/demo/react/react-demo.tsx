@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { useState } from 'react';
 import { createRoot } from 'react-dom/client';
 
+import { constant } from '../../main/core/utils.js';
 import type { FieldBinding, FormsTheme } from '../../main/react/index.js';
 import {
   AutocompleteField,
@@ -22,6 +23,7 @@ import {
   TextField,
 } from '../../main/react/index.js';
 import {
+  ANSWERS,
   COUNTRIES,
   DELIVERIES,
   LANGUAGES,
@@ -41,6 +43,9 @@ import { actionItems, exportItems, viewItems } from '../menus.js';
 
 export type { ReactDemo };
 export { mountReactDemo };
+
+// The values of the field that shows them as text.
+const SPOKEN = constant(['de', 'en', 'fr']);
 
 const VARIANTS = ['secondary', 'primary', 'danger', 'subtle', 'link'] as const;
 
@@ -130,6 +135,20 @@ function InputsDemo() {
         defaultValue="minutes.pdf"
         ref={(field) => (field === null ? undefined : selectNameOnFocus(field))}
       />
+      <TextField
+        name="search"
+        label="Search"
+        placeholder="Part of a name"
+        defaultValue="Smith"
+        clearable
+        start={
+          <select className="forms-demo__match" aria-label="Match">
+            <option>Contains</option>
+            <option>Starts with</option>
+            <option>Ends with</option>
+          </select>
+        }
+      />
       <fieldset className="forms-demo__fieldset" disabled>
         <legend>A disabled fieldset</legend>
         <TextField name="note" label="Note" defaultValue="Not submitted" />
@@ -188,9 +207,26 @@ function ChoicesDemo() {
       <Heading title="Select" note="select" />
       <SelectField name="language" label="Language" placeholder="Pick one" options={LANGUAGES} required />
       <SelectField name="languages" label="Other languages" options={LANGUAGES} multiple />
+      <SelectField
+        name="spoken"
+        label="Spoken"
+        description="As text (maxChips 0)"
+        options={LANGUAGES}
+        values={SPOKEN}
+        multiple
+        maxChips={0}
+      />
       <Heading title="Combo" note="combo" />
       <ComboField name="country" label="Country" placeholder="Type to search" options={COUNTRIES} />
       <ComboField name="skills" label="Skills" description="As many as fit" options={SKILLS} multiple />
+      <ComboField
+        name="strengths"
+        label="Strengths"
+        description="At most two chips, then +N"
+        options={SKILLS}
+        multiple
+        maxChips={2}
+      />
       <Heading title="Autocomplete" note="autocomplete" />
       <AutocompleteField name="mentor" label="Mentor" placeholder="Type a name" load={loadPeople} />
       <AutocompleteField name="team" label="Team" load={loadPeople} selectedOptions={START_TEAM} multiple />
@@ -241,11 +277,13 @@ function CheckboxGroupDemo() {
 
 function RadioGroupDemo() {
   const [delivery, setDelivery] = useState('standard');
+  const [paid, setPaid] = useState('all');
 
   return (
     <DemoForm note="radioGroup">
       <RadioGroup name="size" label="Size" options={PIZZA_SIZES} orientation="horizontal" required />
       <RadioGroup name="delivery" label="Delivery" options={DELIVERIES} value={delivery} onChange={setDelivery} />
+      <RadioGroup name="paid" label="Paid" options={ANSWERS} appearance="segmented" value={paid} onChange={setPaid} />
     </DemoForm>
   );
 }

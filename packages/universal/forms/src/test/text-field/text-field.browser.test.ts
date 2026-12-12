@@ -85,8 +85,8 @@ describe('TextFieldElement with a theme', () => {
     document.body.innerHTML =
       '<browser-themed-provider><browser-text-field></browser-text-field></browser-themed-provider>';
 
-    const input = document.querySelector('browser-text-field')!.shadowRoot!.querySelector('input')!;
+    const frame = document.querySelector('browser-text-field')!.shadowRoot!.querySelector('[part="frame"]')!;
 
-    expect(getComputedStyle(input).borderTopLeftRadius).toBe('7px');
+    expect(getComputedStyle(frame).borderTopLeftRadius).toBe('7px');
   });
 });

@@ -39,3 +39,15 @@ describe('the check field components', () => {
     expect(onValue).toHaveBeenCalledWith('a');
   });
 });
+
+describe('the radio group\'s appearance', () => {
+  it('sets it, radios when the prop goes', () => {
+    const { container, rerender } = render(<RadioGroup options={OPTIONS} appearance="segmented" />);
+    const group = container.firstElementChild as RadioGroupElement;
+
+    expect(group.appearance).toBe('segmented');
+
+    rerender(<RadioGroup options={OPTIONS} />);
+    expect(group.appearance).toBe('radios');
+  });
+});

@@ -1,6 +1,17 @@
 import type { FieldOption } from '../main/index.js';
 
-export { COUNTRIES, DELIVERIES, LANGUAGES, loadPeople, PIZZA_SIZES, SKILLS, START_TEAM, TOPPINGS, USERNAME_TAKEN };
+export {
+  ANSWERS,
+  COUNTRIES,
+  DELIVERIES,
+  LANGUAGES,
+  loadPeople,
+  PIZZA_SIZES,
+  SKILLS,
+  START_TEAM,
+  TOPPINGS,
+  USERNAME_TAKEN,
+};
 
 // The demo's options: made up.
 
@@ -23,6 +34,13 @@ const PIZZA_SIZES: readonly FieldOption[] = [
   { value: 's', label: 'Small' },
   { value: 'm', label: 'Medium' },
   { value: 'l', label: 'Large' },
+];
+
+// A filter's three answers (a segmented radio group).
+const ANSWERS: readonly FieldOption[] = [
+  { value: 'all', label: 'All' },
+  { value: 'yes', label: 'Yes' },
+  { value: 'no', label: 'No' },
 ];
 
 const DELIVERIES: readonly FieldOption[] = [

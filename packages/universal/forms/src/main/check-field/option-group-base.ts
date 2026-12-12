@@ -27,6 +27,7 @@ const OBSERVED_ATTRIBUTES = [
   'required',
   'disabled',
   'orientation',
+  'appearance',
 ];
 
 const ORIENTATIONS = constant<readonly OptionsOrientation[]>(['vertical', 'horizontal']);
@@ -376,6 +377,10 @@ abstract class OptionGroupBase extends HTMLElement {
     }
 
     this.#list.dataset['orientation'] = this.orientation;
+    // The radio group's `appearance` (its own property); the checkbox group has none.
+    this.#list.dataset['appearance'] = this.#kind === 'radio' && this.getAttribute('appearance') === 'segmented'
+      ? 'segmented'
+      : 'default';
     setAttribute(this.#list, 'aria-required', this.required ? 'true' : null);
     setAttribute(this.#list, 'aria-invalid', this.#userInvalid.marked(validity) ? 'true' : null);
     setAttribute(this.#list, 'aria-describedby', this.#parts.describedBy());

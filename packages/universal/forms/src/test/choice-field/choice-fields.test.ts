@@ -208,3 +208,43 @@ describe('AutocompleteFieldElement', () => {
     }).toThrow(RangeError);
   });
 });
+
+describe('maxChips', () => {
+  const moreOf = (field: HTMLElement) => shadow(field).querySelector<HTMLElement>('.chip-more');
+
+  const valuesTextOf = (field: HTMLElement) => shadow(field).querySelector<HTMLElement>('[part="values"]');
+
+  it('shows every value as a chip by default, at most maxChips and +N with it, the values as text with 0', () => {
+    const field = mount<SelectFieldElement>('<plain-select-field multiple></plain-select-field>');
+
+    field.options = LANGUAGES;
+    field.values = ['de', 'en', 'it'];
+    expect(field.maxChips).toBe(Infinity);
+    expect(chipsOf(field)).toEqual(['German', 'English', 'Italian']);
+    expect(moreOf(field)).toBeNull();
+
+    field.maxChips = 1;
+    expect(field.getAttribute('max-chips')).toBe('1');
+    expect(chipsOf(field)).toEqual(['German']);
+    expect(moreOf(field)!.textContent).toBe('+22 more');
+    expect(moreOf(field)!.querySelector('[aria-hidden]')!.textContent).toBe('+2');
+
+    field.maxChips = 0;
+    expect(chipsOf(field)).toEqual([]);
+    expect(moreOf(field)).toBeNull();
+    expect(valuesTextOf(field)!.textContent).toBe('German, English, Italian');
+
+    field.maxChips = Infinity;
+    expect(field.hasAttribute('max-chips')).toBe(false);
+    expect(chipsOf(field)).toHaveLength(3);
+  });
+
+  it('throws on a negative number; an invalid attribute is the default', () => {
+    const field = mount<SelectFieldElement>('<plain-select-field multiple max-chips="x"></plain-select-field>');
+
+    expect(field.maxChips).toBe(Infinity);
+    expect(() => {
+      field.maxChips = -1;
+    }).toThrow(RangeError);
+  });
+});

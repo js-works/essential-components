@@ -1,13 +1,11 @@
 import type {
   AutocompleteFilterSettings,
   BuiltInFilter,
-  ContentAdapter,
   SelectFilterSettings,
   TextFilterSettings,
 } from '../api/index.js';
 import type { TableFilter } from '../api/react/index.js';
 import * as reactFilters from '../core/view/column-filters.js';
-import { contentRendererOf, nodeContent } from './content.js';
 
 export {
   autocompleteFilter,
@@ -46,22 +44,8 @@ function selectFilter(settings: SelectFilterSettings): BuiltInFilter {
   return builtIn(reactFilters.selectFilter(settings));
 }
 
-// The `content` of an option (a string or a DOM node) is rendered like the default content adapter does, whatever the
-// adapter of the setup: so it works with every setup.
-const renderNode = contentRendererOf(nodeContent as ContentAdapter<unknown>);
-
-function autocompleteFilter(
-  settings: AutocompleteFilterSettings,
-): BuiltInFilter {
-  const { load, ...rest } = settings;
-
-  return builtIn(reactFilters.autocompleteFilter({
-    ...rest,
-    load: async (query, signal) =>
-      (await load(query, signal)).map(({ content, ...option }) =>
-        content === undefined ? option : { ...option, content: () => renderNode(content) }
-      ),
-  }));
+function autocompleteFilter(settings: AutocompleteFilterSettings): BuiltInFilter {
+  return builtIn(reactFilters.autocompleteFilter(settings));
 }
 
 function dateRangeFilter(): BuiltInFilter {

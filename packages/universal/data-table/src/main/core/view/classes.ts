@@ -3,9 +3,6 @@
 export {
   adapterContent,
   applyButton,
-  autocompleteList,
-  autocompletePopup,
-  autocompleteStatus,
   blocker,
   button,
   buttonIcon,
@@ -24,19 +21,11 @@ export {
   cellText,
   check,
   chevron,
-  chip,
-  chipMore,
-  chipRemove,
-  chipsField,
-  chipsInput,
-  chipsText,
-  chipText,
   clearButton,
   content,
   dataRow,
   datePopup,
   dateRange,
-  dateRangeFooter,
   detailCell,
   detailRow,
   detailToggle,
@@ -55,9 +44,9 @@ export {
   field,
   fieldEnd,
   fieldIcon,
-  fieldToggle,
   filterBadge,
   filterButtonGroup,
+  filterField,
   filterPanelControl,
   filterPanelDot,
   filterPanelFooter,
@@ -102,7 +91,6 @@ export {
   iconButton,
   input,
   layer,
-  listField,
   liveRegion,
   loadingBar,
   menuGroup,
@@ -125,7 +113,6 @@ export {
   pill,
   pillIcon,
   popup,
-  prefixedField,
   prefixSelect,
   resizer,
   root,
@@ -142,8 +129,6 @@ export {
   scrollArea,
   scroller,
   searchField,
-  segment,
-  segmented,
   select,
   selectCheck,
   selectItem,
@@ -176,9 +161,6 @@ export {
 
 const adapterContent = 'data-table__adapter-content';
 const applyButton = 'data-table__apply-button';
-const autocompleteList = 'data-table__autocomplete-list';
-const autocompletePopup = 'data-table__autocomplete-popup';
-const autocompleteStatus = 'data-table__autocomplete-status';
 const blocker = 'data-table__blocker';
 const button = 'data-table__button';
 const buttonIcon = 'data-table__button-icon';
@@ -196,20 +178,12 @@ const cardValue = 'data-table__card-value';
 const cell = 'data-table__cell';
 const cellText = 'data-table__cell-text';
 const check = 'data-table__check';
-const chip = 'data-table__chip';
-const chipMore = 'data-table__chip-more';
-const chipRemove = 'data-table__chip-remove';
-const chipsField = 'data-table__chips-field';
-const chipsInput = 'data-table__chips-input';
-const chipsText = 'data-table__chips-text';
-const chipText = 'data-table__chip-text';
 const chevron = 'data-table__chevron';
 const clearButton = 'data-table__clear-button';
 const content = 'data-table__content';
 const dataRow = 'data-table__data-row data-table__row';
 const datePopup = 'data-table__date-popup';
 const dateRange = 'data-table__date-range';
-const dateRangeFooter = 'data-table__date-range-footer';
 const detailCell = 'data-table__detail-cell data-table__cell';
 const detailRow = 'data-table__detail-row data-table__row';
 const detailToggle = 'data-table__detail-toggle data-table__icon-button';
@@ -228,7 +202,6 @@ const emptyCell = 'data-table__empty-cell data-table__cell';
 const field = 'data-table__field';
 const fieldEnd = 'data-table__field-end';
 const fieldIcon = 'data-table__field-icon';
-const fieldToggle = 'data-table__field-toggle';
 const filterBadge = 'data-table__filter-badge';
 const filterButtonGroup = 'data-table__filter-button-group';
 const filterSidebar = 'data-table__filter-sidebar';
@@ -253,6 +226,7 @@ const filterViewNose = 'data-table__filter-view-nose';
 const filterPanelControl = 'data-table__filter-panel-control';
 const filterPanelDot = 'data-table__filter-panel-dot';
 const filterPanelFooter = 'data-table__filter-panel-footer';
+const filterField = 'data-table__filter-field';
 const filterPanelLabel = 'data-table__filter-panel-label';
 const filterPanelRow = 'data-table__filter-panel-row';
 const filterPill = 'data-table__filter-pill';
@@ -283,7 +257,6 @@ const headerText = 'data-table__header-text';
 const iconButton = 'data-table__icon-button';
 const input = 'data-table__input';
 const layer = 'data-table__layer';
-const listField = 'data-table__list-field';
 const liveRegion = 'data-table__live-region';
 const menuGroup = 'data-table__menu-group';
 const menuGroupLabel = 'data-table__menu-group-label';
@@ -305,7 +278,6 @@ const pagerNumbers = 'data-table__pager-numbers';
 const pill = 'data-table__pill';
 const pillIcon = 'data-table__pill-icon';
 const popup = 'data-table__popup';
-const prefixedField = 'data-table__prefixed-field';
 const prefixSelect = 'data-table__prefix-select';
 const resizer = 'data-table__resizer';
 const root = 'data-table';
@@ -314,8 +286,6 @@ const rowActions = 'data-table__row-actions';
 const scrollArea = 'data-table__scroll-area';
 const scroller = 'data-table__scroller';
 const searchField = 'data-table__search-field';
-const segment = 'data-table__segment';
-const segmented = 'data-table__segmented';
 const select = 'data-table__select';
 const selectCheck = 'data-table__select-check';
 const selectItem = 'data-table__select-item';

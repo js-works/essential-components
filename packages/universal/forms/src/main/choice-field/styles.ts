@@ -13,7 +13,6 @@ export { choiceFieldStyleSheet, popupThemeOf };
 const CSS = /* css */ `
   .frame {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
     gap: 0.25rem;
     box-sizing: border-box;
@@ -40,6 +39,20 @@ const CSS = /* css */ `
 
     &[data-invalid]:focus-within {
       outline-color: var(--param-danger-color);
+    }
+  }
+
+  .values {
+    display: flex;
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem;
+    min-width: 0;
+
+    /* The values as text: one line, which the text gives way on. */
+    &:has(.values-text) {
+      flex-wrap: nowrap;
     }
   }
 
@@ -76,6 +89,29 @@ const CSS = /* css */ `
     background-color: var(--param-active-background-color);
     font-size: var(--param-font-size);
     line-height: 1.6;
+  }
+
+  /* The rest of the values: like a chip, without a remove button. */
+  .chip-more {
+    padding-inline: 0.5em;
+  }
+
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* The values as text (\`maxChips\` 0): one line, cut off with an ellipsis; the input keeps its least width. */
+  .values-text {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .chip-label {

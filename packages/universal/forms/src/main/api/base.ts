@@ -1,7 +1,21 @@
-export type { ButtonSize, ButtonType, ButtonVariant, FieldOption, FieldOptionLoader, OptionsOrientation };
+export type {
+  ButtonSize,
+  ButtonType,
+  ButtonVariant,
+  FieldOption,
+  FieldOptionLoader,
+  OptionsOrientation,
+  RadioGroupAppearance,
+};
 
 /** How a group's options are laid out: `vertical` (the default) a column, `horizontal` a row that wraps. */
 type OptionsOrientation = 'vertical' | 'horizontal';
+
+/**
+ * How a radio group looks: `radios` (the default) a radio button per option, `segmented` the options as the segments
+ * of one control, side by side (for a few short ones, e.g. All, Yes, No).
+ */
+type RadioGroupAppearance = 'radios' | 'segmented';
 
 /** What a button does in its form: submits it (the default, like a `<button>`), resets it, or nothing. */
 type ButtonType = 'submit' | 'reset' | 'button';

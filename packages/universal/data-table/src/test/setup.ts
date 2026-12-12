@@ -22,6 +22,10 @@ globalThis.ResizeObserver ??= class {
 
 Element.prototype.scrollIntoView ??= () => {};
 
+// jsdom has no form association: the filters' fields of `@local/forms` set their form value and validity.
+ElementInternals.prototype.setFormValue ??= () => {};
+ElementInternals.prototype.setValidity ??= () => {};
+
 // jsdom hides every popover (its default stylesheet has the rule) but has no Popover API to show one: here every
 // popover counts as shown. The popups render their content only while they are open. (jsdom weighs its own rule by
 // specificity, not by origin: hence the ids.)

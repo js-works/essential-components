@@ -26,6 +26,9 @@ const EYE_ICON =
 const EYE_OFF_ICON =
   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.585 10.587a2 2 0 0 0 2.829 2.828"/><path d="M16.681 16.673a8.717 8.717 0 0 1 -4.681 1.327c-3.6 0 -6.6 -2 -9 -6c1.272 -2.12 2.712 -3.678 4.32 -4.674m2.86 -1.146a9.055 9.055 0 0 1 1.82 -.18c3.6 0 6.6 2 9 6c-.666 1.11 -1.379 2.067 -2.138 2.87"/><path d="M3 3l18 18"/></svg>';
 
+const CLEAR_ICON =
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6l-12 12"/><path d="M6 6l12 12"/></svg>';
+
 const DEFAULT_ROWS = 2;
 
 // The attributes the field follows; each has its property (`readonly` is `readOnly`, `minlength` `minLength`, …).
@@ -43,6 +46,7 @@ const OBSERVED_ATTRIBUTES = [
   'autocomplete',
   'rows',
   'max-rows',
+  'clearable',
 ];
 
 /**
@@ -68,6 +72,9 @@ class TextFieldBase extends HTMLElement {
   readonly #reveal: HTMLButtonElement | null = null;
 
   #revealed = false;
+
+  // The text field's clear button (with `clearable`); `null` in the other kinds.
+  readonly #clear: HTMLButtonElement | null = null;
 
   readonly #userInvalid = new UserInvalid(() => this.#internals.form?.noValidate === true);
 
@@ -107,6 +114,19 @@ class TextFieldBase extends HTMLElement {
     }
 
     let control: HTMLElement = this.#input;
+
+    // The text field: a frame around the slot `start` (e.g. a select in front of the text), the input and the clear
+    // button.
+    if (kind === 'text') {
+      const start = document.createElement('slot');
+
+      start.name = 'start';
+      control = document.createElement('div');
+      control.className = 'frame';
+      control.setAttribute('part', 'frame');
+      this.#clear = this.#clearButton();
+      control.append(start, this.#input, this.#clear);
+    }
 
     // Something at the input's end, inside its frame: the password's button, the email's envelope.
     if (kind === 'password' || kind === 'email') {
@@ -275,6 +295,18 @@ class TextFieldBase extends HTMLElement {
 
   set readOnly(value: boolean) {
     this.toggleAttribute('readonly', Boolean(value));
+  }
+
+  /**
+   * A clear button (×) at the input's end while it has a value (not while it is required, disabled or read-only).
+   * Only the text field.
+   */
+  get clearable(): boolean {
+    return this.hasAttribute('clearable');
+  }
+
+  set clearable(value: boolean) {
+    this.toggleAttribute('clearable', Boolean(value));
   }
 
   /** The fewest characters of a value that is not empty; `0`: no minimum. */
@@ -481,6 +513,11 @@ class TextFieldBase extends HTMLElement {
       input.rows = readRows(this);
     }
 
+    if (this.#clear !== null) {
+      this.#clear.hidden = !this.clearable || this.required || input.disabled || this.readOnly || this.#value === '';
+      this.#clear.setAttribute('aria-label', createLocalizer(this.#i18n)('clearValue', null));
+    }
+
     if (input instanceof HTMLInputElement && this.#reveal !== null) {
       input.type = this.#revealed ? 'text' : 'password';
       this.#reveal.innerHTML = this.#revealed ? EYE_OFF_ICON : EYE_ICON;
@@ -496,6 +533,29 @@ class TextFieldBase extends HTMLElement {
   // An email address without spaces at its ends (like the browser's email input, which drops them).
   #clean(text: string): string {
     return this.#kind === 'email' ? text.trim() : text;
+  }
+
+  // The clear button: empties the field like the user's typing would (its events), the focus stays in the input, and
+  // Tab passes it by.
+  #clearButton(): HTMLButtonElement {
+    const button = document.createElement('button');
+
+    button.className = 'clear-button';
+    button.type = 'button';
+    button.tabIndex = -1;
+    button.innerHTML = CLEAR_ICON;
+    button.addEventListener('pointerdown', (event) => event.preventDefault());
+
+    button.addEventListener('click', () => {
+      this.#value = '';
+      this.#dirtyValue = true;
+      this.#userInvalid.edit();
+      this.#render();
+      this.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
+      this.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+
+    return button;
   }
 
   // The password's button: shows or hides it; a press keeps the focus in the input, and Tab passes it by.

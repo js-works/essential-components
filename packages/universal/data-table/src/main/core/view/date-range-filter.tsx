@@ -2,11 +2,14 @@ import type { KeyboardEvent, ReactNode } from 'react';
 import { useContext, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
+import { DateField } from '@local/forms/react';
+
 import type { DateRangeFilterValue, FilterProps, FilterValue } from '../../api/react/index.js';
 import { useLocale, useTexts } from '../texts.js';
 import { flag } from '../utils.js';
 import { Calendar } from './calendar.js';
 import * as styles from './classes.js';
+import { useLabelText } from './filter-forms.js';
 import { icons } from './icons.js';
 import { LayerContext } from './layer.js';
 import { addAnchorName, removeAnchorName } from './widgets/anchors.js';
@@ -14,18 +17,11 @@ import { ClearButton } from './widgets/index.js';
 
 export { DateInput, DateRangeFilterInput, formatRange, rangeOf };
 
-// The date range filter: a trigger in the look of the select filters ("All", or the range, formatted for the locale),
-// and a popover with the date picker, two months side by side (see calendar.tsx): the first click sets the
-// start, the second one the end, which applies the range and closes the popover. The value is `{ from, to }`
-// (yyyy-mm-dd, both inclusive); cleared, the filter is gone.
+// The date range filter (a field of `@local/forms`) and the date editor of a row (our own trigger and popover with the
+// date picker, see calendar.tsx). The filter's value is `{ from, to }` (yyyy-mm-dd, both inclusive); cleared, the
+// filter is gone.
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
-
-// What is picked so far: nothing, the start, or the start and the end (ISO dates).
-type RangeSelection = {
-  from: string | undefined;
-  to: string | undefined;
-};
 
 // The filter value as a range, or undefined for anything else (so a broken value just shows "All").
 function rangeOf(value: FilterValue | undefined): DateRangeFilterValue | undefined {
@@ -60,15 +56,6 @@ function dateFormatOf(locale: string): Intl.DateTimeFormat {
 // "Sep 1 – 20, 2026": `formatRange` leaves out what both ends share.
 function formatRange({ from, to }: DateRangeFilterValue, locale: string): string {
   return dateFormatOf(locale).formatRange(localDate(from), localDate(to));
-}
-
-// What is picked in the popover: the range, or only its start while the end is still to come ("Sep 14, 2026 – …").
-function formatSelection({ from, to }: RangeSelection, locale: string): string {
-  if (from === undefined) {
-    return '';
-  }
-
-  return to === undefined ? `${dateFormatOf(locale).format(localDate(from))} – …` : formatRange({ from, to }, locale);
 }
 
 let popoverCounter = 0;
@@ -172,44 +159,6 @@ function DatePopover({ popover, children }: DatePopoverProps) {
   );
 }
 
-type PickerProps = {
-  range: DateRangeFilterValue | undefined;
-  locale: string;
-  onPick: (range: DateRangeFilterValue) => void;
-  onClear: () => void;
-};
-
-// The calendar, and below it what is picked so far and a clear button. It starts with the current range; the second
-// click picks the range (the picker writes it `from,to`, in order; a one-day range `A,A`).
-function RangePicker({ range, locale, onPick, onClear }: PickerProps) {
-  const texts = useTexts();
-  const [selection, setSelection] = useState<RangeSelection>({ from: range?.from, to: range?.to });
-
-  const onChange = (value: string) => {
-    const [from, to] = value === '' ? [] : value.split(',');
-
-    setSelection({ from, to });
-
-    if (from !== undefined && to !== undefined) {
-      onPick({ from, to });
-    }
-  };
-
-  return (
-    <>
-      <Calendar mode="dateRange" value={range === undefined ? '' : `${range.from},${range.to}`} onChange={onChange} />
-      <div className={styles.dateRangeFooter}>
-        <span aria-live="polite">{formatSelection(selection, locale)}</span>
-        {selection.from === undefined ? null : (
-          <button type="button" className={styles.button} onClick={onClear}>
-            {texts.clear}
-          </button>
-        )}
-      </div>
-    </>
-  );
-}
-
 type DateInputProps = {
   // yyyy-mm-dd, or '' for none. Anything else is shown as it is.
   value: string;
@@ -241,7 +190,6 @@ function DateInput({ value, placeholder, labelledBy, onChange }: DateInputProps)
       </button>
       <DatePopover popover={popover}>
         <Calendar
-          mode="date"
           value={ISO_DATE.test(value) ? value : ''}
           onChange={(date) => {
             // A click on the picked day unpicks it in the picker: the editor keeps the date.
@@ -264,47 +212,36 @@ function DateInput({ value, placeholder, labelledBy, onChange }: DateInputProps)
   );
 }
 
+// The date field of `@local/forms` in its range mode, with two months side by side: the first click sets the start, the
+// second one the end, which sets the range in the draft and closes the calendars; its clear button removes it. The
+// field writes the range `from,to` (in order; a one-day range `A,A`).
 function DateRangeFilterInput({ value, onChange, labelledBy }: FilterProps) {
   const texts = useTexts();
-  const locale = useLocale();
-  const popover = useDatePopover();
+  const label = useLabelText(labelledBy);
   const range = rangeOf(value);
+  // The start alone, while the end is still to come: the field reports it too, and it must stay the field's value
+  // (the draft has no range yet).
+  const [start, setStart] = useState<string>();
 
   return (
-    <div className={styles.field}>
-      <button
-        type="button"
-        className={`${styles.input} ${styles.select}`}
-        data-empty={flag(range === undefined)}
-        aria-labelledby={labelledBy}
-        aria-haspopup="dialog"
-        {...popover.trigger}
-      >
-        <span className={styles.selectText}>
-          {range === undefined ? texts.filterAll : formatRange(range, locale)}
-        </span>
-      </button>
-      <DatePopover popover={popover}>
-        <RangePicker
-          range={range}
-          locale={locale}
-          onPick={(picked) => {
-            onChange(picked);
-            popover.setOpen(false);
-          }}
-          onClear={() => {
-            onChange(undefined);
-            popover.setOpen(false);
-          }}
-        />
-      </DatePopover>
-      {range === undefined
-        ? (
-          <span className={styles.fieldEnd}>
-            <icons.Calendar size={14} />
-          </span>
-        )
-        : <ClearButton label={texts.clearFilter} onClick={() => onChange(undefined)} />}
-    </div>
+    <DateField
+      className={styles.filterField}
+      label={label}
+      placeholder={texts.filterAll}
+      selectionMode="dateRange"
+      maxSheetCount={2}
+      value={start ?? (range === undefined ? '' : `${range.from},${range.to}`)}
+      onChange={(next) => {
+        const [from, to] = next === '' ? [] : next.split(',');
+
+        if (from !== undefined && to === undefined) {
+          setStart(from);
+          return;
+        }
+
+        setStart(undefined);
+        onChange(from === undefined || to === undefined ? undefined : { from, to });
+      }}
+    />
   );
 }

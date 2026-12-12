@@ -241,3 +241,54 @@ describe('TextFieldElement', () => {
     expect([input(field).selectionStart, input(field).selectionEnd]).toEqual([0, 6]);
   });
 });
+
+describe('clearable and the slot start', () => {
+  const clearOf = (field: TextFieldElement) => field.shadowRoot!.querySelector<HTMLButtonElement>('.clear-button')!;
+
+  it('has a clear button while it has a value, which empties it like the user', () => {
+    const field = mount('<plain-text-field clearable></plain-text-field>');
+    const inputs = vi.fn();
+    const changes = vi.fn();
+
+    field.addEventListener('input', inputs);
+    field.addEventListener('change', changes);
+    expect(field.clearable).toBe(true);
+    expect(clearOf(field).hidden).toBe(true);
+
+    field.value = 'Smith';
+    expect(clearOf(field).hidden).toBe(false);
+    expect(clearOf(field).getAttribute('aria-label')).toBe('Clear');
+    expect(clearOf(field).tabIndex).toBe(-1);
+
+    clearOf(field).click();
+    expect(field.value).toBe('');
+    expect(field.shadowRoot!.querySelector('input')!.value).toBe('');
+    expect(inputs).toHaveBeenCalledOnce();
+    expect(changes).toHaveBeenCalledOnce();
+    expect(clearOf(field).hidden).toBe(true);
+  });
+
+  it('has none without clearable, nor while required, disabled or read-only', () => {
+    const field = mount('<plain-text-field value="Smith"></plain-text-field>');
+
+    expect(clearOf(field).hidden).toBe(true);
+
+    field.clearable = true;
+    expect(clearOf(field).hidden).toBe(false);
+
+    for (const attribute of ['required', 'disabled', 'readonly']) {
+      field.toggleAttribute(attribute, true);
+      expect(clearOf(field).hidden).toBe(true);
+      field.toggleAttribute(attribute, false);
+    }
+  });
+
+  it('shows the slot start before the input, inside its frame', () => {
+    const field = mount('<plain-text-field><button slot="start">Contains</button></plain-text-field>');
+    const frame = field.shadowRoot!.querySelector('[part="frame"]')!;
+    const slot = frame.querySelector<HTMLSlotElement>('slot[name="start"]')!;
+
+    expect(slot.nextElementSibling).toBe(field.shadowRoot!.querySelector('input'));
+    expect(slot.assignedElements().map((each) => each.textContent)).toEqual(['Contains']);
+  });
+});

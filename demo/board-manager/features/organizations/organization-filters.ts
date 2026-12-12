@@ -3,7 +3,6 @@ import { autocompleteFilter, selectFilter } from '@local/ui/table';
 
 import type { Organization, SuggestOrganizations } from '../../domain/index.js';
 import { countryName } from '../../shared/lib/countries.js';
-import { suggestion } from '../../shared/ui/suggestion.js';
 
 export { countryFilter, organizationFilter };
 
@@ -17,7 +16,7 @@ function organizationFilter(suggest: SuggestOrganizations): TableFilter {
       (await suggest(query, signal)).map((option) => ({
         value: option.name,
         label: option.name,
-        content: suggestion(option.name, option.city),
+        description: option.city,
       })),
   });
 }

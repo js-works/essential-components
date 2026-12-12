@@ -125,3 +125,30 @@ describe('RadioGroupElement', () => {
     }).toThrow(RangeError);
   });
 });
+
+describe('the radio group segmented', () => {
+  it('is radios by default; segmented marks its options, its radios still the browser group', () => {
+    const group = mount<RadioGroupElement>('<plain-radio-group appearance="nonsense"></plain-radio-group>');
+    const options = group.shadowRoot!.querySelector<HTMLElement>('[part="options"]')!;
+
+    group.options = OPTIONS;
+    expect(group.appearance).toBe('radios');
+    expect(options.dataset['appearance']).toBe('default');
+
+    group.appearance = 'segmented';
+    expect(group.getAttribute('appearance')).toBe('segmented');
+    expect(options.dataset['appearance']).toBe('segmented');
+
+    inputsOf(group)[1]!.click();
+    expect(group.value).toBe('b');
+    expect(() => {
+      group.appearance = 'tabs' as 'radios';
+    }).toThrow(RangeError);
+  });
+
+  it('has no appearance in the checkbox group', () => {
+    const group = mount<CheckboxGroupElement>('<plain-checkbox-group appearance="segmented"></plain-checkbox-group>');
+
+    expect(group.shadowRoot!.querySelector<HTMLElement>('[part="options"]')!.dataset['appearance']).toBe('default');
+  });
+});

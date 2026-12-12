@@ -36,6 +36,7 @@
   "dependencies": {
     "@local/combo-kit": "*",
     "@local/date-picker": "*",
+    "@local/forms": "*",
     "@local/menu-kit": "*"
   },
   "devDependencies": {

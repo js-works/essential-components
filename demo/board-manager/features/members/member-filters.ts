@@ -4,7 +4,6 @@ import { autocompleteFilter, selectFilter } from '@local/ui/table';
 import type { SuggestPeople } from '../../domain/index.js';
 import { ROLES } from '../../domain/index.js';
 import type { Translate } from '../../shared/lib/i18n/index.js';
-import { suggestion } from '../../shared/ui/suggestion.js';
 
 export { personFilter, roleFilter };
 
@@ -18,7 +17,7 @@ function personFilter(suggest: SuggestPeople): TableFilter {
       (await suggest(query, undefined, signal)).map((option) => ({
         value: option.name,
         label: option.name,
-        content: suggestion(option.name, option.organization),
+        description: option.organization,
       })),
   });
 }

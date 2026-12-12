@@ -113,6 +113,48 @@ const CSS = /* css */ `
     font-size: var(--param-font-size);
   }
 
+  /* A range's footer, always as high as its button: what is picked so far, and Clear. */
+  .footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    min-height: 1.75rem;
+    margin-top: 0.25rem;
+    font-size: var(--param-small-font-size);
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .picked {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .footer-button {
+    flex: none;
+    height: 1.75rem;
+    padding: 0 0.75rem;
+    border: 1px solid var(--param-border-color);
+    border-radius: var(--param-button-border-radius);
+    background: transparent;
+    color: var(--param-field-text-color);
+    font: inherit;
+    cursor: pointer;
+
+    &:hover {
+      background-color: var(--param-hover-background-color);
+    }
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
   .popup {
     position: fixed;
     inset: auto;

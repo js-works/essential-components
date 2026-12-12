@@ -16,6 +16,18 @@
   border-radius: var(--ui-radius-sm);
 }
 
+/* The text field's slot \`start\`: how the search matches, a plain select without a frame of its own, a line after it. */
+.forms-demo__match {
+  align-self: stretch;
+  padding-inline: 0.5rem;
+  border: 0;
+  border-inline-end: 1px solid var(--ui-color-border);
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
 .forms-demo__result:empty {
   display: none;
 }

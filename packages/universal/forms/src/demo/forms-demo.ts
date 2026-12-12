@@ -11,6 +11,7 @@ import { createFormsTheme } from '../main/themes/index.js';
 // Every element under the design language's prefix (`<ui-text-field>`, …).
 import '../main/ui/index.js';
 import {
+  ANSWERS,
   COUNTRIES,
   DELIVERIES,
   LANGUAGES,
@@ -99,6 +100,9 @@ const UNIVERSAL = `
       <ui-text-field name="customer" label="Customer number" value="C-1042" readonly></ui-text-field>
       <ui-text-field name="username" label="Username" required data-username></ui-text-field>
       <ui-text-field name="file" label="File name" description="On focus, the name without its extension is selected" value="minutes.pdf" data-file-name></ui-text-field>
+      <ui-text-field name="search" label="Search" placeholder="Part of a name" value="Smith" clearable>
+        <select slot="start" class="forms-demo__match" aria-label="Match"><option>Contains</option><option>Starts with</option><option>Ends with</option></select>
+      </ui-text-field>
       <fieldset class="forms-demo__fieldset" disabled>
         <legend>A disabled fieldset</legend>
         <ui-text-field name="note" label="Note" value="Not submitted"></ui-text-field>
@@ -126,9 +130,11 @@ const UNIVERSAL = `
       ${heading('Select', 'select')}
       <ui-select-field name="language" label="Language" placeholder="Pick one" required></ui-select-field>
       <ui-select-field name="languages" label="Other languages" multiple></ui-select-field>
+      <ui-select-field name="spoken" label="Spoken" description="As text (maxChips 0)" multiple max-chips="0"></ui-select-field>
       ${heading('Combo', 'combo')}
       <ui-combo-field name="country" label="Country" placeholder="Type to search"></ui-combo-field>
       <ui-combo-field name="skills" label="Skills" description="As many as fit" multiple></ui-combo-field>
+      <ui-combo-field name="strengths" label="Strengths" description="At most two chips, then +N" multiple max-chips="2"></ui-combo-field>
       ${heading('Autocomplete', 'autocomplete')}
       <ui-autocomplete-field name="mentor" label="Mentor" placeholder="Type a name"></ui-autocomplete-field>
       <ui-autocomplete-field name="team" label="Team" multiple></ui-autocomplete-field>
@@ -182,6 +188,7 @@ const UNIVERSAL = `
     `
       <ui-radio-group name="size" label="Size" orientation="horizontal" required></ui-radio-group>
       <ui-radio-group name="delivery" label="Delivery"></ui-radio-group>
+      <ui-radio-group name="paid" label="Paid" appearance="segmented"></ui-radio-group>
     `,
   )
 }
@@ -263,12 +270,20 @@ class FormsDemo extends HTMLElement {
     // The options are a property (JS), not markup.
     field<SelectFieldElement>('language').options = LANGUAGES;
     field<SelectFieldElement>('languages').options = LANGUAGES;
+    field<SelectFieldElement>('spoken').options = LANGUAGES;
+    field<SelectFieldElement>('spoken').values = ['de', 'en', 'fr'];
     field<ComboFieldElement>('country').options = COUNTRIES;
     field<ComboFieldElement>('skills').options = SKILLS;
+    field<ComboFieldElement>('strengths').options = SKILLS;
     field<AutocompleteFieldElement>('mentor').load = loadPeople;
 
     field<CheckboxGroupElement>('toppings').options = TOPPINGS;
     field<RadioGroupElement>('size').options = PIZZA_SIZES;
+
+    const paid = field<RadioGroupElement>('paid');
+
+    paid.options = ANSWERS;
+    paid.value = 'all';
 
     const delivery = field<RadioGroupElement>('delivery');
 

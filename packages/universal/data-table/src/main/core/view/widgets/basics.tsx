@@ -9,7 +9,7 @@ import { LayerContext } from '../layer.js';
 import { addAnchorName, removeAnchorName } from './anchors.js';
 
 export type { Option };
-export { Checkbox, ChevronButton, ClearButton, LoadingBar, Pill, Segmented, TextButton, WithTip };
+export { Checkbox, ChevronButton, ClearButton, LoadingBar, Pill, TextButton, WithTip };
 
 type Option = { value: string; label: string };
 
@@ -182,71 +182,6 @@ function TextButton(props: { children: ReactNode; muted?: boolean; onClick: () =
     <button type="button" className={styles.textButton} data-muted={flag(muted)} onClick={onClick}>
       {children}
     </button>
-  );
-}
-
-type SegmentedProps<V extends string> = {
-  value: V;
-  options: readonly { value: V; label: string }[];
-  // The accessible name of the group: a label of its own, or the id of an element that names it.
-  label?: string;
-  labelledBy?: string;
-  small?: boolean;
-  onChange: (value: V) => void;
-};
-
-// The arrow keys of a radio group: the next or the previous choice (mirrored right-to-left).
-const SEGMENT_STEPS: Readonly<Record<string, 1 | -1>> = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
-
-// A row of connected buttons of which exactly one is chosen: a radio group (WAI-ARIA's pattern) of buttons with
-// `role="radio"`: one tab stop (the chosen one), the arrow keys move the choice and the focus, around the ends.
-function Segmented<V extends string>(props: SegmentedProps<V>) {
-  const { value, options, label, labelledBy, small = false, onChange } = props;
-  const chosen = Math.max(0, options.findIndex((option) => option.value === value));
-
-  const keyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    const step = SEGMENT_STEPS[event.key];
-
-    if (step === undefined || options.length === 0) {
-      return;
-    }
-
-    event.preventDefault();
-
-    const horizontal = event.key === 'ArrowLeft' || event.key === 'ArrowRight';
-    const rtl = horizontal && getComputedStyle(event.currentTarget).direction === 'rtl';
-    const index = (chosen + (rtl ? -step : step) + options.length) % options.length;
-    const next = options[index];
-
-    if (next !== undefined) {
-      onChange(next.value);
-      event.currentTarget.querySelectorAll<HTMLElement>('[role="radio"]')[index]?.focus();
-    }
-  };
-
-  return (
-    <div
-      role="radiogroup"
-      className={styles.segmented}
-      data-small={flag(small)}
-      aria-label={label}
-      aria-labelledby={labelledBy}
-      onKeyDown={keyDown}
-    >
-      {options.map((option, index) => (
-        <button
-          key={option.value}
-          type="button"
-          role="radio"
-          className={styles.segment}
-          aria-checked={option.value === value}
-          tabIndex={index === chosen ? 0 : -1}
-          onClick={() => onChange(option.value)}
-        >
-          {option.label}
-        </button>
-      ))}
-    </div>
   );
 }
 

@@ -6,7 +6,7 @@ import type { I18nAdapter, RowQuery, TableColumn } from '../../main/api/react/in
 import { textFilter } from '../../main/core/view/column-filters.js';
 import { createDataTableComponent } from '../../main/react/create-data-table-component.js';
 import type { Person } from './fixture.js';
-import { columns, createSource, loaded, openFilters } from './fixture.js';
+import { columns, createSource, filterControl, loaded, openFilters } from './fixture.js';
 
 describe('texts', () => {
   describe('texts', () => {
@@ -73,7 +73,7 @@ describe('texts', () => {
       await loaded();
       await openFilters();
 
-      expect((await screen.findByRole('textbox', { name: 'Name' })).getAttribute('placeholder')).toBe('Filtern');
+      expect(filterControl('Name').placeholder).toBe('Filtern');
     });
 
     it('formats numbers in the locale of the adapter', async () => {

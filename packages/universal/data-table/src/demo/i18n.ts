@@ -1,4 +1,5 @@
 import DATE_PICKER_DE from '@local/date-picker/locales/de.json' with { type: 'json' };
+import FORMS_DE from '@local/forms/locales/de.json' with { type: 'json' };
 
 import type { DataTableTextKey, I18nAdapter } from '../main/react/index.js';
 
@@ -19,7 +20,6 @@ const GERMAN: Readonly<Record<DataTableTextKey, string>> = {
   empty: 'Keine Einträge',
   emptySearch: 'Keine Ergebnisse gefunden',
   searchPlaceholder: 'Suchen',
-  clearFilter: 'Filter löschen',
   filterAll: 'Alle',
   filterPlaceholder: 'Filtern',
   clearSearch: 'Suche löschen',
@@ -53,9 +53,6 @@ const GERMAN: Readonly<Record<DataTableTextKey, string>> = {
   rangeTo: 'Bis',
   filterYes: 'Ja',
   filterNo: 'Nein',
-  typeToSearch: 'Zum Suchen tippen',
-  loadFailed: 'Konnte nicht geladen werden',
-  removeValue: '{label} entfernen',
   clearSelection: 'Auswahl aufheben',
   columns: 'Spalten',
   resetColumnWidths: 'Spaltenbreiten zurücksetzen',
@@ -94,11 +91,18 @@ const GERMAN: Readonly<Record<DataTableTextKey, string>> = {
   shareSavedFilter: '{name} teilen',
 };
 
-// Per namespace, then per language: the table's, and the date picker's of its calendars (its own German texts: plain
-// ones, without values).
+// The MessageFormat 2 messages of a package with only a value at most (`{$count} weitere`): what this adapter can fill
+// in. One with a plural (`.input …`) stays English.
+function plainMessages(messages: Readonly<Record<string, string>>): Readonly<Record<string, string>> {
+  return Object.fromEntries(Object.entries(messages).filter(([, message]) => !message.startsWith('.')));
+}
+
+// Per namespace, then per language: the table's, the date picker's of its calendars, and the forms' of its filters
+// (their own German texts).
 const TRANSLATIONS: Readonly<Record<string, Readonly<Record<string, Readonly<Record<string, string | undefined>>>>>> = {
   dataTable: { de: GERMAN },
   datePicker: { de: DATE_PICKER_DE },
+  forms: { de: plainMessages(FORMS_DE) },
 };
 
 const root = document.documentElement;
@@ -107,7 +111,7 @@ const currentLocale = () => root.lang || 'en-US';
 
 // A minimal I18nAdapter, without any i18n library (the same shape as the one of the file-upload component, so one
 // object could serve both): the locale is the `lang` of `<html>`, texts are looked up by language (`de-AT` uses `de`),
-// and `{name}` placeholders are filled in, numbers formatted for the locale.
+// and `{name}` (or MessageFormat 2's `{$name}`) placeholders are filled in, numbers formatted for the locale.
 const adapter: I18nAdapter = {
   currentLocale,
 
@@ -120,7 +124,7 @@ const adapter: I18nAdapter = {
       return null;
     }
 
-    return text.replace(/\{(\w+)\}/g, (_, name: string) => {
+    return text.replace(/\{\$?(\w+)\}/g, (_, name: string) => {
       const value = params?.[name];
 
       return typeof value === 'number' ? new Intl.NumberFormat(locale).format(value) : String(value);

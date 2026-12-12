@@ -1,6 +1,6 @@
 export type { AutocompleteFilterSettings, AutocompleteOption };
 
-type AutocompleteOption = { value: string; label: string; content?: () => string | Node };
+type AutocompleteOption = { value: string; label: string; description?: string };
 
 type AutocompleteFilterSettings = {
   load: (query: string, signal: AbortSignal) => Promise<readonly AutocompleteOption[]>;

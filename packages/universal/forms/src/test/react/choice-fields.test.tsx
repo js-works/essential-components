@@ -45,3 +45,15 @@ describe('the choice field components', () => {
     expect(field.selectedOptions[0]!.label).toBe('Jane Doe');
   });
 });
+
+describe('maxChips', () => {
+  it('sets the element\'s maxChips, all of them when the prop goes', () => {
+    const { container, rerender } = render(<SelectField options={LANGUAGES} multiple maxChips={0} />);
+    const field = container.firstElementChild as SelectFieldElement;
+
+    expect(field.maxChips).toBe(0);
+
+    rerender(<SelectField options={LANGUAGES} multiple />);
+    expect(field.maxChips).toBe(Infinity);
+  });
+});

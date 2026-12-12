@@ -12,6 +12,11 @@ import { createRegistry } from './registry.js';
 
 export { EmailField, PasswordField, TextareaField, TextField };
 
+// The props every kind has (the text field's own, `clearable` and `start`, are read by its `setOwn` and its children).
+type TextKindProps<E extends HTMLElement> = Omit<TextFieldProps<E>, 'clearable' | 'start'> & {
+  start?: ReactNode;
+};
+
 // The props that become properties of the element, with the value for "not set". `defaultValue` before `value`: the
 // default sets the value of a field the user has not changed yet.
 const PROPERTY_DEFAULTS = constant(
@@ -40,7 +45,13 @@ const PROPERTIES = constant(Object.keys(PROPERTY_DEFAULTS) as readonly (keyof ty
 const TextField: (props: TextFieldProps) => ReactNode = createTextComponent<TextFieldElement, TextFieldProps>(
   'text-field',
   () => class extends TextFieldElement {},
-  () => {},
+  (element, props) => {
+    const clearable = props.clearable ?? false;
+
+    if (element.clearable !== clearable) {
+      element.clearable = clearable;
+    }
+  },
 );
 
 /**
@@ -83,7 +94,7 @@ const TextareaField: (props: TextareaFieldProps) => ReactNode = createTextCompon
 });
 
 // A component of one of the fields of text; `setOwn` sets the kind's own props, only where changed.
-function createTextComponent<E extends TextFieldBase, P extends TextFieldProps<E>>(
+function createTextComponent<E extends TextFieldBase, P extends TextKindProps<E>>(
   name: string,
   classOf: () => CustomElementConstructor,
   setOwn: (element: E, props: P) => void,
@@ -93,14 +104,14 @@ function createTextComponent<E extends TextFieldBase, P extends TextFieldProps<E
   return (given) => useTextField(tagOf, given, setOwn);
 }
 
-function useTextField<E extends TextFieldBase, P extends TextFieldProps<E>>(
+function useTextField<E extends TextFieldBase, P extends TextKindProps<E>>(
   tagOf: () => string,
   given: P,
   setOwn: (element: E, props: P) => void,
 ): ReactNode {
   const bind = given.bind;
 
-  const props = withBinding<TextFieldProps<E>>(
+  const props = withBinding<TextKindProps<E>>(
     given,
     bind && {
       ...bindingCommonProps(bind),
@@ -170,5 +181,10 @@ function useTextField<E extends TextFieldBase, P extends TextFieldProps<E>>(
     return null;
   }
 
-  return createElement(tagOf(), { ref: setElement, id, className, style, lang });
+  // The slot `start` (only the text field has it): a wrapper of the app's nodes, so they are one slotted element.
+  const start = given.start === undefined || given.start === null
+    ? null
+    : createElement('span', { slot: 'start' }, given.start);
+
+  return createElement(tagOf(), { ref: setElement, id, className, style, lang }, start);
 }

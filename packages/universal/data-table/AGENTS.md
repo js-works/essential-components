@@ -28,15 +28,14 @@ This repository's rules for it (see the root's `AGENTS.md`):
 ## Working rules
 
 - `src/main/api/` holds the draft API types we are discussing. Types only, no comments for now (comments come later).
-  - Shared by both entries: `query.ts` (`RowQuery`, `RowPage`, `RowSource`, `ColumnSort`, `GroupTotal`,
+  - Shared by both entries: `autocomplete.ts` (`AutocompleteOption`, `AutocompleteFilterSettings`), `query.ts` (`RowQuery`, `RowPage`, `RowSource`, `ColumnSort`, `GroupTotal`,
     `FilterValue`, `GroupBy`, `RowGroup`), `rows.ts` (`RowMove`, `ReorderRows`, `SaveRow`, `CreateRow`), `filters.ts`,
     `editors.ts`, `saved-filters.ts`, `settings.ts` (`TableDensity`, `TableLayout`, `FooterMode`, `ColumnAlign`,
     `ActionVariant`, …), `theme.ts` (`DataTableTheme`), `texts.ts` (`DataTableTextKey`, `DataTableParams`, read from the English texts), `i18n.ts` (`I18nAdapter`,
     `TextParams`: a verbatim copy of those in `frontend/i18n.md`).
-  - The element's own: `columns.ts` (`TableColumn`, …), `actions.ts` (`TableAction`, …), `autocomplete.ts` (content
-    `string | C`, `string | Node`), `content.ts`, `controller.ts`, `element.ts` (`DataTableSetupConfig`,
+  - The element's own: `columns.ts` (`TableColumn`, …), `actions.ts` (`TableAction`, …), `content.ts`, `controller.ts`, `element.ts` (`DataTableSetupConfig`,
     `DataTableElement`, `DataTableClass`, `DataTableDefaults`, `SetupDataTable`).
-  - The React entry's own (`src/main/api/react/`): `columns.ts`, `actions.ts`, `autocomplete.ts` (content `ReactNode`),
+  - The React entry's own (`src/main/api/react/`): `columns.ts`, `actions.ts`,
     `component.ts` (`DataTableProps`, `DataTableComponentConfig`, `TableController`, `DataTableComponent`).
     Still to be moved into the add-on's folder (`src/main/react/api/`): an add-on keeps its own API types there
     (`common/typescript.md`).
@@ -58,15 +57,16 @@ This repository's rules for it (see the root's `AGENTS.md`):
 - One generic React implementation, customized by the theme (its values go into the stylesheet, see Configuration). One
   theme on a UI library's variables makes it look "good enough" there; such a theme belongs to that library's tier-2
   package (the Mantine one: `createMantineDataTableTheme()` of `@local/mantine-kit/themes`), never to this one.
-- Widgets: native HTML elements with our own CSS, no UI library. Menus and selects get their behavior from the
-  repository's kits, `@local/menu-kit` and `@local/combo-kit` (headless: we render their items in our look); the
-  tooltip, the date popover and the segmented control are our own small code.
+- Widgets: native HTML elements with our own CSS, no UI library. The filters are fields of the repository's
+  `@local/forms` (see Filtering). Menus and our own selects get their behavior from the repository's kits,
+  `@local/menu-kit` and `@local/combo-kit` (headless: we render their items in our look); the tooltip and the date
+  editor's popover are our own small code.
   - Checkbox, radio, button, text input: native elements (`<input type="checkbox">`, `<button>`, ...).
     Checkboxes and radios are real inputs drawn by us (`appearance: none`): a light box (or circle) with a gray border.
     Checked, only the border and the tick (a CSS mask) or the dot take the check color, without a fill (the user found
     the filled native look too loud). The check color is the input's `color`: `--param-color-primary`. Indeterminate (the
     select-all box while some rows are selected) shows a short dash. Disabled ones are half transparent.
-  - Selects (single and multiple): `@local/combo-kit` (`createCombo()`, `editable: false`), through our React adapter
+  - Our own selects (the match of a text filter, the select editor): `@local/combo-kit` (`createCombo()`, `editable: false`), through our React adapter
     (`useKitCombo`, `ComboPopup` in `widgets/kit-combo.tsx`): a read-only input with `role="combobox"`, styled by us
     with the theme values.
     - Not native selects: they cannot be made to look and behave the same in every browser (`::picker(select)` has no Firefox support and no dropdown for `<select multiple>`).
@@ -74,20 +74,19 @@ This repository's rules for it (see the root's `AGENTS.md`):
     `MenuPopup` in `widgets/kit-menu.tsx`): the kit's items are the indices of ours (React renders them; their texts
     are the type-ahead's labels). The focus stays on the popup, which names the highlighted item
     (`aria-activedescendant`).
-  - Segmented controls (`Segmented`, the boolean filter's All/Yes/No): a `radiogroup` of buttons (`role="radio"`): one
-    tab stop (the chosen one), the arrow keys move the choice and the focus, around the ends (mirrored right-to-left);
-    styled by `aria-checked`.
   - Tooltips: our own (`WithTip`), see Tooltips.
-  - Every popup (a menu, a select's list, the autocomplete's, the date popover, a tooltip) is a popover in the top
+  - Every popup of ours (a menu, a select's list, the date editor's popover, a tooltip) is a popover in the top
     layer, placed by CSS anchor positioning (the kits', or our rules for the tooltip and the date popover). They share
     one look (`.popup`) and are rendered into the layer of the root (`LayerContext`), so the theme's rules reach them.
     An anchor's inline `anchor-name` is a list (`widgets/anchors.ts`): a button may anchor its tooltip and its menu.
     A closed one is hidden by a rule of ours (`.layer [popover]:not(:popover-open)`): the browser's rule is weaker than
     a popup's own `display` (the menus' grid).
   - Icons: inline SVGs shipped with the component (the paths of the Tabler icons, `view/icons.tsx`).
-  - Runtime dependencies: `@local/menu-kit` and `@local/combo-kit` (bundled into our builds like the date picker; a
-    customer copies them along with this package), besides the peers.
-  - The calendars (the date range filter, the date editor) are the repository's date picker, `@local/date-picker` (a
+  - Runtime dependencies: `@local/forms`, `@local/menu-kit` and `@local/combo-kit` (bundled into our builds like the
+    date picker; a customer copies them along with this package), besides the peers. (`@local/forms` depends on the
+    same kits and the date picker, never on this package.)
+  - The popups of the filters' fields are the fields' own (in their shadow roots, in the top layer).
+  - The calendar of the date editor is the repository's date picker, `@local/date-picker` (a
     dependency, bundled into our builds; it has none of its own): a customer copies it along with this package. Our
     Vite config and `tsconfig.json` resolve it and the kits from their sources (the `source` condition, `customConditions`), so it
     needs no build; it needs Temporal (`lib: ESNext`).
@@ -159,7 +158,7 @@ This repository's rules for it (see the root's `AGENTS.md`):
   - Hooks exist only in React. Whatever a hook offers (e.g. a reload) needs a plain, framework-free core that the hook
     only wraps, so the custom element can use the core directly.
 - Implementation: the element wraps the React component. Its entry bundles Preact instead of React (`preact/compat`,
-  through aliases in `vite.config.ts`): about 88 kB gzip. Our code works
+  through aliases in `vite.config.ts`): about 111 kB gzip. Our code works
   with it (checked in the browser: rendering, sorting, search, paging, all filters, selection, actions, the menu,
   tooltips, row details, the language switch).
 - Entries (like `file-upload`):
@@ -401,9 +400,9 @@ This repository's rules for it (see the root's `AGENTS.md`):
   - Single quotes in TS, double quotes in JSX attributes.
 - Peer dependencies (also dev dependencies for the demo and tests): `react`, `react-dom`. No UI library and no i18n
   library is a peer.
-- Runtime dependencies: `@local/menu-kit` and `@local/combo-kit` (the menus and the selects), bundled in (from
-  their sources, like `@local/date-picker`). Measured: the element's bundle (`dist/index.js`, Preact and everything
-  in) is about 88 kB gzip.
+- Runtime dependencies: `@local/forms` (the filters), `@local/menu-kit` and `@local/combo-kit` (the menus and our own
+  selects), bundled in (from their sources, like `@local/date-picker`). Measured: the element's bundle
+  (`dist/index.js`, Preact and everything in) is about 111 kB gzip.
 
 ## Project layout and commands
 
@@ -456,11 +455,13 @@ This repository's rules for it (see the root's `AGENTS.md`):
     drawer's opening and closing),
     `toolbar.tsx` (the bar and the selection bar), `filter-panel.tsx` (the filter button, the pills), `filter-view.tsx` (the filter view),
     `filter-drawer.tsx` (the drawer, `FilterSidebar`), `saved-filters.tsx` (the saved filters' menu and footer),
-    `filter-shared.ts` (their constants and types),
-    `footer.tsx`, `actions.tsx`, `column-filters.tsx` (the built-in filters and the summaries for their pills).
+    `filter-shared.ts` (their constants and types, the keys and the first focus),
+    `footer.tsx`, `actions.tsx`, `column-filters.tsx` (the built-in filters and the summaries for their pills),
+    `filter-forms.tsx` (the forms' provider of the filters, `useLabelText`), `autocomplete-filter.tsx`,
+    `date-range-filter.tsx` (the date range filter, the date editor's `DateInput`).
     - `widgets/`: the leaves, by kind (`basics.tsx`: tooltip, pill, checkbox, small buttons, loading bar;
       `buttons.tsx`: the action buttons and menus, the pager's and the sort buttons; `toggle-menu.tsx`; `fields.tsx`:
-      search, page size, the filters' inputs and selects), re-exported by `index.ts`. They never know about rows,
+      search, page size, the select of the editors and of a text filter's match), re-exported by `index.ts`. They never know about rows,
       queries, selection or loading.
     - `icons.tsx` (inline SVGs).
     - `layer.ts`: the context with the layer element inside the root, where the popups of the widgets are rendered.
@@ -566,7 +567,7 @@ This repository's rules for it (see the root's `AGENTS.md`):
     build), to see at once when something does not work with `preact/compat`. The unit tests run on React only.
   - `npm run build`: typecheck + library build in two steps: `dist/react.js`, `dist/themes.js` and the stylesheet
     `dist/data-table.css` (React outside), then `--mode element`: `dist/index.js` with everything
-    bundled in (Preact as React, about 88 kB gzip; the stylesheet is inside)
+    bundled in (Preact as React, about 111 kB gzip; the stylesheet is inside)
   - `npm run build:demo`: typecheck + the demo page for GitHub Pages (`vite build --mode demo`, base `/data-table/`,
     into `demo-dist/`)
   - `npm run typecheck`
@@ -682,7 +683,7 @@ This repository's rules for it (see the root's `AGENTS.md`):
   - The hover shape of a sortable header (`--param-color-surface-strong`) lies on the surface, so a theme may map it onto
     a translucent color.
   - `--param-color-surface-strong` is used for other soft gray areas (the item highlight of menus and selects,
-    the hover of the ghost buttons, the track of the segmented control, the role badges of the demo).
+    the hover of the ghost buttons, the role badges of the demo).
 - Tooltips: our own (`WithTip` in `widgets/basics.tsx`), shown on hover and on keyboard focus (`:focus-visible`),
   hidden on leave, blur, Escape and click. Never the native `title` attribute.
   - It opens after 300 ms, and at once while another one was hidden less than 400 ms ago (moving from one trigger to
@@ -1304,8 +1305,7 @@ This repository's rules for it (see the root's `AGENTS.md`):
   - All texts are localizable.
 
 - Filtering: a filter view and filter pills (after a design spec; not a filter row below the column headers). The
-  filter controls: the text input, `SelectField` for the single and the multiple select, the date range trigger with
-  its two calendars.
+  filter controls are fields of `@local/forms` (see the built-in filters below).
   - The filter button (in the toolbar's bar, see the toolbar): a ghost button with a funnel and the label
     `Texts.filters` ("Filters"), only when the table has a filter (`filters`). With active filters, its icon is in the
     primary color, and a small round badge (`--param-color-primary`, text `--param-color-on-primary`) after the label
@@ -1424,8 +1424,8 @@ This repository's rules for it (see the root's `AGENTS.md`):
     "Apply" does. "Cancel", Escape and the filter button close the view and throw the draft away.
     - "Apply" applies at once.
     - The draft starts with the applied filters on every opening (the view is mounted anew).
-    - The select lists and the date popover are popups of their own (in the layer; their keys bubble up to the view
-      through the portal): an Enter or an Escape there belongs to them and does not apply or close the view.
+    - The fields' lists and calendars are popups of their own: an Enter or an Escape there belongs to them and does not
+      apply or close the view (see the keys below).
     - The view focuses the first control of the first filter when it opens, or of the filter of a clicked pill. When
       it closes, the focus goes back to the filter button.
   - The pills (below the bar, part of the toolbar): one per active filter, in the order of the columns, then "Clear
@@ -1479,123 +1479,66 @@ This repository's rules for it (see the root's `AGENTS.md`):
       the label of the filter in the filter view.
   - The built-in filters are factories, exported next to the component (and by the element's entry, as opaque
     markers):
-    - `textFilter({ placeholder?, matchModes? })`: a plain text input (`FilterTextField`) by default, the value
-      always `{ text, match: 'contains' }` (the select is noise in most columns). With `matchModes: true`, the input
-      with the select described here (the React demo's first and last name keep it).
-      The text input with a select inside it, at its start (`PrefixedTextField` in `widgets/fields.tsx`; the select is our
-      `SelectField` with its chevron, named `Texts.textMatch` "Match"). The wrapper (`.prefixedField`) is the field,
-      with the border and the focus outline of the input; the select is a chip in it, 2px from its top, start and
-      bottom edge, that looks like the knob of the segmented control (flat, `--param-color-surface`, a thin
-      `--param-color-border`, the text color); the input fills the rest without a border. The modes: `contains` (default), `starts with`,
-      `ends with` (`Texts.textContains`, ...). When the view opens, the text input (not the select) gets the focus.
-      The value is `{ text, match }` (`TextFilterValue`, `match`: `'contains' | 'startsWith' | 'endsWith'`), the text
-      trimmed; an empty text removes the filter. The placeholder is `Texts.filterPlaceholder` ("Filter") or
-      `placeholder`. Its clear button (`Texts.clearFilter`) empties it.
-    - `selectFilter({ options, multiple? })` (`SelectField`): the value of the chosen option, or a list of them with
-      `multiple`; "All" (`Texts.filterAll`, value `''`) as the first option of a single select; a clear button while
-      something is chosen, before the chevron, like the autocomplete (`.listField`).
-    - `dateRangeFilter()` (see below): `{ from, to }`. The second click sets the range in the draft and closes the
-      calendars (not the filter view); Clear removes it from the draft.
-    - `numberRangeFilter()`: two number inputs in one row, `from – to` (placeholders and names `Texts.rangeFrom`
-      "From", `Texts.rangeTo` "To", each named with the label of the filter in front, e.g. "Logins From"). The value is
+    - They are fields of `@local/forms` (its React components; `view/filter-forms.tsx`): `FilterForms` puts a
+      `FormsProvider` around each filter, with a `FormsTheme` mapped from the table's resolved theme (text, dimmed
+      text, surface, border, divider, hover, the strong surface for the active and highlighted states, primary and
+      on-primary as the accent, danger, the radii, the shadow, the font sizes) and the table's i18n adapter: their
+      own texts are in the namespace `forms` (an app loads `@local/forms/locales/*.json`; `mantine-kit` and `@local/ui`
+      do). A custom filter is rendered inside the provider too (it may use `@local/forms` itself).
+    - Each field has the class `data-table__filter-field`, and the filter's label as its own `label` (`useLabelText`:
+      the text of the element of `labelledBy`, found in the table's document or shadow root through the layer, so no
+      `ref` on a field: Preact passes none to a function component), which names its control in its shadow root
+      (`aria-labelledby` cannot point into it) and which our stylesheet hides visually (`::part(label)`): the view
+      shows its own label beside it.
+    - Their height and text size are the fields' own (not `0.8 * controlHeight`).
+    - `textFilter({ placeholder?, matchModes? })`: a `TextField` (`clearable`), the value always
+      `{ text, match: 'contains' }` (the select is noise in most columns). With `matchModes: true`, a small select in
+      its slot `start` (`MatchSelect` in `widgets/fields.tsx`: our `SelectField` with its chevron, named
+      `Texts.textMatch` "Match", as wide as its longest option; a chip 2px from the field's top, start and bottom edge,
+      flat, `--param-color-surface`, a thin `--param-color-border`): `contains` (default), `starts with`, `ends with`
+      (`Texts.textContains`, ...). When the view opens, the text field (not the select) gets the focus. The value is
+      `{ text, match }` (`TextFilterValue`, `match`: `'contains' | 'startsWith' | 'endsWith'`), the text trimmed; an
+      empty text removes the filter. The placeholder is `Texts.filterPlaceholder` ("Filter") or `placeholder`.
+    - `selectFilter({ options, multiple? })`: a `SelectField` (`maxChips` 0: the chosen labels comma separated, cut
+      off with an ellipsis), the value of the chosen option, or a list of them with `multiple`; the placeholder
+      `Texts.filterAll` while nothing is chosen; its clear button removes the filter. A multiple one stays open while
+      options are chosen.
+    - `dateRangeFilter()`: a `DateField` with `selectionMode: 'dateRange'` and `maxSheetCount: 2` (two months side by
+      side; below them the field's footer: what is picked so far and Clear), placeholder `Texts.filterAll`: the second click sets the range `{ from, to }` (yyyy-mm-dd) in the draft
+      and closes the calendars (not the filter view); its clear button removes it. The field reports the start alone
+      too: the filter keeps it as the field's value (no range in the draft yet), else the field would lose it. The pill formats the range with
+      `Intl.DateTimeFormat#formatRange` (`dateStyle: 'medium'`) in the adapter's locale, e.g. "Sep 12 – 20, 2026".
+    - `numberRangeFilter()`: two `NumberField`s in one row, `from – to` (placeholders `Texts.rangeFrom` "From",
+      `Texts.rangeTo` "To", each labeled with the filter's label in front, e.g. "Logins From"). The value is
       `{ from?, to? }` (`NumberRangeFilterValue`), both inclusive; an empty side is open, both empty remove the filter.
-      Native `<input type="number">`, without the spin buttons.
-    - `booleanFilter()`: a segmented control `All` / `Yes` / `No` (`Texts.filterAll`, `filterYes`, `filterNo`); the
-      value is `true` or `false`, "All" removes the filter (and shows no pill).
-    - `autocompleteFilter({ load, multiple?, minQueryLength?, maxChips? })` (`view/autocomplete-filter.tsx`): a text
-      input whose options are loaded while typing (a combo of `@local/combo-kit`, `editable`, its items a source). The
-      value is the `value` of the chosen option, or a list of them with `multiple`.
-      - `load(query, signal)` returns `{ value, label, content? }[]` (`AutocompleteOption`). `label` is a string,
-        always: the pill, the input text and the accessible name need one. `content` is only the look of the entry in
-        the list (falls back to `label`).
-      - The types differ per entry (no generic, `BuiltInFilter` stays as it is): React `content?: () =>
-        ReactNode`, the element `content?: () => string | Node`. The element renders a `Node` itself (like the
-        default content adapter), whatever the adapter of its setup, so it works with every setup (a Lit setup
-        returns a node, not a template). Its factory wraps `load` and calls the React factory.
-      - `load` is called 250ms after the last key (`LOAD_DELAY`, fixed), once the trimmed query has `minQueryLength`
-        characters (default 1; with 0 it is also called with `''` when the list opens). A newer query aborts the older
-        one (`signal`). No cache: the app decides about caching.
-      - The list shows its state (a `role="status"` in it, announced): typed text below the minimum `Texts.typeToSearch` ("Type to
-        search"), while loading `Texts.loading` ("Loading…", also the name of the loading bar) (or the previous
-        options, faded), no options `Texts.emptySearch` ("No results found"), a rejected `load` (not an abort)
-        `Texts.loadFailed` ("Could not load"; no retry button: typing again tries again; no toast, the package has no
-        overlays).
-      - Single: the input shows the label of the chosen option. Multiple: the chosen ones are shown before the input
-        (`.chipsField`); the list shows a checkbox in front of every option, like the multiple select. The list is placed
-        below the whole field (`anchor`), not below the input, which moves right with the values before it.
-        - `maxChips` (default 0): with 0, the values are comma-separated text on one line, cut off with an ellipsis
-          (the input keeps at least 4rem); else at most that many chips (the field grows with them), each with a remove
-          button (`Texts.removeValue`, "Remove {label}"), and `+N` for the rest: like a chip, without a remove button,
-          not focusable, a click opens the list (where every value has its checked box).
-        - Backspace in the empty input removes the last value, in both modes (the kit's: the last picked one, also
-          while it is hidden).
-      - The placeholder is `Texts.filterAll` while nothing is chosen. The field ends with a clear button
-        (`Texts.clearFilter`) while something is chosen or typed, and always a chevron (not a search icon): a button
-        that calls the combo's `toggle()` (its press keeps the focus in the input), a click opens or closes the list (a click on the input does not close it; the multiple
-        select's whole field is its trigger, so it has this already). Not reachable with Tab and `aria-hidden` (the
-        keyboard has the arrow keys and Escape). It turns while the list is open.
-      - The pill shows the labels (like the select: `Ann+2` when long). The table keeps the labels of the options
-        chosen in it, per column key (`filter-labels.ts`, a private context), so a filter made anew on every render
-        keeps them.
-      - In the filter view, Enter and Escape in its input belong to the open list (choose, close): they apply or
-        cancel the view only while the list is closed (`aria-expanded`).
+    - `booleanFilter()`: a `RadioGroup` with `appearance: 'segmented'`, `All` / `Yes` / `No` (`Texts.filterAll`,
+      `filterYes`, `filterNo`); the value is `true` or `false`, "All" removes the filter (and shows no pill).
+    - `autocompleteFilter({ load, multiple?, minQueryLength?, maxChips? })` (`view/autocomplete-filter.tsx`): an
+      `AutocompleteField` (its list, its states, the debounce, the aborts, the chips and `+N`, Backspace are the
+      field's). The value is the `value` of the chosen option, or a list of them with `multiple`.
+      - `load(query, signal)` (called with the trimmed query) returns `{ value, label, description? }[]`
+        (`AutocompleteOption`, one type for both entries, a `FieldOption` of `@local/forms`): `label` for the pill, the
+        input and the accessible name, `description` a second line in the list, dimmed.
+      - `minQueryLength` (default 1; with 0 it is also called with `''` when the list opens) and `maxChips` (default
+        0: the values as comma-separated text) go to the field.
+      - The pill shows the labels (like the select: `Ann+2` when long). The table keeps the labels of the values
+        chosen in it, per column key (`filter-labels.ts`, a private context: the filter notes the labels of what its
+        `load` returned), so a filter made anew on every render keeps them and gives them back to the field
+        (`selectedOptions`).
     - Ranges are always inclusive on both ends. All filters are combined with AND (the source does that).
-  - The segmented control (`Segmented` in `widgets/basics.tsx`): a `radiogroup` of buttons (`role="radio"`), outlined
-    (`--param-color-border`) on a transparent background; the chosen one is a flat knob on the surface color
-    (`--param-color-surface`) with a thin border (`--param-color-border`), no shadow (the light accent, a small shadow
-    and a gray fill were tried). Used by the boolean filter.
-  - The controls in the filter view are small (`0.8 * --param-control-height`), with a text size between the small and
-    the normal size.
-  - `dateRangeFilter()` (`view/date-range-filter.tsx`): a trigger in the look of the selects (`Texts.filterAll`
-    while empty, dimmed; else the range, formatted with `Intl.DateTimeFormat#formatRange` (`dateStyle: 'medium'`) in
-    the adapter's locale, e.g. "Sep 12 – 20, 2026"), with a calendar icon at its end (Bootstrap's `BsCalendar4`,
-    filled, 16×16), or the clear button while set.
-    It opens a native popover (`popover="auto"`: Escape and a click outside close it; in the layer of the root, not
-    modal, below the trigger by CSS anchor positioning, `.datePopup`; opened, it has the focus, closed with the focus
-    inside, the focus goes back to the trigger) with the date picker
-    (`view/calendar.tsx`, `Calendar`: `selectionMode: 'dateRange'`, `maxSheetCount: 2`, today marked), two months
-    side by side (one where they do not fit), which start at the month of today, or with a range at the month of its
-    start.
-    - The first click sets the start; nothing changes yet. Until the second click, the picker shows the range up to
-      the day under the mouse. The second click sets the end (an end before the start is swapped; the same day twice is
-      a range of one day), puts the range into the draft and closes the calendars. Escape and a click outside close
-      them without a change. The keyboard is the picker's (its grid: the arrows, Page Up and Down, Enter).
-    - Below the calendars (`.dateRangeFooter`, always as high as a control): what is picked so far on the left (the
-      range like on the trigger, or only its start while the end is still to come, "Sep 14, 2026 – …"; announced
-      politely), and while something is picked, a clear button on the right (`Texts.clear`, "Clear"; 80% of a
-      control high, with the text size of the filters): it removes the range and closes the calendars.
-    - The picker's look is mapped from the table's theme (`datePickerTheme` in `calendar.tsx`, its resolved values: a
-      picked day `colorPrimary` with `colorOnPrimary`, between the ends `colorSelected`, a hover `colorSurfaceStrong`,
-      the radius `buttonRadius`, the text `fontFamily` and `fontSize`, the lines `colorDivider`, today
-      `colorPrimary`): no theme values of its own, no colors in our stylesheet. In its own shadow root, so our
-      stylesheet does not reach it (only `.dateRange`, its container).
-    - Its texts are the picker's (namespace `datePicker`, "Previous month", …), through the table's i18n adapter: an
-      app loads `@local/date-picker/locales/*.json` too (`mantine-kit` does). The locale (names, the first day of the
-      week) is the adapter's.
-    - Created again when the theme or the adapter changes (its state is its own: it starts with the range).
+  - The keys in the filter view and the drawer (`filterKeyOf` in `filter-shared.ts`): a field's key comes from its
+    host, so its composed path tells where it is. A key inside a popover (a field's list or calendar, the layer's
+    popups) or in an input with its list open (`aria-expanded`) belongs there (Enter chooses, Escape closes); else
+    Enter in a text input (not a read-only one) applies, Escape cancels. The first filter (or a clicked pill's) gets
+    the focus: its field (`delegatesFocus`), else a custom filter's first input or control (`focusFilter`).
   - Text inputs outside the filter view (the search box) have a side padding of
     `0.75 * --param-spacing-sm`.
-  - Every select (the single and the multiple select filter) is one widget, `SelectField`, on
-    `@local/combo-kit` (`editable: false`). The trigger looks like our text inputs (same classes), with our chevron; in the select filters
-    (`FilterSelectField`) the clear button comes before it while something is chosen, and the chevron turns while the
-    list is open (only a picture: the whole field is the trigger, a second click on it closes the list). It shows the
-    chosen labels (comma separated) or the placeholder, dimmed (`data-empty`) while nothing is chosen.
-  - The list opens below the trigger (above it where there is more room), at
-    least as wide as the trigger, in the look of our menus: `--param-color-surface`, `--param-color-border`,
-    `--param-radius`, `--param-shadow`. The highlighted option is `--param-color-surface-strong` (like the menus), a
-    chosen one is bold.
-    - Single select: a checkmark (`--param-color-primary`) in front of the chosen option. Its room is kept on every
-      option, so the labels line up.
-    - Multiple select: a checkbox in front of every option, the same native checkbox as in the rows. It is only a
-      picture of the state (`aria-hidden`, `tabIndex={-1}`, no pointer events): the option is the control. It is gray
-      (`--param-color-text-dimmed`), whatever the selection appearance.
-  - The list is rendered into a layer element inside the root (`LayerContext`), not at the end of the body, so it
-    gets the values of the theme. It is `position: fixed`, so the scroll area does not cut it off.
-  - It is not modal: the page stays scrollable and usable while a list is open.
-  - A single select closes when an option is chosen. A multiple select stays open while options are chosen (Escape
-    or a click outside closes it).
-  - Selects (the single select filter, the button of a multiple select) have 1px more padding on every side than the
-    text inputs. (The page size is no select field, see the footer.)
+  - Our own selects (the match select of a text filter, the select editor): `SelectField` on `@local/combo-kit`
+    (`editable: false`): a read-only input in the look of our text inputs, with our chevron. Its list opens below it
+    (above it where there is more room), at least as wide, in the look of our menus (`--param-color-surface`,
+    `--param-color-border`, `--param-radius`, `--param-shadow`; the highlighted option `--param-color-surface-strong`,
+    the chosen one bold, a checkmark in `--param-color-primary` in front of it, its room kept on every option), in the
+    layer of the root (`LayerContext`), `position: fixed`; not modal; it closes when an option is chosen.
   - Every applied change of the filters goes back to page 1 and clears the selection. A newer change replaces a
     running load, and the response of the outdated load is ignored (as for the search). Equal filters (as JSON
     values) start no load.

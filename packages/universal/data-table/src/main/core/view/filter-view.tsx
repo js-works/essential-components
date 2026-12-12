@@ -7,9 +7,16 @@ import { sameValue, withoutKey } from '../filters.js';
 import type { Texts } from '../texts.js';
 import { flag } from '../utils.js';
 import * as styles from './classes.js';
+import { FilterForms } from './filter-forms.js';
 import { ColumnLabelsContext, useLabelsOfColumn } from './filter-labels.js';
 import type { FilterColumn, Filters } from './filter-shared.js';
-import { FILTER_VIEW_CLOSE_TIME, FILTER_VIEW_OPEN_TIME, FOCUSABLE, NOSE_MARGIN, TEXT_INPUT } from './filter-shared.js';
+import {
+  FILTER_VIEW_CLOSE_TIME,
+  FILTER_VIEW_OPEN_TIME,
+  filterKeyOf,
+  focusFilter,
+  NOSE_MARGIN,
+} from './filter-shared.js';
 import { icons } from './icons.js';
 import { LayerContext } from './layer.js';
 import { SaveFilterFooter } from './saved-filters.js';
@@ -219,35 +226,22 @@ function FilterView(props: FilterViewProps) {
 
   // The control of that filter (its first input or button), or of the first one, gets the focus.
   useEffect(() => {
-    const rows = [...(ref.current?.querySelectorAll('[data-filter-key]') ?? [])];
-    const row = rows.find((candidate) => candidate.getAttribute('data-filter-key') === focusKey) ?? rows[0];
-
-    (row?.querySelector<HTMLElement>(TEXT_INPUT) ?? row?.querySelector<HTMLElement>(FOCUSABLE))?.focus();
+    focusFilter(ref.current, focusKey);
   }, []);
 
-  // Enter in a text input applies (not in a select, which opens its list on Enter, nor in an autocomplete with its
-  // list open: their keys are handled already), Escape cancels. The select lists
-  // and the date popover are popups of their own (in the layer; their keys bubble up to here through the portal): their
-  // keys belong to them.
+  // Enter in a text input applies, Escape cancels; not the keys of a popup (the select lists, the date popover, an
+  // autocomplete with its list open: they choose or close there), see `filterKeyOf`.
   const keyDown = (event: KeyboardEvent<HTMLElement>) => {
-    const target = event.target;
-
-    if (
-      event.nativeEvent.isComposing || event.defaultPrevented
-      || (target instanceof Node && layer?.contains(target) === true)
-    ) {
+    if (event.nativeEvent.isComposing || event.defaultPrevented) {
       return;
     }
 
-    // The input of an autocomplete while its list is open: Enter chooses an option, Escape closes the list.
-    if (target instanceof HTMLElement && target.getAttribute('aria-expanded') === 'true') {
-      return;
-    }
+    const owner = filterKeyOf(event.nativeEvent, layer);
 
-    if (event.key === 'Enter' && target instanceof HTMLInputElement) {
+    if (event.key === 'Enter' && owner === 'input') {
       event.preventDefault();
       apply();
-    } else if (event.key === 'Escape') {
+    } else if (event.key === 'Escape' && owner !== 'popup') {
       event.stopPropagation();
       onCancel();
     }
@@ -305,14 +299,16 @@ function FilterView(props: FilterViewProps) {
                 </span>
                 <div className={styles.filterPanelControl}>
                   <ColumnLabelsContext value={labelsOf(column.key)}>
-                    {column.filter({
-                      value: draft[column.key],
-                      onChange: (value) =>
-                        setDraft((current) =>
-                          value === undefined ? withoutKey(current, column.key) : { ...current, [column.key]: value }
-                        ),
-                      labelledBy: labelId,
-                    })}
+                    <FilterForms>
+                      {column.filter({
+                        value: draft[column.key],
+                        onChange: (value) =>
+                          setDraft((current) =>
+                            value === undefined ? withoutKey(current, column.key) : { ...current, [column.key]: value }
+                          ),
+                        labelledBy: labelId,
+                      })}
+                    </FilterForms>
                   </ColumnLabelsContext>
                 </div>
               </div>

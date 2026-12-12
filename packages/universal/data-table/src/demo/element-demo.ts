@@ -44,18 +44,6 @@ function roleBadge(role: User['role']): Node {
   return badge;
 }
 
-// An option of the email filter: the email, with the user's name below it.
-function suggestion(email: string, name: string): Node {
-  const node = document.createElement('span');
-  const small = document.createElement('small');
-
-  node.className = 'element-demo__suggestion';
-  small.textContent = name;
-  node.append(email, small);
-
-  return node;
-}
-
 const german = () => document.documentElement.lang.startsWith('de');
 
 // The columns, typed by `defineColumns`: no type annotation (the actions inline get theirs from
@@ -96,10 +84,7 @@ const filters = defineFilters({
   email: autocompleteFilter({
     multiple: true,
     load: async (query, signal) =>
-      (await suggestEmails(query, signal)).map(({ name, ...option }) => ({
-        ...option,
-        content: () => suggestion(option.label, name),
-      })),
+      (await suggestEmails(query, signal)).map(({ name, ...option }) => ({ ...option, description: name })),
   }),
   country: selectFilter({ options: countries, multiple: true }),
   role: selectFilter({ options: roles }),

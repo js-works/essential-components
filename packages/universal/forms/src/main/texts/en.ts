@@ -25,4 +25,5 @@ const EN = {
   stepUp: (_params: null) => 'Increase',
   showPassword: (_params: null) => 'Show password',
   chipRemove: ({ label }: { label: string }) => `Remove ${label}`,
+  chipsMore: ({ count }: { count: number }) => `${count} more`,
 };

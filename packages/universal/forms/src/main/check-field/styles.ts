@@ -180,6 +180,77 @@ const CSS = /* css */ `
     }
   }
 
+  /* Segmented (a radio group's \`appearance\`): the options as the segments of one control, in the frame of the
+     controls; the chosen one in the accent. The radios stay (the browser's group, its keys), out of sight. */
+  .options[data-appearance='segmented'] {
+    display: inline-flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    gap: 0;
+    align-self: flex-start;
+    border: 1px solid var(--param-border-color);
+    border-radius: var(--param-border-radius);
+    background-color: var(--param-field-background-color);
+
+    &[aria-invalid='true'] {
+      border-color: var(--param-danger-color);
+    }
+
+    & .option {
+      display: block;
+      padding: 0.375em 0.75em;
+      color: var(--param-field-text-color);
+      line-height: 1.125rem;
+      white-space: nowrap;
+
+      &:not(:first-child) {
+        border-inline-start: 1px solid var(--param-border-color);
+      }
+
+      &:first-child {
+        border-start-start-radius: var(--param-border-radius);
+        border-end-start-radius: var(--param-border-radius);
+      }
+
+      &:last-child {
+        border-start-end-radius: var(--param-border-radius);
+        border-end-end-radius: var(--param-border-radius);
+      }
+
+      &:hover:not(:has(:disabled)) {
+        background-color: var(--param-hover-background-color);
+      }
+
+      &:has(:checked) {
+        background-color: var(--param-accent-color);
+        color: var(--param-accent-text-color);
+      }
+
+      &:has(:focus-visible) {
+        outline: 2px solid var(--param-accent-color);
+        outline-offset: 2px;
+        position: relative;
+      }
+
+      &:has(:disabled) {
+        opacity: 0.5;
+      }
+    }
+
+    & .radio {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: 0;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    & .option-description {
+      display: none;
+    }
+  }
+
   /* The message under the switch's label: the track is wider than a box. */
   .option:has(.switch) ~ .indented {
     margin-inline-start: 2.25rem;
