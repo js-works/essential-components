@@ -10,11 +10,12 @@ type FieldValidity = { flags: ValidityStateFlags; message: string; shown?: true 
 // What every field has around its control: the label, the description, the message. The control's id is `control`:
 // the label points to it, its `aria-describedby` to the description and the message (`describedBy()`).
 const FIELD_PARTS_CSS = /* css */ `
+  /* A block: a field fills its container's width (a form's column, a dialog), like a form's rows; a narrower one
+     gets its width from its container (a grid's track, a flex item's size). */
   :host {
-    display: inline-flex;
+    display: flex;
     flex-direction: column;
     gap: 0.25rem;
-    vertical-align: top;
     color: var(--param-text-color);
   }
 
@@ -98,7 +99,7 @@ class FieldParts {
   constructor() {
     this.label = element('label', { class: 'label', part: 'label', for: 'control' });
     this.#labelText = element('span', {});
-    this.#requiredMark = element('span', { class: 'required-mark', 'aria-hidden': 'true' });
+    this.#requiredMark = element('span', { class: 'required-mark', part: 'required-mark', 'aria-hidden': 'true' });
     this.#requiredMark.textContent = '*';
     this.label.append(this.#labelText, this.#requiredMark);
     this.description = element('div', { class: 'description', part: 'description', id: 'description' });

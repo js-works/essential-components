@@ -64,6 +64,9 @@ abstract class ChoiceFieldBase extends HTMLElement {
 
   readonly #input: HTMLInputElement;
 
+  // The input's text again, out of sight: it gives a field that is as wide as its value (a subtle select) its width.
+  readonly #sizer: HTMLSpanElement;
+
   readonly #clear: HTMLButtonElement;
 
   readonly #popup: HTMLDivElement;
@@ -136,13 +139,19 @@ abstract class ChoiceFieldBase extends HTMLElement {
     // The values and the input wrap onto more lines; the buttons stay at the end of the first one.
     const values = element('div', 'values');
 
-    values.append(this.#chips, this.#input);
+    const inputBox = element('span', 'input-box');
+
+    this.#sizer = element('span', 'sizer');
+    this.#sizer.setAttribute('aria-hidden', 'true');
+    inputBox.append(this.#sizer, this.#input);
+    values.append(this.#chips, inputBox);
     this.#frame.append(values, this.#clear);
 
     if (kind !== 'autocomplete') {
       const chevron = iconButton(CHEVRON_ICON);
 
       chevron.setAttribute('aria-hidden', 'true');
+      chevron.setAttribute('part', 'chevron');
       chevron.addEventListener('click', () => this.#combo?.toggle());
       this.#frame.append(chevron);
     }
@@ -372,6 +381,7 @@ abstract class ChoiceFieldBase extends HTMLElement {
       render: (state, combo) => {
         this.#renderPopup(state, combo);
         this.#renderChips(state, combo);
+        this.#renderSizer();
       },
       onChange: (selected) => this.#userChange(selected),
     });
@@ -559,6 +569,16 @@ abstract class ChoiceFieldBase extends HTMLElement {
     setAttribute(this.#input, 'aria-describedby', this.#parts.describedBy());
     this.#internals.setFormValue(this.#formValue());
     this.#internals.setValidity(validity?.flags ?? {}, validity?.message, this.#input);
+    this.#renderSizer();
+  }
+
+  // What the input shows: its text, else its placeholder.
+  #renderSizer(): void {
+    const shown = this.#input.value === '' ? this.#input.placeholder : this.#input.value;
+
+    if (this.#sizer.textContent !== shown) {
+      this.#sizer.textContent = shown;
+    }
   }
 
   // One entry per value under the field's name; a single field's empty value is `''` (like a text field's).

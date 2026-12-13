@@ -30,6 +30,8 @@ const CSS = /* css */ `
     grid-template-columns: auto 1fr;
     column-gap: 0.5rem;
     align-items: start;
+    /* Only as wide as its box and text (the field fills its container): a click beside it changes nothing. */
+    align-self: flex-start;
     font-size: var(--param-font-size);
     line-height: 1.25rem;
     cursor: pointer;
@@ -107,6 +109,18 @@ const CSS = /* css */ `
       background-color: var(--param-accent-color);
 
       &::before {
+        visibility: visible;
+      }
+    }
+
+    /* Neither checked nor not (some of its rows): a short dash in place of the tick. */
+    &:indeterminate {
+      border-color: var(--param-accent-color);
+      background-color: var(--param-accent-color);
+
+      &::before {
+        height: 2px;
+        mask: none;
         visibility: visible;
       }
     }
@@ -222,7 +236,8 @@ const CSS = /* css */ `
         border-end-end-radius: var(--param-border-radius);
       }
 
-      &:hover:not(:has(:disabled)) {
+      /* Not the chosen one: it keeps the accent. */
+      &:hover:not(:has(:disabled), :has(:checked)) {
         background-color: var(--param-hover-background-color);
       }
 

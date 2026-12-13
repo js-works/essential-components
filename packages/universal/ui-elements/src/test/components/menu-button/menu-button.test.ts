@@ -11,6 +11,18 @@ function mount(html: string): MenuButtonElement {
 }
 
 describe('MenuButtonElement', () => {
+  it('names its button by `aria-label`, and hides the chevron with `chevronless`', () => {
+    const field = mount('<plain-menu-button aria-label="More" chevronless></plain-menu-button>');
+    const button = field.shadowRoot!.querySelector<HTMLButtonElement>('.button')!;
+
+    expect(button.getAttribute('aria-label')).toBe('More');
+    expect(field.hasAttribute('chevronless')).toBe(true);
+
+    field.removeAttribute('aria-label');
+
+    expect(button.hasAttribute('aria-label')).toBe(false);
+  });
+
   it('opens its menu and calls the chosen item\'s onSelect', () => {
     const field = mount('<plain-menu-button>Actions</plain-menu-button>');
     const edit = vi.fn();

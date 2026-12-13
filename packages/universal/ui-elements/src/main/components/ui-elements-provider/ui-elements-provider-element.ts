@@ -3,6 +3,8 @@ import type { UiElementsContextValue } from '../shared/ui-elements-context.js';
 import {
   announceUiElementsProvider,
   ContextRequestEvent,
+  providerConnected,
+  providerDisconnected,
   requestUiElementsConfig,
   uiElementsContext,
 } from '../shared/ui-elements-context.js';
@@ -102,9 +104,11 @@ class UiElementsProviderElement extends HTMLElement {
     });
 
     announceUiElementsProvider(this);
+    providerConnected(this);
   }
 
   disconnectedCallback(): void {
+    providerDisconnected(this);
     this.#endOuter?.();
     this.#endOuter = undefined;
     this.#outer = {};

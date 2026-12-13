@@ -37,7 +37,7 @@ const NOTES = {
   choices:
     'The three choice fields, by where their options come from (<code>options</code>, <code>load</code>: properties, not markup); one value, or several with <code>multiple</code>.',
   select:
-    '%select-field%: a fixed list; typing jumps to an option. "Spoken" shows its values as text (<code>maxChips</code> 0).',
+    '%select-field%: a fixed list; typing jumps to an option. "Spoken" shows its values as text (<code>maxChips</code> 0). "Page size" is <code>subtle</code>: a quiet control without a frame, as wide as its value.',
   combo:
     '%combo-field%: a fixed list, narrowed by typing. "Strengths": at most two chips, then +N (<code>maxChips</code>).',
   autocomplete:

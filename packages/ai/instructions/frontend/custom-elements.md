@@ -5,6 +5,8 @@
     (no hyphen, so no valid tag) suggests a tag of two words with it, e.g. `@scope/cockpit` and `<app-cockpit>`.
   - A package never registers a tag itself; an internal element of its own is registered as `internal-<name>-<n>`,
     `n` the first number not registered yet (e.g. `internal-cockpit-taskbar-1`).
+  - Not in a scoped registry (`new CustomElementRegistry()`): jsdom does not support them (it throws "Illegal
+    constructor"), so the tests could not run.
 - Type names:
   - The element's type is the package's name and `Element` (`FileUploadElement`, `CockpitElement`,
     `DataTableElement`), never a global name like `Element`.

@@ -15,6 +15,18 @@ const BUTTON_VARIANTS = constant(
 
 const BUTTON_SIZES = constant(['small', 'medium', 'large'] as const satisfies readonly ButtonSize[]);
 
+// The host's ARIA attributes that describe the button: handed on to the inner button, which assistive tech reads (the
+// host has no role). So an icon-only button gets its name (`aria-label`), a toggle its state (`aria-pressed`).
+const FORWARDED_ARIA = constant([
+  'aria-label',
+  'aria-description',
+  'aria-pressed',
+  'aria-expanded',
+  'aria-current',
+  'aria-keyshortcuts',
+  'aria-disabled',
+]);
+
 /**
  * A button in the theme's look (the design language's by default): its content is the element's (text, icons), its look
  * `variant` and `size`. Form-associated: `type` `submit` (the default) submits its form, `reset` resets it; a
@@ -28,11 +40,14 @@ const BUTTON_SIZES = constant(['small', 'medium', 'large'] as const satisfies re
  * ```
  *
  * A form's `submit` event has no `submitter` for it: the browser takes only its own buttons as submitters.
+ *
+ * The host's `aria-label`, `aria-description`, `aria-pressed`, `aria-expanded`, `aria-current` and
+ * `aria-keyshortcuts` are the inner button's too (an icon-only button's name, a toggle's state).
  */
 class ButtonElement extends HTMLElement {
   static readonly formAssociated = true;
 
-  static readonly observedAttributes = ['disabled'];
+  static readonly observedAttributes = ['disabled', ...FORWARDED_ARIA];
 
   readonly #internals: ElementInternals;
 
@@ -165,5 +180,15 @@ class ButtonElement extends HTMLElement {
 
   #render(): void {
     this.#button.disabled = this.#isDisabled();
+
+    for (const name of FORWARDED_ARIA) {
+      const value = this.getAttribute(name);
+
+      if (value === null) {
+        this.#button.removeAttribute(name);
+      } else {
+        this.#button.setAttribute(name, value);
+      }
+    }
   }
 }

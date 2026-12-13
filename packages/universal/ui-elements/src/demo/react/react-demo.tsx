@@ -35,6 +35,7 @@ import {
   DELIVERIES,
   LANGUAGES,
   loadPeople,
+  PAGE_SIZES,
   PIZZA_SIZES,
   SKILLS,
   START_TEAM,
@@ -227,6 +228,14 @@ function ChoicesDemo() {
           values={SPOKEN}
           multiple
           maxChips={0}
+        />
+        <SelectField
+          name="pageSize"
+          label="Page size"
+          variant="subtle"
+          options={PAGE_SIZES}
+          value="25"
+          required
         />
         <Heading title="Combo" note="combo" />
         <ComboField name="country" label="Country" placeholder="Type to search" options={COUNTRIES} />

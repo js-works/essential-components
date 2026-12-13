@@ -5,6 +5,9 @@ export {
   announceUiElementsProvider,
   askUiElementsConfig,
   ContextRequestEvent,
+  overlayTarget,
+  providerConnected,
+  providerDisconnected,
   requestUiElementsConfig,
   uiElementsContext,
 };
@@ -24,6 +27,47 @@ const uiElementsContext = Symbol('uiElements');
 // The method of every field and the button that asks the provider again (`[askUiElementsConfig]()`), for React's provider
 // across a portal (the DOM's request does not reach it). Internal: no entry exports it.
 const askUiElementsConfig = Symbol('askUiElementsConfig');
+
+// The connected provider elements: an overlay (a dialog) that the app gives no place goes into the page's provider, so
+// it has the page's theme and texts.
+const providers = new Set<Element>();
+
+function providerConnected(provider: Element): void {
+  providers.add(provider);
+}
+
+function providerDisconnected(provider: Element): void {
+  providers.delete(provider);
+}
+
+/**
+ * Where an overlay is mounted when the app names no place: the page's provider (the first in the document that is in
+ * no other provider and is shown), so the overlay has its theme and texts; `document.body` without one. Not a hidden
+ * one (a closed tab's): a dialog in it would not show, even in the top layer.
+ */
+function overlayTarget(): ParentNode {
+  const inDocument = [...providers].filter((provider) => provider.getRootNode() === document && isShown(provider));
+
+  const outermost = inDocument.filter(
+    (provider) => !inDocument.some((other) => other !== provider && other.contains(provider)),
+  );
+
+  outermost.sort((a, b) => ((a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0 ? -1 : 1));
+
+  return outermost[0] ?? document.body;
+}
+
+// Whether no element around it (or itself) is `display: none`. Not `checkVisibility()`: a provider has no box
+// (`display: contents`), which it reports as hidden.
+function isShown(element: Element): boolean {
+  for (let each: Element | null = element; each !== null; each = each.parentElement) {
+    if (getComputedStyle(each).display === 'none') {
+      return false;
+    }
+  }
+
+  return true;
+}
 
 // A consumer asks the providers above it (across shadow roots); the nearest one with its key answers and stops it.
 class ContextRequestEvent extends Event {

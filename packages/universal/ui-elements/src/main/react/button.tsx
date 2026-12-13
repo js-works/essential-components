@@ -1,11 +1,11 @@
 import type { ReactNode } from 'react';
 import { createElement, useLayoutEffect, useState } from 'react';
 
+import { createRegistry } from '../components/shared/registry.js';
 import { constant } from '../components/shared/utils.js';
 import { ButtonElement } from '../index.js';
 import type { ButtonProps } from './api.js';
 import { assignRef } from './assign-ref.js';
-import { createRegistry } from './registry.js';
 import { useProvidedConfig } from './ui-elements-provider.js';
 
 export { Button };

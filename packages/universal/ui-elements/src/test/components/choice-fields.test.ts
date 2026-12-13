@@ -248,3 +248,45 @@ describe('maxChips', () => {
     }).toThrow(RangeError);
   });
 });
+
+describe('the select field\'s variant', () => {
+  it('is default, and reflects subtle as its attribute', () => {
+    const field = document.createElement('plain-select-field') as SelectFieldElement;
+
+    expect(field.variant).toBe('default');
+
+    field.variant = 'subtle';
+
+    expect(field.getAttribute('variant')).toBe('subtle');
+  });
+
+  it('takes an invalid attribute as default, and throws for an invalid property', () => {
+    const field = document.createElement('plain-select-field') as SelectFieldElement;
+
+    field.setAttribute('variant', 'loud');
+
+    expect(field.variant).toBe('default');
+    expect(() => {
+      field.variant = 'loud' as never;
+    }).toThrow(RangeError);
+  });
+
+  it('keeps the input\'s text in its sizer: the value\'s label, else the placeholder', () => {
+    const field = document.createElement('plain-select-field') as SelectFieldElement;
+
+    field.variant = 'subtle';
+    field.placeholder = 'Pick one';
+    field.options = [{ value: '25', label: '25 per page' }, { value: '50', label: '50 per page' }];
+    document.body.append(field);
+
+    const sizer = field.shadowRoot!.querySelector('.sizer')!;
+
+    expect(sizer.textContent).toBe('Pick one');
+
+    field.value = '50';
+
+    expect(sizer.textContent).toBe('50 per page');
+    expect(sizer.getAttribute('aria-hidden')).toBe('true');
+    field.remove();
+  });
+});

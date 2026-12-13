@@ -76,3 +76,78 @@
 .ui-elements-demo__heading:first-child {
   margin-top: 0;
 }
+
+/* The upload manager's table: a low limit, so its rows scroll (the table's own limit is 40rem). */
+.upload-manager-demo__manager::part(table) {
+  max-height: 20rem;
+}
+
+/* The status view's frame: a line around it; as a screen, a fixed height (the screen fills its container). */
+.status-view-demo__frame {
+  overflow: auto;
+  overscroll-behavior: none;
+  border: 1px solid var(--ui-color-divider, light-dark(#dee2e6, #424242));
+  border-radius: 6px;
+
+  &[data-screen] {
+    height: 35rem;
+  }
+}
+
+/* The login's frame: a line around it and a fixed height (the login fills the window by itself). */
+.login-demo__frame {
+  overflow: auto;
+  overscroll-behavior: none;
+  height: 42rem;
+  border: 1px solid var(--ui-color-divider, light-dark(#dee2e6, #424242));
+  border-radius: 6px;
+}
+
+.login-demo__login {
+  min-height: 100%;
+}
+
+/* The nav tree's frame: like a sidebar, so high that its list scrolls. */
+.nav-tree-demo__sidebar {
+  display: flex;
+  flex-direction: column;
+  width: 16.25rem;
+  height: 26rem;
+  padding: 0.75rem;
+  border: 1px solid var(--ui-color-divider, light-dark(#dee2e6, #424242));
+  border-radius: 6px;
+  background: light-dark(#f8f9fa, #1a1a1a);
+  color: light-dark(#1a1a1a, #f1f3f5);
+
+  &[data-dark] {
+    color-scheme: dark;
+  }
+}
+
+/* The top bar's frame: the bar over a made-up page; its width switchable, so entries go into "More". */
+.top-bar-demo__frame {
+  max-width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--ui-color-divider, light-dark(#dee2e6, #424242));
+  border-radius: 6px;
+}
+
+.top-bar-demo__page {
+  display: grid;
+  place-items: center;
+  height: 22rem;
+  color: var(--ui-color-muted, light-dark(#666, #bbb));
+}
+
+/* The cockpit's frame: it gives the height (the cockpit fills it); its width switchable, for the drawer. */
+.cockpit-demo__frame {
+  max-width: 100%;
+  height: 34rem;
+  overflow: hidden;
+  border: 1px solid var(--ui-color-divider, light-dark(#dee2e6, #424242));
+  border-radius: 6px;
+}
+
+.cockpit-demo__page {
+  padding: 1.5rem;
+}

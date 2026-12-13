@@ -53,6 +53,8 @@ class CheckboxBase extends HTMLElement {
 
   #checked = false;
 
+  #indeterminate = false;
+
   // Set by the user or the property: then the attribute `checked` no longer changes it (until a reset).
   #dirty = false;
 
@@ -82,6 +84,7 @@ class CheckboxBase extends HTMLElement {
     const labelLine = element('span', 'option-label');
 
     label.setAttribute('part', 'label');
+    text.setAttribute('part', 'text');
     this.#input = element('input', kind);
     this.#input.type = 'checkbox';
 
@@ -109,6 +112,7 @@ class CheckboxBase extends HTMLElement {
 
     this.#input.addEventListener('change', () => {
       this.#checked = this.#input.checked;
+      this.#indeterminate = false;
       this.#dirty = true;
       this.#userInvalid.edit();
       this.#render();
@@ -142,6 +146,19 @@ class CheckboxBase extends HTMLElement {
   set checked(checked: boolean) {
     this.#checked = Boolean(checked);
     this.#dirty = true;
+    this.#render();
+  }
+
+  /**
+   * Neither checked nor not: a dash in the box (e.g. "select all" while some are selected). Only a look: `checked`
+   * stays what it is. The user's next change ends it.
+   */
+  get indeterminate(): boolean {
+    return this.#indeterminate;
+  }
+
+  set indeterminate(indeterminate: boolean) {
+    this.#indeterminate = Boolean(indeterminate);
     this.#render();
   }
 
@@ -354,6 +371,7 @@ class CheckboxBase extends HTMLElement {
     this.#error.textContent = message;
     this.#error.hidden = message === '';
     this.#input.checked = this.#checked;
+    this.#input.indeterminate = this.#indeterminate;
     this.#input.disabled = this.#isDisabled();
     setAttribute(this.#input, 'aria-invalid', this.#userInvalid.marked(validity) ? 'true' : null);
     setAttribute(this.#input, 'aria-describedby', describedBy(this.#description, this.#error));

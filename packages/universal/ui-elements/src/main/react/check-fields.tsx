@@ -1,13 +1,13 @@
 import type { CSSProperties, ReactNode, Ref } from 'react';
 import { createElement, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
+import { createRegistry } from '../components/shared/registry.js';
 import { constant } from '../components/shared/utils.js';
 import type { FieldOption } from '../index.js';
 import { CheckboxElement, CheckboxGroupElement, RadioGroupElement, SwitchElement } from '../index.js';
 import type { CheckboxGroupProps, CheckboxProps, FieldBinding, RadioGroupProps, SwitchProps } from './api.js';
 import { assignRef } from './assign-ref.js';
 import { bindingCommonProps, withBinding } from './bind.js';
-import { createRegistry } from './registry.js';
 import { useProvidedConfig } from './ui-elements-provider.js';
 
 export { Checkbox, CheckboxGroup, RadioGroup, Switch };

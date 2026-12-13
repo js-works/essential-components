@@ -70,6 +70,8 @@ abstract class OptionGroupBase extends HTMLElement {
 
   // `checkValidity()` fires `invalid` too, but shows nothing (like the browser's).
   #quiet = false;
+  // While the options' inputs are replaced.
+  #rebuilding = false;
 
   readonly [GROUP]: GroupChannel = {
     values: () => this.#values,
@@ -115,6 +117,10 @@ abstract class OptionGroupBase extends HTMLElement {
 
     // The focus left the group (not only moved to another of its options).
     root.addEventListener('focusout', (event) => {
+      if (this.#rebuilding) {
+        return;
+      }
+
       if (!root.contains((event as FocusEvent).relatedTarget as Node | null) && this.#userInvalid.blur()) {
         this.#render();
       }
@@ -144,9 +150,18 @@ abstract class OptionGroupBase extends HTMLElement {
   }
 
   set options(options: readonly FieldOption[]) {
+    // The same options again (a host that sets them on every render): the inputs stay, and so does the focus.
+    if (sameOptions(this.#options, options)) {
+      return;
+    }
+
     this.#options = [...options];
     this.#inputs = this.#options.map((option) => this.#optionInput(option));
+
+    // Removing the focused input reports a `focusout` at once: no render before the new inputs are in.
+    this.#rebuilding = true;
     this.#list.replaceChildren(...this.#inputs.map((input) => input.parentElement!));
+    this.#rebuilding = false;
     this.#render();
   }
 
@@ -416,6 +431,18 @@ abstract class OptionGroupBase extends HTMLElement {
 
     return data;
   }
+}
+
+function sameOptions(before: readonly FieldOption[], after: readonly FieldOption[]): boolean {
+  return before.length === after.length && before.every((option, index) => {
+    const other = after[index];
+
+    return other !== undefined
+      && option.value === other.value
+      && option.label === other.label
+      && option.description === other.description
+      && option.disabled === other.disabled;
+  });
 }
 
 function element<K extends keyof HTMLElementTagNameMap>(tag: K, className: string): HTMLElementTagNameMap[K] {

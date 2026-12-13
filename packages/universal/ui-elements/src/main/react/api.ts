@@ -28,6 +28,7 @@ import type {
   RadioGroupAppearance,
   RadioGroupElement,
   SelectFieldElement,
+  SelectFieldVariant,
   SwitchElement,
   TabElement,
   TabPanelElement,
@@ -369,6 +370,8 @@ type ChoiceFieldCommonProps<E extends HTMLElement> = {
 /** The props of the select field. */
 type SelectFieldProps = ChoiceFieldProps<SelectFieldElement> & {
   options: readonly FieldOption[];
+  /** Its look: a form field (the default), or `subtle`: a quiet control without a frame, as wide as its value. */
+  variant?: SelectFieldVariant;
 };
 
 /** The props of the combo field. */

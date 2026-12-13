@@ -24,6 +24,13 @@ const TAGS = [
   'ui-tabs',
   'ui-tab',
   'ui-tab-panel',
+  'ui-data-table',
+  'ui-upload-manager',
+  'ui-status-view',
+  'ui-login',
+  'ui-nav-tree',
+  'ui-top-bar',
+  'ui-cockpit',
   'ui-elements-provider',
 ];
 

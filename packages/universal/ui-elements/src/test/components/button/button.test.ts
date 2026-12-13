@@ -21,6 +21,31 @@ describe('ButtonElement', () => {
     expect(button.textContent).toBe('Save');
   });
 
+  it('forwards its ARIA attributes to the native button, and takes them back', () => {
+    const button = mount('<plain-button aria-label="Close" aria-pressed="true"></plain-button>');
+
+    expect(inner(button).getAttribute('aria-label')).toBe('Close');
+    expect(inner(button).getAttribute('aria-pressed')).toBe('true');
+
+    button.setAttribute('aria-expanded', 'false');
+    button.removeAttribute('aria-pressed');
+
+    expect(inner(button).getAttribute('aria-expanded')).toBe('false');
+    expect(inner(button).hasAttribute('aria-pressed')).toBe(false);
+  });
+
+  it('aria-disabled: only the look of a disabled button, it still fires its click', () => {
+    const button = mount('<plain-button type="button" aria-disabled="true"></plain-button>');
+    const clicks = vi.fn();
+
+    button.addEventListener('click', clicks);
+    inner(button).click();
+
+    expect(inner(button).getAttribute('aria-disabled')).toBe('true');
+    expect(inner(button).disabled).toBe(false);
+    expect(clicks).toHaveBeenCalledOnce();
+  });
+
   it('has the defaults for a missing or invalid attribute', () => {
     const button = mount('<plain-button type="x" variant="loud"></plain-button>');
 

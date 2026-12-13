@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react';
 import { createElement, useLayoutEffect, useState } from 'react';
 
+import { createRegistry } from '../components/shared/registry.js';
 import { FormSectionElement } from '../index.js';
 import type { FormSectionProps } from './api.js';
 import { assignRef } from './assign-ref.js';
-import { createRegistry } from './registry.js';
 import { useProvidedConfig } from './ui-elements-provider.js';
 
 export { FormSection };

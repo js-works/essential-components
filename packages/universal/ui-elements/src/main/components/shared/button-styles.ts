@@ -44,6 +44,12 @@ const BUTTON_CSS = /* css */ `
       cursor: default;
     }
 
+    /* Only the look of a disabled button (the host's \`aria-disabled\`): it still takes the focus and clicks. */
+    &[aria-disabled='true'] {
+      opacity: 0.5;
+      cursor: default;
+    }
+
     &:focus-visible {
       outline: 2px solid var(--param-accent-color);
       outline-offset: 2px;
@@ -153,6 +159,10 @@ const MENU_BUTTON_CSS = /* css */ `
       height: 1em;
       transition: rotate 0.15s;
     }
+  }
+
+  :host([chevronless]) .chevron {
+    display: none;
   }
 
   .button[aria-expanded='true'] .chevron svg {

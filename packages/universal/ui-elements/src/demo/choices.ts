@@ -6,6 +6,7 @@ export {
   DELIVERIES,
   LANGUAGES,
   loadPeople,
+  PAGE_SIZES,
   PIZZA_SIZES,
   SKILLS,
   START_TEAM,
@@ -14,6 +15,11 @@ export {
 };
 
 // The demo's options: made up.
+
+const PAGE_SIZES: readonly FieldOption[] = [10, 25, 50, 100].map((size) => ({
+  value: String(size),
+  label: `${size} per page`,
+}));
 
 const LANGUAGES: readonly FieldOption[] = [
   { value: 'de', label: 'German' },

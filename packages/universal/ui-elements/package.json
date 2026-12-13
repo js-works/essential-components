@@ -23,8 +23,15 @@
     "./dist/button.js",
     "./dist/menu-button.js",
     "./dist/context-menu.js",
+    "./dist/data-table.js",
+    "./dist/upload-manager.js",
     "./dist/form-layout.js",
     "./dist/form-section.js",
+    "./dist/status-view.js",
+    "./dist/login.js",
+    "./dist/nav-tree.js",
+    "./dist/top-bar.js",
+    "./dist/cockpit.js",
     "./dist/tabs.js",
     "./dist/ui-elements-provider.js",
     "*.css"
@@ -107,6 +114,14 @@
       "source": "./src/main/ui/menu-button.ts",
       "default": "./dist/menu-button.js"
     },
+    "./data-table": {
+      "source": "./src/main/ui/data-table.ts",
+      "default": "./dist/data-table.js"
+    },
+    "./upload-manager": {
+      "source": "./src/main/ui/upload-manager.ts",
+      "default": "./dist/upload-manager.js"
+    },
     "./context-menu": {
       "source": "./src/main/ui/context-menu.ts",
       "default": "./dist/context-menu.js"
@@ -118,6 +133,26 @@
     "./form-section": {
       "source": "./src/main/ui/form-section.ts",
       "default": "./dist/form-section.js"
+    },
+    "./status-view": {
+      "source": "./src/main/ui/status-view.ts",
+      "default": "./dist/status-view.js"
+    },
+    "./login": {
+      "source": "./src/main/ui/login.ts",
+      "default": "./dist/login.js"
+    },
+    "./nav-tree": {
+      "source": "./src/main/ui/nav-tree.ts",
+      "default": "./dist/nav-tree.js"
+    },
+    "./top-bar": {
+      "source": "./src/main/ui/top-bar.ts",
+      "default": "./dist/top-bar.js"
+    },
+    "./cockpit": {
+      "source": "./src/main/ui/cockpit.ts",
+      "default": "./dist/cockpit.js"
     },
     "./tabs": {
       "source": "./src/main/ui/tabs.ts",

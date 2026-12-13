@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { createElement, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import type { ChoiceFieldBase } from '../components/shared/choice-field-base.js';
+import { createRegistry } from '../components/shared/registry.js';
 import { constant } from '../components/shared/utils.js';
 import type { FieldOption } from '../index.js';
 import { AutocompleteFieldElement, ComboFieldElement, SelectFieldElement } from '../index.js';
@@ -14,7 +15,6 @@ import type {
 } from './api.js';
 import { assignRef } from './assign-ref.js';
 import { bindingCommonProps, withBinding } from './bind.js';
-import { createRegistry } from './registry.js';
 import { useProvidedConfig } from './ui-elements-provider.js';
 
 export { AutocompleteField, ComboField, SelectField };
@@ -44,6 +44,7 @@ const SelectField: (props: SelectFieldProps) => ReactNode = createChoiceFieldCom
   SelectFieldProps
 >('select-field', () => class extends SelectFieldElement {}, (element, props) => {
   setChanged(element, 'options', props.options);
+  setChanged(element, 'variant', props.variant ?? 'default');
 });
 
 /** The React component of the combo field (`ComboFieldElement`), like `SelectField`. */

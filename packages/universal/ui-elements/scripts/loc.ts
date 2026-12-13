@@ -56,8 +56,35 @@ const rows = process.argv.includes('--files')
     sum('all', stats),
   ].filter((row) => row.files > 0);
 
-console.table(
-  Object.fromEntries(
-    rows.map((row) => [row.name, { files: row.files, source: row.source, comment: row.comment, total: row.total }]),
-  ),
-);
+const table = (items: readonly Row[]) =>
+  console.table(
+    Object.fromEntries(
+      items.map((row) => [row.name, { files: row.files, source: row.source, comment: row.comment, total: row.total }]),
+    ),
+  );
+
+table(rows);
+
+const COMPONENTS = 'src/main/components/';
+
+// A folder with a part of its own inside: `shared/combo`, `date-field/date-picker`.
+const NESTED = ['shared', 'date-field'];
+
+// The component a file belongs to: its folder below `components/`; one level deeper where the folder holds parts of
+// their own (the rest of it under the folder's name).
+function componentOf(path: string): string {
+  const [folder = '', sub, ...rest] = path.slice(COMPONENTS.length).split('/');
+
+  return NESTED.includes(folder) && sub !== undefined && rest.length > 0 ? `${folder}/${sub}` : folder;
+}
+
+// A second table: the library's code per component (without its tests, demo, API types and React wrapper).
+if (!process.argv.includes('--files')) {
+  const components = stats.filter((item) => item.path.startsWith(COMPONENTS));
+  const names = [...new Set(components.map((item) => componentOf(item.path)))].sort();
+
+  table([
+    ...names.map((name) => sum(name, components.filter((item) => componentOf(item.path) === name))),
+    sum('all components', components),
+  ]);
+}

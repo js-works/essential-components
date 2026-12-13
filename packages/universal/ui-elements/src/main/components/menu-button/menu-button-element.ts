@@ -39,7 +39,7 @@ const CHEVRON_ICON =
  * ```
  */
 class MenuButtonElement extends HTMLElement {
-  static readonly observedAttributes = ['disabled', 'placement'];
+  static readonly observedAttributes = ['disabled', 'placement', 'aria-label'];
 
   readonly #link: UiElementsConfigLink;
 
@@ -122,6 +122,15 @@ class MenuButtonElement extends HTMLElement {
     this.setAttribute('size', checkedValue(value, BUTTON_SIZES, 'size'));
   }
 
+  /** No chevron at its end (a "⋯" or icon-only menu, where it would say "more" twice). The attribute `chevronless`. */
+  get chevronless(): boolean {
+    return this.hasAttribute('chevronless');
+  }
+
+  set chevronless(value: boolean) {
+    this.toggleAttribute('chevronless', Boolean(value));
+  }
+
   /** A disabled menu button cannot be opened; an open menu closes. */
   get disabled(): boolean {
     return this.hasAttribute('disabled');
@@ -151,6 +160,15 @@ class MenuButtonElement extends HTMLElement {
     }
 
     this.#button.disabled = this.disabled;
+
+    // The host has no role: an icon-only menu button's name goes to the inner button.
+    const label = this.getAttribute('aria-label');
+
+    if (label === null) {
+      this.#button.removeAttribute('aria-label');
+    } else {
+      this.#button.setAttribute('aria-label', label);
+    }
 
     if (this.disabled) {
       this.#menu.close(false);

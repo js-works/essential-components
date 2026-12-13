@@ -130,7 +130,7 @@ The rules of this repository on top of them:
     `NumberFieldElement`,
     `ButtonElement`, `MenuButtonElement`, `SelectFieldElement`, `ComboFieldElement`, `AutocompleteFieldElement`, `DateFieldElement`,
     `CheckboxElement`, `SwitchElement`, `CheckboxGroupElement`,
-    `RadioGroupElement`, `ContextMenuElement`, `FormLayoutElement`, `FormSectionElement`, `TabsElement`, `TabElement`, `TabPanelElement`, `UiElementsProviderElement`; `createUiElementsTheme()` of `/themes`): form-associated fields (the text,
+    `RadioGroupElement`, `ContextMenuElement`, `FormLayoutElement`, `FormSectionElement`, `StatusViewElement`, `LoginElement`, `NavTreeElement`, `TopBarElement` and `CockpitElement` (after the cockpit's status view, login, nav tree, topbar and the cockpit itself), `TabsElement`, `TabElement`, `TabPanelElement`, `DataTableElement` (a data table without React, with `createDataTableController()`), the dialogs (`createDialogsController()`: a fork of `@local/dialogs` in this package's theme and texts, its buttons and checkbox this package's elements), the toasts (`createToastsController()`: a fork of `@local/toasts`, the same way), `UploadManagerElement` (a fork of `@local/upload-manager` on this package's data table, file upload, dialogs and toasts, with a copy of `@local/archive`), `UiElementsProviderElement`; `createUiElementsTheme()` of `/themes`): form-associated fields (the text,
     textarea, email, password and number fields, the button, the menu button and `createMenu()` (the behavior of a menu, public: the data table's menus) on its own menu, the choices on its own combo (the behavior of a select, combobox or autocomplete, internal), the date field on `date-picker`, the
     checkbox, the switch and the checkbox and radio groups), plain classes the app registers (or registered as `<ui-…>` by the entries
     `/all` and `/<element>`, e.g. `/text-field`); their `I18nAdapter` and theme only from the
@@ -447,8 +447,9 @@ The rules of this repository on top of them:
 
 ## TODO
 
-- The vanilla data table in `@local/ui-elements` (without React): its plan in that package's `AGENTS.md`, "TODO: the
-  vanilla data table".
+- The vanilla data table of `@local/ui-elements` (`DataTableElement`, `createDataTableController()`; see "The data
+  table" in that package's `AGENTS.md`): used only by that package's upload manager, its tests and its demo so far. Open: its React component, then
+  the apps, `@local/app-kit` and `@local/upload-manager` on it in place of `@local/data-table`.
 - High priority: providers for the React components of `data-table`, the file upload and `upload-manager` (its
   `/react` entry still to come), like `@local/ui-elements`' `UiElementsProvider` (`theme`, `i18n`, nested, changed in place), in
   place of their factories (`createDataTableComponent({ theme, useI18n })`, …). Then `@local/app-kit` (and `mantine-kit`)

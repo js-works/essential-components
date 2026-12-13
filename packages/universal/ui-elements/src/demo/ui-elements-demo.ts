@@ -18,6 +18,7 @@ import {
   DELIVERIES,
   LANGUAGES,
   loadPeople,
+  PAGE_SIZES,
   PIZZA_SIZES,
   SKILLS,
   START_TEAM,
@@ -28,15 +29,24 @@ import type { DemoNote } from './content.js';
 import { DEMO_TABS, noteHtml } from './content.js';
 import './demo.css';
 
+import { CockpitDemo } from './cockpit/cockpit-demo.js';
+import { DataTableDemo } from './data-table/data-table-demo.js';
 import { DatePickerDemo } from './date-picker/date-picker-demo.js';
+import { DialogsDemo } from './dialogs/dialogs-demo.js';
 import { selectNameOnFocus } from './file-name.js';
 import { FileUploadDemo } from './file-upload/file-upload-demo.js';
 import { demoI18nAdapter } from './i18n.js';
+import { LoginDemo } from './login/login-demo.js';
 import { MenuDemo } from './menu/menu-demo.js';
 import type { DemoView } from './menus.js';
 import { actionItems, exportItems, viewItems } from './menus.js';
+import { NavTreeDemo } from './nav-tree/nav-tree-demo.js';
 import { mountReactDemo } from './react/react-demo.js';
+import { StatusViewDemo } from './status-view/status-view-demo.js';
+import { ToastsDemo } from './toasts/toasts-demo.js';
+import { TopBarDemo } from './top-bar/top-bar-demo.js';
 import { setupUi } from './ui.js';
+import { UploadManagerDemo } from './upload-manager/upload-manager-demo.js';
 
 export { UiElementsDemo };
 
@@ -144,6 +154,7 @@ const UNIVERSAL = `
         <ui-select-field name="language" label="Language" placeholder="Pick one" required></ui-select-field>
         <ui-select-field name="languages" label="Other languages" multiple></ui-select-field>
         <ui-select-field name="spoken" label="Spoken" description="As text (maxChips 0)" multiple max-chips="0"></ui-select-field>
+        <ui-select-field name="pageSize" label="Page size" variant="subtle" required></ui-select-field>
         ${heading('Combo', 'combo')}
         <ui-combo-field name="country" label="Country" placeholder="Type to search"></ui-combo-field>
         <ui-combo-field name="skills" label="Skills" description="As many as fit" multiple></ui-combo-field>
@@ -304,9 +315,18 @@ const HTML = `
   <nav class="ui-tabs" aria-label="Forms">
     <button class="ui-tabs__tab" type="button">Vanilla</button>
     <button class="ui-tabs__tab" type="button">React</button>
+    <button class="ui-tabs__tab" type="button">Data table</button>
+    <button class="ui-tabs__tab" type="button">Status view</button>
+    <button class="ui-tabs__tab" type="button">Login</button>
+    <button class="ui-tabs__tab" type="button">Nav tree</button>
+    <button class="ui-tabs__tab" type="button">Top bar</button>
+    <button class="ui-tabs__tab" type="button">Cockpit</button>
+    <button class="ui-tabs__tab" type="button">Dialogs</button>
+    <button class="ui-tabs__tab" type="button">Toasts</button>
     <button class="ui-tabs__tab" type="button">Menus</button>
     <button class="ui-tabs__tab" type="button">Date picker</button>
     <button class="ui-tabs__tab" type="button">File upload</button>
+    <button class="ui-tabs__tab" type="button">Upload manager</button>
   </nav>
   <section class="ui-tabs__panel ui-stack">${UNIVERSAL}</section>
   <section class="ui-tabs__panel ui-stack" hidden>
@@ -325,9 +345,18 @@ const HTML = `
 }
     </div>
   </section>
+  <section class="ui-tabs__panel ui-stack" hidden><ui-elements-data-table-demo></ui-elements-data-table-demo></section>
+  <section class="ui-tabs__panel ui-stack" hidden><ui-elements-status-view-demo></ui-elements-status-view-demo></section>
+  <section class="ui-tabs__panel ui-stack" hidden><ui-elements-login-demo></ui-elements-login-demo></section>
+  <section class="ui-tabs__panel ui-stack" hidden><ui-elements-nav-tree-demo></ui-elements-nav-tree-demo></section>
+  <section class="ui-tabs__panel ui-stack" hidden><ui-elements-top-bar-demo></ui-elements-top-bar-demo></section>
+  <section class="ui-tabs__panel ui-stack" hidden><ui-elements-cockpit-demo></ui-elements-cockpit-demo></section>
+  <section class="ui-tabs__panel ui-stack" hidden><ui-elements-dialogs-demo></ui-elements-dialogs-demo></section>
+  <section class="ui-tabs__panel ui-stack" hidden><ui-elements-toasts-demo></ui-elements-toasts-demo></section>
   <section class="ui-tabs__panel ui-stack" hidden><ui-elements-menu-demo></ui-elements-menu-demo></section>
   <section class="ui-tabs__panel ui-stack" hidden><ui-elements-date-picker-demo></ui-elements-date-picker-demo></section>
   <section class="ui-tabs__panel ui-stack" hidden><ui-elements-file-upload-demo></ui-elements-file-upload-demo></section>
+  <section class="ui-tabs__panel ui-stack" hidden><ui-elements-upload-manager-demo></ui-elements-upload-manager-demo></section>
 `;
 
 // The whole demo of the forms, as a light DOM custom element without attributes, so a page can show it alone
@@ -337,7 +366,43 @@ class UiElementsDemo extends HTMLElement {
   #cleanups: (() => void)[] = [];
 
   connectedCallback(): void {
-    // The menus' and the file upload's demos, as elements of their own.
+    // The data table's, the dialogs', the toasts', the menus', the date picker's and the file upload's demos, as elements of their own.
+    if (customElements.get('ui-elements-data-table-demo') === undefined) {
+      customElements.define('ui-elements-data-table-demo', class extends DataTableDemo {});
+    }
+
+    if (customElements.get('ui-elements-dialogs-demo') === undefined) {
+      customElements.define('ui-elements-dialogs-demo', class extends DialogsDemo {});
+    }
+
+    if (customElements.get('ui-elements-upload-manager-demo') === undefined) {
+      customElements.define('ui-elements-upload-manager-demo', class extends UploadManagerDemo {});
+    }
+
+    if (customElements.get('ui-elements-status-view-demo') === undefined) {
+      customElements.define('ui-elements-status-view-demo', class extends StatusViewDemo {});
+    }
+
+    if (customElements.get('ui-elements-login-demo') === undefined) {
+      customElements.define('ui-elements-login-demo', class extends LoginDemo {});
+    }
+
+    if (customElements.get('ui-elements-nav-tree-demo') === undefined) {
+      customElements.define('ui-elements-nav-tree-demo', class extends NavTreeDemo {});
+    }
+
+    if (customElements.get('ui-elements-cockpit-demo') === undefined) {
+      customElements.define('ui-elements-cockpit-demo', class extends CockpitDemo {});
+    }
+
+    if (customElements.get('ui-elements-top-bar-demo') === undefined) {
+      customElements.define('ui-elements-top-bar-demo', class extends TopBarDemo {});
+    }
+
+    if (customElements.get('ui-elements-toasts-demo') === undefined) {
+      customElements.define('ui-elements-toasts-demo', class extends ToastsDemo {});
+    }
+
     if (customElements.get('ui-elements-menu-demo') === undefined) {
       customElements.define('ui-elements-menu-demo', class extends MenuDemo {});
     }
@@ -364,7 +429,10 @@ class UiElementsDemo extends HTMLElement {
     themeSwitch.addEventListener('change', () => {
       const theme = themeSwitch.value === 'round' ? ROUND_THEME : null;
 
-      provider.theme = theme;
+      for (const each of this.querySelectorAll('ui-elements-provider')) {
+        each.theme = theme;
+      }
+
       reactDemo.setTheme(theme ?? undefined);
     });
 
@@ -375,6 +443,8 @@ class UiElementsDemo extends HTMLElement {
     field<SelectFieldElement>('languages').options = LANGUAGES;
     field<SelectFieldElement>('spoken').options = LANGUAGES;
     field<SelectFieldElement>('spoken').values = ['de', 'en', 'fr'];
+    field<SelectFieldElement>('pageSize').options = PAGE_SIZES;
+    field<SelectFieldElement>('pageSize').value = '25';
     field<ComboFieldElement>('country').options = COUNTRIES;
     field<ComboFieldElement>('skills').options = SKILLS;
     field<ComboFieldElement>('home-country').options = COUNTRIES;

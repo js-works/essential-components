@@ -5,8 +5,12 @@ export type {
   FieldOption,
   FieldOptionLoader,
   FormLayoutLabels,
+  LoginProvider,
   OptionsOrientation,
   RadioGroupAppearance,
+  SelectFieldVariant,
+  StatusViewKind,
+  StatusViewLayout,
   TabsAlign,
   TabsOrientation,
 };
@@ -16,6 +20,31 @@ export type {
  * wide as the longest, aligned to its end (next to the fields); `aside-start` the same, aligned to its start.
  */
 type FormLayoutLabels = 'above' | 'aside' | 'aside-start';
+
+/** An identity provider (OIDC, SSO) of the login: a button "Continue with <label>". */
+type LoginProvider = {
+  id: string;
+  label: string;
+  /** A CSS image (`url(…)` of an SVG or a picture), shown before the label in its own colors. */
+  icon?: string;
+};
+
+/** A preset of the status view: its icon, its heading and its message. `default`: none (only what the app gives). */
+type StatusViewKind =
+  | 'default'
+  | 'empty'
+  | 'no-results'
+  | 'not-found'
+  | 'forbidden'
+  | 'expired'
+  | 'maintenance'
+  | 'error';
+
+/**
+ * How the status view is laid out: `inline` inside a page (the page's background); `screen` a card on a screen of its
+ * own, filling its container.
+ */
+type StatusViewLayout = 'inline' | 'screen';
 
 /** How tabs are laid out: `horizontal` (the default) a row above the panel, `vertical` a column beside it. */
 type TabsOrientation = 'horizontal' | 'vertical';
@@ -31,6 +60,12 @@ type OptionsOrientation = 'vertical' | 'horizontal';
  * of one control, side by side (for a few short ones, e.g. All, Yes, No).
  */
 type RadioGroupAppearance = 'radios' | 'segmented';
+
+/**
+ * The look of a select field: `default` a form field (a frame, as wide as its place), `subtle` a quiet control outside
+ * a form (a page size, a view's setting): no frame, a background only under the pointer, as wide as its value.
+ */
+type SelectFieldVariant = 'default' | 'subtle';
 
 /** What a button does in its form: submits it (the default, like a `<button>`), resets it, or nothing. */
 type ButtonType = 'submit' | 'reset' | 'button';

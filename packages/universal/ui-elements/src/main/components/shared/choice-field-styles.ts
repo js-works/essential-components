@@ -74,6 +74,78 @@ const CSS = /* css */ `
     }
   }
 
+  /* The input and its sizer: no box of its own, except in a field as wide as its value (below). */
+  .input-box {
+    display: contents;
+  }
+
+  .sizer {
+    display: none;
+  }
+
+  /* A subtle select: a quiet control, not a form field: no frame, a background only under the pointer, as wide as its
+     value (the sizer has the input's text, the input lies over it). */
+  :host([variant='subtle']) {
+    display: inline-block;
+    vertical-align: middle;
+
+    & .frame {
+      display: inline-flex;
+      max-width: 100%;
+      padding-inline: 0.5em 0.25em;
+      border-color: transparent;
+      border-radius: var(--param-button-border-radius);
+      background-color: transparent;
+      color: inherit;
+      cursor: pointer;
+      transition: background-color 0.1s;
+
+      &:hover:not([data-disabled]) {
+        background-color: var(--param-hover-background-color);
+      }
+
+      &[data-invalid] {
+        border-color: var(--param-danger-color);
+      }
+    }
+
+    & .input-box {
+      display: inline-grid;
+      min-width: 0;
+    }
+
+    & .sizer,
+    & .input {
+      grid-area: 1 / 1;
+      padding: 0.1875em 0;
+      font: inherit;
+      white-space: pre;
+    }
+
+    & .sizer {
+      display: block;
+      visibility: hidden;
+    }
+
+    /* Only the sizer gives the width: the input's own (its \`size\`) must not count. */
+    & .input {
+      flex: none;
+      width: 0;
+      min-width: 100%;
+      font-variant-numeric: inherit;
+      text-overflow: ellipsis;
+    }
+
+    & .icon-button {
+      color: inherit;
+
+      &:hover:not(:disabled) {
+        background-color: transparent;
+        color: inherit;
+      }
+    }
+  }
+
   .chips {
     display: contents;
   }

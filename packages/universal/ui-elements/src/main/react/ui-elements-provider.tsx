@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { createContext, createElement, useContext, useLayoutEffect, useMemo, useRef } from 'react';
 
+import { createRegistry } from '../components/shared/registry.js';
 import type { UiElementsContextValue } from '../components/shared/ui-elements-context.js';
 import {
   askUiElementsConfig,
@@ -10,7 +11,6 @@ import {
 import type { UiElementsTheme } from '../index.js';
 import { UiElementsProviderElement } from '../index.js';
 import type { UiElementsProviderProps } from './api.js';
-import { createRegistry } from './registry.js';
 
 export { UiElementsProvider, useProvidedConfig };
 

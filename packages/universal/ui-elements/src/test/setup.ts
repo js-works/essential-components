@@ -49,3 +49,12 @@ HTMLDialogElement.prototype.close ??= function(this: HTMLDialogElement) {
 // Node has its own `URL.createObjectURL`, which does not know the `File` of jsdom.
 URL.createObjectURL = () => 'blob:test';
 URL.revokeObjectURL = () => {};
+
+// jsdom has no layout, so no `ResizeObserver` either (the data table watches its width): one that never reports.
+globalThis.ResizeObserver ??= class {
+  observe(): void {}
+
+  unobserve(): void {}
+
+  disconnect(): void {}
+};

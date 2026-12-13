@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react';
 import { createElement, useLayoutEffect, useState } from 'react';
 
+import { createRegistry } from '../components/shared/registry.js';
 import { FormLayoutElement } from '../index.js';
 import type { FormLayoutProps } from './api.js';
 import { assignRef } from './assign-ref.js';
-import { createRegistry } from './registry.js';
 
 export { FormLayout };
 

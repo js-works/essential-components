@@ -1,12 +1,12 @@
 import type { ReactNode } from 'react';
 import { createElement, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
+import { createRegistry } from '../components/shared/registry.js';
 import { constant } from '../components/shared/utils.js';
 import { NumberFieldElement } from '../index.js';
 import type { NumberFieldProps } from './api.js';
 import { assignRef } from './assign-ref.js';
 import { bindingCommonProps, withBinding } from './bind.js';
-import { createRegistry } from './registry.js';
 import { useProvidedConfig } from './ui-elements-provider.js';
 
 export { NumberField };

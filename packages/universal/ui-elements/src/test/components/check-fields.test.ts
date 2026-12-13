@@ -40,6 +40,29 @@ describe('CheckboxElement', () => {
     expect(box.checked).toBe(true);
   });
 
+  it('is indeterminate by the property only, until the user\'s next change', () => {
+    const box = mount<CheckboxElement>('<plain-checkbox label="All"></plain-checkbox>');
+    const input = inputsOf(box)[0]!;
+
+    box.indeterminate = true;
+
+    expect(input.indeterminate).toBe(true);
+    expect(input.getAttribute('aria-checked') ?? 'mixed').toBe('mixed');
+    expect(box.checked).toBe(false);
+
+    input.click();
+
+    expect(box.indeterminate).toBe(false);
+    expect(input.indeterminate).toBe(false);
+    expect(box.checked).toBe(true);
+  });
+
+  it('exposes its label text as the part `text`', () => {
+    const box = mount<CheckboxElement>('<plain-checkbox label="Accept"></plain-checkbox>');
+
+    expect(box.shadowRoot!.querySelector('[part="text"]')?.textContent).toContain('Accept');
+  });
+
   it('must be checked when required, with its own message', () => {
     const box = mount<CheckboxElement>('<plain-checkbox label="Accept" required></plain-checkbox>');
 
@@ -110,6 +133,22 @@ describe('RadioGroupElement', () => {
 
     group.value = '';
     expect(inputs.every((input) => !input.checked)).toBe(true);
+  });
+
+  it('keeps its inputs when the same options are set again, and takes other ones', () => {
+    const group = mount<RadioGroupElement>('<plain-radio-group label="Fruit"></plain-radio-group>');
+
+    group.options = OPTIONS;
+
+    const first = inputsOf(group)[0];
+
+    group.options = OPTIONS.map((option) => ({ ...option }));
+
+    expect(inputsOf(group)[0]).toBe(first);
+
+    group.options = [{ value: 'd', label: 'Date' }];
+
+    expect(inputsOf(group).map((input) => input.value)).toEqual(['d']);
   });
 
   it('lays out its options vertically by default, or horizontally', () => {

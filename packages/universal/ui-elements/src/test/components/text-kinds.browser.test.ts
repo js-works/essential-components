@@ -74,3 +74,25 @@ describe('the textarea, the password field and the switch in a form', () => {
     expect([...new FormData(form)]).toEqual([['email', 'jane@example.com']]);
   });
 });
+
+describe('a field\'s width', () => {
+  it('fills its container; a switch\'s label is only as wide as its text', () => {
+    document.body.innerHTML = `
+      <div style="width: 400px">
+        <browser-email-field label="Email"></browser-email-field>
+        <browser-textarea-field label="Note"></browser-textarea-field>
+        <browser-switch label="News"></browser-switch>
+      </div>
+    `;
+
+    const width = (element: Element) => element.getBoundingClientRect().width;
+    const email = document.querySelector('browser-email-field')!;
+    const toggle = document.querySelector('browser-switch')!;
+
+    expect(width(email)).toBe(400);
+    expect(width(email.shadowRoot!.querySelector('.input')!)).toBe(400);
+    expect(width(document.querySelector('browser-textarea-field')!)).toBe(400);
+    expect(width(toggle)).toBe(400);
+    expect(width(toggle.shadowRoot!.querySelector('.option')!)).toBeLessThan(200);
+  });
+});
