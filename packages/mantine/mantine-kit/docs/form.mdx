@@ -24,9 +24,9 @@ const form = useForm(SCHEMA, { labels: 'signup', submit: async (data) => save(da
 - **The fields:** `TextField`, `TextareaField`, `PasswordField`, `NumberField`, `NativeSelectField`, `CheckboxField`,
   `SwitchField`; the choices `SelectField`, `ComboField` and `AutocompleteField` (options loaded while typing), each of
   one value or, with `multiple`, of several. In `/form/dates`: `DatePickerField` (the
-  [date picker](/essential-components/docs/universal/date-picker/), every selection mode), `DateField` and `TimeField`
+  [date picker](/essential-components/docs/universal/ui-elements/date-picker/), every selection mode), `DateField` and `TimeField`
   (Mantine's). Every other prop goes to the Mantine input. Every other field that takes a binding (`FieldBinding`) too:
-  the fields of `@local/forms`, the file upload of `/upload`
+  the fields of `@local/ui-elements`, the file upload of `/upload`
   (`<FileUpload bind={form.field.documents} />`, the ids of the uploaded files; a failed or unfinished upload keeps
   the form from submitting).
 - **When a field shows as invalid:** not while untouched; its message on blur once changed; every message on submit,

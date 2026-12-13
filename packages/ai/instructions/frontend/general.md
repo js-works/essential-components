@@ -9,4 +9,4 @@
   - the BEM block: `data-table`, `data-table__cell`
   - the i18n namespace: `'dataTable'`
   - Except a helper package (no component of its own, a kit to build components with): its function and types are
-    named after what it makes, the package after the kit (`@scope/combo-kit`: `createCombo()`, `ComboState`).
+    named after what it makes, the package after the kit (`@scope/chart-kit`: `createChart()`, `ChartState`).

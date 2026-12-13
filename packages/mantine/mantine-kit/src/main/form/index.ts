@@ -1,9 +1,9 @@
 // The entry `@local/mantine-kit/form`: a micro-app's forms with Zod (`useForm`, inside its `MicroAppProvider`; with
-// `DialogForm` for a form dialog), whose `field` has the bindings of the fields (`FieldBinding` of `@local/forms`):
+// `DialogForm` for a form dialog), whose `field` has the bindings of the fields (`FieldBinding` of `@local/ui-elements`):
 // Mantine's inputs ready (`TextField`, …; the choices `SelectField`, `ComboField`, `AutocompleteField`, each with
-// `multiple`; the date field in `/form/dates`), and every other field that takes a binding (`@local/forms`' fields, the
+// `multiple`; the date field in `/form/dates`), and every other field that takes a binding (`@local/ui-elements`' fields, the
 // file upload); a field's message as a popover (`FieldError`).
-export type { FieldBinding } from '@local/forms/react';
+export type { FieldBinding } from '@local/ui-elements/react';
 
 export type * from '../core/form-engine/api/index.js';
 export type * from './api/select.js';

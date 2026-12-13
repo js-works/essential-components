@@ -7,13 +7,13 @@ import { sameValue, withoutKey } from '../filters.js';
 import type { Texts } from '../texts.js';
 import { flag } from '../utils.js';
 import * as styles from './classes.js';
-import { FilterForms } from './filter-forms.js';
 import { ColumnLabelsContext, useLabelsOfColumn } from './filter-labels.js';
 import type { FilterColumn, Filters } from './filter-shared.js';
 import { filterKeyOf, focusFilter } from './filter-shared.js';
 import { icons } from './icons.js';
 import { LayerContext } from './layer.js';
 import { SaveFilterFooter } from './saved-filters.js';
+import { TableUiElements } from './table-ui-elements.js';
 import { ActionButton } from './widgets/index.js';
 
 export { FilterSidebar };
@@ -272,7 +272,7 @@ function FilterSidebar(props: FilterDrawerProps) {
               </span>
               <div className={styles.filterPanelControl}>
                 <ColumnLabelsContext value={labelsOf(column.key)}>
-                  <FilterForms>
+                  <TableUiElements>
                     {column.filter({
                       value: draft[column.key],
                       onChange: (value) =>
@@ -281,7 +281,7 @@ function FilterSidebar(props: FilterDrawerProps) {
                         ),
                       labelledBy: labelId,
                     })}
-                  </FilterForms>
+                  </TableUiElements>
                 </ColumnLabelsContext>
               </div>
             </div>

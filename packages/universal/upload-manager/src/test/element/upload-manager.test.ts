@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { createFileUploadTheme } from '@local/file-upload/themes';
+import { createFileUploadTheme } from '@local/ui-elements/file-upload/themes';
 
 import type { UploadedFile, UploadManagerElement, UploadService } from '../../main/index.js';
 import { createUploadManagerClass } from '../../main/index.js';

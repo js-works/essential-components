@@ -1,7 +1,7 @@
 import type { DataTableTheme } from '@local/data-table';
 import type { DialogTheme } from '@local/dialogs';
-import type { FileUploadTheme } from '@local/file-upload';
 import type { ToastTheme } from '@local/toasts';
+import type { FileUploadTheme } from '@local/ui-elements/file-upload';
 
 import type { I18nAdapter } from './i18n.js';
 

@@ -38,7 +38,7 @@ type ToggleMenuProps = {
   onToggle: (key: string, checked: boolean) => void;
 };
 
-// An icon-only ghost button with a menu of checkbox items (a menu of `@local/menu-kit`), e.g. the columns to show. The
+// An icon-only ghost button with a menu of checkbox items (a menu of `createMenu()`), e.g. the columns to show. The
 // menu stays open while its items are toggled or chosen (Escape or a click outside closes it); its actions close it.
 // Every checkbox item shows a checkbox in front, only as a picture of its state (like the options of a multiple
 // select). It opens below the button, aligned to its end. A choice (radio items with a check at the chosen one, under

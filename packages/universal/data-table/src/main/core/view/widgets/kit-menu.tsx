@@ -2,8 +2,8 @@ import type { ReactNode } from 'react';
 import { useContext, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
-import type { Menu, MenuHandle, MenuPlacement, MenuState } from '@local/menu-kit';
-import { createMenu } from '@local/menu-kit';
+import type { Menu, MenuHandle, MenuPlacement, MenuState } from '@local/ui-elements';
+import { createMenu } from '@local/ui-elements';
 
 import { flag } from '../../utils.js';
 import { LayerContext } from '../layer.js';
@@ -51,7 +51,7 @@ function indices(count: number): readonly number[] {
   return Array.from({ length: count }, (_, index) => index);
 }
 
-// A menu of `@local/menu-kit` (`createMenu()`, headless) for React: the kit handles the trigger, the keys, the focus,
+// A menu of `@local/ui-elements` (`createMenu()`, headless) for React: the kit handles the trigger, the keys, the focus,
 // the highlight, a click outside, submenus, and shows and places the popup (a popover in the top layer); React renders
 // the items in the table's look (see `MenuPopup`). The items' labels for the type-ahead are their texts in the popup.
 function useKitMenu(options: KitMenuOptions): KitMenu {

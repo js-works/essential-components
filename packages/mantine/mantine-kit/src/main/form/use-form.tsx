@@ -17,7 +17,7 @@ const useCoreForm = /* @__PURE__ */ defineUseForm({ useI18n: useI18nAdapter, use
  * The form of a micro-app, inside its `MicroAppProvider`: its texts from the app's i18next (the labels by the fields'
  * paths, under `labels`), a failed `submit`'s message from the provider (`formErrorMessage`), and `DialogForm`, the
  * content of a form dialog. `field` has the bindings of the fields (`<TextField bind={field.name} />`): the kit's
- * Mantine fields, `@local/forms`' fields, the file upload.
+ * Mantine fields, `@local/ui-elements`' fields, the file upload.
  * biome-ignore lint/suspicious/noExplicitAny: Zod's own constraint for an object schema.
  */
 function useForm<S extends z.ZodObject<any>>(schema: S, options: UseFormOptions<S>): UseFormReturn<S> {

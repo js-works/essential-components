@@ -27,6 +27,7 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "loc": "node scripts/loc.mjs",
+    "loc:files": "node scripts/loc.mjs --files",
     "test": "vitest run --passWithNoTests",
     "test:watch": "vitest",
     "coverage": "vitest run --coverage",
@@ -34,10 +35,7 @@
     "format:check": "dprint check"
   },
   "dependencies": {
-    "@local/combo-kit": "*",
-    "@local/date-picker": "*",
-    "@local/forms": "*",
-    "@local/menu-kit": "*"
+    "@local/ui-elements": "*"
   },
   "devDependencies": {
     "@testing-library/dom": "^10.4.2",

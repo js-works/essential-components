@@ -1,4 +1,4 @@
-import { createFileUploadComponent } from '@local/file-upload/react';
+import { createFileUploadComponent } from '@local/ui-elements/file-upload/react';
 
 import { useI18nAdapter } from '../core/micro-app/i18n-adapter.js';
 import { createMantineFileUploadTheme } from '../themes/file-upload.js';

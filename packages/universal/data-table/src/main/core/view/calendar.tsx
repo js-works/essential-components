@@ -1,7 +1,7 @@
 import { useContext, useEffect, useRef } from 'react';
 
-import type { DatePickerTheme } from '@local/date-picker';
-import { createDatePicker, createDatePickerTheme } from '@local/date-picker';
+import type { DatePickerTheme } from '@local/ui-elements/date-picker';
+import { createDatePicker, createDatePickerTheme } from '@local/ui-elements/date-picker';
 
 import { ConfigContext } from '../config.js';
 import * as styles from './classes.js';
@@ -15,7 +15,7 @@ type CalendarProps = {
   onChange: (value: string) => void;
 };
 
-// The date picker (`@local/date-picker`) for one day (the date editor) in a container of its own, in the table's look and language: the theme is
+// The date picker (`@local/ui-elements/date-picker`) for one day (the date editor) in a container of its own, in the table's look and language: the theme is
 // mapped from the table's (its values, resolved), the i18n adapter is the table's (the picker's texts in its own
 // namespace, `datePicker`). It starts with `value` and keeps its own state; a new theme or adapter creates it anew.
 function Calendar({ value, onChange }: CalendarProps) {

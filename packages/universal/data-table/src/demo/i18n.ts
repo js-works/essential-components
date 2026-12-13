@@ -1,5 +1,5 @@
-import DATE_PICKER_DE from '@local/date-picker/locales/de.json' with { type: 'json' };
-import FORMS_DE from '@local/forms/locales/de.json' with { type: 'json' };
+import DATE_PICKER_DE from '@local/ui-elements/locales/date-picker/de.json' with { type: 'json' };
+import UI_ELEMENTS_DE from '@local/ui-elements/locales/de.json' with { type: 'json' };
 
 import type { DataTableTextKey, I18nAdapter } from '../main/react/index.js';
 
@@ -102,7 +102,7 @@ function plainMessages(messages: Readonly<Record<string, string>>): Readonly<Rec
 const TRANSLATIONS: Readonly<Record<string, Readonly<Record<string, Readonly<Record<string, string | undefined>>>>>> = {
   dataTable: { de: GERMAN },
   datePicker: { de: DATE_PICKER_DE },
-  forms: { de: plainMessages(FORMS_DE) },
+  uiElements: { de: plainMessages(UI_ELEMENTS_DE) },
 };
 
 const root = document.documentElement;

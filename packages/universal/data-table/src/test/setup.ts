@@ -22,7 +22,7 @@ globalThis.ResizeObserver ??= class {
 
 Element.prototype.scrollIntoView ??= () => {};
 
-// jsdom has no form association: the filters' fields of `@local/forms` set their form value and validity.
+// jsdom has no form association: the filters' fields of `@local/ui-elements` set their form value and validity.
 ElementInternals.prototype.setFormValue ??= () => {};
 ElementInternals.prototype.setValidity ??= () => {};
 

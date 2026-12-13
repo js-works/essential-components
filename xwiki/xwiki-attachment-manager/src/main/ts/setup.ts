@@ -6,9 +6,9 @@ import { setupDataTable } from '../../../../../packages/universal/data-table/src
 import { createDataTableTheme } from '../../../../../packages/universal/data-table/src/main/themes';
 import { litDialogAdapter } from '../../../../../packages/universal/dialogs/src/main/bindings/lit/index';
 import { createDialogsController } from '../../../../../packages/universal/dialogs/src/main/index';
-import { createFileUploadClass } from '../../../../../packages/universal/file-upload/src/main';
 import { litToastAdapter } from '../../../../../packages/universal/toasts/src/main/bindings/lit/index';
 import { createToastsController } from '../../../../../packages/universal/toasts/src/main/index';
+import { createFileUploadClass } from '../../../../../packages/universal/ui-elements/src/main/components/file-upload';
 
 export { createTableController, dialogs, FileUploadElement, TableElement, toasts };
 

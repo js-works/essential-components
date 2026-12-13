@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
 
-import { RecordPage, useFormat } from '@local/ui';
+import { RecordPage, useFormat } from '@local/app-kit';
 
 import { useBoard } from '../../features/boards/board-data.js';
 import { useBoardFlows } from '../../features/boards/board-flows.js';

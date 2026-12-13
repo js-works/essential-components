@@ -7,7 +7,6 @@ import { sameValue, withoutKey } from '../filters.js';
 import type { Texts } from '../texts.js';
 import { flag } from '../utils.js';
 import * as styles from './classes.js';
-import { FilterForms } from './filter-forms.js';
 import { ColumnLabelsContext, useLabelsOfColumn } from './filter-labels.js';
 import type { FilterColumn, Filters } from './filter-shared.js';
 import {
@@ -20,6 +19,7 @@ import {
 import { icons } from './icons.js';
 import { LayerContext } from './layer.js';
 import { SaveFilterFooter } from './saved-filters.js';
+import { TableUiElements } from './table-ui-elements.js';
 import { ActionButton } from './widgets/index.js';
 
 export { FilterView };
@@ -299,7 +299,7 @@ function FilterView(props: FilterViewProps) {
                 </span>
                 <div className={styles.filterPanelControl}>
                   <ColumnLabelsContext value={labelsOf(column.key)}>
-                    <FilterForms>
+                    <TableUiElements>
                       {column.filter({
                         value: draft[column.key],
                         onChange: (value) =>
@@ -308,7 +308,7 @@ function FilterView(props: FilterViewProps) {
                           ),
                         labelledBy: labelId,
                       })}
-                    </FilterForms>
+                    </TableUiElements>
                   </ColumnLabelsContext>
                 </div>
               </div>

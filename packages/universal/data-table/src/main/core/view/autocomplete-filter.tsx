@@ -1,13 +1,13 @@
 import { useRef, useState } from 'react';
 
-import type { FieldOption } from '@local/forms';
-import { AutocompleteField } from '@local/forms/react';
+import type { FieldOption } from '@local/ui-elements';
+import { AutocompleteField } from '@local/ui-elements/react';
 
 import type { AutocompleteFilterSettings, FilterProps, FilterValue } from '../../api/react/index.js';
 import { useTexts } from '../texts.js';
 import * as styles from './classes.js';
-import { useLabelText } from './filter-forms.js';
 import { useColumnLabels } from './filter-labels.js';
+import { useLabelText } from './table-ui-elements.js';
 
 export { AutocompleteFilterInput, autocompleteIdsOf };
 
@@ -22,7 +22,7 @@ function autocompleteIdsOf(value: FilterValue | undefined): string[] {
     : [];
 }
 
-// The autocomplete field of `@local/forms`: `load(query, signal)` with the trimmed query, once it has `minQueryLength`
+// The autocomplete field of `@local/ui-elements`: `load(query, signal)` with the trimmed query, once it has `minQueryLength`
 // characters (1 by default; with 0 also with '' when the list opens); the field debounces, aborts an older query and
 // shows the list's state. A multiple filter shows its values as comma-separated text (`maxChips` 0, the default), or as
 // at most `maxChips` chips and a `+N` for the rest. The labels of the chosen values are kept by the table for the

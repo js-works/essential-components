@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-import { NumberField, RadioGroup, SelectField, TextField } from '@local/forms/react';
+import { NumberField, RadioGroup, SelectField, TextField } from '@local/ui-elements/react';
 
 import type {
   AutocompleteFilterSettings,
@@ -19,7 +19,7 @@ import { useTexts } from '../texts.js';
 import { AutocompleteFilterInput, autocompleteIdsOf } from './autocomplete-filter.js';
 import * as styles from './classes.js';
 import { DateRangeFilterInput, formatRange, rangeOf } from './date-range-filter.js';
-import { useLabelText } from './filter-forms.js';
+import { useLabelText } from './table-ui-elements.js';
 import { MatchSelect } from './widgets/index.js';
 
 export { autocompleteFilter, booleanFilter, dateRangeFilter, numberRangeFilter, selectFilter, summaryOf, textFilter };
@@ -82,7 +82,7 @@ function numberFormatOf(locale: string): Intl.NumberFormat {
   }
 }
 
-// A text field (`@local/forms`), with `matchModes` a select in its slot `start`, how the text must match: contains
+// A text field (`@local/ui-elements`), with `matchModes` a select in its slot `start`, how the text must match: contains
 // (the default), starts with, ends with. Without `matchModes` it always contains. The value is `{ text, match }` with
 // the trimmed text; an empty text removes the filter. The text being typed is kept here, so a space at its end is not
 // thrown away while typing (the value is trimmed).
@@ -145,7 +145,7 @@ function TextFilterInput(props: TextFilterProps) {
   );
 }
 
-// A select (`@local/forms`), single or multiple: it changes the draft at once. It shows the chosen labels comma
+// A select (`@local/ui-elements`), single or multiple: it changes the draft at once. It shows the chosen labels comma
 // separated, the placeholder "All" while nothing is selected; the field's clear button removes the filter.
 function SelectFilterInput(props: SelectFilterProps) {
   const { value, onChange, labelledBy, options, multiple = false } = props;
@@ -171,7 +171,7 @@ function SelectFilterInput(props: SelectFilterProps) {
   );
 }
 
-// Two number fields (`@local/forms`), `from – to`, both inclusive. An empty side is open; both empty remove the filter.
+// Two number fields (`@local/ui-elements`), `from – to`, both inclusive. An empty side is open; both empty remove the filter.
 function NumberRangeFilterInput({ value, onChange, labelledBy }: FilterProps) {
   const texts = useTexts();
   const label = useLabelText(labelledBy);
@@ -205,7 +205,7 @@ function NumberRangeFilterInput({ value, onChange, labelledBy }: FilterProps) {
   );
 }
 
-// All, Yes or No: a segmented radio group (`@local/forms`). All removes the filter; Yes and No are `true` and `false`.
+// All, Yes or No: a segmented radio group (`@local/ui-elements`). All removes the filter; Yes and No are `true` and `false`.
 function BooleanFilterInput({ value, onChange, labelledBy }: FilterProps) {
   const texts = useTexts();
   const label = useLabelText(labelledBy);

@@ -1,12 +1,12 @@
 import type { ReactNode } from 'react';
 
-import type { DatePickerProperties } from '@local/date-picker';
-import type { FieldBinding } from '@local/forms/react';
+import type { DatePickerProperties } from '@local/ui-elements/date-picker';
+import type { FieldBinding } from '@local/ui-elements/react';
 
 export type { DatePickerFieldProps };
 
 /**
- * A field of the date picker (`@local/date-picker`) in a popover, for a `z.string()`: the picker's value text, e.g.
+ * A field of the date picker (`@local/ui-elements/date-picker`) in a popover, for a `z.string()`: the picker's value text, e.g.
  * `2026-12-04`, `2026-W49`, `2026-Q4`, a range `2026-12-01,2026-12-14`. Its properties as the picker's
  * (`selectionMode`, `maxSheetCount`, `minDate`, …; `date` by default).
  */

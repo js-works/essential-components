@@ -58,19 +58,17 @@ This repository's rules for it (see the root's `AGENTS.md`):
   theme on a UI library's variables makes it look "good enough" there; such a theme belongs to that library's tier-2
   package (the Mantine one: `createMantineDataTableTheme()` of `@local/mantine-kit/themes`), never to this one.
 - Widgets: native HTML elements with our own CSS, no UI library. The filters are fields of the repository's
-  `@local/forms` (see Filtering). Menus and our own selects get their behavior from the repository's kits,
-  `@local/menu-kit` and `@local/combo-kit` (headless: we render their items in our look); the tooltip and the date
+  `@local/ui-elements` (see Filtering). Menus get their behavior from `createMenu()` of
+  `@local/ui-elements` (headless: we render its items in our look); the tooltip and the date
   editor's popover are our own small code.
   - Checkbox, radio, button, text input: native elements (`<input type="checkbox">`, `<button>`, ...).
     Checkboxes and radios are real inputs drawn by us (`appearance: none`): a light box (or circle) with a gray border.
     Checked, only the border and the tick (a CSS mask) or the dot take the check color, without a fill (the user found
     the filled native look too loud). The check color is the input's `color`: `--param-color-primary`. Indeterminate (the
     select-all box while some rows are selected) shows a short dash. Disabled ones are half transparent.
-  - Our own selects (the match of a text filter, the select editor): `@local/combo-kit` (`createCombo()`, `editable: false`), through our React adapter
-    (`useKitCombo`, `ComboPopup` in `widgets/kit-combo.tsx`): a read-only input with `role="combobox"`, styled by us
-    with the theme values.
-    - Not native selects: they cannot be made to look and behave the same in every browser (`::picker(select)` has no Firefox support and no dropdown for `<select multiple>`).
-  - Menu buttons and the context menu: `@local/menu-kit` (`createMenu()`), through our React adapter (`useKitMenu`,
+  - Selects (the match of a text filter, the select editor): the `SelectField` of `@local/ui-elements` (in `widgets/fields.tsx`:
+    `MatchSelect`, `SelectInput`).
+  - Menu buttons and the context menu: `createMenu()` of `@local/ui-elements`, through our React adapter (`useKitMenu`,
     `MenuPopup` in `widgets/kit-menu.tsx`): the kit's items are the indices of ours (React renders them; their texts
     are the type-ahead's labels). The focus stays on the popup, which names the highlighted item
     (`aria-activedescendant`).
@@ -82,12 +80,11 @@ This repository's rules for it (see the root's `AGENTS.md`):
     A closed one is hidden by a rule of ours (`.layer [popover]:not(:popover-open)`): the browser's rule is weaker than
     a popup's own `display` (the menus' grid).
   - Icons: inline SVGs shipped with the component (the paths of the Tabler icons, `view/icons.tsx`).
-  - Runtime dependencies: `@local/forms`, `@local/menu-kit` and `@local/combo-kit` (bundled into our builds like the
-    date picker; a customer copies them along with this package), besides the peers. (`@local/forms` depends on the
-    same kits and the date picker, never on this package.)
+  - Runtime dependency: `@local/ui-elements` (bundled into our builds; a customer
+    copies it along with this package), besides the peers. (`@local/ui-elements` never depends on this package.)
   - The popups of the filters' fields are the fields' own (in their shadow roots, in the top layer).
-  - The calendar of the date editor is the repository's date picker, `@local/date-picker` (a
-    dependency, bundled into our builds; it has none of its own): a customer copies it along with this package. Our
+  - The calendar of the date editor is the repository's date picker, `@local/ui-elements/date-picker` (of the
+    dependency `@local/ui-elements`, bundled into our builds). Our
     Vite config and `tsconfig.json` resolve it and the kits from their sources (the `source` condition, `customConditions`), so it
     needs no build; it needs Temporal (`lib: ESNext`).
   - The builds list the licenses of everything bundled in: `dist/third-party-licenses-react.md` (the React entry) and
@@ -400,8 +397,7 @@ This repository's rules for it (see the root's `AGENTS.md`):
   - Single quotes in TS, double quotes in JSX attributes.
 - Peer dependencies (also dev dependencies for the demo and tests): `react`, `react-dom`. No UI library and no i18n
   library is a peer.
-- Runtime dependencies: `@local/forms` (the filters), `@local/menu-kit` and `@local/combo-kit` (the menus and our own
-  selects), bundled in (from their sources, like `@local/date-picker`). Measured: the element's bundle
+- Runtime dependency: `@local/ui-elements` (the filters, the selects, the menus), bundled in (from their sources, like `@local/ui-elements/date-picker`). Measured: the element's bundle
   (`dist/index.js`, Preact and everything in) is about 111 kB gzip.
 
 ## Project layout and commands
@@ -457,7 +453,7 @@ This repository's rules for it (see the root's `AGENTS.md`):
     `filter-drawer.tsx` (the drawer, `FilterSidebar`), `saved-filters.tsx` (the saved filters' menu and footer),
     `filter-shared.ts` (their constants and types, the keys and the first focus),
     `footer.tsx`, `actions.tsx`, `column-filters.tsx` (the built-in filters and the summaries for their pills),
-    `filter-forms.tsx` (the forms' provider of the filters, `useLabelText`), `autocomplete-filter.tsx`,
+    `table-ui-elements.tsx` (the forms' provider of the filters, `useLabelText`), `autocomplete-filter.tsx`,
     `date-range-filter.tsx` (the date range filter, the date editor's `DateInput`).
     - `widgets/`: the leaves, by kind (`basics.tsx`: tooltip, pill, checkbox, small buttons, loading bar;
       `buttons.tsx`: the action buttons and menus, the pager's and the sort buttons; `toggle-menu.tsx`; `fields.tsx`:
@@ -558,7 +554,7 @@ This repository's rules for it (see the root's `AGENTS.md`):
   - It assumes this folder is the root of the repository `js-works/data-table` (workflows must live in the
     repository root's `.github/`).
 - `src/test/setup.ts`: jsdom polyfills (`matchMedia`, `ResizeObserver`, `scrollIntoView`) and cleanup.
-- `scripts/loc.mjs`: the lines-of-code report (`npm run loc`), built on the `sloc` dev dependency.
+- `scripts/loc.mjs`: the lines-of-code report (`npm run loc`; `npm run loc:files`: per file), built on the `sloc` dev dependency.
   - Every file lands in exactly one area: public API, component, themes, demo, tests, build and setup.
   - It also breaks the count down by language and says what the component costs against what one theme costs.
 - Commands:
@@ -571,7 +567,7 @@ This repository's rules for it (see the root's `AGENTS.md`):
   - `npm run build:demo`: typecheck + the demo page for GitHub Pages (`vite build --mode demo`, base `/data-table/`,
     into `demo-dist/`)
   - `npm run typecheck`
-  - `npm run loc`: lines of code by area and by language
+  - `npm run loc`: lines of code by area and by language; `npm run loc:files`: per file
   - `npm test`: Vitest (once). `npm run test:watch`: watch mode
   - `npm run format`: dprint. `npm run format:check`
 - Run `npm run format` and `npm run typecheck` after changes.
@@ -1305,7 +1301,7 @@ This repository's rules for it (see the root's `AGENTS.md`):
   - All texts are localizable.
 
 - Filtering: a filter view and filter pills (after a design spec; not a filter row below the column headers). The
-  filter controls are fields of `@local/forms` (see the built-in filters below).
+  filter controls are fields of `@local/ui-elements` (see the built-in filters below).
   - The filter button (in the toolbar's bar, see the toolbar): a ghost button with a funnel and the label
     `Texts.filters` ("Filters"), only when the table has a filter (`filters`). With active filters, its icon is in the
     primary color, and a small round badge (`--param-color-primary`, text `--param-color-on-primary`) after the label
@@ -1479,12 +1475,12 @@ This repository's rules for it (see the root's `AGENTS.md`):
       the label of the filter in the filter view.
   - The built-in filters are factories, exported next to the component (and by the element's entry, as opaque
     markers):
-    - They are fields of `@local/forms` (its React components; `view/filter-forms.tsx`): `FilterForms` puts a
-      `FormsProvider` around each filter, with a `FormsTheme` mapped from the table's resolved theme (text, dimmed
+    - They are fields of `@local/ui-elements` (its React components; `view/table-ui-elements.tsx`): `TableUiElements` puts a
+      `UiElementsProvider` around each filter, with a `UiElementsTheme` mapped from the table's resolved theme (text, dimmed
       text, surface, border, divider, hover, the strong surface for the active and highlighted states, primary and
       on-primary as the accent, danger, the radii, the shadow, the font sizes) and the table's i18n adapter: their
-      own texts are in the namespace `forms` (an app loads `@local/forms/locales/*.json`; `mantine-kit` and `@local/ui`
-      do). A custom filter is rendered inside the provider too (it may use `@local/forms` itself).
+      own texts are in the namespace `uiElements` (an app loads `@local/ui-elements/locales/*.json`; `mantine-kit` and `@local/app-kit`
+      do). A custom filter is rendered inside the provider too (it may use `@local/ui-elements` itself).
     - Each field has the class `data-table__filter-field`, and the filter's label as its own `label` (`useLabelText`:
       the text of the element of `labelledBy`, found in the table's document or shadow root through the layer, so no
       `ref` on a field: Preact passes none to a function component), which names its control in its shadow root
@@ -1517,7 +1513,7 @@ This repository's rules for it (see the root's `AGENTS.md`):
       `AutocompleteField` (its list, its states, the debounce, the aborts, the chips and `+N`, Backspace are the
       field's). The value is the `value` of the chosen option, or a list of them with `multiple`.
       - `load(query, signal)` (called with the trimmed query) returns `{ value, label, description? }[]`
-        (`AutocompleteOption`, one type for both entries, a `FieldOption` of `@local/forms`): `label` for the pill, the
+        (`AutocompleteOption`, one type for both entries, a `FieldOption` of `@local/ui-elements`): `label` for the pill, the
         input and the accessible name, `description` a second line in the list, dimmed.
       - `minQueryLength` (default 1; with 0 it is also called with `''` when the list opens) and `maxChips` (default
         0: the values as comma-separated text) go to the field.
@@ -1533,12 +1529,9 @@ This repository's rules for it (see the root's `AGENTS.md`):
     the focus: its field (`delegatesFocus`), else a custom filter's first input or control (`focusFilter`).
   - Text inputs outside the filter view (the search box) have a side padding of
     `0.75 * --param-spacing-sm`.
-  - Our own selects (the match select of a text filter, the select editor): `SelectField` on `@local/combo-kit`
-    (`editable: false`): a read-only input in the look of our text inputs, with our chevron. Its list opens below it
-    (above it where there is more room), at least as wide, in the look of our menus (`--param-color-surface`,
-    `--param-color-border`, `--param-radius`, `--param-shadow`; the highlighted option `--param-color-surface-strong`,
-    the chosen one bold, a checkmark in `--param-color-primary` in front of it, its room kept on every option), in the
-    layer of the root (`LayerContext`), `position: fixed`; not modal; it closes when an option is chosen.
+  - The match select of a text filter and the select editor are the `SelectField` of `@local/ui-elements` too (`MatchSelect`,
+    `SelectInput` in `widgets/fields.tsx`), required (no clear button), their labels hidden (`::part(label)`): the
+    match select named "Match", the editor by the edit form's label (`useLabelText`, inside `TableUiElements`).
   - Every applied change of the filters goes back to page 1 and clears the selection. A newer change replaces a
     running load, and the response of the outdated load is ignored (as for the search). Equal filters (as JSON
     values) start no load.

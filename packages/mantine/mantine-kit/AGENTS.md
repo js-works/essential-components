@@ -22,7 +22,7 @@ This repository's rules for it (see the root's `AGENTS.md`):
 - Tier 2 (for apps built on Mantine): Mantine, i18next (with MessageFormat 2, `i18next-mf2`), react-i18next, Zod, TanStack Router and
   TanStack Query as peers; its look from Mantine's theme and variables (it may read `var(--mantine-…)`, never new custom properties of
   its own), its texts from an i18next namespace of its own. It depends on the tier-1 packages (`cockpit`, `data-table`,
-  `date-picker`, `dialogs`, `file-upload`, `forms`, `toasts`), never the other way round.
+  `dialogs`, `ui-elements` (with the date picker), `toasts`), never the other way round.
 - It knows nothing of the root's design language (`ui.css`, its `--ui-*` tokens): its look is Mantine's, with the
   package's theme on top.
 
@@ -32,7 +32,7 @@ This repository's rules for it (see the root's `AGENTS.md`):
   `core/`), so another kit (e.g. one for Ant Design) could share it; if one comes, `core/` moves into a package of its own, and both kits depend
   on it:
   - `form-engine/`: the forms (the state, the user-invalid rule, the fields' bindings, Zod, the texts; `api/` its
-    types), the same engine as `@local/ui`'s (a change goes into both);
+    types), the same engine as `@local/app-kit`'s (a change goes into both);
   - `micro-app/`: the provider, the i18next adapter, the formatting (`useFormat`), the package's texts (`texts.ts`, `use-texts.ts`), the icons
     (inline SVGs, Tabler's paths);
   - `table-actions/`: the standard actions of a table.
@@ -132,7 +132,7 @@ This repository's rules for it (see the root's `AGENTS.md`):
 - `MicroApp({ look, i18n, router, savedFilters?, formErrorMessage?, scheme? })` (`app/micro-app.tsx`, its props
   `app/api/micro-app.ts`): a whole micro-app around its router: the `MicroAppProvider`, Mantine in the look on the
   look's scope only (`cssVariablesSelector`, no variables on `:root`, no scheme on `<html>`: the app shares its page),
-  `@local/forms`' fields (a `FormsProvider` with `createMantineFormsTheme()`), the dialogs and toasts (`DialogsProvider`,
+  `@local/ui-elements`' fields (a `UiElementsProvider` with `createMantineUiElementsTheme()`), the dialogs and toasts (`DialogsProvider`,
   `ToastsProvider`) in the look and the app's texts (the adapter of `i18n`, `i18nAdapterOf`), the scope, the
   router. The color scheme is the page's, or `scheme` (e.g. an element's own in a shadow root), also for the dialogs'
   content (a context the scopes read). What is the app's own goes around it: TanStack Query's `QueryClientProvider`, the
@@ -173,10 +173,10 @@ This repository's rules for it (see the root's `AGENTS.md`):
 - `useForm(schema, options)` (`./form`): a form of a Zod object schema, inside the `MicroAppProvider` (its i18next):
   `{ form, field, submitting, valid, formError, reset, requestSubmit, isDirty, DialogForm }`.
   - `form`: the `<form>`'s props (`<form {...form.form}>`), the same object on every render.
-  - `field`: the fields' bindings (`FieldBinding` of `@local/forms`: `value`, `onChange`, `onBlur`, `name`, `label`,
+  - `field`: the fields' bindings (`FieldBinding` of `@local/ui-elements`: `value`, `onChange`, `onBlur`, `name`, `label`,
     `error`, `required`, the schema's limits), nested like the schema (`field.customer.address.city`), new on every
     render (the hook renders again on every change); a separate object, so a field may be named `reset` or `valid`.
-    Any component that takes a binding is a field: the kit's Mantine fields, `@local/forms`' fields, the file upload
+    Any component that takes a binding is a field: the kit's Mantine fields, `@local/ui-elements`' fields, the file upload
     (`<FileUpload bind={field.files} />`: the ids of the uploaded files). A binding's value is its field's: a string
     (`''` while empty; an enum's value; a date as `YYYY-MM-DD`), `number | null`, `boolean`, a readonly array.
   - `DialogForm` finds the dialog's `<form>` (an empty `<span hidden>` in it), so a submit focuses the first invalid
@@ -189,7 +189,7 @@ This repository's rules for it (see the root's `AGENTS.md`):
     server's refusals).
   - No setup per app: its texts come from the provider's i18next, the message of a failed `submit` from the provider's
     `formErrorMessage`.
-- `DatePickerField` (`form/dates/date-picker-field.tsx`): the date picker (`@local/date-picker`) in a Mantine `Popover`,
+- `DatePickerField` (`form/dates/date-picker-field.tsx`): the date picker (`@local/ui-elements/date-picker`) in a Mantine `Popover`,
   opened by Mantine's `InputBase` as a button, for a `z.string()`: the picker's value text (`2026-12-04`, `2026-W49`,
   `2026-Q4`, a range `a,b`). Its props: the picker's properties (`selectionMode`, `date` by default, `maxSheetCount`,
   `minDate`, …) and `placeholder`, `description`, `disabled`, `clearable`.
@@ -339,11 +339,11 @@ How an app writes a table with the kit (the shape of `PersonTable` of the root's
   not go with it, a danger color. Not the very light ones (no contrast in a filled button).
 - The universal packages' themes on Mantine's variables (`./themes`; a universal package ships only its default theme,
   the mapping onto a UI library is that library's kit's): `createMantineCockpitTheme`, `createMantineDataTableTheme`,
-  `createMantineDatePickerTheme`, `createMantineFileUploadTheme`, `createMantineFormsTheme` (`themes/cockpit.ts`,
+  `createMantineDatePickerTheme`, `createMantineFileUploadTheme`, `createMantineUiElementsTheme` (`themes/cockpit.ts`,
   `data-table.ts`, `date-picker.ts`, `file-upload.ts`, `forms.ts`; `themes/utils.ts`: `constant`, `withoutUndefined`). Each
   `(theme?) => <Package>Theme`: Mantine's values with the given keys on top (an `undefined` key hides nothing), a new
   object each call. The kit's own wrappers use them (`MicroAppFrame` and `StatusView`, `DataTable`, `DatePickerField`,
-  `FileUpload`; `MicroApp` gives `createMantineFormsTheme()` to `@local/forms`' fields). Only strings (`var(--mantine-…)`, following Mantine's color scheme; they reach a shadow root, as custom
+  `FileUpload`; `MicroApp` gives `createMantineUiElementsTheme()` to `@local/ui-elements`' fields). Only strings (`var(--mantine-…)`, following Mantine's color scheme; they reach a shadow root, as custom
   properties inherit), so they work only inside a Mantine scope. A new key of a package's theme breaks the kit's type
   check until its Mantine value is added (`src/test/themes/library-themes.test.ts`: every key, colors only from Mantine).
   - The cockpit: the default theme, Mantine's values on top: `accentColor` (the primary color), the font, the `header…`
@@ -387,7 +387,7 @@ How an app writes a table with the kit (the shape of `PersonTable` of the root's
 - Peers: `react`, `react-dom` (`>=19`), `@mantine/core`, `@mantine/hooks` (`^9.5.1`), `@tanstack/react-router`
   (`^1.170.0`), `@tanstack/react-query` (`^5.0.0`, the tables' sources), `i18next` (`>=26`), `i18next-mf2` (`>=2.1`), `react-i18next` (`>=17`), `zod` (`^4`); optional:
   `@mantine/dates` (`^9.5.1`), `dayjs` (`^1.11.0`).
-- Dependencies: `@local/cockpit`, `@local/data-table`, `@local/file-upload`, `@local/forms`, `@local/dialogs`,
+- Dependencies: `@local/cockpit`, `@local/data-table`, `@local/ui-elements`, `@local/dialogs`,
   `@local/toasts`, `@blocknote/core`,
   `@blocknote/react`, `@blocknote/mantine` (`^0.55.0`), `@fontsource-variable/inter` (`5.3.0`).
 - `tsconfig.json` and the Vite config resolve the repository's packages by their sources (the `source` condition).

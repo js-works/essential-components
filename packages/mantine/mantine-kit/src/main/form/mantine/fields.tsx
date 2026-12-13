@@ -9,7 +9,7 @@ import type {
 } from '@mantine/core';
 import { Checkbox, NativeSelect, NumberInput, PasswordInput, Switch, Textarea, TextInput } from '@mantine/core';
 
-import type { FieldBinding } from '@local/forms/react';
+import type { FieldBinding } from '@local/ui-elements/react';
 
 import { type ControlledProps, mantineInputProps } from './input-props.js';
 

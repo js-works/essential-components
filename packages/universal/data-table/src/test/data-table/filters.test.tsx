@@ -21,10 +21,11 @@ import { STYLE_SOURCE as baseStylesheet } from '../../main/core/view/styles/inde
 import type { Person } from './fixture.js';
 import {
   chooseFilterOption,
-  chooseIn,
+  chooseInField,
   clearSelectionWith,
   click,
   createSource,
+  fieldInput,
   filterControl,
   filterField,
   filterOptions,
@@ -306,15 +307,12 @@ describe('filters', () => {
       typeName('ber');
       expect(dotOf('Name').hasAttribute('data-set')).toBe(true);
       // the select in the text field's slot `start`, "contains" by default
-      expect(
-        filterField('Name').querySelector('[slot="start"]')?.contains(screen.getByRole('combobox', { name: 'Match' })),
-      )
-        .toBe(true);
-      const match = screen.getByRole<HTMLInputElement>('combobox', { name: 'Match' });
+      const match = filterField('Name').querySelector('[slot="start"] .data-table__match-select')!;
 
-      expect(match.value).toBe('contains');
-      await chooseIn(match, 'starts with');
-      expect(match.value).toBe('starts with');
+      expect(match.getAttribute('label')).toBe('Match');
+      expect(fieldInput(match).value).toBe('contains');
+      await chooseInField(match, 'starts with');
+      expect(fieldInput(match).value).toBe('starts with');
       click('Apply');
 
       await filteredWith(source, { name: { text: 'ber', match: 'startsWith' } }, 300);
@@ -503,7 +501,7 @@ describe('filters', () => {
             .filter((city) => city.toLowerCase().includes(query.toLowerCase()))
             .map((city) => ({ value: city.toLowerCase(), label: city }))
         );
-      // Its list, the chips, the statuses and the aborts are the field's (`@local/forms`, tested there).
+      // Its list, the chips, the statuses and the aborts are the field's (`@local/ui-elements`, tested there).
       const choose = async (header: string, query: string, option: string) => {
         typeInFilter(header, query);
         await chooseFilterOption(header, option);
@@ -641,7 +639,7 @@ describe('filters', () => {
       ];
       const filters = { id: booleanFilter() };
       const { source } = renderNav({ columns, filters });
-      // the segmented radio group of `@local/forms`: its radios are in its shadow root
+      // the segmented radio group of `@local/ui-elements`: its radios are in its shadow root
       const radio = (value: string) =>
         filterField('Paid').shadowRoot!.querySelector<HTMLInputElement>(`input[type="radio"][value="${value}"]`)!;
 
@@ -668,7 +666,7 @@ describe('filters', () => {
       ];
       const filters = { city: dateRangeFilter() };
       const { source } = renderNav({ columns, filters });
-      // The date field of `@local/forms` in its range mode (its calendars are tested there): what it gives on a pick.
+      // The date field of `@local/ui-elements` in its range mode (its calendars are tested there): what it gives on a pick.
       type RangeField = HTMLElement & { value: string; selectionMode: string; maxSheetCount: number };
       const field = () => filterField('Moved in') as RangeField;
       const pick = (value: string) =>

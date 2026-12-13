@@ -1,6 +1,6 @@
 import { createRootRoute, Outlet } from '@tanstack/react-router';
 
-import { AppFrame } from '@local/ui';
+import { AppFrame } from '@local/app-kit';
 
 import { useTranslate } from '../shared/lib/i18n/index.js';
 import { appIcons } from '../shared/shared.js';

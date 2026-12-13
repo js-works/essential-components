@@ -2,8 +2,8 @@ import { Badge, Group, Paper, Stack, Text, Title } from '@mantine/core';
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
 import { Fragment, useMemo } from 'react';
 
-import { AnchorLink, RecordPage, useFormat } from '@local/ui';
-import { Button } from '@local/ui/form';
+import { AnchorLink, RecordPage, useFormat } from '@local/app-kit';
+import { Button } from '@local/app-kit/form';
 
 import type { MeetingSummary } from '../../domain/index.js';
 import { agendaNumbers } from '../../domain/index.js';

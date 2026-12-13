@@ -4,7 +4,7 @@ import { createFileRoute, Link } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
 import { useMemo, useState } from 'react';
 
-import { AnchorLink, useFormat } from '@local/ui';
+import { AnchorLink, useFormat } from '@local/app-kit';
 
 import type { Meeting } from '../domain/index.js';
 import { localDateTime } from '../domain/index.js';

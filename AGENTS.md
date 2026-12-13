@@ -60,17 +60,17 @@ The rules of this repository on top of them:
   - License: MIT or the Unlicense.
 - Two tiers of packages; each package's `AGENTS.md` states its own in one line (`xwiki-ui` is a tier-2 package for
   XWiki pages, see "Layout"):
-  - Tier 1, framework-free where possible, for any customer's stack: `dialogs`, `toasts`, `file-upload`, `data-table`,
-    `cockpit` (with the login), `date-picker`, `vdom`, `combo-kit`, `menu-kit`, `upload-manager`, `archive`, `forms`. No UI library, no i18n library (an `I18nAdapter`), themes as JS objects:
+  - Tier 1, framework-free where possible, for any customer's stack: `dialogs`, `toasts`, `data-table`,
+    `cockpit` (with the login), `vdom`, `upload-manager`, `archive`, `ui-elements`. No UI library, no i18n library (an `I18nAdapter`), themes as JS objects:
     only their default themes; a theme on a UI library's variables belongs to that library's tier-2 package
     (Mantine's: `@local/mantine-kit/themes`). Expensive to build: only for packages that important.
   - Tier 2, opinionated, for apps built on Mantine: `mantine-kit`. Mantine and
     react-i18next (with i18next and `i18next-mf2`: MessageFormat 2 messages everywhere) and Zod as peers, TanStack Router where routing is involved, and TanStack Query where data is loaded (the tables' sources); their look from Mantine's
     theme and variables (`var(--mantine-…)`, never new custom properties of their own), their texts from an i18next
     namespace of their own.
-  - Tier 2 for React apps without a UI library: `ui`. React, react-i18next (with i18next and `i18next-mf2`), Zod,
+  - Tier 2 for React apps without a UI library: `app-kit`. React, react-i18next (with i18next and `i18next-mf2`), Zod,
     TanStack Router and TanStack Query as peers; its look from one theme on the design language's tokens
-    (`createTheme()`, set once), its texts from an i18next namespace of its own (`ui`). It can be combined with any UI
+    (`createTheme()`, set once), its texts from an i18next namespace of its own (`appKit`). It can be combined with any UI
     library (Mantine, Ant Design, Fluent UI, none).
   - A tier-2 package may depend on a tier-1 one, never the other way round.
 - The default look follows the design language (`ui.css`, its `ui-*` values; see `demo/ui/` below); each package with
@@ -79,7 +79,7 @@ The rules of this repository on top of them:
   - Radii: `2px` for controls (inputs, selects, menus), `5px` for buttons, larger surfaces a bit rounder (dialogs
     `6px`).
   - The `--ui-*` tokens are allowed ONLY in demos: never in a package's library code (`src/main/`), not even read with
-    a fallback. The one exception: `forms`, whose default theme's values are the design language's tokens (see its
+    a fallback. The one exception: `ui-elements`, whose default theme's values are the design language's tokens (see its
     `AGENTS.md`).
 - In the root's apps, a feature's flows and filters are named after its subject (`board-flows.tsx`,
   `board-filters.ts`, not `flows.tsx` in every feature).
@@ -95,10 +95,10 @@ The rules of this repository on top of them:
 - `packages/`: the components, npm workspaces (`"workspaces": ["packages/*/*"]`), each private and self-contained, so it
   can be copied as it is (the package's folder, with `packages/ai`), in folders by what an app needs to use it (2026-10-30, the
   user's decision, proposed at about 75%):
-  - `universal/`: for any stack (tier 1): `cockpit`, `combo-kit`, `data-table`, `date-picker`, `dialogs`, `file-upload`, `forms`, `menu-kit`, `toasts`, `upload-manager`, `vdom`, `archive`, `i18n`. Inside they
+  - `universal/`: for any stack (tier 1): `cockpit`, `data-table`, `dialogs`, `ui-elements`, `toasts`, `upload-manager`, `vdom`, `archive`, `i18n`. Inside they
     may use Lit or React; a `/react` entry is an add-on.
   - `mantine/`: for Mantine apps with i18next and Zod (tier 2): `mantine-kit`.
-  - `react/`: for React apps with i18next, Zod and TanStack, without a UI library (tier 2): `ui`.
+  - `react/`: for React apps with i18next, Zod and TanStack, without a UI library (tier 2): `app-kit`.
   - `xwiki/`: for XWiki pages (tier 2, without a framework: custom elements built from the tier-1 packages):
     `xwiki-ui` (`@local/xwiki-ui`): XWiki's attachment manager (`<xwiki-attachment-manager>`,
     `createXWikiAttachmentManagerClass()`), the upload manager bound to XWiki's REST API. See its `AGENTS.md`.
@@ -109,10 +109,11 @@ The rules of this repository on top of them:
   - `data-table` (`@local/data-table`, 2026-10-10; the data navigator, `@local/data-navigator`, before: it was planned
     for npm): a data table: a custom element, and a React component (`/react`). Not "data grid": that means a
     spreadsheet (cell-by-cell editing, the ARIA `grid` role).
-  - `file-upload` (`@local/file-upload`): a file upload custom element, with a React wrapper.
+  - The file upload (`@local/ui-elements/file-upload`, its own folder of `ui-elements`): a file upload custom element, with a
+    React wrapper.
   - `upload-manager` (`@local/upload-manager`, `createUploadManagerClass()`, `<upload-manager>`): the files of one
     place: a data table of them (search, filters, paging, download, delete) and a dropzone (the file upload) below it,
-    over the app's `UploadService`; a custom element built from `data-table`, `file-upload`, `dialogs`, `toasts`
+    over the app's `UploadService`; a custom element built from `data-table`, `ui-elements` (its file upload), `dialogs`, `toasts`
     and `archive` (the files download as a ZIP, a TAR.GZ or a GZ).
     See its `AGENTS.md`.
   - `i18n` (`@local/i18n`): an i18n library for apps (vanilla, web components, React; MessageFormat 2). See its
@@ -120,31 +121,24 @@ The rules of this repository on top of them:
   - `archive` (`@local/archive`, `createZip()`, `createTar()`, `createGzip()`): a ZIP, a TAR (also gzipped) or a
     gzipped file, made in the browser without dependencies (the browser's `CompressionStream` compresses, the formats
     are ours). See its `AGENTS.md`.
-  - `date-picker` (`@local/date-picker`): a date picker without a custom element, `createDatePicker()` rendering into any container's shadow root and to a string for server-side rendering (dates, weeks, months, quarters, years, times;
+  - The date picker (`@local/ui-elements/date-picker`, a folder of its own beside the date field of `ui-elements`,
+    extractable as a package again): a date picker without a custom element, `createDatePicker()` rendering into any container's shadow root and to a string for server-side rendering (dates, weeks, months, quarters, years, times;
     one, several or a range), vanilla, rendered as HTML strings (no virtual DOM). The data table's date editor is
-    this picker (its date range filter is the date field of `@local/forms`). See its `AGENTS.md`.
-  - `forms` (`@local/forms`, `TextFieldElement`, `TextareaFieldElement`, `EmailFieldElement`, `PasswordFieldElement`,
+    this picker (its date range filter is the date field of `@local/ui-elements`). See its `AGENTS.md`
+    (`packages/universal/ui-elements/src/main/components/date-field/date-picker/AGENTS.md`).
+  - `ui-elements` (`@local/ui-elements`, the repository's UI elements; `TextFieldElement`, `TextareaFieldElement`, `EmailFieldElement`, `PasswordFieldElement`,
     `NumberFieldElement`,
     `ButtonElement`, `MenuButtonElement`, `SelectFieldElement`, `ComboFieldElement`, `AutocompleteFieldElement`, `DateFieldElement`,
     `CheckboxElement`, `SwitchElement`, `CheckboxGroupElement`,
-    `RadioGroupElement`, `FormsProviderElement`; `createFormsTheme()` of `/themes`): form-associated fields (the text,
-    textarea, email, password and number fields, the button, the menu button on `menu-kit`, the choices on `combo-kit`, the date field on `date-picker`, the
+    `RadioGroupElement`, `ContextMenuElement`, `FormLayoutElement`, `FormSectionElement`, `TabsElement`, `TabElement`, `TabPanelElement`, `UiElementsProviderElement`; `createUiElementsTheme()` of `/themes`): form-associated fields (the text,
+    textarea, email, password and number fields, the button, the menu button and `createMenu()` (the behavior of a menu, public: the data table's menus) on its own menu, the choices on its own combo (the behavior of a select, combobox or autocomplete, internal), the date field on `date-picker`, the
     checkbox, the switch and the checkbox and radio groups), plain classes the app registers (or registered as `<ui-…>` by the entries
     `/all` and `/<element>`, e.g. `/text-field`); their `I18nAdapter` and theme only from the
-    nearest provider element (`<forms-provider>`), changed in place (by default the design language's `--ui-*`
+    nearest provider element (`<ui-elements-provider>`), changed in place (by default the design language's `--ui-*`
     tokens, with their values as fallbacks); React components (`/react`: `TextField`, …, `Button`, inside a
-    `FormsProvider`, also across portals) that register their own subclasses (`internal-text-field-<n>`). See its
+    `UiElementsProvider`, also across portals) that register their own subclasses (`internal-text-field-<n>`). See its
     `AGENTS.md`.
   - `dialogs` (`@local/dialogs`) and `toasts` (`@local/toasts`): dialogs and toasts, a package each.
-  - `combo-kit` (`@local/combo-kit`, `createCombo()`): the behavior of a select, combobox or autocomplete, without a
-    framework: the input's keys and typing, loading, the selection, showing and placing the popup; a ready, themeable
-    popup (`comboPopup()`: the client gives only an option's content), or headless (the client renders the popup from
-    its state); the client keeps the field and the chips. See its `AGENTS.md`.
-  - `menu-kit` (`@local/menu-kit`, `createMenu()`): the behavior of a menu, without a framework: the trigger, the
-    keys, the focus, submenus, a context menu, showing and placing the popup; a ready, themeable popup menu
-    (`createPopupMenu()`, items of a fixed type, its submenus built by it), or headless (the client renders the items
-    from its state). Taken from the cockpit's own menus; the data table uses it (and combo-kit for its own selects, `@local/forms` for its filters); the
-    cockpit keeps its own `Menu` (Lit: an adapter to the kit would cost as much code as it saves). See its `AGENTS.md`.
   - `vdom` (`@local/vdom`): a small virtual DOM (`h`, `render` with keyed children, `renderToString` for server-side
     rendering), no dependencies; no demo, its tests document it. See its `AGENTS.md`.
   - `cockpit` (`@local/cockpit`, `createCockpitClass()`; `app-cockpit` until 2026-10-11, the user's wish: the host
@@ -162,12 +156,12 @@ The rules of this repository on top of them:
     what it does not wrap: the locales of the file upload, the cockpit).
     Its UI-free part (`src/main/core/`) could be shared by another kit. Four root apps and the root's login are built
     on it; the Board Manager only for Mantine's theme and scope, the rich text and `mantineInputProps`. The goal: the
-    apps on `@local/ui` wherever it can, `mantine-kit` shrinking. A demo (`npm run dev` inside it). See its `AGENTS.md`.
-  - `ui` (`@local/ui`): what mantine-kit is, without Mantine: the root of an app with one theme (`UiRoot`,
-    `createTheme()`), the app frame (`AppFrame`), forms (`useForm`, whose `field` has the bindings of `@local/forms`'
+    apps on `@local/app-kit` wherever it can, `mantine-kit` shrinking. A demo (`npm run dev` inside it). See its `AGENTS.md`.
+  - `app-kit` (`@local/app-kit`): what mantine-kit is, without Mantine: the root of an app with one theme (`AppRoot`,
+    `createTheme()`), the app frame (`AppFrame`), forms (`useForm`, whose `field` has the bindings of `@local/ui-elements`'
     fields: `<TextField bind={field.name} />`), the page parts (`PageHeader`, `RecordPage`, `Tabs`, `StatusView`) and
     the universal packages in its look and the app's texts (`/table`, `/dialogs`, `/upload`, with the upload manager). The Board Manager is built on
-    it (`UiRoot` inside its Mantine scope, a theme on Mantine's variables). A demo (`npm run dev` inside it; on the root page under Internals › Kits › "UI"). See its `AGENTS.md`.
+    it (`AppRoot` inside its Mantine scope, a theme on Mantine's variables). A demo (`npm run dev` inside it; on the root page under Internals › Kits › "App kit"). See its `AGENTS.md`.
   - No package for what is only types or a shared file: their masters are in `packages/ai/instructions/`, copied
     verbatim into each package that needs them (TypeScript compares types by their shape, so the copies fit
     together): the i18n adapter's types (`frontend/i18n.md`), the design language (`frontend/design-language/`).
@@ -184,8 +178,8 @@ The rules of this repository on top of them:
       and a valid custom element name of its own, like `<board-manager>`),
       decided 2026-10-03.
     - "Internals": the folders by kind (so the topbar's two-pane menu shows them beside their demos): "Data"
-      ("Data table", "File upload", "Upload manager" (`packages/universal/upload-manager/src/demo/upload-manager-demo.ts`), "Archive" (`packages/universal/archive/src/demo/archive-demo.ts`), "Date picker", "Forms" (`packages/universal/forms/src/demo/forms-demo.ts`)), "Overlays" ("Dialogs", "Toasts"), "Kits" ("Mantine kit"
-      (`packages/mantine/mantine-kit/src/demo/mantine-kit-demo.tsx`: the micro-app's header, forms, rich text, the theme), "UI" (`packages/react/ui/src/demo/ui-demo.tsx`: a small app on `@local/ui`), "Combo kit" (`packages/universal/combo-kit/src/demo/combo-kit-demo.ts`), "Menu kit" (`packages/universal/menu-kit/src/demo/menu-kit-demo.ts`)), "Shell" ("Cockpit" (`packages/universal/cockpit/src/demo/cockpit-demo.ts`: the app frame with a made-up router, its switcher, an own theme and an events log; the nav tree on its own; the status view; the system banner; the React components; the cockpit itself is this page)), "XWiki" ("XWiki UI", `packages/xwiki/xwiki-ui/src/demo/xwiki-ui-demo.ts`: XWiki's attachment manager with a made-up service). A folder
+      ("Data table", "File upload", "Upload manager" (`packages/universal/upload-manager/src/demo/upload-manager-demo.ts`), "Archive" (`packages/universal/archive/src/demo/archive-demo.ts`), "Date picker" (`packages/universal/ui-elements/src/demo/date-picker/date-picker-demo.ts`, also a tab of the UI elements demo), "UI elements" (`packages/universal/ui-elements/src/demo/ui-elements-demo.ts`)), "Overlays" ("Dialogs", "Toasts"), "Kits" ("Mantine kit"
+      (`packages/mantine/mantine-kit/src/demo/mantine-kit-demo.tsx`: the micro-app's header, forms, rich text, the theme), "App kit" (`packages/react/app-kit/src/demo/app-kit-demo.tsx`: a small app on `@local/app-kit`)), "Shell" ("Cockpit" (`packages/universal/cockpit/src/demo/cockpit-demo.ts`: the app frame with a made-up router, its switcher, an own theme and an events log; the nav tree on its own; the status view; the system banner; the React components; the cockpit itself is this page)), "XWiki" ("XWiki UI", `packages/xwiki/xwiki-ui/src/demo/xwiki-ui-demo.ts`: XWiki's attachment manager with a made-up service). A folder
       "Planned" (placeholders of `demo/planned/planned-demo.ts`, `planned-demo`: what it will be, and that there is no
       demo yet, in a light gray box with rounded corners, `demo.css`) comes back when a component is planned; none now.
     - The apps of "Apps" are pinned (`placement: 'pinned'`, 2026-10-08, the user's wish; File Center and User Manager
@@ -227,8 +221,8 @@ The rules of this repository on top of them:
   - `demo/main.ts`: creates the cockpit (`createCockpitClass` with the theme, the i18n adapter and the storage key; its data as the element's properties: `headline` "Back Office", `subheadline` "Acme Corporate" (2026-10-03; "App Center" without a subtitle before), with the search, a made-up
     signed-in user) with
     the demos. Each is loaded when it is opened
-    the first time (`load`: a dynamic `import()` by a relative path, e.g. `../packages/universal/file-upload/src/demo/file-upload-demo.js`)
-    and registered then (`data-table-demo`, `file-upload-demo`, `upload-manager-demo`, `archive-demo`, `date-picker-demo`, `forms-demo`, `dialogs-demo`, `toasts-demo`, `ui-demo`; the root's own `file-center-demo`,
+    the first time (`load`: a dynamic `import()` by a relative path, e.g. `../packages/universal/ui-elements/src/demo/file-upload/file-upload-demo.js`)
+    and registered then (`data-table-demo`, `file-upload-demo`, `upload-manager-demo`, `archive-demo`, `date-picker-demo` (the date picker's demo of `ui-elements`), `ui-elements-demo`, `dialogs-demo`, `toasts-demo`, `app-kit-demo`; the root's own `file-center-demo`,
     `board-manager-demo`, `user-manager-demo`, `time-tracker-demo` and `human-resources-demo`). Each demo element is a light DOM custom element of its package (see "Demo element" in
     the package's `AGENTS.md`), exported and not registered.
   - `demo/file-center/`: the "File Center" app (2026-10-08; the "Media Manager", `demo/media-manager/`, before), a demo of the
@@ -306,7 +300,7 @@ The rules of this repository on top of them:
   registration is global, one per TypeScript program).
 
 - `.github/workflows/deploy-demo.yml`: on every push to `main` (and by hand), on Node 26 (the date picker needs Temporal), runs `npm ci`, the tests of
-  `data-table`, `date-picker`, `vdom`, `combo-kit`, `menu-kit`, `upload-manager`, `archive`, `xwiki-ui`, `forms`, `file-upload`, `dialogs`, `toasts` (these four without their browser-mode projects, which need Chromium) and `ui`, builds the page
+  `data-table`, `vdom`, `upload-manager`, `archive`, `xwiki-ui`, `ui-elements`, `dialogs`, `toasts` (these three without their browser-mode projects, which need Chromium) and `app-kit`, builds the page
   (`build:pages`) and publishes it on GitHub Pages: https://js-works.github.io/essential-components/
   - The repository needs "Settings → Pages → Build and deployment → Source: GitHub Actions".
   - Workflows only run from the root: the one inside `packages/universal/data-table/.github/` does nothing here (it is kept for
@@ -433,7 +427,7 @@ The rules of this repository on top of them:
 ## Commands
 
 - `npm install`: all packages (one `node_modules` at the root, nested ones only where versions differ).
-- `npm run dev`: the demo page of all packages. `npm run dev -w @local/file-upload` (etc.): the demo of one package.
+- `npm run dev`: the demo page of all packages. `npm run dev -w @local/ui-elements` (etc.): the demo of one package.
 - `npm run build`: typecheck + build the demo page into `dist/`.
 - `npm run build:pages`: the same for GitHub Pages (`vite build --mode pages`, base `/essential-components/`).
 - `npm run build:board-manager`: the `<board-manager>` element as one module into `dist-board-manager/`.
@@ -449,13 +443,15 @@ The rules of this repository on top of them:
   three `maintain`), the root's dprint does not (each package runs its own). (2026-10-17, the user's choice of Biome over ESLint with
   `simple-import-sort`, proposed at about 60%: one dependency with no transitive ones, and the linter question stays
   open; our own script `scripts/import-spacing.mjs` for a few hours before.)
-- The tests run inside a package (`npm test -w @local/file-upload`, …).
+- The tests run inside a package (`npm test -w @local/ui-elements`, …).
 
 ## TODO
 
-- High priority: providers for the React components of `data-table`, `file-upload` and `upload-manager` (its
-  `/react` entry still to come), like `@local/forms`' `FormsProvider` (`theme`, `i18n`, nested, changed in place), in
-  place of their factories (`createDataTableComponent({ theme, useI18n })`, …). Then `@local/ui` (and `mantine-kit`)
+- The vanilla data table in `@local/ui-elements` (without React): its plan in that package's `AGENTS.md`, "TODO: the
+  vanilla data table".
+- High priority: providers for the React components of `data-table`, the file upload and `upload-manager` (its
+  `/react` entry still to come), like `@local/ui-elements`' `UiElementsProvider` (`theme`, `i18n`, nested, changed in place), in
+  place of their factories (`createDataTableComponent({ theme, useI18n })`, …). Then `@local/app-kit` (and `mantine-kit`)
   only put the providers into their root and re-export the packages' own components: no wrappers of their own
   (`DataTable`, `FileUpload`, `UploadManager`).
 - The micro-apps (`@local/mantine-kit`'s building blocks): open are the contract with the cockpit (the signed-in user

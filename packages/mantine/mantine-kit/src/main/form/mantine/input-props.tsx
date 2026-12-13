@@ -1,4 +1,4 @@
-import type { FieldBinding } from '@local/forms/react';
+import type { FieldBinding } from '@local/ui-elements/react';
 
 import { FieldError } from '../field-error.js';
 

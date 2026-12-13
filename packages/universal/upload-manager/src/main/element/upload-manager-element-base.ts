@@ -13,8 +13,8 @@ import {
 } from '@local/data-table';
 import type { createDialogsController } from '@local/dialogs';
 import { h } from '@local/dialogs/dom';
-import type { FileUploadElement } from '@local/file-upload';
 import type { ToastsController } from '@local/toasts';
+import type { FileUploadElement } from '@local/ui-elements/file-upload';
 
 import type { I18nAdapter } from '../api/i18n.js';
 import type { UploadManagerElement, UploadMode, UploadPosition, UploadService } from '../api/upload-manager.js';

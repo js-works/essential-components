@@ -174,47 +174,18 @@
   padding: calc(var(--param-spacing-xs) / 2) var(--param-spacing-xs);
 }
 
-/* The calendar of the date editor: the date picker (`@local/date-picker`) in its own shadow root, its look the theme's
+/* The calendar of the date editor: the date picker (`@local/ui-elements/date-picker`) in its own shadow root, its look the theme's
    (see calendar.tsx). */
 .data-table__date-range {
   display: block;
 }
 
-.data-table__select-item {
-  display: flex;
-  align-items: center;
-  gap: var(--param-spacing-xs);
-  padding: calc(var(--param-spacing-xs) / 2) var(--param-spacing-xs);
-  border-radius: var(--param-radius);
-  white-space: nowrap;
-  cursor: pointer;
-  outline: none;
-  user-select: none;
-
-  /* Like the items of the menus (see `.data-table__menu-item`). */
-  &[data-highlighted] {
-    background-color: var(--param-color-surface-strong);
-  }
-
-  &[data-selected] {
-    font-weight: var(--param-font-weight-bold);
-  }
-}
-
-/* The room of the checkmark of a single select, kept on every option. */
+/* The room of the checkmark of a chosen menu item, kept on every item. */
 .data-table__select-check {
   display: inline-flex;
   flex: none;
   width: 14px;
   color: var(--param-color-primary);
-}
-
-/* The checkbox of a multiple select option is only a picture: the option handles the click. It is gray, calmer than
-   the selection checkboxes of the rows. */
-.data-table__select-item .data-table__check {
-  flex: none;
-  color: var(--param-color-text-dimmed);
-  pointer-events: none;
 }
 
 /* Where the popups of the widgets are rendered: inside the root, so the theme's rules reach them, and out of the flow.

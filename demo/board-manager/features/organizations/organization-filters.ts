@@ -1,5 +1,5 @@
-import type { TableFilter } from '@local/ui/table';
-import { autocompleteFilter, selectFilter } from '@local/ui/table';
+import type { TableFilter } from '@local/app-kit/table';
+import { autocompleteFilter, selectFilter } from '@local/app-kit/table';
 
 import type { Organization, SuggestOrganizations } from '../../domain/index.js';
 import { countryName } from '../../shared/lib/countries.js';

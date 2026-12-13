@@ -1,7 +1,7 @@
 import { createFileRoute, useNavigate } from '@tanstack/react-router';
 
-import { AnchorLink, useFormat } from '@local/ui';
-import type { TableColumns } from '@local/ui/table';
+import { AnchorLink, useFormat } from '@local/app-kit';
+import type { TableColumns } from '@local/app-kit/table';
 import {
   criteriaOf,
   DataTable,
@@ -10,7 +10,7 @@ import {
   useFindSource,
   useSavedTableFilters,
   useTableActions,
-} from '@local/ui/table';
+} from '@local/app-kit/table';
 
 import type { BoardCriteria, BoardSummary } from '../../domain/index.js';
 import { BOARD_SORT_KEYS } from '../../domain/index.js';

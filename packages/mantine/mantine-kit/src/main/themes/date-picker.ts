@@ -1,4 +1,4 @@
-import type { DatePickerTheme } from '@local/date-picker';
+import type { DatePickerTheme } from '@local/ui-elements/date-picker';
 
 import { constant, withoutUndefined } from './utils.js';
 

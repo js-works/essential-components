@@ -1,0 +1,78 @@
+/* The context menu's area. */
+.ui-elements-demo__area {
+  display: grid;
+  place-items: center;
+  min-height: 6rem;
+  padding: 1rem;
+  border: 1px dashed var(--ui-color-border);
+  border-radius: var(--ui-radius-lg);
+  color: var(--ui-color-muted);
+  text-align: center;
+  user-select: none;
+
+  &:focus-visible {
+    outline: 2px solid var(--ui-color-accent);
+    outline-offset: 2px;
+  }
+}
+
+/* The demo's layout; the fields' look is their own. */
+.ui-elements-demo__form {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 1rem;
+  max-width: 24rem;
+}
+
+/* A fieldset in a form layout is a section of it (no box): its legend a heading across both columns. */
+/* Its own display would win over the layout's (a page's styles beat `::slotted`). */
+[labels^='aside'] > .ui-elements-demo__fieldset {
+  display: contents;
+}
+
+[labels^='aside'] > .ui-elements-demo__fieldset > legend {
+  grid-column: 1 / -1;
+  padding: 0;
+  font-weight: 600;
+}
+
+/* With the labels beside the fields: wider by the label column. */
+.ui-elements-demo__form:has(> [labels^='aside']) {
+  max-width: 32rem;
+}
+
+.ui-elements-demo__fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+  border: 1px solid var(--ui-color-border);
+  border-radius: var(--ui-radius-sm);
+}
+
+/* The text field's slot \`start\`: how the search matches, a plain select without a frame of its own, a line after it. */
+.ui-elements-demo__match {
+  align-self: stretch;
+  padding-inline: 0.5rem;
+  border: 0;
+  border-inline-end: 1px solid var(--ui-color-border);
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+.ui-elements-demo__result:empty {
+  display: none;
+}
+
+/* A kind of field inside a tab's form (the choices: Select, Combo, Autocomplete), its note right below. */
+.ui-elements-demo__heading {
+  margin: 0.5rem 0 -0.5rem;
+  font-size: var(--ui-font-size-md, 1rem);
+}
+
+.ui-elements-demo__heading:first-child {
+  margin-top: 0;
+}

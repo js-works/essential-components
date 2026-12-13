@@ -15,7 +15,7 @@ import {
   TbUsers,
 } from 'react-icons/tb';
 
-import type { LocaleFormatter } from '@local/ui';
+import type { LocaleFormatter } from '@local/app-kit';
 
 export { appIcons, formatSize, PAGE_SIZE_OPTIONS, setSchemeHost, useScheme };
 

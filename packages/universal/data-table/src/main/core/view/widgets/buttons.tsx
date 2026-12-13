@@ -163,7 +163,7 @@ type ActionMenuProps = Omit<ActionButtonProps, 'onClick' | 'busy' | 'disabled'> 
   entries: readonly MenuEntry[];
 };
 
-// A button with a flat list of actions (a menu of `@local/menu-kit`): arrow keys, Home, End and typing move between
+// A button with a flat list of actions (a menu of `createMenu()`): arrow keys, Home, End and typing move between
 // the items, Enter chooses one, Escape and a click outside close it, and the focus goes back to the button. The list
 // opens below the button, aligned to its end (the actions of the toolbar and the action column both sit at the right),
 // so it does not reach past the table. It is rendered in the layer of the root (so it gets the tokens of the theme). It

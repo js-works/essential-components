@@ -311,7 +311,7 @@ Object.assign(
         load: async () => {
           define(
             'file-upload-demo',
-            (await import('../packages/universal/file-upload/src/demo/file-upload-demo.js')).FileUploadDemo,
+            (await import('../packages/universal/ui-elements/src/demo/file-upload/file-upload-demo.js')).FileUploadDemo,
           );
         },
       },
@@ -350,19 +350,22 @@ Object.assign(
         load: async () => {
           define(
             'date-picker-demo',
-            (await import('../packages/universal/date-picker/src/demo/date-picker-demo.js')).DatePickerDemo,
+            (await import('../packages/universal/ui-elements/src/demo/date-picker/date-picker-demo.js')).DatePickerDemo,
           );
         },
       },
       {
-        id: 'forms',
-        title: 'Forms',
-        description: 'Form-associated fields in the design language\'s look, with React wrappers',
+        id: 'ui-elements',
+        title: 'UI elements',
+        description: 'Form-associated fields, buttons and menus in the design language\'s look, with React wrappers',
         group: 'Internals',
         subgroup: 'Data',
-        element: 'forms-demo',
+        element: 'ui-elements-demo',
         load: async () => {
-          define('forms-demo', (await import('../packages/universal/forms/src/demo/forms-demo.js')).FormsDemo);
+          define(
+            'ui-elements-demo',
+            (await import('../packages/universal/ui-elements/src/demo/ui-elements-demo.js')).UiElementsDemo,
+          );
         },
       },
       {
@@ -402,14 +405,14 @@ Object.assign(
         },
       },
       {
-        id: 'ui',
-        title: 'UI',
+        id: 'app-kit',
+        title: 'App kit',
         description: 'The building blocks of React apps without a UI library: the root, the frame, forms, tables',
         group: 'Internals',
         subgroup: 'Kits',
-        element: 'ui-demo',
+        element: 'app-kit-demo',
         load: async () => {
-          define('ui-demo', (await import('../packages/react/ui/src/demo/ui-demo.js')).UiDemo);
+          define('app-kit-demo', (await import('../packages/react/app-kit/src/demo/app-kit-demo.js')).AppKitDemo);
         },
       },
       {
@@ -421,34 +424,6 @@ Object.assign(
         element: 'cockpit-demo',
         load: async () => {
           define('cockpit-demo', (await import('../packages/universal/cockpit/src/demo/cockpit-demo.js')).CockpitDemo);
-        },
-      },
-      {
-        id: 'combo-kit',
-        title: 'Combo kit',
-        description: 'Selects, comboboxes and autocompletes: the input, the popup and the chips',
-        group: 'Internals',
-        subgroup: 'Kits',
-        element: 'combo-kit-demo',
-        load: async () => {
-          define(
-            'combo-kit-demo',
-            (await import('../packages/universal/combo-kit/src/demo/combo-kit-demo.js')).ComboKitDemo,
-          );
-        },
-      },
-      {
-        id: 'menu-kit',
-        title: 'Menu kit',
-        description: 'Menu buttons, submenus and context menus: the keys, the focus and the popup',
-        group: 'Internals',
-        subgroup: 'Kits',
-        element: 'menu-kit-demo',
-        load: async () => {
-          define(
-            'menu-kit-demo',
-            (await import('../packages/universal/menu-kit/src/demo/menu-kit-demo.js')).MenuKitDemo,
-          );
         },
       },
       {

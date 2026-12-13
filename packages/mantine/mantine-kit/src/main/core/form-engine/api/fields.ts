@@ -1,11 +1,11 @@
 import type { z } from 'zod';
 
-import type { FieldBinding } from '@local/forms/react';
+import type { FieldBinding } from '@local/ui-elements/react';
 
 export type { FieldBindingOf, FormFields };
 
 /**
- * The binding of a field whose value is `T`, as the fields of `@local/forms` take it: a string, an enum's value or a
+ * The binding of a field whose value is `T`, as the fields of `@local/ui-elements` take it: a string, an enum's value or a
  * date a string field (`''` while empty), a number `number | null`, a boolean `boolean`, a list a readonly array (of
  * strings for strings and an enum's values).
  */

@@ -1,4 +1,4 @@
-import type { DatePickerSelectionMode } from '@local/date-picker';
+import type { DatePickerSelectionMode } from '@local/ui-elements/date-picker';
 
 export { formatPickerValue };
 

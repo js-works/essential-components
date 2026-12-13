@@ -40,6 +40,7 @@ export {
   editFormCell,
   editFormClip,
   editLabel,
+  editorField,
   emptyCell,
   field,
   fieldEnd,
@@ -93,6 +94,7 @@ export {
   layer,
   liveRegion,
   loadingBar,
+  matchSelect,
   menuGroup,
   menuGroupLabel,
   menuIcon,
@@ -113,7 +115,6 @@ export {
   pill,
   pillIcon,
   popup,
-  prefixSelect,
   resizer,
   root,
   row,
@@ -131,7 +132,6 @@ export {
   searchField,
   select,
   selectCheck,
-  selectItem,
   selectionCount,
   selectionPill,
   selectText,
@@ -193,6 +193,7 @@ const editControl = 'data-table__edit-control';
 const editError = 'data-table__edit-error';
 const editField = 'data-table__edit-field';
 const editFields = 'data-table__edit-fields';
+const editorField = 'data-table__editor-field';
 const editFooter = 'data-table__edit-footer';
 const editForm = 'data-table__edit-form';
 const editFormCell = 'data-table__edit-form-cell data-table__cell';
@@ -227,6 +228,7 @@ const filterPanelControl = 'data-table__filter-panel-control';
 const filterPanelDot = 'data-table__filter-panel-dot';
 const filterPanelFooter = 'data-table__filter-panel-footer';
 const filterField = 'data-table__filter-field';
+const matchSelect = 'data-table__match-select';
 const filterPanelLabel = 'data-table__filter-panel-label';
 const filterPanelRow = 'data-table__filter-panel-row';
 const filterPill = 'data-table__filter-pill';
@@ -278,7 +280,6 @@ const pagerNumbers = 'data-table__pager-numbers';
 const pill = 'data-table__pill';
 const pillIcon = 'data-table__pill-icon';
 const popup = 'data-table__popup';
-const prefixSelect = 'data-table__prefix-select';
 const resizer = 'data-table__resizer';
 const root = 'data-table';
 const row = 'data-table__row';
@@ -288,7 +289,6 @@ const scroller = 'data-table__scroller';
 const searchField = 'data-table__search-field';
 const select = 'data-table__select';
 const selectCheck = 'data-table__select-check';
-const selectItem = 'data-table__select-item';
 const selectText = 'data-table__select-text';
 const selectionCount = 'data-table__selection-count';
 const selectionPill = 'data-table__selection-pill';

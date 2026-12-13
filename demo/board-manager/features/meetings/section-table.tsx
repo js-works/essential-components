@@ -2,8 +2,14 @@ import { Box } from '@mantine/core';
 import type { Dispatch, SetStateAction } from 'react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
-import type { RowMove, RowSource, TableActions, TableColumns, TableController } from '@local/ui/table';
-import { DataTable, singleRowAction, textColumnEditor, useDataTableController, useTableActions } from '@local/ui/table';
+import type { RowMove, RowSource, TableActions, TableColumns, TableController } from '@local/app-kit/table';
+import {
+  DataTable,
+  singleRowAction,
+  textColumnEditor,
+  useDataTableController,
+  useTableActions,
+} from '@local/app-kit/table';
 
 import type { AgendaEntry, SectionDraft } from '../../domain/index.js';
 import { agendaNumbers, withSections } from '../../domain/index.js';

@@ -1,6 +1,6 @@
 import { useNavigate } from '@tanstack/react-router';
 
-import { StatusView } from '@local/ui';
+import { StatusView } from '@local/app-kit';
 
 import { useTranslate } from '../lib/i18n/index.js';
 

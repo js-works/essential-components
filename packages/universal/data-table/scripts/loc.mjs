@@ -1,4 +1,5 @@
-// Lines of code per area of the project, and per language. Run it with `npm run loc`.
+// Lines of code per area of the project, and per language (`npm run loc`). With `--files`, one row per file
+// (`npm run loc:files`).
 import { globSync, readFileSync } from 'node:fs';
 import { extname } from 'node:path';
 import sloc from 'sloc';
@@ -73,6 +74,7 @@ function table(title, rows) {
 
 const byArea = new Map(order.map((label) => [label, emptyRow()]));
 const byLanguage = new Map();
+const byFile = [];
 const files = [...new Set(patterns.flatMap((pattern) => globSync(pattern)))].sort();
 
 for (const file of files) {
@@ -87,6 +89,11 @@ for (const file of files) {
   const area = areas.find(({ match }) => match(path)).label;
 
   add(byArea.get(area), stats);
+
+  const fileRow = emptyRow();
+
+  add(fileRow, stats);
+  byFile.push([path, fileRow]);
 
   if (!byLanguage.has(extension)) {
     byLanguage.set(extension, emptyRow());
@@ -103,6 +110,11 @@ for (const row of byArea.values()) {
   total.comment += row.comment;
   total.empty += row.empty;
   total.total += row.total;
+}
+
+if (process.argv.includes('--files')) {
+  table('Lines of code by file', [...byFile, ['TOTAL', total]]);
+  process.exit(0);
 }
 
 table('Lines of code by area', [

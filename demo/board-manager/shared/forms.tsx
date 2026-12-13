@@ -3,10 +3,7 @@ import type { ComponentProps } from 'react';
 import { useRef } from 'react';
 import { z } from 'zod';
 
-import type { FileItem, UploadFunction } from '@local/file-upload';
-import type { TextFieldElement } from '@local/forms';
-import { mantineInputProps } from '@local/mantine-kit/form';
-import type { FieldBinding } from '@local/ui/form';
+import type { FieldBinding } from '@local/app-kit/form';
 import {
   AutocompleteField,
   ComboField,
@@ -17,8 +14,11 @@ import {
   TextareaField,
   TextField,
   useForm,
-} from '@local/ui/form';
-import { FileUpload } from '@local/ui/upload';
+} from '@local/app-kit/form';
+import { FileUpload } from '@local/app-kit/upload';
+import { mantineInputProps } from '@local/mantine-kit/form';
+import type { TextFieldElement } from '@local/ui-elements';
+import type { FileItem, UploadFunction } from '@local/ui-elements/file-upload';
 
 import type {
   AgendaItem,
@@ -56,7 +56,7 @@ export {
 // `errorMessage`). The schema gives the rules and the required marks; optional strings default to `''`, so the output
 // fits the fake server's values.
 // The labels come from the app's i18next (`labels: '<form>'`, `lib/i18n/`; a hook: in a dialog there is no `<form>` of
-// the form's own for a factory), the messages from form-validation's catalogs. The fields are `@local/forms`' (in
+// the form's own for a factory), the messages from form-validation's catalogs. The fields are `@local/ui-elements`' (in
 // Mantine's look by the kit's `MicroApp`), bound by the form's bindings (`bind={field.name}`); only the minutes are
 // the kit's rich text. A field only some dialogs show (the board of a new meeting, the person of a new member) gets a
 // second schema, so it is required only there.

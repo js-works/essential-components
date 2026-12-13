@@ -2,22 +2,22 @@ import type { KeyboardEvent, ReactNode } from 'react';
 import { useContext, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
-import { DateField } from '@local/forms/react';
+import { DateField } from '@local/ui-elements/react';
 
 import type { DateRangeFilterValue, FilterProps, FilterValue } from '../../api/react/index.js';
 import { useLocale, useTexts } from '../texts.js';
 import { flag } from '../utils.js';
 import { Calendar } from './calendar.js';
 import * as styles from './classes.js';
-import { useLabelText } from './filter-forms.js';
 import { icons } from './icons.js';
 import { LayerContext } from './layer.js';
+import { useLabelText } from './table-ui-elements.js';
 import { addAnchorName, removeAnchorName } from './widgets/anchors.js';
 import { ClearButton } from './widgets/index.js';
 
 export { DateInput, DateRangeFilterInput, formatRange, rangeOf };
 
-// The date range filter (a field of `@local/forms`) and the date editor of a row (our own trigger and popover with the
+// The date range filter (a field of `@local/ui-elements`) and the date editor of a row (our own trigger and popover with the
 // date picker, see calendar.tsx). The filter's value is `{ from, to }` (yyyy-mm-dd, both inclusive); cleared, the
 // filter is gone.
 
@@ -212,7 +212,7 @@ function DateInput({ value, placeholder, labelledBy, onChange }: DateInputProps)
   );
 }
 
-// The date field of `@local/forms` in its range mode, with two months side by side: the first click sets the start, the
+// The date field of `@local/ui-elements` in its range mode, with two months side by side: the first click sets the start, the
 // second one the end, which sets the range in the draft and closes the calendars; its clear button removes it. The
 // field writes the range `from,to` (in order; a one-day range `A,A`).
 function DateRangeFilterInput({ value, onChange, labelledBy }: FilterProps) {

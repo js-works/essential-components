@@ -1,4 +1,4 @@
-import type { FileUploadTheme } from '@local/file-upload';
+import type { FileUploadTheme } from '@local/ui-elements/file-upload';
 
 import { constant, withoutUndefined } from './utils.js';
 

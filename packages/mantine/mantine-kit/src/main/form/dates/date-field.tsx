@@ -1,7 +1,7 @@
 import type { DateInputProps, TimeInputProps } from '@mantine/dates';
 import { DateInput, TimeInput } from '@mantine/dates';
 
-import type { FieldBinding } from '@local/forms/react';
+import type { FieldBinding } from '@local/ui-elements/react';
 
 import { type ControlledProps, mantineInputProps } from '../mantine/input-props.js';
 

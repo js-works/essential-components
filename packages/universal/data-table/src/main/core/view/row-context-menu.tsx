@@ -1,7 +1,7 @@
 import type { CSSProperties, MouseEvent, ReactNode, TouchEvent } from 'react';
 import { useLayoutEffect, useRef, useState } from 'react';
 
-import type { MenuHandle } from '@local/menu-kit';
+import type { MenuHandle } from '@local/ui-elements';
 
 import type { TableAction } from '../../api/react/index.js';
 import type { ActionItem, ContextMenuItem } from '../actions.js';
@@ -177,7 +177,7 @@ function ContextSubmenu<Row>({ parent, index, list, invoke, register }: ContextS
   );
 }
 
-// The context menu of the rows and of the group headers (a menu of `@local/menu-kit` at a point): a right-click, a
+// The context menu of the rows and of the group headers (a menu of `createMenu()` of `@local/ui-elements` at a point): a right-click, a
 // long press on touch, the context menu key or Shift+F10 on a row (at its corner, its first item highlighted). See
 // contextMenuItems for its entries. Where the browser's menu is wanted (outside the data rows, see keepsBrowserMenu,
 // and when there is nothing to show), the event is left alone. It is rendered in the layer of the root (so it gets

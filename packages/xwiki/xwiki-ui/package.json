@@ -24,8 +24,8 @@
   "dependencies": {
     "@local/data-table": "*",
     "@local/dialogs": "*",
-    "@local/file-upload": "*",
     "@local/toasts": "*",
+    "@local/ui-elements": "*",
     "@local/upload-manager": "*",
     "react": "^19.3.0",
     "react-dom": "^19.3.0"

@@ -18,7 +18,7 @@ type FilterColumn = { key: string; header: ReactNode; filter: TableFilter };
 
 type Filters = Readonly<Record<string, FilterValue>>;
 
-// What the view may focus in a filter: a built-in filter's field (of `@local/forms`; not the select in front of a text
+// What the view may focus in a filter: a built-in filter's field (of `@local/ui-elements`; not the select in front of a text
 // filter), else its first text or number input, else its first control (a custom filter). A select may have a hidden
 // input of its own for forms.
 const TEXT_INPUT = 'input:not([type="hidden"], [type="checkbox"], [tabindex="-1"], [aria-hidden="true"], [readonly])';

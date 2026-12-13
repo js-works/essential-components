@@ -1,10 +1,10 @@
 import { Group, Stack, Text } from '@mantine/core';
 import { z } from 'zod';
 
-import type { UploadFunction } from '@local/file-upload';
 import { TextareaField, useForm } from '@local/mantine-kit/form';
 import { DatePickerField } from '@local/mantine-kit/form/dates';
 import { FileUpload } from '@local/mantine-kit/upload';
+import type { UploadFunction } from '@local/ui-elements/file-upload';
 
 import { CERTIFICATE_FROM_DAY } from '../../../domain/index.js';
 import { useTranslate } from '../../../shared/lib/i18n/index.js';

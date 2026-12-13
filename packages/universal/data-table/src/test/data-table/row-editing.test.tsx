@@ -6,7 +6,7 @@ import { useDataTableController } from '../../main/core/controller-hooks.js';
 import { dateColumnEditor, selectColumnEditor, textColumnEditor } from '../../main/core/view/column-editors.js';
 import { STYLE_SOURCE as baseStylesheet } from '../../main/core/view/styles/index.js';
 import type { Person } from './fixture.js';
-import { chooseIn, click, createSource, declarationsOf, loaded, Nav, people } from './fixture.js';
+import { chooseInField, click, createSource, declarationsOf, fieldInput, loaded, Nav, people } from './fixture.js';
 
 describe('row editing', () => {
   const editColumns: readonly TableColumn<Person>[] = [
@@ -57,6 +57,7 @@ describe('row editing', () => {
   const rowOf = (key: string) =>
     document.querySelector<HTMLElement>(`[role="row"][data-row-key="${key}"]:not([data-edit-form])`)!;
   const form = () => document.querySelector<HTMLElement>('[data-edit-form]')!;
+  const cityField = () => form().querySelector('.data-table__editor-field')!;
 
   it('opens the form below the row, focuses its first editor, and blocks the rest of the table', async () => {
     const input = await editFirstRow(vi.fn());
@@ -64,7 +65,8 @@ describe('row editing', () => {
     expect(input.value).toBe('Person 01');
     expect(document.activeElement).toBe(input);
     expect(within(form()).getByRole('group', { name: 'Edit row' })).toBeTruthy();
-    expect(within(form()).getByRole<HTMLInputElement>('combobox', { name: 'City' }).value).toBe('Vienna');
+    expect(fieldInput(cityField()).value).toBe('Vienna');
+    expect(cityField().getAttribute('label')).toBe('City');
     // Right after its row.
     expect(rowOf('1').nextElementSibling).toBe(form());
     expect(rowOf('1').hasAttribute('data-editing')).toBe(true);
@@ -106,7 +108,7 @@ describe('row editing', () => {
     const input = await editFirstRow(saveRow);
 
     fireEvent.change(input, { target: { value: 'Ada' } });
-    await chooseIn(within(form()).getByRole('combobox', { name: 'City' }), 'Berlin');
+    await chooseInField(cityField(), 'Berlin');
     fireEvent.click(within(form()).getByRole('button', { name: 'OK' }));
 
     await waitFor(() => expect(rowOf('1').hasAttribute('data-editing')).toBe(false));

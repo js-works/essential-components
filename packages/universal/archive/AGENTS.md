@@ -70,3 +70,5 @@ This repository's rules for it (see the root's `AGENTS.md`):
   (`archive-example.astro`: the sample files in each format) and the API table (`typedoc.json`). `README.md`: short, a
   link to the page.
 - Commands: `npm run dev`, `npm run build`, `npm run typecheck`, `npm test`, `npm run format`.
+- `npm run loc`: the lines of code per part (`scripts/loc.ts`, with `sloc`; checked by `tsconfig.scripts.json`);
+  `npm run loc:files`: per file.

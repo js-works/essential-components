@@ -1,5 +1,5 @@
-import type { FileItem } from '@local/file-upload';
-import { useFlows } from '@local/ui/dialogs';
+import { useFlows } from '@local/app-kit/dialogs';
+import type { FileItem } from '@local/ui-elements/file-upload';
 
 import type { Meeting, MeetingDocument } from '../../domain/index.js';
 import { DocumentForm, UploadForm } from '../../shared/forms.js';

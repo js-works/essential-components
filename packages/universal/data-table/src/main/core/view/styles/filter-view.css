@@ -169,7 +169,7 @@
   }
 }
 
-/* The controls fill their column: the built-in ones (fields of `@local/forms`) and a custom filter too. */
+/* The controls fill their column: the built-in ones (fields of `@local/ui-elements`) and a custom filter too. */
 .data-table__filter-panel-control {
   display: flex;
   flex-direction: column;
@@ -181,9 +181,11 @@
   }
 }
 
-/* A built-in filter's field names its control by its own label, which only assistive technology reads: the view
-   shows the filter's label beside it. */
-.data-table__filter-field::part(label) {
+/* A field of `@local/ui-elements` names its control by its own label, which only assistive technology reads: the filter view
+   or the edit form shows the label beside it, and the match select is named by it alone. */
+.data-table__filter-field::part(label),
+.data-table__editor-field::part(label),
+.data-table__match-select::part(label) {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -194,22 +196,17 @@
 
 /* The select of a text filter (how the text must match): a chip in the field's slot `start`, 2px from the field's
    top, start and bottom edge, like the knob of a segmented control (flat, on the surface color, with a thin border). */
-.data-table__prefix-select {
-  position: relative;
-  display: flex;
-  flex: none;
-  align-items: center;
+.data-table__match-select {
+  align-self: stretch;
   margin-block: 2px;
   margin-inline-start: 2px;
+  font-size: inherit;
 
-  & .data-table__select {
-    width: 100%;
+  &::part(frame) {
     height: 100%;
-    padding-inline: calc(var(--param-spacing-xs) + 1px) calc(var(--param-spacing-xs) + 1.25rem);
+    min-height: 0;
     border-color: var(--param-color-border);
     background-color: var(--param-color-surface);
-    color: var(--param-color-text);
-    white-space: nowrap;
   }
 }
 

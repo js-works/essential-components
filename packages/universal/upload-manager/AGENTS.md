@@ -17,15 +17,15 @@ here; they apply to this package:
 
 This repository's rules for it (see the root's `AGENTS.md`):
 
-- Tier 1 (for any stack), built from the tier-1 packages `data-table`, `file-upload`, `dialogs`, `toasts` and
-  `archive` (dependencies; a copy needs them too, with their `date-picker`, `menu-kit` and `combo-kit`). No UI
+- Tier 1 (for any stack), built from the tier-1 packages `data-table`, `ui-elements` (its file upload), `dialogs`, `toasts` and
+  `archive` (dependencies; a copy needs them too, with their `ui-elements`). No UI
   library, no i18n library (an `I18nAdapter`, the same one for every component inside).
 - The look: the components' themes, by the class config's `themes` (`UploadManagerThemes`: `dataTable`, `fileUpload`,
   `dialogs`, `toasts`, each optional: its default, the design language's, without one). No theme of its own.
 
 ## Decisions
 
-- Not a component of `file-upload`: the paging, sorting and filtering are the data table's.
+- Not a part of the file upload: the paging, sorting and filtering are the data table's.
 - One name (`frontend/general.md`): `upload-manager` in every form: `<upload-manager>` (the suggested tag),
   `createUploadManagerClass()`, the types `UploadManager…` (and `UploadedFile`, `UploadService`, `UploadServiceParams`;
   not `UploadParams`, the file upload's), the i18n namespace `'uploadManager'`, the translations in
@@ -144,9 +144,11 @@ This repository's rules for it (see the root's `AGENTS.md`):
   MessageFormat 2 and the translations of all five namespaces; i18next only in the demo, a dev dependency), `ui/` (the
   design language), `demo.css` (the manager's table limited to `15rem`, about five rows, so its rows scroll).
 - Commands: `npm run dev`, `npm run build`, `npm run typecheck`, `npm test`, `npm run format`.
+- `npm run loc`: the lines of code per part (`scripts/loc.ts`, with `sloc`; checked by `tsconfig.scripts.json`);
+  `npm run loc:files`: per file.
 
 ## Todo
 
 - A page of the documentation site (`docs/index.mdx`, see `packages/docs/AGENTS.md`).
-- A React wrapper (`/react`) of its own, when an app without `@local/ui` needs it (`@local/ui/upload` has
+- A React wrapper (`/react`) of its own, when an app without `@local/app-kit` needs it (`@local/app-kit/upload` has
   `UploadManager`).

@@ -119,6 +119,13 @@
   & .data-table__field .data-table__select {
     padding-inline-start: calc(var(--param-spacing-xs) + 1px);
   }
+
+  /* In its provider (`display: contents`), so not a child of the control. */
+  & .data-table__editor-field {
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
 }
 
 /* The message of a failed save on the left, "Cancel" and "Save" on the right. */

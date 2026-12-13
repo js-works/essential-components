@@ -1,4 +1,4 @@
-import type { FieldBinding } from '@local/forms/react';
+import type { FieldBinding } from '@local/ui-elements/react';
 
 import { withoutUndefined } from '../utils.js';
 import type { FormCore } from './form-core.js';
@@ -9,7 +9,7 @@ import { coerce } from './values.js';
 export { bindingsOf };
 
 /**
- * The bindings of a form's fields (`FieldBinding` of `@local/forms`), nested like its schema; made on every render of
+ * The bindings of a form's fields (`FieldBinding` of `@local/ui-elements`), nested like its schema; made on every render of
  * the form's hook. Each has the value in its field's form (`''`, `null`, `false` or `[]` while empty), the translated
  * label, the message only while it is visible, and the schema's `required` and limits.
  */

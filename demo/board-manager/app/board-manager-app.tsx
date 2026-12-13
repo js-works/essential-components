@@ -10,9 +10,9 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { RouterProvider } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
 
+import { AppRoot, createTheme } from '@local/app-kit';
 import type { MicroAppLook, MicroAppLookOptions } from '@local/mantine-kit';
 import { createLook, MantineScope } from '@local/mantine-kit';
-import { createTheme, UiRoot } from '@local/ui';
 
 import { BoardServiceContext, createBoardService } from '../features/boards/board-data.js';
 import { createMeetingService, MeetingServiceContext } from '../features/meetings/meeting-data.js';
@@ -29,7 +29,7 @@ export type { Look };
 export { App as BoardManagerApp, createBoardManagerLook };
 
 // A board manager: boards and committees, their meetings, agendas, minutes and documents. TanStack Router, TanStack
-// Query, the building blocks of `@local/ui` (Mantine for the rest: its layout, badges, the rich text of
+// Query, the building blocks of `@local/app-kit` (Mantine for the rest: its layout, badges, the rich text of
 // `@local/mantine-kit`), and three packages: data tables for every list, the
 // dialogs and toasts packages, and a file upload for the documents of a meeting. The server is fake
 // (`infra/in-memory/`), the data lives in memory.
@@ -87,9 +87,9 @@ function Services({ children }: { children: ReactNode }) {
 
 const DEFAULT_LOOK = createBoardManagerLook();
 
-// `@local/ui`'s theme on Mantine's variables: its fields, buttons, dialogs, toasts, tables and app frame follow the
+// `@local/app-kit`'s theme on Mantine's variables: its fields, buttons, dialogs, toasts, tables and app frame follow the
 // Mantine look above (its colors, live accent, scheme, font, sizes). Mantine's variables are set on the app's scope,
-// around `UiRoot`.
+// around `AppRoot`.
 const UI_THEME = createTheme({
   colorAccent: 'var(--mantine-primary-color-filled)',
   colorOnAccent: 'var(--mantine-primary-color-contrast)',
@@ -129,7 +129,7 @@ type AppProps = {
 };
 
 // The app: Mantine on the app's scope only (its variables and color scheme on the scope's class, not on `:root` or
-// `<html>`: the app shares its page with others), inside it `@local/ui`'s root (the forms, dialogs, toasts and tables,
+// `<html>`: the app shares its page with others), inside it `@local/app-kit`'s root (the forms, dialogs, toasts and tables,
 // their texts, the saved filters), the router. Its color scheme the element's (`useScheme`: its CSS `color-scheme`,
 // else the page's).
 function App({ router, look = DEFAULT_LOOK }: AppProps) {
@@ -146,7 +146,7 @@ function App({ router, look = DEFAULT_LOOK }: AppProps) {
         getRootElement={() => undefined}
       >
         <MantineScope className={look.scope} scheme={scheme}>
-          <UiRoot
+          <AppRoot
             theme={UI_THEME}
             i18n={i18n}
             name={look.scope}
@@ -156,7 +156,7 @@ function App({ router, look = DEFAULT_LOOK }: AppProps) {
             tableDefaults={TABLE_DEFAULTS}
           >
             <RouterProvider router={router} />
-          </UiRoot>
+          </AppRoot>
         </MantineScope>
       </MantineProvider>
     </Services>

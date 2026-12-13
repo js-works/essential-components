@@ -1,9 +1,9 @@
 import { CloseButton, Input, InputBase, Popover } from '@mantine/core';
 import { useEffect, useRef, useState } from 'react';
 
-import type { DatePickerProperties, DatePickerSelectionMode } from '@local/date-picker';
-import { createDatePicker } from '@local/date-picker';
-import type { FieldBinding } from '@local/forms/react';
+import type { DatePickerProperties, DatePickerSelectionMode } from '@local/ui-elements/date-picker';
+import { createDatePicker } from '@local/ui-elements/date-picker';
+import type { FieldBinding } from '@local/ui-elements/react';
 
 import { useI18nAdapter } from '../../core/micro-app/i18n-adapter.js';
 import { useTexts } from '../../core/micro-app/use-texts.js';

@@ -1,5 +1,5 @@
-import type { TableFilter } from '@local/ui/table';
-import { autocompleteFilter, selectFilter } from '@local/ui/table';
+import type { TableFilter } from '@local/app-kit/table';
+import { autocompleteFilter, selectFilter } from '@local/app-kit/table';
 
 import type { SuggestPeople } from '../../domain/index.js';
 import { ROLES } from '../../domain/index.js';

@@ -1,4 +1,4 @@
-import type { GroupTotal, RowPage } from '@local/ui/table';
+import type { GroupTotal, RowPage } from '@local/app-kit/table';
 
 import type { AgendaEntry, AgendaItem, Person } from '../../domain/index.js';
 import { agendaNumbers } from '../../domain/index.js';

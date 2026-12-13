@@ -1,6 +1,6 @@
 import type { MultiSelectProps, SelectProps } from '@mantine/core';
 
-import type { FieldBinding } from '@local/forms/react';
+import type { FieldBinding } from '@local/ui-elements/react';
 
 import type { ControlledProps } from '../mantine/input-props.js';
 

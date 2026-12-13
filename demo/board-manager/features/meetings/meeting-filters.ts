@@ -1,5 +1,5 @@
-import type { TableFilter } from '@local/ui/table';
-import { selectFilter } from '@local/ui/table';
+import type { TableFilter } from '@local/app-kit/table';
+import { selectFilter } from '@local/app-kit/table';
 
 import { MEETING_STATUSES } from '../../domain/index.js';
 import type { Translate } from '../../shared/lib/i18n/index.js';

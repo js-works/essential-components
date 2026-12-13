@@ -47,7 +47,7 @@ function sidebar() {
   }));
 }
 
-// The pages of a package: its slug (`universal/date-picker`); with more pages (`docs/form.mdx`, …) a group of its
+// The pages of a package: its slug (`universal/cockpit`); with more pages (`docs/form.mdx`, …) a group of its
 // own: its `index.mdx` first, then the others by their titles. Not Starlight's `autogenerate`: it goes by the file's
 // path below `src/content/docs/`, and these pages are files of the packages.
 function packagePages({ kind, name, dir }) {

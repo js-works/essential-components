@@ -54,7 +54,7 @@ interface FormProps {
 interface UseFormReturn<S extends z.ZodObject<any>> {
   /** The props of the `<form>`. */
   form: FormProps;
-  /** The bindings of the fields (`FieldBinding` of `@local/forms`), for their `bind`; new on every render. */
+  /** The bindings of the fields (`FieldBinding` of `@local/ui-elements`), for their `bind`; new on every render. */
   field: FormFields<S['shape']>;
   /** `true` while `submit` runs. */
   submitting: boolean;

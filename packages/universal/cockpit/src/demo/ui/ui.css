@@ -256,6 +256,7 @@ body {
   font: inherit;
   font-size: var(--ui-font-size-sm);
   cursor: pointer;
+  user-select: none;
 
   &:hover {
     color: var(--ui-color-text);

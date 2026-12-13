@@ -1,5 +1,5 @@
-import { useFormat } from '@local/ui';
-import type { TableColumns } from '@local/ui/table';
+import { useFormat } from '@local/app-kit';
+import type { TableColumns } from '@local/app-kit/table';
 import {
   criteriaOf,
   DataTable,
@@ -9,7 +9,7 @@ import {
   textFilter,
   useFindSource,
   useTableActions,
-} from '@local/ui/table';
+} from '@local/app-kit/table';
 
 import type { DocumentCriteria, Meeting, MeetingDocument } from '../../domain/index.js';
 import { DOCUMENT_SORT_KEYS } from '../../domain/index.js';

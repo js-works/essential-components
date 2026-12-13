@@ -1,8 +1,8 @@
 import { Stack, Text } from '@mantine/core';
 import { useMemo } from 'react';
 
-import type { RowGroup, RowMove, RowSource, TableColumns } from '@local/ui/table';
-import { DataTable, generalAction, singleRowAction, useQuerySource, useTableActions } from '@local/ui/table';
+import type { RowGroup, RowMove, RowSource, TableColumns } from '@local/app-kit/table';
+import { DataTable, generalAction, singleRowAction, useQuerySource, useTableActions } from '@local/app-kit/table';
 
 import type { Meeting } from '../../domain/index.js';
 import { agendaNumbers, agendaOf } from '../../domain/index.js';

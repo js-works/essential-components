@@ -3,7 +3,7 @@ import { CheckIcon, Group, Loader, MultiSelect, Select, Text } from '@mantine/co
 import type { ComponentType, KeyboardEvent } from 'react';
 import { useEffect, useRef, useState } from 'react';
 
-import type { FieldBinding } from '@local/forms/react';
+import type { FieldBinding } from '@local/ui-elements/react';
 
 import { useTexts } from '../../core/micro-app/use-texts.js';
 import type {

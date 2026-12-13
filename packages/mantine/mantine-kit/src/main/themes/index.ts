@@ -6,4 +6,4 @@ export { createMantineTheme } from './create.js';
 export { createMantineDataTableTheme } from './data-table.js';
 export { createMantineDatePickerTheme } from './date-picker.js';
 export { createMantineFileUploadTheme } from './file-upload.js';
-export { createMantineFormsTheme } from './forms.js';
+export { createMantineUiElementsTheme } from './ui-elements.js';

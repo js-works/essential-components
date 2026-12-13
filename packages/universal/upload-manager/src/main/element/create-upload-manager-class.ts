@@ -3,10 +3,10 @@ import { setupDataTable } from '@local/data-table';
 import { createDataTableTheme } from '@local/data-table/themes';
 import { createDialogsController } from '@local/dialogs';
 import { domDialogAdapter } from '@local/dialogs/dom';
-import type { FileUploadElement } from '@local/file-upload';
-import { createFileUploadClass } from '@local/file-upload';
 import { createToastsController } from '@local/toasts';
 import { domToastAdapter } from '@local/toasts/dom';
+import type { FileUploadElement } from '@local/ui-elements/file-upload';
+import { createFileUploadClass } from '@local/ui-elements/file-upload';
 
 import type { UploadManagerClass, UploadManagerClassConfig } from '../api/upload-manager.js';
 import { defineInternal } from './internal-tags.js';

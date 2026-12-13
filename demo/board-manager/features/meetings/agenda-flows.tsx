@@ -1,4 +1,4 @@
-import { useFlows } from '@local/ui/dialogs';
+import { useFlows } from '@local/app-kit/dialogs';
 
 import type { AgendaItem, Meeting, SectionDraft } from '../../domain/index.js';
 import { AgendaItemForm, MinutesForm } from '../../shared/forms.js';

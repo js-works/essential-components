@@ -2,15 +2,15 @@ import { describe, expect, it } from 'vitest';
 
 import { createCockpitTheme } from '@local/cockpit';
 import { createDataTableTheme } from '@local/data-table/themes';
-import { createDatePickerTheme } from '@local/date-picker';
-import { createFileUploadTheme } from '@local/file-upload/themes';
-import { createFormsTheme } from '@local/forms/themes';
+import { createDatePickerTheme } from '@local/ui-elements/date-picker';
+import { createFileUploadTheme } from '@local/ui-elements/file-upload/themes';
+import { createUiElementsTheme } from '@local/ui-elements/themes';
 
 import { createMantineCockpitTheme } from '../../main/themes/cockpit.js';
 import { createMantineDataTableTheme } from '../../main/themes/data-table.js';
 import { createMantineDatePickerTheme } from '../../main/themes/date-picker.js';
 import { createMantineFileUploadTheme } from '../../main/themes/file-upload.js';
-import { createMantineFormsTheme } from '../../main/themes/forms.js';
+import { createMantineUiElementsTheme } from '../../main/themes/ui-elements.js';
 
 // The universal packages' themes on Mantine's variables: every key of the package's default theme, colors only from
 // Mantine, the given keys on top (an undefined one hides nothing), a new object each call.
@@ -80,15 +80,15 @@ describe('createMantineCockpitTheme', () => {
   });
 });
 
-describe('createMantineFormsTheme', () => {
+describe('createMantineUiElementsTheme', () => {
   it('maps every value onto Mantine\'s variables, with the given keys on top', () => {
-    const theme = createMantineFormsTheme({ borderRadius: '0', accentColor: undefined });
+    const theme = createMantineUiElementsTheme({ borderRadius: '0', accentColor: undefined });
 
-    expect(Object.keys(theme).sort()).toEqual(Object.keys(createFormsTheme()).sort());
+    expect(Object.keys(theme).sort()).toEqual(Object.keys(createUiElementsTheme()).sort());
     expect(theme.borderRadius).toBe('0');
     expect(theme.accentColor).toBe('var(--mantine-primary-color-filled)');
 
-    for (const value of Object.values(createMantineFormsTheme())) {
+    for (const value of Object.values(createMantineUiElementsTheme())) {
       expect(value).toContain('var(--mantine-');
       expect(value).not.toMatch(HARD_COLOR);
     }

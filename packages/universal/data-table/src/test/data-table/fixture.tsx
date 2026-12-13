@@ -9,7 +9,7 @@ export type { NavProps, Person };
 export {
   cellOf,
   chooseFilterOption,
-  chooseIn,
+  chooseInField,
   choosePageSize,
   clearSelectionWith,
   click,
@@ -18,6 +18,7 @@ export {
   createSource,
   declarationsOf,
   doubleClickCell,
+  fieldInput,
   filterControl,
   filterField,
   filterOptions,
@@ -166,23 +167,6 @@ function clearSelectionWith(button: 'pill' | 'close'): void {
   fireEvent.click((button === 'pill' ? pill : close)!);
 }
 
-// Chooses an option in a select (Base UI): opens its list when it is not open yet, and clicks the option.
-async function chooseIn(trigger: HTMLElement, option: string): Promise<void> {
-  if (screen.queryByRole('option', { name: option }) === null) {
-    fireEvent.click(trigger);
-  }
-
-  // Base UI chooses an option on the pointer sequence of a real mouse, not on a bare click event.
-  const item = await screen.findByRole('option', { name: option });
-
-  fireEvent.pointerMove(item, { pointerType: 'mouse' });
-  fireEvent.pointerDown(item, { pointerType: 'mouse', button: 0 });
-  fireEvent.mouseDown(item);
-  fireEvent.pointerUp(item, { pointerType: 'mouse', button: 0 });
-  fireEvent.mouseUp(item);
-  fireEvent.click(item, { detail: 1 });
-}
-
 // The page size button of the footer ("10 per page").
 function pageSizeButton(): HTMLElement | null {
   return screen.queryByRole('button', { name: / per page$/ });
@@ -203,7 +187,7 @@ async function openFilters(): Promise<HTMLElement> {
   return screen.findByRole('region', { name: 'Filters' });
 }
 
-// The field of the filter with this label, in the filter view or the drawer: a field of `@local/forms` (its control
+// The field of the filter with this label, in the filter view or the drawer: a field of `@local/ui-elements` (its control
 // is in its shadow root).
 function filterField(label: string): HTMLElement {
   const row = [...document.querySelectorAll('[data-filter-key]')].find((candidate) =>
@@ -250,10 +234,10 @@ function filterOptions(label: string): HTMLElement[] {
   return [...filterField(label).shadowRoot!.querySelectorAll<HTMLElement>('[role="option"]')];
 }
 
-// Chooses an option in the select (or the autocomplete) filter with this label: opens its list when it is not open
-// yet, and clicks the option. A multiple select adds it to the chosen ones.
-async function chooseFilterOption(label: string, option: string): Promise<void> {
-  const input = filterControl(label);
+// Chooses an option in a choice field of `@local/ui-elements` (its host): opens its list when it is not open yet, and clicks
+// the option. A multiple select adds it to the chosen ones.
+async function chooseInField(field: Element, option: string): Promise<void> {
+  const input = fieldInput(field);
 
   if (input.getAttribute('aria-expanded') !== 'true') {
     act(() => {
@@ -263,7 +247,8 @@ async function chooseFilterOption(label: string, option: string): Promise<void> 
   }
 
   const item = await waitFor(() => {
-    const found = filterOptions(label).find((candidate) => candidate.textContent?.startsWith(option));
+    const found = [...field.shadowRoot!.querySelectorAll<HTMLElement>('[role="option"]')]
+      .find((candidate) => candidate.textContent?.startsWith(option));
 
     expect(found).toBeTruthy();
 
@@ -274,6 +259,16 @@ async function chooseFilterOption(label: string, option: string): Promise<void> 
     item.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true, cancelable: true }));
     item.click();
   });
+}
+
+// Chooses an option in the select (or the autocomplete) filter with this label.
+async function chooseFilterOption(label: string, option: string): Promise<void> {
+  await chooseInField(filterField(label), option);
+}
+
+// The control of a field of `@local/ui-elements` (its host), in its shadow root.
+function fieldInput(field: Element): HTMLInputElement {
+  return field.shadowRoot!.querySelector<HTMLInputElement>('[part="input"]')!;
 }
 
 // What a select filter shows: the chosen options (the input, or the values as text), else its placeholder.

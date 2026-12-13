@@ -1,8 +1,8 @@
 import { useNavigate } from '@tanstack/react-router';
 
-import { AnchorLink } from '@local/ui';
-import type { TableColumns } from '@local/ui/table';
-import { criteriaOf, DataTable, useFindSource, useSavedTableFilters, useTableActions } from '@local/ui/table';
+import { AnchorLink } from '@local/app-kit';
+import type { TableColumns } from '@local/app-kit/table';
+import { criteriaOf, DataTable, useFindSource, useSavedTableFilters, useTableActions } from '@local/app-kit/table';
 
 import type { PersonCriteria, PersonSummary } from '../../domain/index.js';
 import { PERSON_SORT_KEYS } from '../../domain/index.js';

@@ -1,9 +1,9 @@
 import { Stack, Text } from '@mantine/core';
 import { z } from 'zod';
 
-import type { UploadFunction } from '@local/file-upload';
 import { SelectField, useForm } from '@local/mantine-kit/form';
 import { FileUpload } from '@local/mantine-kit/upload';
+import type { UploadFunction } from '@local/ui-elements/file-upload';
 
 import { DOCUMENT_CATEGORIES } from '../../../domain/index.js';
 import { useTranslate } from '../../../shared/lib/i18n/index.js';

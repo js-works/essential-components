@@ -1,13 +1,15 @@
 import type { KeyboardEventHandler } from 'react';
-import { useId, useLayoutEffect } from 'react';
+import { useId } from 'react';
+
+import { SelectField } from '@local/ui-elements/react';
 
 import { useThemed } from '../../config.js';
 import { flag } from '../../utils.js';
 import * as styles from '../classes.js';
 import { icons } from '../icons.js';
+import { TableUiElements, useLabelText } from '../table-ui-elements.js';
 import type { Option } from './basics.js';
 import { ClearButton } from './basics.js';
-import { ComboPopup, useKitCombo } from './kit-combo.js';
 import { MenuPopup, useKitMenu } from './kit-menu.js';
 
 export { MatchSelect, PageSizeField, SearchField, SelectInput };
@@ -65,7 +67,7 @@ type PageSizeFieldProps = {
 // The page size of the footer: a ghost button with the size as text and a chevron, like the view controls of the
 // toolbar, so it does not look like a form field (which never matched the selects of the app's UI library). It opens a
 // menu in the look of the other menus (the context menu, the column menu's layout): the sizes one below the other, a
-// check at the current one (radio items of a `@local/menu-kit` menu). Above the button (the footer is at the bottom),
+// check at the current one (radio items of a menu of `createMenu()`). Above the button (the footer is at the bottom),
 // aligned to its end; another size closes it, the current one changes nothing and keeps it open.
 function PageSizeField(
   { value, label, text, pending = false, below = false, heading = false, options, onChange }: PageSizeFieldProps,
@@ -133,29 +135,22 @@ type MatchSelectProps = {
   onChange: (value: string) => void;
 };
 
-// A small select with its chevron, as a chip inside a text field, at its start (how a text filter matches: contains,
-// starts with, ends with): one of ours (`SelectField`), in the slot `start` of the field of `@local/forms`.
+// A small select as a chip inside a text field, at its start (how a text filter matches: contains, starts with, ends
+// with): the `SelectField` of `@local/ui-elements`, in the slot `start` of the text field. As wide as its longest option.
 function MatchSelect({ value, label, options, onChange }: MatchSelectProps) {
-  // As wide as its longest option (an input is not as wide as its text by itself).
   const themed = useThemed();
   const width = Math.max(...options.map((option) => option.label.length));
 
   return (
-    <span
-      className={styles.prefixSelect}
-      style={{ width: themed(`calc(${width}ch + var(--param-spacing-xs) + 1.5rem)`) }}
-    >
-      <SelectField
-        value={[value]}
-        multiple={false}
-        options={options}
-        naming={{ 'aria-label': label }}
-        onChange={(next) => next[0] !== undefined && onChange(next[0])}
-      />
-      <span className={styles.fieldEnd}>
-        <icons.ChevronDown size={14} />
-      </span>
-    </span>
+    <SelectField
+      className={styles.matchSelect}
+      style={{ width: themed(`calc(${width}ch + var(--param-spacing-xs) + 2rem)`) }}
+      label={label}
+      required
+      options={options}
+      value={value}
+      onChange={(next) => next[0] !== undefined && onChange(next[0])}
+    />
   );
 }
 
@@ -166,112 +161,21 @@ type SelectInputProps = {
   onChange: (value: string) => void;
 };
 
-// A single select that always has a value (e.g. an editor of a row): the look of the other selects, with its chevron,
-// and no clear button.
+// A single select that always has a value (e.g. an editor of a row): the `SelectField` of `@local/ui-elements`, required
+// (no clear button), its label the one of `labelledBy` (hidden: the edit form shows it).
 function SelectInput({ value, options, labelledBy, onChange }: SelectInputProps) {
+  const label = useLabelText(labelledBy);
+
   return (
-    <div className={styles.field}>
+    <TableUiElements>
       <SelectField
-        value={[value]}
-        multiple={false}
+        className={styles.editorField}
+        label={label}
+        required
         options={options}
-        naming={{ 'aria-labelledby': labelledBy }}
+        value={value}
         onChange={(next) => next[0] !== undefined && onChange(next[0])}
       />
-      <span className={styles.fieldEnd}>
-        <icons.ChevronDown size={14} />
-      </span>
-    </div>
+    </TableUiElements>
   );
-}
-
-type SelectFieldProps = {
-  value: readonly string[];
-  multiple: boolean;
-  options: readonly Option[];
-  placeholder?: string;
-  // The accessible name of the trigger: a label of its own, or the id of an element that names it.
-  naming: { 'aria-label': string } | { 'aria-labelledby': string };
-  onChange: (value: readonly string[]) => void;
-};
-
-// A select of `@local/combo-kit` (`editable: false`): a read-only input that looks like our text inputs and shows the
-// chosen labels (comma separated) or the placeholder. The list opens below it, at least as wide, in the look of our
-// menus: a single select with a checkmark in front of the chosen option, a multiple select with a checkbox in front of
-// every option. It is rendered into the layer of the root, so it gets the tokens of the theme. It is not modal: the
-// page stays usable while it is open.
-function SelectField({ value, multiple, options, placeholder, naming, onChange }: SelectFieldProps) {
-  const chosen = value.filter((item) => item !== '');
-  const labelOf = (item: string) => options.find((option) => option.value === item)?.label ?? item;
-  const text = chosen.length === 0 ? placeholder ?? '' : chosen.map(labelOf).join(', ');
-
-  // A single select without a choice has the option of '' (the placeholder's), if it has one.
-  const selected = (multiple ? chosen : [value[0] ?? ''])
-    .map((item) => options.find((option) => option.value === item))
-    .filter((option) => option !== undefined);
-
-  const kit = useKitCombo({
-    items: options,
-    selected,
-    multiple,
-    editable: false,
-    onChange: (next) => onChange(next.map((option) => option.value)),
-  });
-
-  const { combo, state, input } = kit;
-
-  // The input shows the chosen labels (the kit writes a single pick's label, and nothing for a multiple one).
-  useLayoutEffect(() => {
-    if (input !== null && input.value !== text) {
-      input.value = text;
-    }
-  });
-
-  return (
-    <>
-      <input
-        ref={kit.inputRef}
-        type="text"
-        className={`${styles.input} ${styles.select}`}
-        data-empty={flag(chosen.length === 0)}
-        {...naming}
-      />
-      <ComboPopup popupRef={kit.popupRef} open={state?.open ?? false} className={styles.popup}>
-        {state !== null && (
-          <div role="listbox" id={state.listboxId} aria-multiselectable={multiple || undefined} {...naming}>
-            {state.options.map((option, index) => {
-              const checked = state.isSelected(option);
-
-              return (
-                <div
-                  key={option.value}
-                  id={state.optionId(index)}
-                  role="option"
-                  className={styles.selectItem}
-                  aria-selected={checked}
-                  data-selected={flag(checked)}
-                  data-highlighted={flag(state.activeIndex === index)}
-                  onPointerMove={() => combo?.highlight(index)}
-                  onClick={() =>
-                    combo?.pick(index)}
-                >
-                  <OptionMark multiple={multiple} checked={checked} />
-                  <span className={styles.selectText}>{option.label}</span>
-                </div>
-              );
-            })}
-          </div>
-        )}
-      </ComboPopup>
-    </>
-  );
-}
-
-// What an option shows in front of its label. A multiple select shows a checkbox, but only as a picture of the state:
-// the option is the control, so the checkbox is hidden from assistive technology and takes no clicks or focus. A
-// single select shows a checkmark at the chosen option, and keeps its room on every option, so the labels line up.
-function OptionMark({ multiple, checked }: { multiple: boolean; checked: boolean }) {
-  return multiple
-    ? <input type="checkbox" className={styles.check} checked={checked} readOnly tabIndex={-1} aria-hidden />
-    : <span className={styles.selectCheck}>{checked && <icons.Check size={14} />}</span>;
 }

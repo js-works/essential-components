@@ -27,7 +27,7 @@ const config = defineConfig(({ mode }) => ({
   // React reads the mode from `process.env.NODE_ENV`, which a browser does not have: fixed at build time where React is
   // bundled.
   define: mode === 'element' ? { 'process.env.NODE_ENV': JSON.stringify('production') } : {},
-  // `source`: the date picker, the menu kit and the combo kit (`@local/…`) from their sources, so they need no build of
+  // `source`: the date picker and ui-elements (`@local/…`) from their sources, so they need no build of
   // their own; bundled in.
   resolve: {
     conditions: ['source', ...defaultClientConditions],

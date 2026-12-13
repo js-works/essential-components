@@ -40,7 +40,7 @@ type ApiSignature = ApiDeclaration & { parameters?: ApiDeclaration[]; type?: Api
 
 type ApiProject = { name: string; children?: ApiDeclaration[] };
 
-// An entry of a package (`@local/file-upload/react`) with its own declarations (not those it re-exports).
+// An entry of a package (`@local/ui-elements/file-upload/react`) with its own declarations (not those it re-exports).
 type ApiEntry = { path: string; declarations: ApiDeclaration[] };
 
 // The Custom Elements Manifest (only what the site reads).

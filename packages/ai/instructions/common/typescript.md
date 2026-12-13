@@ -42,7 +42,7 @@
 - Constants (Google's Java style guide, made checkable): every fixed value of data at the top level of a module is a
   constant, named in CONSTANT_CASE.
   - Numbers, strings and booleans as they are; objects and arrays (lookup tables, lists, a default theme) through the
-    package's `constant(…)` (`core/utils.ts`): it freezes the value deeply, and its type is that of the literal (like
+    package's `constant(…)` (in its `utils.ts`): it freezes the value deeply, and its type is that of the literal (like
     `as const`, which it makes unneeded, except before a `satisfies`, which drops the literal types). So the name
     never claims more than the code enforces.
     ```ts
